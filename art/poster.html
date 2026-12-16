@@ -1,0 +1,222 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>poster</title>
+<style>
+  html,body{margin:0;padding:0;width:1080px;height:1440px;overflow:hidden;background:#0E1611}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .stage{position:relative;width:1080px;height:1440px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 12%,#26382C 0%,#1A2720 46%,#0D1410 100%)}
+  .noise{position:absolute;inset:0;width:100%;height:100%;opacity:.05;mix-blend-mode:overlay}
+  .halo{position:absolute;left:640px;top:150px;width:640px;height:520px;
+    background:radial-gradient(closest-side,rgba(78,160,112,.18),rgba(78,160,112,0) 72%)}
+  .topbar{position:absolute;left:0;top:0;width:100%;height:8px;
+    background:linear-gradient(90deg,#B98F32,#E4C36B 42%,#D9AE4A 70%,#A87F2C)}
+
+  header{position:absolute;left:72px;right:72px;top:52px;display:flex;justify-content:space-between;
+    font-size:15px;letter-spacing:.18em;color:#8FA394}
+  header .what{color:#D9AE4A}
+  .rule{position:absolute;left:72px;right:72px;top:96px;height:1px;background:rgba(255,255,255,.08)}
+
+  h1{position:absolute;left:72px;top:146px;margin:0;font-size:106px;line-height:1.06;font-weight:900;
+    letter-spacing:.02em;color:#EFE9DA}
+  h1 em{display:block;font-style:normal;color:#D9AE4A}
+  .sub{position:absolute;left:74px;top:392px;font-size:26px;letter-spacing:.12em;color:#93A697}
+
+  .cut{position:absolute;left:660px;top:118px;width:340px;height:340px;
+    filter:drop-shadow(0 24px 42px rgba(0,0,0,.5))}
+
+  .panel{position:absolute;left:72px;top:470px;width:936px;height:590px;box-sizing:border-box;
+    padding:30px 40px;border-radius:30px;border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(180deg,#22332A 0%,#1B2821 100%);
+    box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+
+  .stats{display:flex;gap:34px;height:62px}
+  .stat{flex:1}
+  .stat .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .stat .r span{font-size:15px;letter-spacing:.12em;color:#8FA394}
+  .stat .r b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.10);overflow:hidden}
+  .bar em{display:block;height:100%;border-radius:4px}
+  .g{color:#54A578} .y{color:#D9AE4A} .b{color:#74A8D8}
+
+  .card{position:relative;display:flex;align-items:center;gap:24px;height:286px;margin-top:22px;
+    padding:0 30px;border-radius:22px;background:#18251E;border:1px solid rgba(255,255,255,.07)}
+  .whole{flex:0 0 176px;width:176px;height:176px}
+  .name{font-size:40px;font-weight:800;color:#EFE9DA;letter-spacing:.02em}
+  .spec{margin-top:10px;font-size:21px;color:#95A899;letter-spacing:.02em}
+  .verdict{margin-top:16px;font-size:29px;font-weight:700;color:#58AD7C}
+  .why{margin-top:9px;font-size:20px;color:#7C8F82}
+  .chip{position:absolute;top:26px;right:28px;font-size:16px;letter-spacing:.1em;color:#6F8275;
+    border:1px solid rgba(255,255,255,.10);border-radius:99px;padding:5px 12px}
+  .info2{position:absolute;right:28px;bottom:24px;font-size:16px;letter-spacing:.06em;color:#6F8275}
+
+  .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;height:96px;margin-top:22px}
+  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+    border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.03)}
+  .act b{font-size:27px;font-weight:700;color:#EFE9DA;letter-spacing:.02em}
+  .act span{font-size:17px;color:#8FA396}
+  .act.pri{background:#3E8F63;border-color:#3E8F63;box-shadow:0 12px 26px rgba(52,130,90,.32)}
+  .act.pri span{color:rgba(255,255,255,.76)}
+  .warn{color:#E08A72 !important}
+
+  .note{margin-top:22px;font-size:18px;letter-spacing:.06em;color:#6F8275}
+
+  .facts{position:absolute;left:72px;right:72px;top:1094px;display:grid;grid-template-columns:repeat(4,1fr)}
+  .fact{text-align:center;padding:6px 0}
+  .fact+.fact{border-left:1px solid rgba(255,255,255,.07)}
+  .fact b{display:block;font-size:54px;font-weight:800;color:#D9AE4A;font-variant-numeric:tabular-nums}
+  .fact:nth-child(even) b{color:#EFE9DA}
+  .fact span{display:block;margin-top:8px;font-size:19px;color:#93A697;letter-spacing:.08em}
+
+  .divider{position:absolute;left:150px;right:150px;top:1214px;height:1px;background:rgba(255,255,255,.10)}
+  .quote{position:absolute;left:0;right:0;top:1244px;text-align:center;font-size:46px;font-weight:800;
+    letter-spacing:.01em;color:#EFE9DA}
+  .quote .q1{margin-right:-.36em}
+  .quote .q2{margin-left:-.36em}
+  footer{position:absolute;left:72px;right:72px;top:1348px;display:flex;justify-content:space-between;
+    font-size:18px;color:#68796E}
+  footer .r{color:#D9AE4A;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="halo"></div>
+  <div class="topbar"></div>
+
+  <header>
+    <div class="who">农学研究生 · 植物病理</div>
+    <div class="what">食品安全模拟经营</div>
+  </header>
+  <div class="rule"></div>
+
+  <h1>看着坏了<em>其实能吃</em></h1>
+  <div class="sub">七日菜店 · 七天二十一次判断</div>
+
+  <svg class="cut" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="peelB" cx="30%" cy="22%" r="88%">
+        <stop offset="0" stop-color="#E2705E"/><stop offset=".56" stop-color="#CB4E43"/><stop offset="1" stop-color="#9C332C"/>
+      </radialGradient>
+      <linearGradient id="fleshB" x1="0" y1="0" x2=".9" y2="1">
+        <stop offset="0" stop-color="#FDF6E4"/><stop offset=".5" stop-color="#F7EFD8"/><stop offset="1" stop-color="#E6D8B4"/>
+      </linearGradient>
+      <clipPath id="aclipB">
+        <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                 C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"/>
+      </clipPath>
+      <mask id="holesB">
+        <rect x="0" y="0" width="200" height="200" fill="#000"/>
+        <circle cx="157" cy="87" r="33" fill="#fff"/>
+        <circle cx="165" cy="115" r="34" fill="#fff"/>
+        <circle cx="155" cy="141" r="32" fill="#fff"/>
+      </mask>
+      <mask id="notbiteB">
+        <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                 C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z" fill="#fff"/>
+        <circle cx="157" cy="87" r="33" fill="#000"/>
+        <circle cx="165" cy="115" r="34" fill="#000"/>
+        <circle cx="155" cy="141" r="32" fill="#000"/>
+      </mask>
+    </defs>
+    <g clip-path="url(#aclipB)">
+      <rect x="0" y="0" width="200" height="200" fill="url(#fleshB)" mask="url(#holesB)"/>
+      <circle cx="146" cy="74" r="2.4" fill="rgba(170,146,100,.5)"/>
+      <circle cx="150" cy="126" r="2.1" fill="rgba(170,146,100,.45)"/>
+    </g>
+    <g mask="url(#notbiteB)">
+      <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+               C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"
+            fill="url(#peelB)"/>
+      <g clip-path="url(#aclipB)">
+        <ellipse cx="63" cy="82" rx="24" ry="13" fill="rgba(255,255,255,.15)" transform="rotate(-30 63 82)"/>
+        <ellipse cx="60" cy="78" rx="11" ry="6" fill="rgba(255,255,255,.22)" transform="rotate(-30 60 78)"/>
+        <circle cx="72" cy="133" r="16" fill="#A97244"/>
+        <circle cx="66" cy="128" r="7" fill="#8F5C34" opacity=".8"/>
+        <circle cx="80" cy="141" r="4.5" fill="#8F5C34" opacity=".6"/>
+      </g>
+    </g>
+    <path d="M99,62 C100,50 102,40 104,33" stroke="#6E4A2E" stroke-width="8"
+          stroke-linecap="round" fill="none"/>
+    <path d="M106,47 C120,27 150,27 160,37 C146,53 120,55 106,47 Z" fill="#4E8C5E"/>
+    <path d="M110,45 C124,39 142,36 154,37" stroke="#6BA87A" stroke-width="3"
+          fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><div class="r"><span>健康</span><b class="g">70</b></div>
+        <i class="bar"><em style="width:70%;background:#54A578"></em></i></div>
+      <div class="stat"><div class="r"><span>利润</span><b class="y">50</b></div>
+        <i class="bar"><em style="width:50%;background:#D9AE4A"></em></i></div>
+      <div class="stat"><div class="r"><span>信任</span><b class="b">60</b></div>
+        <i class="bar"><em style="width:60%;background:#74A8D8"></em></i></div>
+    </div>
+
+    <div class="card">
+      <svg class="whole" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="wb" cx="32%" cy="24%" r="84%">
+            <stop offset="0" stop-color="#E06A59"/><stop offset=".6" stop-color="#C94C41"/><stop offset="1" stop-color="#A1382F"/>
+          </radialGradient>
+          <clipPath id="wc">
+            <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                     C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"/>
+          </clipPath>
+        </defs>
+        <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                 C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"
+              fill="url(#wb)"/>
+        <g clip-path="url(#wc)">
+          <ellipse cx="70" cy="84" rx="24" ry="15" fill="rgba(255,255,255,.20)" transform="rotate(-26 70 84)"/>
+          <circle cx="132" cy="126" r="21" fill="#A0683C"/>
+          <circle cx="119" cy="117" r="11" fill="#8A5730" opacity=".85"/>
+          <circle cx="143" cy="140" r="7" fill="#8A5730" opacity=".7"/>
+        </g>
+        <path d="M99,62 C100,50 102,40 104,33" stroke="#6E4A2E" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M106,46 C120,26 150,26 160,36 C146,52 120,54 106,46 Z" fill="#4E8C5E"/>
+        <path d="M110,44 C124,38 142,35 154,36" stroke="#6BA87A" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="info">
+        <div class="name">磕碰苹果</div>
+        <div class="spec">果肉紧实 · 无霉 · 无酒味</div>
+        <div class="verdict">削掉褐变处就能吃</div>
+        <div class="why">褐变是酶促反应，不是腐败</div>
+      </div>
+      <div class="chip">D3 · 第 1 份</div>
+    </div>
+
+    <div class="acts">
+      <div class="act pri"><b>直接卖</b><span>利润 +12</span></div>
+      <div class="act"><b>加工出售</b><span>利润 +6</span></div>
+      <div class="act"><b class="warn">扔掉</b><span>利润 −8</span></div>
+      <div class="act"><b>退货</b><span>仅前四天</span></div>
+    </div>
+
+    <div class="note">三种情报换真相 · 账会延迟上门</div>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><b>40</b><span>份真实货品</span></div>
+    <div class="fact"><b>4</b><span>个季节</span></div>
+    <div class="fact"><b>11</b><span>个结局</span></div>
+    <div class="fact"><b>5</b><span>档风险</span></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="quote">别让「看着」替你下判断</div>
+
+  <footer>
+    <div>科普演示 · 不构成食品安全建议</div>
+    <div class="r">7 天 · 21 次选择</div>
+  </footer>
+
+  <svg class="noise" viewBox="0 0 1080 1440" preserveAspectRatio="none">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+</div>
+</body>
+</html>

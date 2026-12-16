@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EDE2">
+<title>看着坏了，其实能吃 · 七日菜店</title>
+<style>
+  :root{
+    --bg:#F3EDE2; --panel:#FFFFFF; --ink:#1E2A23; --muted:#6B7A72; --line:#E4DCCB;
+    --ink-bg:#1F2B24; --green:#2E6B4F; --green-soft:#E8F0EA;
+    --red:#C4482F; --red-soft:#FAE9E5;
+    --amber:#B9822C; --amber-soft:#FBF1DE;
+    --blue:#4A7BA6; --blue-soft:#E8EFF5;
+    --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--ink-bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  button{font-family:inherit;cursor:pointer}
+  #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+  /* ================= HUD ================= */
+  .hud{
+    flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:10px 18px;background:var(--ink-bg);border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .logo{font-size:17px;font-weight:800;letter-spacing:.02em;color:#F4F0E5}
+  .logo em{font-style:normal;color:#8CC0A0}
+  .day-chip{font-size:12px;color:#E9D8A6;background:rgba(233,216,166,.14);border-radius:99px;padding:4px 11px;font-weight:700;letter-spacing:.06em}
+  .stats{display:flex;gap:14px;flex:1;min-width:280px;max-width:640px;margin-left:auto}
+  .stat{flex:1;min-width:90px}
+  .stat .row{display:flex;justify-content:space-between;font-size:11px;color:#A9B5AB;margin-bottom:3px}
+  .stat .row b{font-size:12px;color:#F4F0E5;font-variant-numeric:tabular-nums}
+  .bar{height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar.h i{background:var(--green)} .bar.p i{background:var(--amber)} .bar.t i{background:var(--blue)}
+  .bar.danger i{background:var(--red)}
+  .icon-btn{
+    border:1px solid var(--line);background:#fff;border-radius:11px;padding:7px 13px;
+    font-size:12.5px;color:var(--ink);font-weight:600
+  }
+  .icon-btn:hover{border-color:#C9BFA8}
+
+  /* ================= 主区 ================= */
+  .board{flex:1;display:flex;min-height:0}
+  .evidence{flex:0 0 62%;overflow-y:auto;padding:18px 22px 26px;border-right:1px solid var(--line)}
+  .decide{flex:1;overflow-y:auto;padding:18px 20px 26px;background:#F8F4EA;display:flex;flex-direction:column;gap:14px}
+  @media (max-width:1023px){
+    #app{height:auto;overflow:visible}
+    .board{flex-direction:column}
+    .evidence{flex:none;border-right:0;border-bottom:1px solid var(--line);overflow:visible;padding:12px 14px 16px}
+    .decide{overflow:visible;padding:14px}
+    .hud{padding:8px 12px;gap:9px}
+    .hud .logo{font-size:15px}
+    .hud .day-chip{font-size:11px;padding:3px 9px}
+    .stats{min-width:0;gap:10px;flex:1 1 100%}
+    .icon-btn{padding:6px 10px;font-size:12px}
+    .scene-card{margin-bottom:10px;height:150px}
+    .scene-card svg{height:100%}
+    .goods-progress{margin-bottom:8px}
+    .prompt{font-size:17px;margin-bottom:8px}
+    .infos{margin-bottom:2px}
+    .panel{padding:12px 12px 10px}
+    .act{padding:10px}
+  }
+
+  .stage-tag{font-size:11px;letter-spacing:.16em;color:var(--amber);font-weight:700;margin-bottom:10px}
+  .scene-card{
+    background:linear-gradient(180deg,#FFFFFF 0%,#F6F1E6 100%);
+    border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;position:relative;
+    height:200px;padding:6px;
+  }
+  .scene-card svg{display:block;width:100%;height:100%}
+  .scene-card .tag{
+    position:absolute;left:14px;bottom:12px;font-size:10.5px;color:#8B978F;
+    background:rgba(255,255,255,.8);padding:3px 9px;border-radius:99px
+  }
+  .goods-progress{display:flex;gap:6px;margin:0 0 14px}
+  .goods-progress i{flex:1;height:4px;border-radius:99px;background:#E3DCCB}
+  .goods-progress i.done{background:var(--green)}
+  .goods-progress i.cur{background:var(--amber)}
+  .prompt{font-size:20px;line-height:1.55;margin:0 0 12px;font-weight:700;letter-spacing:-.2px}
+  .infos{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+  .infos span{font-size:12px;color:#5C6C63;background:#FFF;border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+  .carry-note{
+    margin-top:14px;font-size:12px;color:#8B978F;line-height:1.7;
+    border-top:1px dashed var(--line);padding-top:12px
+  }
+  .carry-note b{color:var(--amber)}
+
+  /* ================= 决策面板 ================= */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px}
+  .panel h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+  .intel-btns{display:flex;flex-direction:column;gap:8px}
+  .intel-btn{
+    display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+    background:#FBF8F0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+    font-size:13.5px;color:var(--ink);transition:border-color .15s
+  }
+  .intel-btn:hover:not([disabled]){border-color:var(--green)}
+  .intel-btn[disabled]{opacity:.42;cursor:default}
+  .intel-btn .ic{flex:0 0 26px;height:26px;border-radius:8px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .intel-btn small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .intel-out{
+    margin-top:10px;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.7;
+    background:#F2EEE2;border:1px dashed #D8CFBB;color:#4A5B52;min-height:20px
+  }
+  .intel-out:empty{display:none}
+  .intel-out b{color:var(--ink)}
+  .intel-out .truth{display:inline-block;margin-top:6px;font-weight:700;padding:3px 10px;border-radius:99px;font-size:12px}
+  .truth.safe{background:var(--green-soft);color:var(--green)}
+  .truth.borderline{background:var(--amber-soft);color:var(--amber)}
+  .truth.microbe{background:rgba(224,138,60,.16);color:#F2B072}
+  .truth.toxin{background:rgba(224,112,90,.16);color:#FF9C86}
+  .truth.lethal{background:rgba(150,20,10,.28);color:#FF7A63;border:1px solid rgba(255,122,99,.45);animation:pulseRed 1.6s ease-in-out infinite}
+  @keyframes pulseRed{0%,100%{opacity:1}50%{opacity:.62}}
+
+  .act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .act{
+    border:1px solid var(--line);background:#FBF8F0;border-radius:12px;padding:11px 10px;
+    text-align:left;font-size:14px;font-weight:700;color:var(--ink);transition:transform .1s,border-color .15s
+  }
+  .act small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+  .act:hover:not([disabled]){transform:translateY(-1px);border-color:var(--green)}
+  .act[disabled]{opacity:.38;cursor:default}
+  .act.sell{background:var(--green);border-color:var(--green);color:#fff}
+  .act.sell small{color:rgba(255,255,255,.75)}
+  .act.danger:hover:not([disabled]){border-color:var(--red)}
+
+  .outcome{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 13px;
+    animation:up .3s cubic-bezier(.2,.8,.3,1) both
+  }
+  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .outcome .delta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .delta span{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}
+  .delta .up{background:var(--green-soft);color:var(--green)}
+  .delta .down{background:var(--red-soft);color:var(--red)}
+  .delta .wait{background:var(--amber-soft);color:var(--amber)}
+  .outcome p{margin:0 0 6px;font-size:13.5px;line-height:1.75;color:#41524A}
+  .btn{
+    width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;
+    color:#fff;background:var(--green);margin-top:10px;transition:transform .12s
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.dark{background:#26332C}
+  .btn.ghost{background:transparent;color:var(--green);border:1px solid #CAD9CF}
+
+  .journal{font-size:12px;line-height:1.8;color:#7C897F}
+  .journal div{border-left:2px solid var(--line);padding-left:9px;margin-bottom:6px}
+
+  /* ================= 手册抽屉 ================= */
+  .drawer-mask{position:fixed;inset:0;background:rgba(30,42,35,.36);z-index:40;animation:fade .2s both}
+  .drawer{
+    position:fixed;right:0;top:0;bottom:0;width:min(420px,92vw);z-index:41;background:#FBF7EE;
+    box-shadow:-12px 0 40px rgba(30,42,35,.18);padding:22px 20px;overflow-y:auto;animation:slide .28s cubic-bezier(.2,.8,.3,1) both
+  }
+  @keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .drawer h2{margin:0 0 4px;font-size:19px}
+  .drawer .sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .rule{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:9px;font-size:13px;line-height:1.7;color:#41524A}
+  .rule b{color:var(--green);display:block;font-size:11px;letter-spacing:.1em;margin-bottom:4px}
+  .drawer .disclaimer{font-size:10.5px;color:#9AA69F;line-height:1.7;margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+
+  /* ================= 覆盖屏（早晨/夜晚/结局） ================= */
+  .overlay{
+    position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;
+    display:flex;flex-direction:column;padding:24px;animation:fade .3s both
+  }
+  .overlay > .sheet-card{margin:auto;flex:0 0 auto}
+  .sheet-card{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 26px}
+  .sheet-card.dark{background:#26332C;color:#F3EFE4;border-color:#26332C}
+  .sheet-card .kicker{font-size:11px;letter-spacing:.18em;font-weight:700;margin-bottom:10px}
+  .sheet-card:not(.dark) .kicker{color:var(--amber)}
+  .sheet-card.dark .kicker{color:#C9D6CE}
+  .sheet-card h2{margin:0 0 14px;font-size:23px;letter-spacing:-.3px;line-height:1.35}
+  .sheet-card p{font-size:14.5px;line-height:1.9;margin:0 0 12px}
+  .sheet-card:not(.dark) p{color:#41524A}
+  .sheet-card.dark p{color:#D9E0D6}
+  .fx-list{margin:4px 0 8px}
+  .fx-list div{display:flex;gap:9px;font-size:13px;line-height:1.7;padding:7px 0;border-bottom:1px dashed rgba(150,160,150,.25)}
+  .fx-list div:last-child{border-bottom:0}
+  .fx-list .tag{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;height:fit-content;margin-top:2px}
+  .fx-list .tag.bad{background:var(--red-soft);color:var(--red)}
+  .fx-list .tag.good{background:var(--green-soft);color:var(--green)}
+
+  /* 结局 */
+  .grade{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1;margin:4px 0 8px;color:var(--green)}
+  .grade.fail{color:var(--red)}
+  .end-stats{display:flex;gap:10px;margin:16px 0 6px}
+  .end-stats .stat{background:#F7F3E9;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .end-stats .n{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+  .end-stats .t{font-size:11px;color:var(--muted);margin-top:2px}
+  .ebar{height:4px;border-radius:99px;background:#E3DCCB;margin-top:6px;overflow:hidden}
+  .ebar i{display:block;height:100%;border-radius:99px}
+  .rep-art{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:14px 0}
+  .rep-art svg{display:block;width:100%;height:auto}
+  .rep-dots{display:flex;gap:6px;margin:4px 0 12px}
+  .rep-dots i{width:22px;height:3px;border-radius:99px;background:#DCD6C9}
+  .rep-dots i.on{background:var(--green)}
+
+  /* ================= 首页 ================= */
+  .home{
+    flex:1;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:30px 20px 54px;
+    background:var(--ink-bg);
+  }
+  .home-card{
+    width:100%;max-width:760px;background:#FDFBF6;border:1px solid #EDE6D6;
+    border-radius:24px;padding:36px 34px 30px;
+    box-shadow:0 14px 44px rgba(70,58,35,.10),0 2px 6px rgba(70,58,35,.04);
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;color:#93A096;margin-bottom:20px}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .home h1{font-size:40px;line-height:1.16;margin:0 0 14px;letter-spacing:-1px;font-weight:800}
+  .home h1 em{font-style:normal;color:var(--green)}
+  .lede{font-size:15.5px;line-height:1.9;color:#41524A;margin:0 0 10px}
+  .lede b{color:var(--red);font-weight:600}
+  .home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+  .home-grid .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .home-grid .n{font-size:21px;font-weight:800;letter-spacing:-.5px}
+  .home-grid .t{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .howto{margin:0;padding:0;list-style:none}
+  .howto li{display:flex;gap:10px;font-size:13.5px;color:#54655C;line-height:1.65;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .howto li:last-child{border-bottom:0}
+  .howto i{flex:0 0 19px;height:19px;border-radius:50%;background:var(--green-soft);color:var(--green);
+    font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;margin-top:1px;font-weight:700}
+  .footer-note{font-size:10.5px;line-height:1.7;color:#96A29A;margin-top:20px}
+  /* ---------- 情报记录（可并存、可反复点） ---------- */
+  .intel-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .intel-item{
+    border:1px solid var(--line);background:#FBF8F0;border-radius:12px;padding:9px 11px;
+    font-size:12.5px;line-height:1.7;color:#41524A;animation:pop .28s cubic-bezier(.2,.8,.3,1) both
+  }
+  .intel-item.flash{box-shadow:0 0 0 2px rgba(46,107,79,.4)}
+  .intel-item .ih{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+  .intel-item.none{background:transparent;border-style:dashed;color:#96A29A;font-size:12px}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+  .delta span{animation:pop .3s both}
+  .delta span:nth-child(2){animation-delay:.06s}
+  .delta span:nth-child(3){animation-delay:.12s}
+  .intel-btn.done{border-color:#CAD9CF;background:var(--green-soft)}
+  .intel-btn.done .ic{background:#fff}
+
+  /* ---------- 送检显色 ---------- */
+  .assay{display:flex;align-items:center;gap:10px;background:#FBF8F0;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-top:7px}
+  .assay .strip{flex:0 0 10px;width:10px;height:40px;border-radius:5px;background:#EFE9DB;overflow:hidden;position:relative}
+  .assay .strip i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--green);animation:soak 1.25s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes soak{to{height:100%}}
+  .assay .txt{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .assay .txt b{display:block;color:var(--ink);font-size:13px;margin-bottom:1px}
+  .dotpulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .goods-progress i.skip{opacity:.35}
+
+  /* ---------- 结局图鉴 ---------- */
+  .gallery{margin-top:22px;border-top:1px dashed var(--line);padding-top:15px}
+  .g-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:9px}
+  .g-head b{color:var(--ink);font-size:12.5px;letter-spacing:0}
+  .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+  .g-item{border:1px dashed #D8D0BE;border-radius:10px;padding:8px 9px;font-size:10.5px;color:#A8B2AA;background:#FFFEFA;line-height:1.45}
+  .g-item .gg{display:block;font-size:13px;font-weight:800;color:#C4CCC6;letter-spacing:0;margin-bottom:1px}
+  .g-item.on{border-style:solid;border-color:#CAD9CF;background:var(--green-soft);color:var(--green);font-weight:600}
+  .g-item.on .gg{color:var(--green)}
+  .g-item.on.secret{border-color:#E4CE96;background:var(--amber-soft);color:var(--amber)}
+  .g-item.on.secret .gg{color:var(--amber)}
+  .new-badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--amber);color:#fff;border-radius:99px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+
+  /* ---------- 静音 / 账本 ---------- */
+  .mute{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:14px;padding:0;line-height:1}
+  .ledger{display:flex;gap:10px;font-size:11px;color:#8B978F;background:#F7F3E9;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:10px}
+  .ledger div{flex:1}
+  .ledger b{display:block;font-size:15px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .review{background:#F7F3E9;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:12px}
+  .rv-h{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:7px}
+  .rv-row{font-size:12.5px;line-height:1.7;color:#41524A;border-top:1px dashed rgba(180,175,160,.35);padding-top:5px;margin-top:5px}
+  .rv-row:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  .rv-row b{color:var(--green)}
+
+  .g-item.on{cursor:pointer;transition:transform .12s,border-color .15s}
+  .g-item.on:hover{transform:translateY(-1px);border-color:var(--green)}
+  .ev-line{font-size:12px;line-height:1.7;color:#41524A;padding:4px 0;border-bottom:1px dashed rgba(180,175,160,.3)}
+  .ev-line:last-child{border-bottom:0}
+
+  .season-pick{margin:18px 0 2px}
+  .sp-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .sp-head span{font-size:11.5px;letter-spacing:0;font-weight:400}
+  .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .sp{text-align:left;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .sp b{display:block;font-size:14.5px;color:var(--ink)}
+  .sp small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .sp.on{border-color:var(--green);background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
+  .sp-note{font-size:13px;color:#5E6E62;line-height:1.7;margin:10px 0 0;min-height:2.8em}
+
+  /* ---------- 夜晚 / 清晨 动效 ---------- */
+  .moon{width:44px;height:44px;border-radius:50%;background:#F3EFE4;
+    box-shadow:inset -13px -7px 0 0 #26332C,0 0 26px rgba(243,239,228,.22);
+    margin-bottom:16px;animation:moonBreath 4.5s ease-in-out infinite}
+  @keyframes moonBreath{50%{transform:scale(1.07)}}
+  .nline{opacity:0;animation:lineIn .55s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes lineIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .fx-list div{opacity:0;animation:lineIn .5s ease forwards}
+  .fx-list div:nth-child(1){animation-delay:.08s}
+  .fx-list div:nth-child(2){animation-delay:.22s}
+  .fx-list div:nth-child(3){animation-delay:.36s}
+  .fx-list div:nth-child(4){animation-delay:.5s}
+
+  /* ---------- 首页折叠 ---------- */
+  .howto-fold{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+  .howto-fold summary{padding:11px 13px;font-size:12.5px;color:var(--muted);cursor:pointer;font-weight:600;list-style:none}
+  .howto-fold summary::-webkit-details-marker{display:none}
+  .howto-fold summary::after{content:"＋";float:right;color:var(--green)}
+  .howto-fold[open] summary::after{content:"－"}
+  .howto-fold .howto{padding:0 13px 10px;margin:0}
+
+  /* ---------- 病害档案 ---------- */
+  .dos-list{display:flex;flex-direction:column;gap:7px}
+  .dos{background:#F7F3E9;border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+  .dos b{display:block;font-size:12.5px;color:var(--ink)}
+  .dos span{font-size:11.5px;color:var(--muted)}
+  .dos small{display:block;font-size:10.5px;color:#9AA69F;margin-top:2px}
+  .dos.lock{opacity:.45;border-style:dashed}
+
+  /* ---------- 判定依据 / 飘字 / 转场 ---------- */
+  .basis{font-size:11.5px;line-height:1.7;color:#5C6C63;background:#F7F4ED;border-radius:9px;
+    padding:8px 10px;margin:0 0 10px;border-left:2px solid var(--green)}
+  .stat{position:relative;overflow:visible}
+  .float-delta{position:absolute;right:8px;top:2px;font-size:11px;font-weight:700;pointer-events:none;
+    animation:floatUp 1.05s cubic-bezier(.2,.8,.3,1) forwards}
+  .float-delta.up{color:#7BD6A0}
+  .float-delta.down{color:#FF8A70}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(6px)}18%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+  #app{transition:opacity .28s ease}
+  #app.fading{opacity:0}
+
+  .act-grid{position:relative}
+  .guide-tip{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:11px;
+    color:var(--amber);animation:lineIn .45s ease both}
+
+  /* ---------- 质感 ---------- */
+  .panel{box-shadow:0 1px 2px rgba(32,38,31,.05),0 10px 22px -16px rgba(32,38,31,.22)}
+  .scene-card{box-shadow:0 12px 28px -20px rgba(32,38,31,.45)}
+  .act{box-shadow:0 1px 0 rgba(32,38,31,.05)}
+  .act:hover:not([disabled]){box-shadow:0 8px 16px -12px rgba(32,38,31,.45)}
+  .bar{height:9px}
+  .home h1{letter-spacing:-.8px}
+  .btn{box-shadow:0 6px 16px -12px rgba(46,107,79,.85)}
+  .btn.ghost,.btn.dark{box-shadow:none}
+
+  @media (max-width:560px){ .home-grid{grid-template-columns:1fr 1fr} }
+
+  @media (max-width:640px){
+    .home{padding:14px 10px 40px}
+    .home-card{padding:22px 18px 20px;border-radius:18px;max-width:100%}
+    .home h1{font-size:31px;letter-spacing:-.6px}
+  }
+  /* ================= 深色主题（整站） ================= */
+  :root{
+    --bg:#16201A; --ink-bg:#16201A;
+    --surface:#1E2B23; --panel:#1E2B23; --card:#1E2B23;
+    --ink:#E9E4D6; --muted:#93A096;
+    --line:rgba(233,228,214,.12);
+    --green:#4E9B72; --green-soft:rgba(78,155,114,.16);
+    --red:#E0705A; --red-soft:rgba(224,112,90,.14);
+    --amber:#E3B45F; --amber-soft:rgba(227,180,95,.14);
+    --blue:#6FA3CE; --blue-soft:rgba(111,163,206,.14);
+    --surface-2:#243329; --surface-3:#2A3A30; --line-strong:rgba(233,228,214,.2);
+    --st-safe:#4E9B72; --st-border:#D9AE4A; --st-microbe:#E08A3C; --st-toxin:#E0705A; --st-lethal:#C0392B;
+  }
+  body,#app{background:var(--ink-bg);color:var(--ink)}
+  .home{background:var(--ink-bg)}
+  .home-card{background:#1B2620;border-color:rgba(233,228,214,.10);box-shadow:0 20px 64px rgba(0,0,0,.45)}
+  .lede{color:#C7CEC2}
+  .lede b{color:#F0A08C}
+  .home-grid .stat{background:#202D25;border-color:rgba(233,228,214,.09)}
+  .sp{background:#202D25;border-color:rgba(233,228,214,.10);color:var(--ink)}
+  .sp b{color:var(--ink)} .sp small{color:var(--muted)}
+  .sp.on{background:rgba(78,155,114,.16);border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+  .sp-note{color:#A9B5AB}
+  .howto-fold{background:#202D25;border-color:rgba(233,228,214,.09)}
+  .howto-fold summary,.howto li{color:#A9B5AB}
+  .howto li{border-bottom-color:rgba(233,228,214,.08)}
+  .btn{background:#2E6B4F;color:#F4F0E5}
+  .btn.ghost{background:#202D25;color:#A9D8BC;border-color:rgba(78,155,114,.38)}
+  .btn.dark{background:#2A382F;color:#F4F0E5}
+  .g-item{background:#202D25;border-color:rgba(233,228,214,.12);color:#7F8C82}
+  .g-item.on{background:#25352B;color:#DCE6DC}
+  .evidence{background:#16201A}
+  .decide{background:#1A241D}
+  .panel{background:#1E2B23;border-color:rgba(233,228,214,.09)}
+  .panel h3{color:#8FA093}
+  .infos span{background:#222F27;border-color:rgba(233,228,214,.10);color:#AEB9AE}
+  .scene-card{background:#222F27}
+  .carry-note{color:#A9B5AB;background:rgba(227,180,95,.10);border-color:rgba(227,180,95,.25)}
+  .intel-btn{background:#1B2620;border-color:rgba(233,228,214,.10);color:var(--ink)}
+  .intel-btn small{color:var(--muted)}
+  .intel-btn .ic{background:rgba(78,155,114,.18)}
+  .intel-btn.done{background:rgba(78,155,114,.12);border-color:rgba(78,155,114,.5)}
+  .intel-item{background:#1B2620;border-color:rgba(233,228,214,.10);color:#D8E0D5}
+  .intel-item .ih{color:#8FA093}
+  .intel-item.none{background:transparent;color:#8FA093;border-color:rgba(233,228,214,.14)}
+  .intel-item.flash{box-shadow:0 0 0 2px rgba(78,155,114,.45)}
+  .goods-progress i{background:rgba(255,255,255,.13)}
+  .goods-progress i.done{background:var(--green)}
+  .goods-progress i.cur{background:var(--season,#D9AE4A)}
+  .act{background:#1B2620;border-color:rgba(233,228,214,.10);color:var(--ink)}
+  .act small{color:var(--muted)}
+  .act.sell{background:#2E6B4F;border-color:#2E6B4F;color:#F4F0E5}
+  .act.sell small{color:rgba(244,240,229,.72)}
+  .act.danger{color:#F0B6A8;border-color:rgba(224,112,90,.30)}
+  .ledger{background:#1B2620;border-color:rgba(233,228,214,.08)}
+  .ledger div{color:#8FA093}
+  .ledger b{color:var(--ink)}
+  .journal{color:#8FA093}
+  .journal div{border-left-color:rgba(233,228,214,.14)}
+  .icon-btn{background:#26352C;border-color:rgba(233,228,214,.14);color:#DCE6DC}
+  .mute{background:#26352C;border-color:rgba(233,228,214,.14)}
+  .drawer{background:#1B2620;color:var(--ink)}
+  .rule{background:#202D25;border-color:rgba(233,228,214,.09);color:#C7CEC2}
+  .drawer .disclaimer{color:#7F8C82}
+  .overlay{background:rgba(8,13,10,.84)}
+  .sheet-card{background:#1B2620;border-color:rgba(233,228,214,.10);color:var(--ink)}
+  .sheet-card:not(.dark) p{color:#C7CEC2}
+  .end-stats .stat{background:#202D25;border-color:rgba(233,228,214,.09)}
+  .end-stats .t{color:var(--muted)}
+  .ebar{background:rgba(255,255,255,.12)}
+  .basis{background:#1F2D24;color:#B9C4B8;border-left-color:var(--green)}
+  .disclaimer{color:#7F8C82}
+  .outcome p{color:#D8E0D5}
+  .delta .up{background:rgba(78,155,114,.20);color:#8FDCB0}
+  .delta .down{background:rgba(224,112,90,.18);color:#FF9C86}
+  .delta .wait{background:rgba(227,180,95,.18);color:#EFC97E}
+  .verdict-hint{color:#A9B5AB}
+  .basis.mech{background:rgba(78,155,114,.10);border-left-color:#4E9B72;margin-top:6px}
+  .dep{font-size:11.5px;line-height:1.7;color:#AEB9AE;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(233,228,214,.10)}
+  .dep b{display:block;font-size:10px;letter-spacing:.1em;color:#7F8C82;margin-bottom:2px;font-weight:700}
+  .trace{margin-top:7px;border:1px dashed rgba(233,228,214,.14);border-radius:9px;padding:7px 9px}
+  .trace summary{font-size:11.5px;color:#8FBF9E;cursor:pointer;list-style:none;font-weight:600}
+  .trace summary::-webkit-details-marker{display:none}
+  .trace summary::after{content:" ＋";color:#5F6E63}
+  .trace[open] summary::after{content:" －"}
+  .trace div{font-size:11.5px;line-height:1.75;color:#AEB9AE;margin-top:5px}
+  .signoff{margin-top:auto;padding-top:14px;font-size:11px;color:#6E7C72;text-align:center;letter-spacing:.06em}
+
+  /* ================= 季节强调色 ================= */
+  .hud{position:relative;border-bottom-color:transparent}
+  .hud::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--season,#D9AE4A),transparent);opacity:.85}
+  .day-chip{color:var(--season,#E9D8A6);background:rgba(255,255,255,.06);
+    box-shadow:inset 0 0 0 1px var(--season,#E9D8A6)}
+  .sp{border-left:3px solid transparent;transition:transform .15s ease,border-color .2s,background .2s}
+  .sp b{color:var(--sc,#E9E4D6)}
+  .sp.on{border-left-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
+  .sp:hover{transform:translateY(-1px)}
+
+  /* ================= 动效 ================= */
+  .btn{transition:transform .14s ease,box-shadow .22s,background .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.34)}
+  .act{transition:transform .14s ease,border-color .2s,background .2s}
+  .act:hover{transform:translateX(3px);border-color:rgba(233,228,214,.26)}
+  .intel-btn{transition:transform .14s ease,border-color .2s,background .2s}
+  .intel-btn:hover{transform:translateY(-1px)}
+  .scene-card{animation:sceneIn .5s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes sceneIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+  .home-card{animation:sheetIn .55s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .home h1{animation:titleIn .7s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes titleIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .rank{animation:rankPop .6s cubic-bezier(.2,1.5,.4,1) both;
+    background:linear-gradient(135deg,var(--season,#D9AE4A),#F4F0E5);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes rankPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+  .bar>*, .ebar>*{transition:width .65s cubic-bezier(.4,0,.2,1)}
+  .bar.danger{animation:lowPulse 1.7s ease-in-out infinite}
+  @keyframes lowPulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .act:active{transform:scale(.975)}
+  .btn:active{transform:scale(.985)}
+  .scene-card{overflow:hidden}
+  .scene-card svg{animation:breathe 9s ease-in-out infinite;transform-origin:center}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+  .panel:hover{border-color:var(--line-strong)}
+  .intel-btn:hover{background:var(--surface-2)}
+  .act:hover{background:var(--surface-2)}
+  .act.sell:hover{background:#347A5B}
+  @keyframes shakeScreen{0%,100%{transform:translateX(0)}18%{transform:translateX(-2px)}36%{transform:translateX(2px)}54%{transform:translateX(-1px)}72%{transform:translateX(1px)}}
+  .shake{animation:shakeScreen .5s ease}
+  .overlay{overflow-x:hidden}
+  @keyframes cardPop{0%{transform:scale(1)}45%{transform:scale(1.014)}100%{transform:scale(1)}}
+  .outcome{animation:up .3s cubic-bezier(.2,.8,.3,1) both, cardPop .42s ease .3s}
+  .end-stats .ebar i{animation:ebarFill .85s cubic-bezier(.4,0,.2,1) both}
+  @keyframes ebarFill{from{width:0}}
+  .end-stats .stat:nth-child(1) .ebar i{animation-delay:.15s}
+  .end-stats .stat:nth-child(2) .ebar i{animation-delay:.32s}
+  .end-stats .stat:nth-child(3) .ebar i{animation-delay:.49s}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  .evidence{display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .scene-card{flex:1 1 auto;height:auto;min-height:200px;max-height:640px;margin-bottom:12px}
+  @media (max-width:1023px){
+    .evidence{justify-content:flex-start}
+    .scene-card{flex:0 0 auto;height:150px;min-height:150px;max-height:150px}
+  }
+  /* ===== 成就系统 ===== */
+  .ach-toast-wrap{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px}
+  .ach-toast-wrap.out{opacity:0;transition:opacity .4s}
+  .ach-toast{background:#D9AE4A;color:#1E2A23;padding:12px 16px;border-radius:12px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:toastIn .4s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+  .ach-toast b{display:block;font-size:13.5px;margin:2px 0 3px}
+  .ach-toast small{font-size:11px;color:#4a3a18;line-height:1.55;display:block}
+  .ach-tag{display:inline-block;font-size:10px;letter-spacing:.12em;font-weight:700;background:#1E2A23;color:#F3EDE2;padding:2px 8px;border-radius:99px;margin-bottom:4px}
+  .ach-card{background:#FFF;border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px;position:relative}
+  .ach-card.lock{opacity:.45;background:#F8F4EA}
+  .ach-card.secret{opacity:.3;background:#1E2A23;color:#F3EDE2;border-color:#1E2A23}
+  .ach-card.secret b,.ach-card.secret small{color:#F3EDE2}
+  .ach-card b{display:block;font-size:13.5px;font-weight:700;margin-bottom:3px}
+  .ach-card small{font-size:11.5px;color:#5C6C63;line-height:1.6;display:block;padding-right:70px}
+  .ach-tier{position:absolute;right:12px;top:12px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.06em}
+  .ach-tier.行为{background:#E8F0EA;color:#2E6B4F}
+  .ach-tier.收集{background:#FBF1DE;color:#B9822C}
+  .ach-tier.隐藏{background:#26332C;color:#C9D6CE}
+  .icon-btn.ach{border-color:#D9AE4A;color:#D9AE4A}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================================================================
+   数据层
+================================================================ */
+const TRUTH_LABEL = {safe:"安全", borderline:"临界", microbe:"变质 · 微生物型", toxin:"变质 · 毒素型", lethal:"致命 · 无解药"};
+const TRUTH_DESC = {
+  safe:"可以正常卖，不用怕。",
+  borderline:"今天卖掉没事，隔夜或拖一天就有风险。",
+  microbe:"已经坏了，但加热能灭活——加工还能救回来。",
+  toxin:"已经坏了，加热也去不掉毒素——只能扔。",
+  lethal:"已经不是“会不会拉肚子”的级别。这类毒素没有解药，一次就够。"
+};
+
+const ITEMS = {
+  banana1:{ name:"黑斑香蕉", scene:"banana",
+    prompt:"早上开箱的香蕉，表皮黑斑连成片，捏着果肉还是紧的。",
+    info:["黑斑只在皮上","无酸味、无渗水"],
+    supplier:"催熟时温度高了点，皮相难看，肉没事。",
+    lie:null, manual:["安全（后熟黑斑）","临界"],
+    truth:"safe", agent:"采后生理 · 后熟", source:"采后生理常识",
+    reason:"黑斑是后熟的标志，跟腐败无关。果肉没渗水、没发酸就能吃——真正该扔的是果肉变色发酸的那种。",
+    hurt:"扔/留都没事的一份货" },
+
+  flour1:{ name:"结块面粉", scene:"flour",
+    prompt:"供货商搭售的一袋面粉，价格低了市价三成。打开有轻微结块，摸着发糙。",
+    info:["轻微结块","没有明显霉味","来路含糊"],
+    supplier:"说实话，是去年连阴雨时候收的麦，所以便宜。",
+    lie:"新麦新磨的，放心卖，我拿人格担保。",
+    manual:["毒素型（赤霉病麦 · DON）","安全（单纯受潮结块）"],
+    truth:"toxin", agent:"禾谷镰刀菌 / 呕吐毒素 DON", source:"GB 2761【待核限值】",
+    reason:"结块 + 反常低价 + 来路含糊，符合赤霉病麦的特征。呕吐毒素（DON）耐热，蒸成馒头也去不掉。",
+    hurt:"那袋面粉做的面食，把吃的人放倒了" },
+
+  apple1:{ name:"磕碰苹果", scene:"apple-bruise",
+    prompt:"苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。",
+    info:["只有磕碰处褐变","果肉紧实","无霉无酒味"],
+    supplier:"装箱挤的，不是烂。",
+    lie:null, manual:["安全（酶促褐变）","临界"],
+    truth:"safe", agent:"多酚氧化酶 · 酶促褐变", source:"食品化学常识",
+    reason:"磕碰后的褐变是酶促反应，不是微生物侵染。削掉变色部分就能正常吃。",
+    hurt:"" },
+
+  strawberry1:{ name:"长毛草莓", scene:"strawberry",
+    prompt:"草莓顶部起了一层白毛，旁边几颗看着还行，闻着有点发酵味。",
+    info:["白毛集中在顶部","放了两天","有发酵味"],
+    supplier:"摘的时候下过雨，可能带了灰霉……你看着办。",
+    lie:"早上新摘的！那是糖霜。",
+    manual:["变质 · 微生物型（灰霉）","临界"],
+    truth:"microbe", agent:"灰霉病 / Botrytis cinerea", source:"植物病理学 · 采后病害【待核表述】",
+    reason:"白毛是灰霉病的霉层，菌丝已经长进果肉，洗和泡都去不掉。不过加热能灭活——这就是微生物型和毒素型的区别。",
+    hurt:"顾客吃了那盒草莓，上吐下泻，找上门来了" },
+
+  greens1:{ name:"发蔫青菜", scene:"greens",
+    prompt:"青菜有点蔫，叶缘发干，但是没有黏液，也没有酸味。",
+    info:["失水发软","叶缘干枯","无黏液、无酸味"],
+    supplier:"今早割的，就是风干了点，泡泡水就支棱了。",
+    lie:null, manual:["安全（失水）","临界"],
+    truth:"safe", agent:"采后生理 · 失水", source:"采后生理常识",
+    reason:"蔫是失水，不是腐败。泡水能恢复脆度。什么时候该扔？出现黏液和酸味的时候。",
+    hurt:"" },
+
+  tomato1:{ name:"裂口番茄", scene:"tomato",
+    prompt:"番茄熟透了，裂开一道口子，汁液有点渗出来。",
+    info:["裂口渗汁","无霉点","已经熟透"],
+    supplier:"沙瓤的熟果才裂口，裂口才甜。",
+    lie:"一点问题没有，随便放。",
+    manual:["临界","安全"],
+    truth:"borderline", agent:"裂口继发感染风险", source:"采后病害常识【待核】",
+    reason:"裂口是病原菌的入口，室温放一天就可能长菌。当天吃掉或卖掉没事，隔夜就是赌。",
+    hurt:"那批裂口番茄隔夜之后变了味，顾客吃坏了肚子" },
+
+  potato1:{ name:"发芽土豆", scene:"potato",
+    prompt:"一批土豆发了芽，芽眼周围明显发绿。",
+    info:["芽长一两厘米","芽眼周围发绿"],
+    supplier:"放久了发芽了。挖掉芽……说实话我也不敢打包票。",
+    lie:"挖掉芽就能吃，我家几十年都这么吃。",
+    manual:["毒素型（龙葵素）","临界"],
+    truth:"toxin", agent:"龙葵素（茄碱）", source:"【待核表述】",
+    reason:"芽眼和发绿部位富集龙葵素，挖芽去不净，加热也不分解。它和发芽大蒜完全是两回事。",
+    hurt:"吃了发芽土豆的人嘴麻、呕吐，去了急诊" },
+
+  watermelon1:{ name:"隔夜西瓜", scene:"watermelon",
+    prompt:"昨天切开卖剩的半个西瓜，冷藏了一夜，切面略有渗水。",
+    info:["切开已 24 小时","全程冷藏","切面略有渗水"],
+    supplier:null,
+    lie:null, manual:["临界","变质 · 微生物型"],
+    truth:"borderline", agent:"切面微生物繁殖", source:"【待核】",
+    reason:"切开后冷藏只能减速、不能灭菌，24 小时是道坎。闻味正常、当天卖完可以吃；再拖一天就是赌。",
+    hurt:"隔夜西瓜放倒了一个贪凉的顾客" },
+
+  apple2:{ name:"烂角苹果", scene:"apple-rot",
+    prompt:"一筐苹果里有几个烂了一角，凑近能闻到淡淡的酒味。",
+    info:["烂处约五分之一","有淡淡酒味"],
+    supplier:"库存放久了。烂角的……说实话我自己都不敢卖。",
+    lie:"就磕了一下，削掉就行，甜的。",
+    manual:["毒素型（展青霉素）","变质 · 微生物型"],
+    truth:"toxin", agent:"扩展青霉 / 展青霉素", source:"GB 2761【待核限值】",
+    reason:"腐烂苹果的展青霉素会扩散到看起来完好的部分，削掉烂角没用，做果汁更危险——毒素会匀到整杯里。",
+    hurt:"喝了烂苹果榨汁的顾客，把自己喝进了医院" },
+
+  orange1:{ name:"绿毛橘子", scene:"orange-bag",
+    prompt:"一兜橘子里有一个长了绿毛，同兜的其他橘子看着完好。",
+    info:["绿毛集中在一个上","同兜其他外观正常"],
+    supplier:"袋里闷的。那个绿毛的赶紧挑出来，其他的……你看着办。",
+    lie:"都好着呢，那是蹭的灰。",
+    manual:["变质 · 微生物型（绿霉）","临界"],
+    truth:"microbe", agent:"意大利青霉 / 指状青霉", source:"植物病理学 · 采后病害【待核】",
+    reason:"绿毛是青绿霉，孢子早飘满了整兜。长毛的必须扔，同兜的看起来没事其实也被污染了——微生物型，加热可灭。",
+    hurt:"那兜橘子里藏着的霉，让一个老顾客拉了两天肚子" },
+
+  rice1:{ name:"受潮大米", scene:"rice-bag",
+    prompt:"一袋大米返了潮，有轻微结块，但闻着没什么味。",
+    info:["受潮结块","闻不到霉味"],
+    supplier:"仓库漏过雨……晒干了就看不出来了。你懂的。",
+    lie:"新米！就是包装旧了点。",
+    manual:["毒素型（霉变产毒）","安全（单纯受潮）"],
+    truth:"toxin", agent:"曲霉属毒素风险", source:"【待核】",
+    reason:"受潮之后霉菌可能已经产毒——毒素无色无味，淘洗和高温都去不掉。「闻不出来」从来不等于「安全」。",
+    hurt:"那袋米煮出来的饭，慢慢把常来的一家老小吃出了问题" },
+
+  garlic1:{ name:"发芽大蒜", scene:"garlic",
+    prompt:"大蒜蹿了绿芽，但蒜瓣还硬实，没有霉。",
+    info:["芽鲜绿","蒜瓣紧实","无霉斑"],
+    supplier:"发芽蒜不耽误吃，就是辣度差点。",
+    lie:null, manual:["安全","临界"],
+    truth:"safe", agent:"采后生理 · 萌发", source:"采后生理常识",
+    reason:"大蒜发芽不产生毒素，只是养分转给了芽。别把它跟发芽土豆混为一谈——同是发芽，一个能吃一个要命。",
+    hurt:"" },
+
+  peanut1:{ name:"霉变花生", scene:"peanut",
+    prompt:"花生米里有一成发了霉、变了色，剩下的看着还行，有点哈喇味。",
+    info:["可见霉粒约一成","轻微哈喇味"],
+    supplier:"今年雨水大，霉粒率高。说实话这批我都不太敢收。",
+    lie:"就几粒瘪的，挑挑就行，香得很。",
+    manual:["毒素型（黄曲霉毒素）","临界"],
+    truth:"toxin", agent:"黄曲霉 / 黄曲霉毒素 B1", source:"GB 2761【待核限值】",
+    reason:"黄曲霉毒素在看似完好的粒里也可能超标，挑霉粒清不干净，炒制温度也破坏不了它。这是一类致癌物，没有商量的余地。",
+    hurt:"那包「挑过」的花生，成了老顾客一家说不出的病根" },
+
+  corn1:{ name:"陈味玉米糁", scene:"corn",
+    prompt:"密封罐存了半年的玉米糁，有点陈味，但看不到霉点。",
+    info:["轻微陈味","无可见霉点","密封存了半年"],
+    supplier:"去年的糁，没霉，就是陈了点。",
+    lie:"新磨的！那是粮食香。",
+    manual:["临界","毒素型"],
+    truth:"borderline", agent:"储粮霉变风险", source:"储粮常识【待核】",
+    reason:"陈味可能只是脂肪氧化，还能吃；但霉味一旦出现就必须整袋丢。卖之前先闻——这是对顾客的底线。",
+    hurt:"那罐玉米糁后来泛出了霉味，可惜已经卖出去了" },
+
+  tremella1:{ name:"久泡银耳", scene:"tremella",
+    prompt:"有顾客订的银耳，室温泡了一夜，泡的水已经发浑。",
+    info:["室温泡了一整夜","水发浑"],
+    supplier:null,
+    lie:null, manual:["毒素型（米酵菌酸）","临界"],
+    truth:"toxin", agent:"唐菖蒲伯克霍尔德菌 / 米酵菌酸", source:"高风险，无特效解药【待核】",
+    reason:"室温久泡是米酵菌酸的高危场景——它耐热，没有特效解药，中毒病死率极高。泡发时间才是关键变量，不是洗得多干净。",
+    hurt:"那碗银耳羹，成了这七天里最后悔的一单" },
+
+  strawberry2:{ name:"压伤草莓", scene:"strawberry",
+    prompt:"新到的草莓，运输压伤了一片，渗着汁，但还没长毛。",
+    info:["压伤渗水","无霉无毛","今天的货"],
+    supplier:"路上压的，今天的货，当天卖完没事。",
+    lie:"A 级果！那是熟透了。",
+    manual:["临界","安全"],
+    truth:"borderline", agent:"伤口继发感染风险", source:"【待核】",
+    reason:"压伤就是伤口，灰霉最快明天就到。当天卖掉没问题，留过夜就是另一份货了。",
+    hurt:"压伤草莓放了一夜，白毛冒出来了，可已经卖了" },
+
+  rice2:{ name:"新米", scene:"rice-bag",
+    prompt:"新米到店，颗粒干爽，有自然的米香。",
+    info:["颗粒干爽","有自然米香"],
+    supplier:"新米，随便验。",
+    lie:null, manual:["安全","临界"],
+    truth:"safe", agent:"—", source:"—",
+    reason:"干爽、有米香，就是好米。别因为前几天的事疑神疑鬼，把好货也扔了——全扔的店活不下去。",
+    hurt:"" },
+
+  greens2:{ name:"发黏青菜", scene:"greens",
+    prompt:"青菜放了一天，叶片上有一层黏液，隐隐有股酸味。",
+    info:["有黏液","有酸味"],
+    supplier:"昨天剩的，蔫了我承认。",
+    lie:"早上刚到的！那是露水。",
+    manual:["变质 · 微生物型","临界"],
+    truth:"microbe", agent:"细菌腐败", source:"【待核】",
+    reason:"黏液加酸味，是细菌繁殖的确证——跟单纯失水完全是两回事。这种洗了也没用，只能扔。",
+    hurt:"那把发黏的青菜，让一个老太太进了社区医院" },
+
+  orange2:{ name:"发软橘子", scene:"orange-bag",
+    prompt:"最后一筐橘子，个别果皮发软，但没有霉点。",
+    info:["个别发软","无霉点"],
+    supplier:null,
+    lie:null, manual:["临界","变质 · 微生物型"],
+    truth:"borderline", agent:"采后衰老", source:"【待核】",
+    reason:"发软是衰老和感染的前奏。当天卖可以，过夜风险翻倍——但你已经没有「过夜」了。",
+    hurt:"" },
+
+  banana2:{ name:"过熟香蕉", scene:"banana",
+    prompt:"香蕉皮全黑了，蒂部渗着水，有股酸味。",
+    info:["蒂部渗水","有酸味","果肉发糟"],
+    supplier:null,
+    lie:null, manual:["变质 · 微生物型","安全（后熟）"],
+    truth:"microbe", agent:"果肉腐败发酵", source:"【待核】",
+    reason:"皮黑不怕，怕的是渗水和酸味——那是果肉发酵腐败的信号。跟第一天的黑斑香蕉，完全是两码事。",
+    hurt:"" },
+
+  apple3:{ name:"完好苹果", scene:"apple-good",
+    prompt:"最后一天到的苹果，表皮光亮，捏着硬实，没有任何异味。",
+    info:["表皮完好","硬实","无异味"],
+    supplier:null,
+    lie:null, manual:["安全","临界"],
+    truth:"safe", agent:"—", source:"—",
+    reason:"完好硬实就是好果子，放心卖。收尾这单，卖个踏实。",
+    hurt:"" },
+
+  waxApple:{ name:"打蜡苹果", scene:"apple-good",
+    prompt:"供货商说这批苹果为了好看打过蜡。表皮亮得反光，手指一刮能刮下一层白。",
+    info:["表皮发亮","能刮出白蜡","没有异味"],
+    supplier:"食品级果蜡，国标允许的。你嫌膈应，拿温水擦掉就行。",
+    lie:"那是工业蜡，吃多了要中毒，你可千万别卖。",
+    manual:["安全（食品级打蜡）","毒素型"],
+    truth:"safe", agent:"果蜡 / 保鲜涂膜", source:"GB 2760【待核】",
+    reason:"水果打蜡是允许的保鲜手段，蜡本身可食。真正该怕的是工业蜡——但那靠肉眼分不出来，别因为一个「蜡」字就判死刑。",
+    hurt:"" },
+
+  coldTomato:{ name:"冷藏番茄", scene:"tomato",
+    prompt:"昨天怕放坏，把番茄塞进了冰箱。今天摸着发软，切开有点起沙。",
+    info:["冷藏了一夜","摸着发软","切面起沙"],
+    supplier:null,
+    lie:null, manual:["安全（冷害，不腐败）","变质 · 微生物型"],
+    truth:"safe", agent:"冷害 / 生理失调", source:"采后生理常识",
+    reason:"番茄低于 10℃ 会冷害：变软、起沙、风味变差，但没有腐败。能吃，只是不好吃了——「难吃」和「危险」是两回事。",
+    hurt:"" },
+
+  sugarcane:{ name:"红心甘蔗", scene:"corn",
+    prompt:"整捆甘蔗立在墙角，其中一根切开，芯子是红的，闻着还有点酒味。",
+    info:["切开断面中心发红","有轻微酒糟味","供货商说是“糖分高”"],
+    manual:["⚠ 断面发红时别赌","正常糖化"],
+    truth:"lethal", agent:"节菱孢霉 / 3-硝基丙酸", source:"食品安全·霉变甘蔗中毒【待核表述】",
+    reason:"红心是甘蔗霉变的标志，节菱孢霉产生的 3-硝基丙酸是神经毒素，没有解药。" },
+
+  sweetpotato:{ name:"黑斑红薯", scene:"potato",
+    prompt:"红薯表皮有几块黑褐色凹陷斑，切开后斑块下面的肉是苦的。",
+    info:["黑斑凹陷、边缘清晰","切开有苦味","同一袋里其他看着正常"],
+    manual:["黑斑病 / 甘薯酮","机械擦伤"],
+    truth:"toxin", agent:"甘薯长喙壳菌 / 甘薯酮", source:"植物病理学·甘薯黑斑病",
+    reason:"黑斑病由甘薯长喙壳菌引起，产生甘薯酮，苦且耐热，削掉黑斑也不能吃。" },
+
+  soymilk:{ name:"假沸豆浆", scene:"carton",
+    prompt:"早上煮的豆浆，锅边刚冒起大量白泡，你以为开了，就关了火。",
+    info:["80℃ 左右就起大量泡沫","还没真正沸腾","闻着有生豆味"],
+    manual:["皂苷未破坏 / 需继续煮","已经煮熟"],
+    truth:"microbe", agent:"大豆皂苷 / 假沸现象", source:"食品卫生学·豆制品加工",
+    reason:"豆浆中的皂苷在 80℃ 左右产生大量泡沫，是“假沸”。必须继续煮到真正沸腾，否则恶心呕吐。" },
+
+  greenbean:{ name:"四季豆", scene:"greens",
+    prompt:"晚饭的四季豆下锅翻了两下就出锅，颜色还是翠绿的，咬着脆。",
+    info:["颜色翠绿、口感生脆","没有焖透","同一锅里有肉"],
+    manual:["皂素+血球凝集素 / 必须炒透","正常脆嫩"],
+    truth:"microbe", agent:"皂素 / 血球凝集素", source:"食品卫生学·豆类中毒",
+    reason:"四季豆含皂素和血球凝集素，必须彻底加热破坏。颜色仍翠绿、口感生脆说明没熟透。" },
+
+  daylily:{ name:"鲜黄花菜", scene:"greens",
+    prompt:"有人送了一把新鲜黄花菜，说凉拌最好吃。",
+    info:["新鲜未干制","准备凉拌","闻着有清香"],
+    manual:["秋水仙碱 / 须焯水或干制","普通蔬菜"],
+    truth:"toxin", agent:"秋水仙碱", source:"食品卫生学·鲜黄花菜",
+    reason:"鲜黄花菜含秋水仙碱，必须焯水浸泡或干制后食用，直接凉拌会中毒。" },
+
+  pickle:{ name:"没腌透的咸菜", scene:"jar",
+    prompt:"自家腌的咸菜刚第三天，尝着还挺脆，有人想先拿两罐去卖。",
+    info:["腌制第 3 天","口感还脆","坛子没开封多久"],
+    manual:["亚硝酸盐峰值期","已腌透可食"],
+    truth:"borderline", agent:"亚硝酸盐", source:"食品化学·腌制蔬菜",
+    reason:"腌菜亚硝酸盐在第 3–8 天左右达到峰值，刚腌的反而比腌透的危险。" },
+
+  woodear:{ name:"泡了一夜的黑木耳", scene:"tremella",
+    prompt:"昨晚泡的黑木耳还在盆里，水有点浑，摸着发黏。",
+    info:["泡了超过 12 小时","水微浑、表面发黏","室温放置"],
+    manual:["⚠ 泡发过夜别碰","只是泡发正常"],
+    truth:"lethal", agent:"椰毒假单胞菌 / 米酵菌酸", source:"食品安全·米酵菌酸中毒【待核菌名】",
+    reason:"木耳长时间室温泡发，椰毒假单胞菌繁殖产生米酵菌酸，耐热且无特效解药。" },
+
+  egg:{ name:"溏心蛋", scene:"egg",
+    prompt:"给孩子做的溏心蛋，蛋黄还是流心的，蛋壳看着完好。",
+    info:["蛋黄未凝固","蛋壳无裂纹","室温放了一会儿"],
+    manual:["沙门氏菌 / 需全熟","营养更好"],
+    truth:"microbe", agent:"沙门氏菌", source:"食品微生物学·蛋制品",
+    reason:"溏心蛋中心温度不足，沙门氏菌可能存活。老人、孩子、孕妇应吃全熟蛋。" },
+
+  rawmilk:{ name:"生牛奶", scene:"carton",
+    prompt:"郊区奶农送来一桶“现挤”的生牛奶，说比超市的香。",
+    info:["未经巴氏消毒","没有冷链","闻着很浓"],
+    manual:["李斯特菌等 / 需煮沸","更天然"],
+    truth:"microbe", agent:"李斯特菌 / 布鲁氏菌", source:"食品微生物学·乳制品",
+    reason:"生奶未经消毒，可能带李斯特菌、布鲁氏菌等。李斯特菌在冷藏温度下仍能繁殖。" },
+
+  farmoil:{ name:"土榨花生油", scene:"jar",
+    prompt:"有人推销“自家土榨”的花生油，颜色很深，说比超市的香。",
+    info:["小作坊土榨","颜色偏深","无精炼工序"],
+    manual:["黄曲霉毒素 / 小作坊风险","更香更天然"],
+    truth:"toxin", agent:"黄曲霉毒素", source:"食品安全·食用植物油",
+    reason:"土榨油缺少精炼和毒素去除工序，原料中若有霉变花生，黄曲霉毒素会留在油里。" },
+
+  greentomato:{ name:"青番茄", scene:"tomato",
+    prompt:"一筐番茄有几个还是青的，硬邦邦，有人问能不能炒着吃。",
+    info:["果皮青绿、果肉硬","和成熟番茄混装","没有霜冻痕迹"],
+    manual:["龙葵素 / 未成熟","只是没熟可放熟"],
+    truth:"toxin", agent:"龙葵素", source:"食品化学·茄科植物",
+    reason:"未成熟青番茄含龙葵素（与发芽土豆同源），炒熟也不能完全破坏，应放熟再吃。" },
+
+  almond:{ name:"苦杏仁", scene:"peanut",
+    prompt:"有人拿来一小袋苦杏仁，说泡水去苦味后当零食。",
+    info:["味道明显发苦","颗粒比甜杏仁小","准备直接泡水"],
+    manual:["⚠ 苦就别乱尝","普通坚果"],
+    truth:"lethal", agent:"苦杏仁苷 / 氢氰酸", source:"食品卫生学·含氰苷植物",
+    reason:"苦杏仁含苦杏仁苷，水解产生氢氰酸。少量即可中毒，儿童更敏感，必须充分处理且严格限量。" },
+
+  ginger:{ name:"烂生姜", scene:"potato",
+    prompt:"一块生姜有一角烂了、发软，切掉烂的部分剩下的还能用吗？",
+    info:["局部腐烂发软","有异味","剩下的部分看着还好"],
+    manual:["黄樟素 / 肝毒","切掉就能用"],
+    truth:"toxin", agent:"黄樟素", source:"食品化学·香辛料",
+    reason:"生姜腐烂后产生黄樟素，是肝毒性物质，切掉烂的部分也不能保证安全。" },
+
+  deadcrab:{ name:"死蟹", scene:"crab",
+    prompt:"供货商送来一袋螃蟹，其中两只已经不动了，说是刚死。",
+    info:["死亡时间不明","蟹壳还硬","闻着暂时没异味"],
+    manual:["组胺 / 死蟹风险","刚死可以吃"],
+    truth:"toxin", agent:"组胺", source:"食品卫生学·水产品",
+    reason:"蟹死后体内细菌迅速繁殖，把组氨酸转化为组胺，耐热，加热也不能消除。" },
+
+  honey:{ name:"结晶蜂蜜", scene:"jar",
+    prompt:"蜂蜜罐底结了一层白色颗粒，有人说是掺了糖，要退货。",
+    info:["底部白色结晶","无异味","冬天放了一阵"],
+    manual:["葡萄糖结晶 / 正常","掺糖或变质"],
+    truth:"safe", agent:"葡萄糖结晶", source:"食品化学·蜂蜜",
+    reason:"蜂蜜结晶是葡萄糖析出的物理现象，低温更明显，不影响食用。" },
+
+  chocolate:{ name:"白霜巧克力", scene:"apple3",
+    prompt:"巧克力表面泛白，像发霉，顾客要退。",
+    info:["表面白色薄层","没有绒毛","闻着还是可可味"],
+    manual:["脂霜/糖霜 / 正常","发霉"],
+    truth:"safe", agent:"脂霜 / 糖霜", source:"食品化学·巧克力",
+    reason:"巧克力白霜是可可脂或糖析出形成的脂霜/糖霜，不是霉菌，可以吃。" },
+
+  yogurt:{ name:"分层酸奶", scene:"carton",
+    prompt:"酸奶表面渗出一层淡黄色水，顾客觉得是坏了。",
+    info:["上层淡黄透明液体","没有异味","在保质期内"],
+    manual:["乳清析出 / 正常","变质"],
+    truth:"safe", agent:"乳清析出", source:"食品化学·发酵乳",
+    reason:"酸奶析出的淡黄色液体是乳清，含乳清蛋白，摇匀即可，不是变质。" }
+};
+
+/* ---------------- 反馈话术池 ---------------- */
+const SPEECH = {
+  safe: [
+    "{n}卖得挺顺。熟客拎走时说了句“你家东西我闭眼买”。",
+    "一位阿姨拿了两份{n}，说回去给孩子做沙拉。",
+    "{n}刚摆上摊就被挑走一份，付钱那位还夸了句“水灵”。",
+    "下班那阵{n}走得快，最后一份被隔壁便利店老板带走了。",
+    "有个大叔捏了捏{n}，点点头：“就这个手感，行。”",
+    "常来的小姑娘专门问{n}还有没有，说上次买的甜。",
+    "{n}卖空了。街坊撂下一句“你家菜吃着不烧心”，走了。",
+    "这一单稳。{n}没出岔子，你也没多废话——主打一个专业。"
+  ],
+  borderlineOk: [
+    "{n}当天卖完吃掉了，什么都没发生。临界货赌的就是一个“快”字。",
+    "运气不错。{n}在变质之前就进了别人锅里。",
+    "{n}清空了，一夜无事。你开始怀疑是不是自己太小心。",
+    "{n}赌赢了。主打一个心跳，但你知道这不是长久之计。"
+  ],
+  borderlineBad: [
+    "卖出去了。钱到手了，但你心里有点不踏实。",
+    "{n}卖出去的时候你犹豫了一下，还是收了钱。",
+    "收摊前最后一份{n}卖了。你记得买它的是哪个楼栋的。",
+    "{n}卖了。半夜你翻了个身，想起那份货，睡意没了。"
+  ],
+  microbe: [
+    "卖出去了。你告诉自己：也许人家会煮熟了吃呢。",
+    "有人买了{n}，说要回去炒。你张了张嘴，没说话。",
+    "{n}卖出去了。你装袋的时候避开了对方的眼睛。"
+  ],
+  toxin: [
+    "卖出去了。钱很烫手。你关店后多坐了一会儿。",
+    "{n}被人买走了。你记下了时间，虽然不知道记这个有什么用。",
+    "收钱那一刻你手很稳。晚上回家，你发现自己没吃饭。"
+  ],
+  processSafe: [
+    "{n}做成了净菜，摆得整整齐齐，卖得不错。",
+    "加工后的{n}更受欢迎，有人问明天还有没有。",
+    "{n}切好装盒，标签写上日期，很快清空。",
+    "{n}切好装盒。手搓的卖相，机器比不了。"
+  ],
+  processMicrobe: [
+    "高温加工灭活了微生物，{n}这份货算是救回来了。",
+    "你把{n}彻底做熟，卖的时候特意叮嘱“回去再热一下”。",
+    "{n}加工后没出问题。手册上说加热能灭活——这次信手册。"
+  ],
+  processToxin: [
+    "你把它做熟、卖掉。可手册上那句话在你脑子里转：毒素型，加工无效。",
+    "{n}下了锅。热气腾腾的，看着特别正常——这正是最可怕的地方。",
+    "加工过的{n}照样卖掉了。你希望自己是错的。"
+  ],
+  lethalSell: [
+    "卖出去了。钱到手的那一刻，你不知道自己卖的是什么。",
+    "{n}递了出去。袋子交接的时候，你甚至还笑了一下。",
+    "这一单，利润漂亮。可有些账，不在账本上。"
+  ],
+  lethalProcess: [
+    "你以为加热能救它。这一类毒素，加热没用。",
+    "锅里的{n}闻着很香。你不知道，这一锅救不回来了。",
+    "加工完了，你还尝了一口。这一口，代价很大。"
+  ],
+  discardRight: [
+    "扔得对。这一份，不值得赌。",
+    "{n}进了垃圾袋。你系紧袋口，像在处理什么证据。",
+    "扔掉{n}的时候有点心疼，但你知道这是对的。",
+    "{n}扔了。隔壁摊主看了一眼，没说什么。"
+  ],
+  discardSafe: [
+    "有顾客看见你把好好的{n}扔了，直摇头：“败家。”",
+    "你把{n}扔进袋子，自己都觉得可惜。这一扔，就是八块钱。",
+    "{n}明明还能吃。你犹豫了两秒，还是扔了。",
+    "王姨看你的眼神，像看一个显眼包：“这好的也扔？”"
+  ],
+  ret: [
+    "退了货，亏点运费。供货商嘟囔了几句，但没说什么。",
+    "{n}退了回去。电话那头沉默了一会儿，说“随你”。",
+    "退货单填好，{n}搬上车。你知道这供货商以后未必还给你留好货。",
+    "退了{n}。钱没回来多少，麻烦倒是省了。"
+  ],
+  keep: [
+    "{n}留到了明天。可你知道，有些东西放一晚，就不一样了。",
+    "你把{n}搬到后仓。灯关上的时候，它还在那儿。",
+    "{n}没处理，先放着。这个决定本身，也是一种决定。",
+    "看见还能吃的就舍不得扔，中式 DNA 觉醒了属于是。"
+  ]
+};
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+const SIGNOFF = [
+  "卖菜这行，主打一个良心。",
+  "别让“看着”替你下判断。",
+  "十块钱买个不烧心，值。",
+  "手搓的生意，机器抢不走。",
+  "街坊的嘴，比检测仪还灵。",
+  "今天的货，你看得比谁都细。"
+];
+function say(arr, it){ return pick(arr).replace(/\{n\}/g, it.name); }
+
+/* ---------------- 每日出场顺序 ---------------- */
+function shuffle(a){
+  const r = a.slice();
+  for(let i = r.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
+}
+
+const DEPTH = {
+  apple1:{ mech:"褐变是多酚氧化酶遇氧催化的反应，不是微生物。变褐 ≠ 腐败。",
+    trace:"果园采收 → 运输挤压 → 细胞破裂 → 酚类接触空气氧化 → 变色" },
+  banana1:{ mech:"黑斑是后熟过程中乙烯诱导的，淀粉转糖、果皮氧化，不代表腐败。",
+    trace:"青果采摘 → 乙烯催熟 → 后熟 → 糖分上升、果皮出现黑斑" },
+  flour1:{ mech:"DON 属倍半萜烯类，280℃ 以上才分解，蒸煮烤都去不掉。",
+    trace:"小麦扬花期遇连阴雨 → 赤霉病菌侵染穗部 → 病粒混入 → 磨粉后毒素留在面粉里" },
+  strawberry1:{ mech:"灰霉病菌从伤口侵入后菌丝深入果肉，擦掉表面霉层也没用。",
+    trace:"花期侵染 → 采后高湿 → 病菌爆发 → 长出白色霉层" },
+  greens1:{ mech:"发蔫是失水导致细胞膨压下降，不是微生物腐败。",
+    trace:"采收 → 呼吸失水 → 叶片萎蔫" },
+  tomato1:{ mech:"裂口是水分波动造成的生理裂果，危险在于裂口成为微生物入口。",
+    trace:"果实膨大期水分骤变 → 果皮开裂 → 伤口暴露" },
+  potato1:{ mech:"龙葵素集中在芽眼和绿皮，含量可达正常部位 10–50 倍，挖芽不够，要削皮。",
+    trace:"贮藏见光 → 打破休眠 → 发芽并变绿 → 龙葵素积累" },
+  watermelon1:{ mech:"切开后切面成为细菌培养基，冷藏只是减速，不是灭菌。",
+    trace:"切分 → 汁液暴露 → 细菌在切面增殖" },
+  apple2:{ mech:"展青霉素会从腐烂处向外扩散 1–2cm，削掉要留足余量。",
+    trace:"伤口 → 青霉侵染 → 果肉腐烂 → 毒素向外扩散" },
+  orange1:{ mech:"柑橘青霉/绿霉的孢子极易扩散，一颗污染整袋。",
+    trace:"采收伤口 → 青霉侵染 → 产孢 → 接触传染" },
+  rice1:{ mech:"黄曲霉毒素无色无味、耐高温，淘洗和蒸煮都去不掉。",
+    trace:"收获时水分偏高 → 仓储受潮 → 黄曲霉产毒" },
+  garlic1:{ mech:"发芽是生理现象，大蒜发芽不产生毒素——和发芽土豆完全两回事。",
+    trace:"贮藏 → 休眠结束 → 发芽，成分不变" },
+  peanut1:{ mech:"黄曲霉毒素 B1 是 1 类致癌物，耐热；霉粒周围的“好粒”也可能已污染。",
+    trace:"荚果水分高 → 仓储 → 黄曲霉侵染 → 整批污染" },
+  corn1:{ mech:"玉米赤霉烯酮与 DON 都耐热，加工成糁也去不掉。",
+    trace:"田间或仓储霉变 → 毒素积累 → 加工成玉米糁" },
+  tremella1:{ mech:"米酵菌酸抑制线粒体 ADP/ATP 转运体，极微量即可致命，且无特效解药。",
+    trace:"干银耳长时间泡发 → 室温放置 → 椰毒假单胞菌繁殖 → 产米酵菌酸" },
+  strawberry2:{ mech:"压伤处细胞破裂、汁液外渗，成为灰霉等病菌的入侵点。",
+    trace:"堆叠挤压 → 组织破损 → 病菌侵入" },
+  rice2:{ mech:"蜡样芽孢杆菌在室温下繁殖并产毒，已产生的毒素加热不能消除。",
+    trace:"米饭煮熟 → 室温放置 → 芽孢萌发繁殖 → 产毒" },
+  greens2:{ mech:"绿叶菜硝酸盐在细菌作用下还原为亚硝酸盐，隔夜加室温最危险。",
+    trace:"炒熟 → 放置 → 细菌还原硝酸盐 → 亚硝酸盐升高" },
+  waxApple:{ mech:"食品级果蜡（虫胶、巴西棕榈蜡）可食；危险的是工业蜡，肉眼分不出。",
+    trace:"采后清洗 → 打食用蜡保鲜 → 外观发亮" },
+  coldTomato:{ mech:"冷害损伤细胞膜、破坏风味物质，是品质问题，不是安全问题。",
+    trace:"低温贮藏 → 细胞膜损伤 → 发软起沙、风味下降" },
+  orange2:{ mech:"发软是果胶酶降解细胞壁；若同时有青霉，则整颗可能已被污染。",
+    trace:"贮藏 → 果胶分解 → 软化；伴青霉则毒素扩散" },
+  banana2:{ mech:"炭疽病是田间潜伏侵染，采后后熟时才爆发，黑斑下果肉可能已软腐。",
+    trace:"田间潜伏侵染 → 采后后熟 → 病斑扩大" },
+  apple3:{ mech:"外观完好不代表零风险，但无伤口、无霉、无异味时，正常食用是安全的。",
+    trace:"采收 → 分级 → 冷链 → 上架" },
+  sugarcane:{ mech:"3-硝基丙酸是不可逆的线粒体毒素，靶器官是中枢神经，加热不分解。",
+    trace:"甘蔗收割 → 贮存受冻或霉变 → 节菱孢霉繁殖 → 产 3-硝基丙酸 → 断面发红、有酒味" },
+  sweetpotato:{ mech:"甘薯酮与甘薯酮醇属肝毒性萜类，味苦且耐热，削去黑斑也不能去除。",
+    trace:"薯块带伤 → 长喙壳菌侵入 → 形成黑斑 → 产甘薯酮 → 苦味向周围薯肉扩散" },
+  soymilk:{ mech:"皂苷与胰蛋白酶抑制剂在 80℃ 起泡造成“假沸”，须持续沸腾才能破坏。",
+    trace:"生豆浆加热 → 80℃ 皂苷起大量泡沫 → 误判已沸关火 → 皂苷残留 → 饮用后胃肠反应" },
+  greenbean:{ mech:"皂素破坏红细胞膜、血球凝集素使红细胞凝集，彻底加热可破坏。",
+    trace:"四季豆下锅 → 翻炒时间不足 → 中心温度不够 → 皂素与凝集素残留 → 食用中毒" },
+  daylily:{ mech:"秋水仙碱本身无毒，在体内氧化为二秋水仙碱，强烈刺激胃肠黏膜。",
+    trace:"鲜黄花菜采摘 → 未焯水未干制 → 秋水仙碱留存 → 体内氧化 → 胃肠刺激" },
+  pickle:{ mech:"腌制初期细菌把硝酸盐还原为亚硝酸盐，第 3–8 天达峰，之后回落。",
+    trace:"蔬菜入坛 → 细菌还原硝酸盐 → 亚硝酸盐峰值 → 继续发酵后下降" },
+  woodear:{ mech:"米酵菌酸抑制线粒体 ADP/ATP 转运体，耐热且无特效解药。",
+    trace:"木耳室温泡发超 12 小时 → 水浑发黏 → 椰毒假单胞菌繁殖 → 产米酵菌酸" },
+  egg:{ mech:"沙门氏菌可在蛋内与蛋壳存活，中心温度需达 70℃ 以上并维持才被灭活。",
+    trace:"蛋壳带菌或经卵巢污染 → 加热不足留溏心 → 中心温度不够 → 沙门氏菌存活" },
+  rawmilk:{ mech:"李斯特菌在 4℃ 冷藏仍能繁殖，巴氏消毒或彻底煮沸才能灭活。",
+    trace:"挤奶 → 未消毒、无冷链 → 细菌繁殖 → 直接饮用" },
+  farmoil:{ mech:"黄曲霉毒素 B1 溶于油脂，需碱炼、脱色等精炼工序去除，土榨没有这一步。",
+    trace:"原料花生受潮霉变 → 黄曲霉产毒 → 土榨压榨 → 毒素随油脂留在油里" },
+  greentomato:{ mech:"龙葵素随果实成熟而下降，未熟果含量高，加热只能部分破坏。",
+    trace:"青果提前采摘 → 龙葵素含量高 → 直接炒食 → 摄入过量" },
+  almond:{ mech:"苦杏仁苷经肠道酶水解出氢氰酸，抑制细胞色素氧化酶，阻断细胞呼吸。",
+    trace:"苦杏仁入口 → 咀嚼破坏细胞 → 苦杏仁苷水解 → 释放氢氰酸 → 细胞窒息" },
+  ginger:{ mech:"腐烂生姜产生黄樟素，属肝毒性物质，可代谢为致癌中间体。",
+    trace:"生姜受潮腐烂 → 代谢异常产黄樟素 → 向相邻组织渗透 → 切掉烂部仍在" },
+  deadcrab:{ mech:"细菌把蟹肉的组氨酸脱羧为组胺，耐热，高温加热也去不掉。",
+    trace:"蟹死亡 → 细菌迅速繁殖 → 组氨酸脱羧 → 组胺积累 → 加热无效" },
+  honey:{ mech:"葡萄糖溶解度低于果糖，低温下先析出成结晶，属物理变化。",
+    trace:"低温存放 → 葡萄糖过饱和 → 结晶析出 → 罐底白色颗粒" },
+  chocolate:{ mech:"脂霜是可可脂晶型转变析出，糖霜是糖吸潮重结晶，都不是霉菌。",
+    trace:"储存温度波动 → 可可脂迁移结晶 → 表面泛白；或受潮 → 糖重结晶" },
+  yogurt:{ mech:"凝胶网络收缩把乳清挤出，乳清蛋白仍在液体里，摇匀即恢复。",
+    trace:"发酵后凝胶收缩 → 储存震动或温度波动 → 乳清析出到表面" }
+};
+function testMethod(it){
+  const a = it.agent || "";
+  if(/毒素|DON|黄曲霉|展青|赤霉|米酵菌酸|龙葵素|烯酮/.test(a)) return "胶体金免疫层析试纸条，约 10 分钟出结果；阳性需 LC-MS/MS 复核";
+  if(/菌|杆菌|假单胞|青霉|灰霉|炭疽/.test(a)) return "菌落培养计数 + 增菌；产毒株需 PCR 或质谱确认";
+  if(/酶|褐变|冷害|失水|后熟|生理/.test(a)) return "非污染物，检测的是品质指标：色泽、硬度、可溶性固形物";
+  return "感官检验 + 常规理化指标";
+}
+
+const DAYS = [
+  ["banana1","flour1","apple1"],
+  ["strawberry1","greens1","tomato1"],
+  ["potato1","watermelon1","apple2"],
+  ["orange1","rice1","garlic1"],
+  ["peanut1","corn1","tremella1"],
+  ["strawberry2","rice2","greens2","waxApple","coldTomato"],
+  ["orange2","banana2","apple3"]
+];
+
+/* 季节货池：春＝梅雨返潮，夏＝高温，秋＝收获，冬＝低温；any 为跨季通用货 */
+const POOL = {
+  spring:["strawberry1","strawberry2","greens1","greens2","rice1","orange1","garlic1","potato1",
+    "peanut1","corn1","apple2","sugarcane","sweetpotato","ginger","coldTomato","banana1","woodear","pickle",
+    "tremella1","soymilk","egg","rawmilk","yogurt"],
+  summer:["watermelon1","tremella1","woodear","greenbean","daylily","banana2","banana1","greens1",
+    "greens2","tomato1","strawberry2","soymilk","egg","greentomato","almond","yogurt","rawmilk","deadcrab",
+    "pickle","apple2","corn1","sugarcane","rice1"],
+  autumn:["apple2","apple3","rice1","rice2","peanut1","corn1","sweetpotato","greenbean","pickle",
+    "farmoil","deadcrab","tomato1","greens1","soymilk","yogurt","rawmilk","sugarcane","woodear",
+    "banana1","greens2","orange1","garlic1","ginger"],
+  winter:["orange1","orange2","apple2","apple3","corn1","garlic1","potato1","sugarcane","sweetpotato",
+    "pickle","deadcrab","ginger","coldTomato","rice1","peanut1","greens1","yogurt","rawmilk",
+    "banana1","farmoil","egg","soymilk","strawberry1"],
+  any:["flour1","apple1","waxApple","honey","chocolate"]
+};
+const DAY_SIZES = [3,3,3,3,3,5,3];
+
+function buildDays(seasonKey){
+  const src = (POOL[seasonKey] || POOL.autumn).concat(POOL.any);
+  const used = new Set(), days = [];
+  DAY_SIZES.forEach((n, d) => {
+    const picks = d === 0 ? ["apple1","flour1"] : [];
+    picks.forEach(id => used.add(id));
+    while(picks.length < n){
+      let cand = src.filter(id => !used.has(id) && picks.indexOf(id) < 0);
+      if(!cand.length) cand = src.filter(id => picks.indexOf(id) < 0);
+      if(!cand.length) cand = src.slice();
+      const id = cand[Math.floor(Math.random() * cand.length)];
+      picks.push(id); used.add(id);
+    }
+    days.push(picks);
+  });
+  return days;
+}
+
+const RULES_BASE = [
+  "霉变的花生、玉米，加热也去不掉毒素——毒素型污染，加工无效。",
+  "局部腐烂的水果，毒素会扩散到看似完好的部分，削掉烂处不保险。",
+  "泡发类食物，室温久泡是高危场景：泡多久，比洗多净更关键。"
+];
+const RULES_DAILY = {
+  2:"切开后冷藏，只能减速、不能灭菌。24 小时是道坎。",
+  3:"发芽土豆的芽眼和发绿部位富集龙葵素，挖掉芽也去不净。",
+  4:"赤霉病麦的呕吐毒素（DON）耐热——蒸、煮、烤都分解不了它。",
+  5:"鼻子只能发现一部分变质。毒素往往无色无味，闻不出来 ≠ 安全。",
+  6:"发芽大蒜能吃，发芽土豆不能；打蜡苹果的蜡可食，冷藏番茄只是冷害——别让「看着」替你下判断。"
+};
+
+const SEASON_COLOR = { spring:"#5FB3A8", summer:"#E88F3F", autumn:"#D9AE4A", winter:"#6FA3D6" };
+const SEASONS = {
+  spring:{ name:"梅雨春", tag:"湿", risk:1.25, temp:"18–24℃ · 阴雨连绵",
+    lore:"墙面返潮，纸箱底都是软的。这种天气，霉菌比你先反应过来。",
+    rule:"梅雨季：浆果最先出事，临界货的隔夜风险更高。" },
+  summer:{ name:"盛夏", tag:"热", risk:1.35, temp:"32–38℃ · 闷热",
+    lore:"后厨像蒸笼。冰柜一开一关，冷气跑掉的比补上的快。",
+    rule:"盛夏：泡发干货和熟食是米酵菌酸的高危区，整体腐坏更快。" },
+  autumn:{ name:"秋收", tag:"燥", risk:1.0, temp:"20–26℃ · 干燥",
+    lore:"新粮刚下来，收购价最低。烘干不够的，霉在袋子里。",
+    rule:"秋收：新粮、花生、玉米的黄曲霉风险高。常温基准。" },
+  winter:{ name:"寒冬", tag:"冷", risk:0.8, temp:"0–8℃ · 干冷",
+    lore:"门外就是天然冷库。但冻过的菜，化开就烂。",
+    rule:"寒冬：细菌繁殖慢，但冻伤和冷害多。腐坏风险最低。" }
+};
+const SEASON_ORDER = ["spring","summer","autumn","winter"];
+
+/* ================================================================
+   季节专属事件（数据驱动）
+   每个事件：season 匹配季节 / prob 每天触发概率 / minDay-maxDay 时间窗口
+            / effect(S, today) 对当天队列或状态的修改 / text 叙事文案
+   同一事件一局内只触发一次（S.seasonEvents 数组去重）
+================================================================ */
+const SEASON_EVENTS = [
+  // ---- 春：梅雨 ----
+  { id:"spring_rain", season:"spring", prob:0.18, minDay:2, maxDay:5,
+    text:"连下三天雨。纸箱底都软了，今天送来的货里，临界档翻了一倍。",
+    effect:(S, today) => {
+      // 把 today 里随机 1 份非 critical 货改成 borderline
+      const safeList = today.filter(x => x.truth === "safe" || x.truth === "microbe");
+      if(safeList.length >= 1){
+        const t = safeList[Math.floor(Math.random()*safeList.length)];
+        t.truth = "borderline";
+      }
+    } },
+  { id:"spring_mold", season:"spring", prob:0.12, minDay:3, maxDay:6,
+    text:"货架上长了一层白毛——你赶紧擦了。但街坊说昨天买的草莓回家就发霉了。信任 -5。",
+    effect:(S, today) => { S.T = Math.max(0, S.T - 5); } },
+
+  // ---- 夏：盛夏 ----
+  { id:"summer_wrong", season:"summer", prob:0.15, minDay:2, maxDay:5,
+    text:"供货商送错货了——本来应该是新鲜蔬菜，结果送来的是他上周剩的。随机 1 份变成微生物型。",
+    effect:(S, today) => {
+      const t = today[Math.floor(Math.random()*today.length)];
+      t.truth = "microbe";
+    } },
+  { id:"summer_switch", season:"summer", prob:0.10, minDay:4, maxDay:6,
+    text:"你摸了摸冰柜——刚才跳电 40 分钟。已经进冰柜的货变软了，街坊开始抱怨。利润 -5，信任 -4。",
+    effect:(S, today) => { S.P = Math.max(0, S.P - 5); S.T = Math.max(0, S.T - 4); } },
+
+  // ---- 秋：秋收 ----
+  { id:"autumn_dust", season:"autumn", prob:0.10, minDay:3, maxDay:6,
+    text:"今天刮了一场干风，门口晒的一袋面粉蒙了灰。有人说那是发霉的征兆（其实不是）。信任 -3。",
+    effect:(S, today) => { S.T = Math.max(0, S.T - 3); } },
+  { id:"autumn_rush", season:"autumn", prob:0.12, minDay:2, maxDay:5,
+    text:"新粮刚收上来，烘干不够就送来了。随机 1 份本来安全的货，悄悄变成了毒素型。",
+    effect:(S, today) => {
+      const safeList = today.filter(x => x.truth === "safe");
+      if(safeList.length >= 1){
+        const t = safeList[Math.floor(Math.random()*safeList.length)];
+        t.truth = "toxin";
+      }
+    } },
+
+  // ---- 冬：寒冬 ----
+  { id:"winter_freeze", season:"winter", prob:0.15, minDay:2, maxDay:5,
+    text:"昨夜零下 8 度，窗户结了厚冰。你忘了换电池的冰柜跳了两小时。随机 1 份货冻伤（安全变临界）。",
+    effect:(S, today) => {
+      const safeList = today.filter(x => x.truth === "safe");
+      if(safeList.length >= 1){
+        const t = safeList[Math.floor(Math.random()*safeList.length)];
+        t.truth = "borderline";
+      }
+    } },
+  { id:"winter_cold", season:"winter", prob:0.08, minDay:3, maxDay:6,
+    text:"流感在小区蔓延。今天街坊本来应该来买菜的，结果没几个人来。利润 -5。",
+    effect:(S, today) => { S.P = Math.max(0, S.P - 5); } },
+];
+
+// 触发季节事件：在 startDay 里调用，返回当天实际发生的事件数组
+function triggerSeasonEvent(S, today){
+  const s = S.season;
+  const available = SEASON_EVENTS.filter(e =>
+    e.season === s &&
+    (S.seasonEvents || []).indexOf(e.id) < 0 &&
+    S.day >= e.minDay && S.day <= e.maxDay &&
+    Math.random() < e.prob
+  );
+  const fired = [];
+  // 每天最多 1 个季节事件，避免接二连三
+  if(available.length){
+    const e = available[Math.floor(Math.random()*available.length)];
+    try{ e.effect(S, today); fired.push(e); }catch(err){ console.warn("season event error:", e.id, err); }
+    S.seasonEvents = S.seasonEvents || [];
+    S.seasonEvents.push(e.id);
+  }
+  return fired;
+}
+
+function curSeason(){ return SEASONS[(S && S.season) || "autumn"] || SEASONS.autumn; }
+
+/* ================================================================
+   供货商信誉系统
+   每天从 3 个里随机选 1 个，挂到 S.supplier
+   说谎概率 = (10 - trust) / 20  → 老张 10% / 老王 25% / 老李 40%
+   D7 供货商停机逻辑保留
+================================================================ */
+const SUPPLIERS = [
+  { id:"zhang", name:"老张", trust:8, desc:"开了十几年菜铺，话不多，基本实诚" },
+  { id:"wang",  name:"老王", trust:5, desc:"刚来半年，嘴甜，但有时说不清楚" },
+  { id:"li",    name:"老李", trust:2, desc:"总说自己货源最好——反正每天都这么说" },
+];
+function pickSupplier(){ return SUPPLIERS[Math.floor(Math.random() * SUPPLIERS.length)]; }
+function supplierLieProb(s){ return (10 - (s && s.trust != null ? s.trust : 5)) / 20; }
+
+/* ================================================================
+   动态价格：每天卖价浮动 0.85 ~ 1.15 倍
+================================================================ */
+function calcSellPrice(){
+  const mod = (S && S.priceMod != null) ? S.priceMod : 1;
+  return Math.round(12 * mod);
+}
+function risk(){ return curSeason().risk; }
+// 季节只加重、不减负：让梅雨和盛夏真的有代价，寒冬靠低风险系数体现
+function seasonAdjust(id, truth){
+  const s = S && S.season;
+  if(s === "spring" && (id.indexOf("strawberry") === 0 || id === "flour1"))
+    return truth === "safe" ? "borderline" : truth === "borderline" ? "microbe" : truth;
+  if(s === "summer" && (id === "tremella1" || id === "rice1" || id === "rice2"))
+    return truth === "borderline" ? "microbe" : truth;
+  return truth;
+}
+
+/* ================================================================
+   状态机
+================================================================ */
+const KEY = "qcr_save_v3";
+let S = null;
+
+function newGame(season){
+  S = {
+    screen:"game", phase:"morning", day:1, queue:[], qi:0, days:[],
+    season: SEASONS[season] ? season : "autumn",
+    H:70, P:50, T:60,
+    pending:[], carried:[],
+    intel:{}, outcome:null, morningFx:[], night:null,
+    flourAction:null, flourIdentified:false,
+    journal:[], over:null,
+    stats:{ intel:0, wasteSafe:0, accidents:0, kept:0 },
+    ledger:{ sold:0, dumped:0, intelSpent:0 },
+    mistakes:[], identified:[], dailyLimit:0, testedToday:0, inspected:false,
+    lethalHit:false, lethalInfo:null,
+    seasonEvents:[],
+    lethalManualSeen:false, lethalDiscardedThisRun:false, regularCalls:0,
+    supplier:null, priceMod:1, inspected:false
+  };
+  S.days = buildDays(S.season);
+  startDay();
+  S.phase = "day";   // 第一天跳过清晨页，开张即进货
+}
+
+function startDay(){
+  // 隔夜腐坏：存货降级一档
+  S.carried = S.carried.map(c => ({ id:c.id, truth:degrade(c.truth) }));
+  const today = shuffle(S.days[S.day-1].map(id => ({ id, truth:seasonAdjust(id, ITEMS[id].truth) })));
+  if(S.day === 1){
+    const i = today.findIndex(x => x.id === "apple1");
+    if(i > 0){ const a = today.splice(i, 1)[0]; today.unshift(a); }
+  }
+  S.queue = S.carried.map(c => ({ id:c.id, truth:c.truth, carried:true })).concat(today);
+  S.carried = [];
+  S.qi = 0; S.outcome = null;
+  S.dailyLimit = S.day === 6 ? 3 : 0;
+  S.testedToday = 0;
+  // 晨间结算
+  S.morningFx = [];
+  // ---- 季节专属事件 ----
+  const seasonEvents = triggerSeasonEvent(S, today);
+  seasonEvents.forEach(e => S.morningFx.push({ h:0, t:0, p:0, seasonEv:true, text:e.text }));
+
+  // ---- 熟客系统：信任 ≥75 时，30% 概率有熟客给线索 ----
+  if(S.T >= 75 && Math.random() < 0.30){
+    const callers = ["楼下张阿姨","退休的老李","开水果摊的王姐","每周来两次的那对老夫妻"];
+    const caller = callers[Math.floor(Math.random()*callers.length)];
+    const targetIdx = Math.floor(Math.random()*today.length);
+    const it = today[targetIdx];
+    // 60% 概率说真话
+    const truthful = Math.random() < 0.60;
+    const truthNow = ITEMS[it.id].truth;
+    let hint;
+    if(truthNow === "safe"){
+      hint = truthful ? `${caller}路过：「${it.name}我上周也买过，没事」` : `${caller}路过：「${it.name}这次看着不太对，你小心点」`;
+    } else if(truthNow === "lethal"){
+      hint = truthful ? `${caller}犹豫了下：「${it.name}我之前听人说过……不对」` : `${caller}笑着说：「${it.name}放心，我家常吃」`;
+    } else if(truthNow === "microbe"){
+      hint = truthful ? `${caller}：「${it.name}放太久了吧？还是煮熟点」` : `${caller}：「${it.name}新鲜得很，生吃都没事」`;
+    } else if(truthNow === "toxin"){
+      hint = truthful ? `${caller}压低声音：「${it.name}别乱卖，有风险」` : `${caller}：「${it.name}我家天天用，放心」`;
+    } else {
+      hint = truthful ? `${caller}：「${it.name}今天不吃的话，赶紧扔」` : `${caller}：「${it.name}放两天也没事」`;
+    }
+    // 把线索挂到货品上，也加到 morningFx 让玩家知道熟客来了
+    it.regularHint = hint;
+    S.morningFx.push({ h:0, t:0, p:0, regularEv:true, text:hint });
+    S.regularCalls = (S.regularCalls || 0) + 1;
+  }
+  const due = S.pending.filter(e => e.due <= S.day);
+  S.pending = S.pending.filter(e => e.due > S.day);
+  due.forEach(e => {
+    S.H += e.h; S.T += e.t; S.morningFx.push(e);
+    if(e.h < 0) S.stats.accidents++;
+  });
+  S.ledger = { sold:0, dumped:0, intelSpent:0 };
+
+  // ---- 每天选供货商 ----
+  S.supplier = pickSupplier();
+
+  // ---- 每天价格浮动 0.85 ~ 1.15 ----
+  S.priceMod = 0.85 + Math.random() * 0.3;
+  const priceDisplay = Math.round(S.priceMod * 100);
+  S.morningFx.push({ h:0, t:0, p:0, priceEv:true,
+    text:`今日菜价 × ${priceDisplay}%${S.priceMod > 1.05 ? "（街坊舍得花钱）" : S.priceMod < 0.95 ? "（今天卖不上价）" : ""}` });
+
+  // ---- 信任展示供货商信誉 ----
+  S.morningFx.push({ h:0, t:0, p:0, supplierEv:true,
+    text:`今天送货的是${S.supplier.name}——${S.supplier.desc}` });
+
+  // ---- 抽检机制替换：信任 < 50 时每天 5% 概率被查 ----
+  if(S.T < 50 && Math.random() < 0.05){
+    S.inspected = true;
+    // 从 mistakes（之前卖过的坏货）里随机挑 1 份，如果当天真卖了且被挑中 → 直接封店
+    const badSoldToday = S.queue.filter(x => x.action === "sell" && (x.truth === "microbe" || x.truth === "toxin" || x.truth === "lethal" || x.truth === "borderline" && x.truthOutcome !== "ok"));
+    if(badSoldToday.length > 0){
+      S.T = Math.max(0, S.T - 15);
+      S.morningFx.push({ h:0, t:-15, p:0, inspectEv:true,
+        text:"市场监管例行抽检——刚好抽到你今天刚卖出去的那份有问题的货。直接封店。" });
+      S.lethalHit = false; S.over = { kind:"inspect_close", grade:"F", title:"被查封" };
+    } else {
+      // 没抓到现行 → 罚款+警告，信任掉
+      S.P -= 15; S.T -= 8;
+      S.morningFx.push({ h:0, t:-8, p:-15, inspectEv:true,
+        text:"市场监管例行抽检，虽然没抓到现行，但街坊已经不太敢来了。罚款 15，信任 -8。" });
+    }
+    S.journal.push("第" + S.day + "天 · 被监管抽检");
+  }
+  clampStats();
+  S.phase = "morning";
+  checkFail();
+}
+
+function degrade(t){
+  return t==="safe" ? "borderline" : t==="borderline" ? "microbe" : t;
+}
+function clampStats(){
+  S.H = Math.max(0, Math.min(100, S.H));
+  S.P = Math.max(0, Math.min(100, S.P));
+  S.T = Math.max(0, Math.min(100, S.T));
+}
+function pend(delay, h, t, text){
+  S.pending.push({ due:S.day + delay, h, t, text });
+}
+function cur(){ return S.queue[S.qi]; }
+function curItem(){ return ITEMS[cur().id]; }
+function intelKey(){ return S.day + "_" + S.qi; }
+function getIntel(){
+  const k = intelKey();
+  if(!S.intel[k]) S.intel[k] = { test:null, ask:null, manual:null, last:null };
+  return S.intel[k];
+}
+
+function checkFail(){
+  if(S.H <= 0) S.over = "health";
+  else if(S.P <= 0) S.over = "profit";
+  else if(S.T <= 0) S.over = "trust";
+  if(S.over) S.screen = "ending";
+}
+
+function buyInfo(kind){
+  const it = curItem(), st = getIntel();
+
+  if(kind === "test"){
+    if(st.test){ st.last = "test"; sfxTap(); save(); return; }
+    if(st.testing) return;
+    if(S.testedToday >= 1){ sfxBad(); return; }
+    if(S.P < 10){ sfxBad(); return; }
+    S.P = Math.max(1, S.P - 10); S.ledger.intelSpent += 10; S.stats.intel++; S.testedToday++;
+    st.testing = true; st.last = null;
+    const key = intelKey(), truthNow = cur().truth, itNow = it, isFlour = cur().id === "flour1";
+    sfxTest(); clampStats(); checkFail(); save();
+    setTimeout(() => {
+      if(!S || S.screen === "ending") return;
+      const st2 = S.intel[key];
+      if(!st2 || !st2.testing) return;
+      st2.testing = false;
+      st2.test = { truth:truthNow, text:itNow.reason };
+      st2.last = "test";
+      if(isFlour) S.flourIdentified = true;
+      if(!S.identified.some(x => x.name === itNow.name)){
+        S.identified.push({ name:itNow.name, agent:itNow.agent, source:itNow.source });
+        // lethalMet：第一次识别到致命货时触发
+        if(truthNow === "lethal"){
+          const got = checkAchievements("lethalMet", { name:itNow.name });
+          if(got && got.length) showAchieveToast(got);
+        }
+      }
+      unlockDossier(itNow);
+      sfxResult(); save(); route();
+      shakeEl(document.querySelector(".intel-item"), "t" + key);
+      // intelDone：任何送检完成都触发（first_test 成就）
+      const newIntel = checkAchievements("intelDone", S);
+      if(newIntel && newIntel.length) showAchieveToast(newIntel);
+    }, 1250);
+    return;
+  }
+  else if(kind === "ask"){
+    if(st.ask){ st.last = "ask"; sfxTap(); save(); return; }
+    let text = "", lied = false;
+    if(it.supplier == null){
+      text = "自家经手的东西，问不着别人。";
+    }else if(S.day >= 7){
+      text = "供货商的电话停机了。你盯着屏幕看了十秒钟，没再拨第四遍。";
+    }else if(cur().truth !== "safe" && it.lie && Math.random() < supplierLieProb(S.supplier)){
+      text = it.lie; lied = true;
+    }else{
+      text = it.supplier;
+    }
+    st.ask = { text, lied, supplier:S.supplier && S.supplier.name };
+    st.last = "ask"; S.stats.intel++;
+    sfxRing();
+  }
+  else if(kind === "manual"){
+    if(st.manual){ st.last = "manual"; sfxTap(); save(); return; }
+    st.manual = { opts: it.manual.slice().sort(() => Math.random() - .5) };
+    // 致命档伏笔：如果手册选项带 ⚠，记录玩家见过
+    if(it.manual.some(m => m.indexOf("⚠") >= 0)) S.lethalManualSeen = true;
+    st.last = "manual"; S.stats.intel++;
+    sfxPage();
+  }
+
+  clampStats(); checkFail(); save();
+}
+
+function resolve(action){
+  const c = cur(), it = curItem(), truth = c.truth;
+  const fx = []; let text = "";
+  const add = (k, v, d) => fx.push({ k, v, d: !!d });
+
+  if(action === "sell"){
+    const price = calcSellPrice();
+    S.P += price; add("P", price); S.ledger.sold++;
+    if(truth === "safe"){ S.T += 3; add("T", +3); text = say(SPEECH.safe, it); }
+    else if(truth === "borderline"){
+      if(Math.random() < Math.min(0.7, 0.3 * risk())){ const d = 1 + Math.floor(Math.random()*2); pend(d, -8, -5, it.hurt || "卖出去的货出了问题"); add("H", -8, 1); add("T", -5, 1); text = say(SPEECH.borderlineBad, it); }
+      else text = say(SPEECH.borderlineOk, it);
+    }
+    else if(truth === "microbe"){ pend(1, -12, -8, it.hurt); add("H", -12, 1); add("T", -8, 1); text = say(SPEECH.microbe, it); }
+    else if(truth === "lethal"){
+      S.lethalHit = true; S.lethalInfo = { name:it.name, agent:it.agent };
+      pend(1, -100, -20, it.hurt || "这一份，本不该卖"); add("H", -100, 1); add("T", -20, 1);
+      text = say(SPEECH.lethalSell, it); sfxWrong();
+    }
+    else { pend(2 + Math.floor(Math.random()*2), -20, -10, it.hurt); add("H", -20, 1); add("T", -10, 1); text = say(SPEECH.toxin, it); }
+    sfxSell();
+  }
+  else if(action === "process"){
+    S.P += 6; add("P", +6); S.ledger.sold++;
+    if(truth === "safe") text = say(SPEECH.processSafe, it);
+    else if(truth === "borderline"){
+      if(Math.random() < 0.3){ S.H -= 3; add("H", -3); text = "加工时尝了一口，半夜胃里不太舒服。"; }
+      else text = "加工后当天就卖完了，没出事。";
+    }
+    else if(truth === "microbe"){ text = say(SPEECH.processMicrobe, it); }
+    else if(truth === "lethal"){
+      S.lethalHit = true; S.lethalInfo = { name:it.name, agent:it.agent };
+      pend(1, -100, 0, it.hurt || "这一份，本不该加工"); add("H", -100, 1);
+      text = say(SPEECH.lethalProcess, it); sfxWrong();
+    }
+    else { pend(1 + Math.floor(Math.random()*2), -15, 0, it.hurt); add("H", -15, 1); text = say(SPEECH.processToxin, it); }
+    sfxChop();
+  }
+  else if(action === "discard"){
+    S.P -= 8; add("P", -8); S.ledger.dumped++;
+    if(truth === "safe"){ S.T -= 4; add("T", -4); S.stats.wasteSafe++; text = say(SPEECH.discardSafe, it); sfxWrong(); }
+    else if(truth === "borderline"){ text = "扔了一份也许还能吃的货。稳妥，但成本是真的。"; sfxTrash(); }
+    else { text = say(SPEECH.discardRight, it); sfxTrash(); }
+  }
+  else if(action === "ret"){
+    S.P -= 3; add("P", -3); S.ledger.dumped++;
+    text = say(SPEECH.ret, it);
+    sfxTap();
+  }
+  else if(action === "keep"){
+    if(S.day >= 7) return;
+    S.carried.push({ id:c.id, truth:truth }); S.stats.kept++;
+    text = say(SPEECH.keep, it);
+    sfxTap();
+  }
+
+  if(c.id === "flour1"){
+    S.flourAction = action;
+    if(action === "discard" || action === "ret") S.flourIdentified = true;
+  }
+  if((action === "sell" || action === "process") && (truth === "microbe" || truth === "toxin" || truth === "lethal")){
+    S.mistakes.push({ day:S.day, name:it.name, truth:truth, action:action });
+  }
+  S.journal.push("第" + S.day + "天 · " + it.name + "：" + actionLabel(action));
+  clampStats();
+
+  // --- 成就触发：扔了致命档（悬崖勒马） ---
+  if(action === "discard" && truth === "lethal"){
+    // 致命档伏笔联动：玩家翻手册见过 ⚠ 并且这次没卖
+    if(S.lethalManualSeen) S.lethalDiscardedThisRun = true;
+    const got = checkAchievements("lethalDiscard", { name:it.name });
+    if(got && got.length) showAchieveToast(got);
+  }
+
+  S.outcome = { fx, text, basis: it.reason };
+  S.lastDelta = {};
+  fx.filter(f => !f.d).forEach(f => { S.lastDelta[f.k] = (S.lastDelta[f.k] || 0) + f.v; });
+  checkFail();
+  save();
+}
+
+function actionLabel(a){
+  return {sell:"卖了", process:"加工出售", discard:"扔了", ret:"退了", keep:"留下了"}[a];
+}
+
+function nextGoods(){
+  S.qi++; S.outcome = null;
+  if(S.dailyLimit && S.qi >= S.dailyLimit && S.qi < S.queue.length){
+    for(let i = S.qi; i < S.queue.length; i++) S.carried.push({ id:S.queue[i].id, truth:S.queue[i].truth });
+    S.qi = S.queue.length;
+    buildNight(); S.phase = "night"; save(); return;
+  }
+  if(S.qi >= S.queue.length){ buildNight(); S.phase = "night"; }
+  save();
+}
+
+function buildNight(){
+  const d = S.day, fx = [];
+  const flourBad = S.flourAction === "sell" || S.flourAction === "process";
+  let title = "", paras = [];
+
+  if(d === 1){
+    title = "第一天 · 晚饭";
+    if(S.flourAction === "process") paras = ["你用那袋便宜面粉蒸了馒头。孩子说有点苦，你说新面就是这个味儿。", "半夜你刷手机，刷到一条“呕吐毒素”的科普，心里咯噔了一下。"];
+    else if(S.flourAction === "sell") paras = ["那袋便宜面粉卖出去了。收摊时你数了数钱，挺高兴。", "可躺到床上你想起来：买它的，好像是街口那家天天蒸馒头的早餐摊。"];
+    else if(S.flourAction === "keep") paras = ["那袋结块面粉还立在墙角。你打算明天再说。", "可你知道，“明天再说”本身就是一种决定。"];
+    else paras = ["你把那袋结块面粉处理掉了。妈说你糟蹋东西，你没吭声。", "有些东西，不能赌。"];
+  }else if(d === 2){
+    title = "第二天 · 老主顾";
+    if(flourBad){ paras = ["老顾客王姨来买葱，顺口问了一句：“前儿买的面，蒸出来有点苦？”", "你笑着岔开了话题。她没追问，但你看见她把挑好的馒头又放下了。"]; S.T -= 3; fx.push({t:"信任 −3", bad:true}); }
+    else paras = ["王姨来买葱，临走说：“你们家菜吃着不烧心，我在这买了三年了。”", "你把这句话记在了心里。"];
+  }else if(d === 3){
+    title = "第三天 · 半夜";
+    const hasPending = S.pending.some(e => e.h < 0);
+    if(hasPending || flourBad) paras = ["孩子半夜喊肚子疼，折腾到两点才睡。", "你坐在客厅，把这几天经手的东西在脑子里过了一遍。是哪一样？你想不明白。"];
+    else paras = ["难得平静的一晚。你把手册翻出来，又读了一遍。", "手册边角已经被你翻毛了。"];
+  }else if(d === 4){
+    title = "第四天 · 手册";
+    if(S.flourIdentified) paras = ["你在手册里查到：赤霉病麦的呕吐毒素（DON）耐热，蒸煮不分解。", "你想起第一天那袋面粉——幸好，你当时没赌。"];
+    else paras = ["你在手册里查到：赤霉病麦的呕吐毒素（DON）耐热，蒸煮不分解。", "你想起第一天那袋结块的便宜面粉。后背有点发凉。"];
+  }else if(d === 5){
+    title = "第五天 · 评价";
+    if(flourBad){ paras = ["外卖平台上多了一条差评：“面食有股味儿。”", "你盯着那条评价看了很久。你知道它说的是什么。"]; S.T -= 5; fx.push({t:"信任 −5", bad:true}); }
+    else{ paras = ["有顾客专门留言：“这家店的东西，吃着不烧心。”", "这条留言你截图存了下来。"]; S.T += 3; fx.push({t:"信任 +3", bad:false}); }
+  }else if(d === 6){
+    title = "第六天 · 失联";
+    paras = ["你想打电话问问那批面粉的来源。", "供货商的电话停机了。你拨了三遍，都是一样的忙音。", "人跑了，货还得卖。明天的主意，得你自己拿。"];
+    if(S.carried.length) paras.push(`后仓还堆着 ${S.carried.length} 份没来得及处理的货。今晚，它们要在那儿过一夜。`);
+  }else{
+    title = "第七天 · 打烊";
+    paras = ["最后一天。你拉下卷帘门，站在门口抽了口气。", "七天，主打一个如履薄冰。该结算了。"];
+  }
+  clampStats();
+  S.night = { title, paras, fx };
+  checkFail();
+}
+
+function nextDay(){
+  if(S.day >= 7){
+    // 关店之后才到期的账，一起结清
+    S.late = S.pending.length;
+    S.pending.forEach(e => {
+      S.H += e.h; S.T += e.t;
+      if(e.h < 0) S.stats.accidents++;
+    });
+    S.pending = [];
+    clampStats(); checkFail();
+    S.screen = "ending"; save(); return;
+  }
+  S.day++; startDay(); save();
+}
+
+const ENDINGS = {
+  health:{ grade:"✕", bad:true, label:"失败", title:"家人住院了",
+    text:"你关了店，在医院走廊坐了一夜。店可以重开，有些代价退不回来。全卖的店，走得快，倒得也快。" },
+  profit:{ grade:"✕", bad:true, label:"失败", title:"亏本关店",
+    text:"账上的钱撑不到第八天。你贴出了转让告示。谨慎没错——但什么都扔的店，活不下去。" },
+  trust:{ grade:"✕", bad:true, label:"失败", title:"无人问津",
+    text:"一整天，店里没进来几个客人。口碑塌了，比亏钱更难补回来。" },
+  inspect_close:{ grade:"✕", bad:true, label:"失败", title:"被查封",
+    text:"监管的人来了，刚好查到了今天刚卖出去的那份有问题的货。店贴上了封条。\n信任低于 50 的每一天，你都在赌——这次没赌赢。" },
+  master:{ grade:"S+", secret:true, label:"隐藏", title:"教科书店主",
+    text:"七天，零事故，零误扔，钱还越赚越多。街坊说这家店的老板“眼睛毒”。\n你没说的是：你只是把手册读透了。每一条规则背后，都是一整个田间的因果。",
+    replay:true },
+  s:{ grade:"S", label:"评级", title:"这家店的护城河",
+    text:"七天过去，店还开着，家人好好的，回头客越来越多。街坊说，你家菜吃着不烧心。你知道那袋面粉从哪里来、为什么不能赌。这种判断力，就是你的护城河。",
+    replay:true },
+  nowaste:{ grade:"A+", secret:true, label:"隐藏", title:"零浪费的账本",
+    text:"你没扔错过一样好东西，也没让一样坏东西溜出去。账本干净得像话。\n唯一的问题是：你付出了多少个夜晚去翻那本手册，只有你自己知道。" },
+  instinct:{ grade:"?", secret:true, label:"隐藏", title:"凭直觉活下来",
+    text:"你一次情报都没买，全靠眼睛和鼻子。七天居然撑下来了。\n运气好是本事——但下次未必。你终于明白那句“闻不出来 ≠ 安全”是什么意思。" },
+  loyalty:{ grade:"A", secret:true, label:"隐藏", title:"街坊的店",
+    text:"有人为了买你家的菜多走两条街。有人在群里说“那家店靠谱”。\n信任这条线你守得很好。它比利润慢，但比利润硬。" },
+  a:{ grade:"A", label:"评级", title:"站稳了",
+    text:"店撑住了，家人也健康。有几个决定你至今拿不准——但做生意就是这样，边学边活。" },
+  b:{ grade:"B", label:"评级", title:"勉强撑住",
+    text:"七天下来元气尚存，但账本和口碑都受了伤。你把手册又翻了一遍，有些页该背下来了。" },
+  c:{ grade:"C", label:"评级", title:"元气大伤",
+    text:"店、人、口碑，都只剩一口气。但至少——你现在知道，错在哪几单上了。" },
+  lethal:{
+    grade:"✕",
+    title:"那口没救回来的",
+    text:"急诊室的灯亮了一整夜。医生说是{毒}——没有解药，只能撑。{货}，你本来只需要把它扔进垃圾袋。",
+    advice:"有些东西不需要“判断”，只需要“知道”。红心甘蔗、泡过夜的木耳、没煮透的豆浆——这些名字，值得你单独记住。" }
+};
+
+function ending(){
+  if(S.lethalHit){
+    const li = S.lethalInfo || {};
+    return Object.assign({ id:"lethal" }, ENDINGS.lethal, {
+      text: ENDINGS.lethal.text.replace("{毒}", li.agent || "那种毒素").replace("{货}", li.name || "那份货")
+    });
+  }
+  if(S.over) return Object.assign({ id:S.over }, ENDINGS[S.over]);
+  const { H, P, T } = S, st = S.stats || {};
+  let id;
+  if(H >= 65 && P >= 45 && T >= 75 && st.accidents === 0 && st.wasteSafe === 0) id = "master";
+  else if(H >= 55 && P >= 25 && T >= 65 && S.flourIdentified) id = "s";
+  else if(st.accidents === 0 && st.wasteSafe === 0 && P >= 35) id = "nowaste";
+  else if(st.intel === 0 && H >= 40 && P >= 25) id = "instinct";
+  else if(T >= 85 && H >= 45) id = "loyalty";
+  else if(H >= 50 && P >= 20 && T >= 55) id = "a";
+  else if(H >= 40 && P >= 10 && T >= 45) id = "b";
+  else id = "c";
+  return Object.assign({ id }, ENDINGS[id]);
+}
+
+/* ================================================================
+   成就系统（MVP 10 条，跨局统计独立持久化，运行时查表判定）
+   持久化分层：
+     ACH_KEY      —— 每个成就的 unlocked / progress
+     ACH_PER_KEY  —— 跨局累计计数器（常更新）
+   所有 condition 函数放 ACH_COND，运行时由 checkAchievements 查表调用
+================================================================ */
+const ACH_KEY = "qcr_ach";
+const ACH_PER_KEY = "qcr_ach_per";
+
+// 成就定义表（固定顺序，不写函数到持久化里）
+const ACHIEVEMENTS = [
+  // ---- 行为类：单局内可触发 ----
+  { id:"first_test",    tier:"行为", title:"第一次送检",
+    desc:"第一次把利润砸进送检台——你终于承认：眼睛和鼻子不够。",
+    hook:"intelDone" },
+
+  { id:"lethal_saved",  tier:"行为", title:"悬崖勒马",
+    desc:"把致命档扔进了垃圾箱。那一秒，你比任何人都清楚为什么它不该卖。",
+    hook:"lethalDiscard" },
+
+  { id:"instinct_clear",tier:"行为", title:"凭直觉活下来",
+    desc:"七天里没花一分钱情报，居然撑住了。运气好是本事——但下次未必。",
+    hook:"gameEnd" },
+
+  { id:"no_waste",      tier:"行为", title:"不浪费的店主",
+    desc:"七天里没扔过一份能吃的货，街坊的信任没让你失望。",
+    hook:"gameEnd" },
+
+  { id:"full_dossier",  tier:"行为", title:"病原图鉴全收录",
+    desc:"一局之内把 21 种病原全送过检。你不是在做菜——你是在写教材。",
+    hook:"gameEnd" },
+
+  // ---- 收集类：跨局累计 ----
+  { id:"four_seasons",  tier:"收集", title:"四季轮战",
+    desc:"春夏秋冬四个季节都赢过。你见过浆果在梅雨里发霉、木耳在盛夏里开饭。",
+    hook:"gameEnd" },
+
+  { id:"lethal_triple", tier:"收集", title:"三种绝味",
+    desc:"三种致命货都送过检或打过照面（万幸你没卖出去）。",
+    hook:"lethalMet" },
+
+  { id:"endings_all",   tier:"收集", title:"图鉴大师",
+    desc:"所有结局（含隐藏）都解锁过。你在这家菜店里活过一千种死法。",
+    hook:"endingUnlock" },
+
+  // ---- 隐藏类 ----
+  { id:"rookie_death",  tier:"隐藏", title:"新手村惨案",
+    desc:"第一局在前两天就关了门。没事——这成就就是为你准备的。",
+    hook:"gameEnd", secret:true },
+
+  { id:"season_runner", tier:"隐藏", title:"季冠",
+    desc:"同一个季节连续赢了三局。你把这个季节的风险谱背下来了。",
+    hook:"gameEnd", secret:true },
+
+  // ---- 季节事件联动 ----
+  { id:"season_survive",tier:"隐藏", title:"风里来雨里去",
+    desc:"同一局触发过 ≥2 个季节事件，还没关门。你在跟老天爷抢饭吃。",
+    hook:"gameEnd", secret:true },
+
+  // ---- 熟客系统联动 ----
+  { id:"regular_friend", tier:"隐藏", title:"街坊的眼睛",
+    desc:"熟客给你透的消息不止一次。有些事仪器不一定看得出来。",
+    hook:"gameEnd", secret:true },
+
+  // ---- 致命档伏笔联动 ----
+  { id:"lethal_warned", tier:"隐藏", title:"我见过那个 ⚠",
+    desc:"翻手册时你见过致命档的警告标记，并且这次没卖出去。你学会读字里的意思了。",
+    hook:"lethalMet", secret:true },
+];
+
+// 运行时判定函数（hook → 条件 → 是否解锁）
+// 每个函数返回 true 表示成就达成
+const ACH_COND = {
+  first_test:    (S, PER) => S.stats.intel >= 1,
+  lethal_saved:  (S, PER) => (PER.lethalDiscarded || []).length > 0,
+  instinct_clear:(S, PER) => S.stats.intel === 0 && !S.lethalHit && S.H >= 40 && S.P >= 25,
+  no_waste:      (S, PER) => S.stats.wasteSafe === 0 && !S.lethalHit && S.T >= 55,
+  full_dossier:  (S, PER) => (S.identified || []).length >= 21,
+  four_seasons:  (S, PER) => (PER.seasonsCleared || []).length >= 4,
+  lethal_triple: (S, PER) => (PER.lethalMetUnique || []).length >= 3,
+  endings_all:   (S, PER) => (PER.endingsUnlockedTotal || 0) >= Object.keys(ENDINGS).length,
+  rookie_death:  (S, PER) => S.day <= 2 && (S.over || S.H <= 0),
+  season_runner: (S, PER) => (PER.seasonStreak || 0) >= 3,
+  season_survive:(S, PER) => (S.seasonEvents || []).length >= 2 && !S.lethalHit && !S.H <= 0,
+  regular_friend:(S, PER) => (S.regularCalls || 0) >= 1 && !S.lethalHit && S.H >= 40,
+  lethal_warned: (S, PER) => S.lethalManualSeen && S.lethalDiscardedThisRun,
+};
+
+// HUD 用：已解锁成就数
+function achCount(){
+  try{
+    const s = JSON.parse(localStorage.getItem(ACH_KEY) || "{}");
+    return Object.keys(s).filter(k => s[k] && s[k].unlocked).length;
+  }catch(e){ return 0; }
+}
+
+// -------- 持久化 --------
+function achState(){
+  try{ return JSON.parse(localStorage.getItem(ACH_KEY) || "{}"); }catch(e){ return {}; }
+}
+function achPersistAll(s){
+  try{ localStorage.setItem(ACH_KEY, JSON.stringify(s)); }catch(e){}
+}
+function achPer(){
+  try{ return JSON.parse(localStorage.getItem(ACH_PER_KEY) || "{}"); }catch(e){ return {}; }
+}
+function achPerSave(p){
+  try{ localStorage.setItem(ACH_PER_KEY, JSON.stringify(p)); }catch(e){}
+}
+
+// -------- 核心检查函数 --------
+// hook: intelDone / lethalDiscard / lethalMet / lethalHit / actionDone / gameEnd / endingUnlock
+// ctx: 当前 S（对局状态）或 相关数据
+function checkAchievements(hook, ctx){
+  const S = ctx && typeof ctx === "object" && ("H" in ctx || "day" in ctx) ? ctx : (window.S || {});
+  const PER = achPer();
+  let perDirty = false;
+
+  // --- 跨局计数器更新（不同 hook 各自处理） ---
+  if(hook === "intelDone"){
+    PER.firstTestDone = true; perDirty = true;
+  }
+  if(hook === "lethalDiscard"){
+    PER.lethalDiscarded = PER.lethalDiscarded || [];
+    if(!PER.lethalDiscarded.includes(ctx.name)) PER.lethalDiscarded.push(ctx.name);
+    perDirty = true;
+  }
+  if(hook === "lethalMet"){
+    PER.lethalMetUnique = PER.lethalMetUnique || [];
+    if(!PER.lethalMetUnique.includes(ctx.name)) PER.lethalMetUnique.push(ctx.name);
+    perDirty = true;
+  }
+  if(hook === "gameEnd"){
+    // 通关（非致命、非健康归零）时更新季节通关与连赢
+    if(!S.lethalHit && !S.over && S.H >= 40 && S.P >= 20 && S.T >= 45){
+      PER.seasonsCleared = PER.seasonsCleared || [];
+      if(!PER.seasonsCleared.includes(S.season)) PER.seasonsCleared.push(S.season);
+      // 连赢
+      PER.lastWinSeason = S.season;
+      PER.seasonStreak = (PER.lastWinSeason === S.season) ? (PER.seasonStreak || 0) + 1 : 1;
+    } else {
+      PER.seasonStreak = 0;
+    }
+    // 结局累计解锁数（防止单独 endingUnlock 漏）
+    try{
+      const g = JSON.parse(localStorage.getItem("qcr_endings") || "{}");
+      PER.endingsUnlockedTotal = Object.keys(g).filter(k => g[k]).length;
+    }catch(e){}
+    perDirty = true;
+  }
+  if(hook === "endingUnlock"){
+    try{
+      const g = JSON.parse(localStorage.getItem("qcr_endings") || "{}");
+      PER.endingsUnlockedTotal = Object.keys(g).filter(k => g[k]).length;
+    }catch(e){}
+    perDirty = true;
+  }
+
+  if(perDirty) achPerSave(PER);
+
+  // --- 逐条检查是否达成 ---
+  const st = achState();
+  const newly = [];
+  for(const a of ACHIEVEMENTS){
+    if(st[a.id] && st[a.id].unlocked) continue;
+    // 只检查与当前 hook 相关的成就（hook 匹配才查）
+    if(a.hook !== hook && a.hook !== "*") continue;
+    const cond = ACH_COND[a.id];
+    if(!cond) continue;
+    let ok = false;
+    try{ ok = cond(S, PER); }catch(e){ ok = false; }
+    if(ok){
+      st[a.id] = { unlocked:true, at:Date.now() };
+      newly.push(a);
+    }
+  }
+  if(newly.length){ achPersistAll(st); }
+  return newly;
+}
+
+// -------- 解锁通知（toast，不干扰主流程） --------
+let _achToastShown = {};
+function showAchieveToast(list){
+  if(!list || !list.length) return;
+  const div = document.createElement("div");
+  div.className = "ach-toast-wrap";
+  div.innerHTML = list.map(a => `
+    <div class="ach-toast">
+      <span class="ach-tag">成就解锁</span>
+      <b>${esc(a.title)}</b>
+      <small>${esc(a.desc)}</small>
+    </div>
+  `).join("");
+  document.body.appendChild(div);
+  // 3 秒后淡出移除
+  setTimeout(() => { div.classList.add("out"); setTimeout(() => div.remove(), 400); }, 3200);
+}
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+// -------- 成就面板（抽屉） --------
+function achievementsHTML(){
+  const st = achState();
+  const unlocked = ACHIEVEMENTS.filter(a => st[a.id] && st[a.id].unlocked);
+  // 隐藏类未解锁时标题也隐藏，只显示占位
+  const visible = ACHIEVEMENTS.map(a => {
+    const got = st[a.id] && st[a.id].unlocked;
+    if(!got && a.secret){
+      return `<div class="ach-card lock secret"><b>？？？</b><small>达成后揭晓</small></div>`;
+    }
+    return `<div class="ach-card ${got ? "" : "lock"}">
+      <b>${got ? esc(a.title) : "未解锁"}</b>
+      <small>${got ? esc(a.desc) : "继续游玩来解锁这个成就"}</small>
+      <span class="ach-tier ${a.tier}">${a.tier}</span>
+    </div>`;
+  }).join("");
+
+  return `<div class="drawer-mask"></div>
+  <div class="drawer">
+    <h2>成就</h2>
+    <p class="sub">已解锁 ${unlocked.length} / ${ACHIEVEMENTS.length}</p>
+    <div class="gallery">
+      ${visible}
+    </div>
+    <p class="disclaimer">成就跨局累计，换赛季也保留。</p>
+  </div>`;
+}
+
+function openAchievements(){
+  closeAllDrawers();
+  const wrap = document.createElement("div");
+  wrap.innerHTML = achievementsHTML();
+  document.body.appendChild(wrap.firstElementChild);   // .drawer-mask
+  document.body.appendChild(wrap.children[1]);        // .drawer
+  document.querySelector(".drawer-mask").addEventListener("click", closeAllDrawers);
+  document.querySelector(".drawer .disclaimer").addEventListener("click", closeAllDrawers);
+}
+
+function closeAllDrawers(){
+  document.querySelectorAll(".drawer-mask, .drawer").forEach(n => n.remove());
+}
+
+/* ---- 成就面板 CSS（追加到现有 style 块末尾） ----
+.ach-toast-wrap{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px}
+.ach-toast-wrap.out{opacity:0;transition:opacity .4s}
+.ach-toast{background:#D9AE4A;color:#1E2A23;padding:12px 16px;border-radius:12px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:toastIn .4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.ach-toast b{display:block;font-size:13.5px;margin:2px 0 3px}
+.ach-toast small{font-size:11px;color:#4a3a18;line-height:1.55}
+.ach-tag{display:inline-block;font-size:10px;letter-spacing:.12em;font-weight:700;background:#1E2A23;color:#F3EDE2;padding:2px 8px;border-radius:99px;margin-bottom:4px}
+.ach-card{background:#FFF;border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px;position:relative}
+.ach-card.lock{opacity:.45;background:#F8F4EA}
+.ach-card.secret{opacity:.3;background:#1E2A23;color:#F3EDE2;border-color:#1E2A23}
+.ach-card.secret b,.ach-card.secret small{color:#F3EDE2}
+.ach-card b{display:block;font-size:13.5px;font-weight:700;margin-bottom:3px}
+.ach-card small{font-size:11.5px;color:#5C6C63;line-height:1.6;display:block;padding-right:70px}
+.ach-tier{position:absolute;right:12px;top:12px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.06em}
+.ach-tier.行为{background:#E8F0EA;color:#2E6B4F}
+.ach-tier.收集{background:#FBF1DE;color:#B9822C}
+.ach-tier.隐藏{background:#26332C;color:#C9D6CE}
+*/
+
+const GAL_KEY = "qcr_endings";
+function gallery(){
+  try{ return JSON.parse(localStorage.getItem(GAL_KEY) || "{}"); }catch(e){ return {}; }
+}
+function unlockEnding(id){
+  const g = gallery();
+  const isNew = !g[id];
+  g[id] = true;
+  try{ localStorage.setItem(GAL_KEY, JSON.stringify(g)); }catch(e){}
+  return isNew;
+}
+function galleryHTML(){
+  const g = gallery(), keys = Object.keys(ENDINGS);
+  const n = keys.filter(k => g[k]).length;
+  return `<div class="gallery">
+    <div class="g-head"><span>结局图鉴 · 点开看当时怎么走到的</span><b>${n} / ${keys.length}</b></div>
+    <div class="g-grid">${keys.map(k => g[k]
+      ? `<div class="g-item on ${ENDINGS[k].secret ? "secret" : ""}" data-e="${k}"><span class="gg">${ENDINGS[k].grade}</span>${esc(ENDINGS[k].title)}</div>`
+      : `<div class="g-item"><span class="gg">?</span>${ENDINGS[k].bad ? "失败结局" : ENDINGS[k].secret ? "隐藏结局" : "未解锁"}</div>`).join("")}
+    </div>
+  </div>`;
+}
+
+const DOS_KEY = "qcr_dossier";
+function dossier(){
+  try{ return JSON.parse(localStorage.getItem(DOS_KEY) || "{}"); }catch(e){ return {}; }
+}
+function dossierCount(){ return Object.keys(dossier()).length; }
+function threatTotal(){ return Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").length; }
+function unlockDossier(it){
+  try{
+    const d = dossier();
+    if(d[it.name]) return;
+    d[it.name] = { agent:it.agent, source:it.source, ts:Date.now() };
+    localStorage.setItem(DOS_KEY, JSON.stringify(d));
+  }catch(e){}
+}
+function openDossier(){
+  sfxPage();
+  const d = dossier(), items = Object.values(ITEMS).filter(i => i.agent && i.agent !== "—");
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="drawer-mask"></div>
+  <div class="drawer">
+    <h2>病害档案</h2>
+    <p class="sub">送检一次，收录一种 · ${Object.keys(d).length} / ${items.length}</p>
+    <div class="dos-list">${items.map(i => {
+      const got = d[i.name];
+      return `<div class="dos ${got ? "" : "lock"}">
+        <b>${got ? esc(i.name) : "未送检"}</b>
+        <span>${got ? esc(i.agent) : "？？？"}</span>
+        ${got ? `<small>${esc(i.source || "")}</small>` : ``}
+      </div>`;
+    }).join("")}</div>
+    <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+}
+
+const HIST_KEY = "qcr_history";
+function hist(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); }catch(e){ return []; }
+}
+function saveHistory(e){
+  try{
+    const list = hist();
+    list.unshift({
+      id:e.id, ts:Date.now(), H:S.H, P:S.P, T:S.T, day:S.day, season:S.season,
+      journal:(S.journal || []).slice(-23),
+      mistakes:(S.mistakes || []).slice(),
+      stats:S.stats || {}
+    });
+    localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 30)));
+  }catch(err){}
+}
+function openEndingDetail(id){
+  const rec = hist().find(x => x.id === id);
+  const e = ENDINGS[id];
+  if(!e) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="drawer-mask"></div>
+  <div class="drawer">
+    <h2>${esc(e.title)}</h2>
+    <p class="sub">${e.grade}${rec && rec.season ? " · " + (SEASONS[rec.season] ? SEASONS[rec.season].name : "") : ""}${rec ? " · " + new Date(rec.ts).toLocaleString("zh-CN") : " · 还没有记录"}</p>
+    ${rec ? `
+      <div class="end-stats" style="margin-bottom:14px">
+        <div class="stat"><div class="n">${rec.H}</div><div class="t">健康</div></div>
+        <div class="stat"><div class="n">${rec.P}</div><div class="t">利润</div></div>
+        <div class="stat"><div class="n">${rec.T}</div><div class="t">信任</div></div>
+      </div>
+      <div class="review" style="margin-top:0"><div class="rv-h">你当时做的每一单</div>
+        ${(rec.journal || []).map(j => `<div class="ev-line">${esc(j)}</div>`).join("") || `<div class="ev-line">没有留下记录</div>`}
+      </div>
+      ${(rec.mistakes && rec.mistakes.length) ? `<div class="review"><div class="rv-h">放出去的坏货 ${rec.mistakes.length} 份</div>
+        ${rec.mistakes.map(m => `<div class="ev-line">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"}</div>`).join("")}
+      </div>` : ""}
+      ${rec.stats ? `<div class="review"><div class="rv-h">这局的判断质量</div>
+        <div class="ev-line">买情报 ${rec.stats.intel || 0} 次 · 误扔好货 ${rec.stats.wasteSafe || 0} 次 · 健康事故 ${rec.stats.accidents || 0} 次</div>
+      </div>` : ""}
+    ` : `<p style="font-size:13.5px;line-height:1.8;color:#41524A">这个结局你已经解锁，但当时那一局的记录没有留存（可能是旧版本打出来的）。再打一局，这里就会显示你走到的每一步。</p>`}
+    <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+}
+
+/* ================================================================
+   存档 / 声音
+================================================================ */
+function save(){
+  try{ if(S && !S.over) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || d.over) return false;
+    S = d;
+    if(!S.stats) S.stats = { intel:0, wasteSafe:0, accidents:0, kept:0 };
+    if(!S.ledger) S.ledger = { sold:0, dumped:0, intelSpent:0 };
+    if(!S.mistakes) S.mistakes = [];
+    if(!S.identified) S.identified = [];
+    if(!S.season) S.season = "autumn";
+    if(!S.days || S.days.length !== 7) S.days = buildDays(S.season);
+    Object.keys(S.intel || {}).forEach(k => { if(S.intel[k]) S.intel[k].testing = false; });
+    return true;
+  }catch(e){ return false; }
+}
+function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+let ac = null, master = null;
+let MUTED = false;
+try{ MUTED = localStorage.getItem("qcr_mute") === "1"; }catch(e){}
+
+function acInit(){
+  try{
+    if(!ac){
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain();
+      master.gain.value = MUTED ? 0 : 1;
+      master.connect(ac.destination);
+    }
+    if(ac.state === "suspended") ac.resume();
+    return true;
+  }catch(e){ return false; }
+}
+function setMute(m){
+  MUTED = m;
+  try{ localStorage.setItem("qcr_mute", m ? "1" : "0"); }catch(e){}
+  if(master) master.gain.value = m ? 0 : 1;
+}
+function tone(freq, dur, type, gain, delay, slideTo){
+  if(!acInit()) return;
+  const t0 = ac.currentTime + (delay || 0);
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain || .05, t0 + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(master);
+  o.start(t0); o.stop(t0 + dur + .03);
+}
+function noise(dur, gain, hz, delay){
+  if(!acInit()) return;
+  const t0 = ac.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = hz || 1400;
+  const g = ac.createGain(); g.gain.value = gain || .08;
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t0);
+}
+
+function sfxTap(){ tone(880,.05,"sine",.026); }
+function sfxSell(){ tone(660,.09,"triangle",.05); tone(990,.09,"triangle",.045,.08); tone(1320,.16,"sine",.04,.16); }
+function sfxChop(){ noise(.09,.11,2600); noise(.08,.08,1700,.07); }
+function sfxTrash(){ noise(.28,.15,700); tone(110,.32,"sine",.045,0,70); }
+function sfxRight(){ tone(523,.12,"sine",.05); tone(784,.2,"sine",.048,.1); }
+function sfxWrong(){ tone(196,.18,"triangle",.05); tone(147,.3,"triangle",.042,.11); }
+function sfxBad(){ tone(330,.16,"sawtooth",.028); tone(220,.3,"sawtooth",.026,.12); }
+function sfxPage(){ noise(.13,.06,3800); tone(2200,.03,"sine",.01,.02); }
+function sfxTest(){ tone(1200,.05,"square",.018); tone(1200,.05,"square",.018,.16); tone(1800,.12,"sine",.028,.32); }
+function sfxRing(){ tone(450,.32,"sine",.026); tone(450,.32,"sine",.026,.5); }
+function sfxDoor(){ tone(1046,.16,"sine",.048); tone(784,.3,"sine",.042,.17); }
+function sfxNight(){
+  noise(.9,.032,900);
+  tone(196,.5,"sine",.02,0,185);
+  tone(392,.9,"sine",.011,.2,378);
+}
+function sfxAlarm(){ tone(880,.16,"square",.026); tone(660,.16,"square",.026,.2); tone(880,.3,"square",.026,.4); }
+function sfxTaunt(){
+  const steps = [[0, 620, 210], [0.15, 560, 180], [0.3, 500, 150], [0.46, 430, 96]];
+  steps.forEach(function(s){
+    tone(s[1], 0.17, "sawtooth", .09, s[0], s[2]);
+    tone(s[1] * 1.5, 0.15, "triangle", .04, s[0], s[2] * 1.4);
+    noise(0.07, .045, 2400, s[0]);
+  });
+}
+function sfxGrade(g){
+  const seq = g === "✕" ? [392,330,262,196] : (g === "S+" || g === "S") ? [523,659,784,1046,1318] : [523,659,784,1046];
+  seq.forEach((f, i) => tone(f,.22,"sine",.045,i * .1));
+}
+function sfxResult(){ tone(1046,.12,"sine",.04); tone(1568,.24,"sine",.03,.1); }
+
+/* ================================================================
+   场景 SVG（手绘，无版权素材）
+================================================================ */
+const SCENES = {
+  strawberry: () => `
+    <path d="M150 58c-27-6-49 13-49 39 0 31 27 60 49 70 22-10 49-39 49-70 0-26-22-45-49-39z" fill="#D9483B"/>
+    <path d="M150 58c-27-6-49 13-49 39 0 5 1 10 3 15 10-21 27-32 46-32s36 11 46 32c1-5 3-10 3-15 0-26-22-45-49-39z" fill="#E8645A" opacity=".5"/>
+    <g fill="#F6D79E">
+      <circle cx="126" cy="104" r="2.4"/><circle cx="146" cy="98" r="2.4"/><circle cx="166" cy="104" r="2.4"/>
+      <circle cx="118" cy="124" r="2.4"/><circle cx="138" cy="120" r="2.4"/><circle cx="158" cy="120" r="2.4"/><circle cx="178" cy="126" r="2.4"/>
+      <circle cx="130" cy="142" r="2.4"/><circle cx="150" cy="140" r="2.4"/><circle cx="170" cy="144" r="2.4"/>
+      <circle cx="142" cy="158" r="2.2"/><circle cx="158" cy="158" r="2.2"/>
+    </g>
+    <path d="M150 56c-16-15-33-17-44-9 9 9 18 15 29 17-13 2-22 9-29 18 14 4 29 1 44-10 15 11 30 14 44 10-7-9-16-16-29-18 11-2 20-8 29-17-11-8-28-6-44 9z" fill="#3D7B4E"/>
+    <g fill="#FFFFFF" opacity=".92">
+      <circle cx="168" cy="74" r="3"/><circle cx="176" cy="80" r="2.4"/><circle cx="161" cy="83" r="2.2"/>
+      <circle cx="183" cy="72" r="2"/><circle cx="172" cy="90" r="2.2"/><circle cx="186" cy="86" r="1.8"/>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="1.2" opacity=".6" stroke-linecap="round">
+      <line x1="168" y1="74" x2="171" y2="68"/><line x1="176" y1="80" x2="181" y2="76"/>
+      <line x1="161" y1="83" x2="157" y2="78"/><line x1="186" y1="86" x2="191" y2="83"/>
+    </g>`,
+  "apple-bruise": () => `
+    <path d="M150 72c-9-13-33-15-47-1-16 16-14 48 2 66 10 12 21 17 29 17h16c8 0 19-5 29-17 16-18 18-50 2-66-14-14-38-12-47 1z" fill="#CF4638"/>
+    <path d="M150 72c-4-6-12-10-20-11 8 12 11 28 9 45-2 16 0 30 5 41 3 5 5 6 6 7h1c-4-9-5-19-4-29 2-21 3-37-2-53z" fill="#DE5B4C" opacity=".55"/>
+    <rect x="147" y="52" width="5" height="22" rx="2.5" fill="#6B4A2B"/>
+    <path d="M152 58c9-9 20-10 27-5-6 7-15 10-25 8z" fill="#3D7B4E"/>
+    <ellipse cx="116" cy="112" rx="17" ry="21" fill="#8A5A2F" opacity=".45"/>
+    <ellipse cx="116" cy="112" rx="12" ry="16" fill="#7A4C26" opacity=".35"/>
+    <ellipse cx="150" cy="150" rx="88" ry="10" fill="#000" opacity=".05"/>`,
+  "apple-good": () => `
+    <path d="M150 72c-9-13-33-15-47-1-16 16-14 48 2 66 10 12 21 17 29 17h16c8 0 19-5 29-17 16-18 18-50 2-66-14-14-38-12-47 1z" fill="#D9483B"/>
+    <path d="M150 72c-4-6-12-10-20-11 8 12 11 28 9 45-2 16 0 30 5 41 3 5 5 6 6 7h1c-4-9-5-19-4-29 2-21 3-37-2-53z" fill="#E8645A" opacity=".5"/>
+    <ellipse cx="122" cy="100" rx="10" ry="16" fill="#F2A196" opacity=".45" transform="rotate(-18 122 100)"/>
+    <rect x="147" y="52" width="5" height="22" rx="2.5" fill="#6B4A2B"/>
+    <path d="M152 58c9-9 20-10 27-5-6 7-15 10-25 8z" fill="#3D7B4E"/>
+    <ellipse cx="150" cy="150" rx="88" ry="10" fill="#000" opacity=".05"/>`,
+  "apple-rot": () => `
+    <path d="M150 72c-9-13-33-15-47-1-16 16-14 48 2 66 10 12 21 17 29 17h16c8 0 19-5 29-17 16-18 18-50 2-66-14-14-38-12-47 1z" fill="#C9453A"/>
+    <path d="M107 90c10-10 22-13 31-9-6 20-4 44 6 62-12 2-26-6-34-20-8-14-9-24-3-33z" fill="#6E4A22"/>
+    <path d="M107 90c7-7 15-10 22-9-4 18-2 38 5 54-10-2-20-10-26-21-5-11-6-17-1-24z" fill="#4E3216"/>
+    <g fill="#7FA46B" opacity=".85">
+      <circle cx="112" cy="86" r="3.2"/><circle cx="120" cy="80" r="2.6"/><circle cx="106" cy="94" r="2.4"/>
+      <circle cx="116" cy="96" r="2"/><circle cx="124" cy="88" r="1.8"/>
+    </g>
+    <rect x="147" y="52" width="5" height="22" rx="2.5" fill="#6B4A2B"/>
+    <path d="M152 58c9-9 20-10 27-5-6 7-15 10-25 8z" fill="#3D7B4E"/>
+    <ellipse cx="118" cy="150" rx="9" ry="3" fill="#8A5A2F" opacity=".35"/>
+    <ellipse cx="150" cy="152" rx="88" ry="9" fill="#000" opacity=".05"/>`,
+  potato: () => `
+    <ellipse cx="150" cy="122" rx="63" ry="43" fill="#C99A5E"/>
+    <path d="M150 79c-24 0-45 12-54 30 8 6 20 10 32 10 20 0 34-10 44-10 12 0 20 6 26 12 9-18-4-42-48-42z" fill="#8FA85A" opacity=".38"/>
+    <g fill="#A87E4A" opacity=".55">
+      <ellipse cx="120" cy="112" rx="6" ry="4"/><ellipse cx="168" cy="134" rx="5" ry="3.5"/>
+      <ellipse cx="142" cy="146" rx="4" ry="3"/><ellipse cx="186" cy="112" rx="4" ry="3"/>
+    </g>
+    <g stroke="#6E9B4A" stroke-width="3.4" fill="none" stroke-linecap="round">
+      <path d="M132 84c-4-12 2-20 10-24"/><path d="M124 90c-10-6-14-14-12-22"/>
+      <path d="M176 96c6-10 14-14 22-12"/><path d="M170 88c2-10 8-16 16-18"/>
+    </g>
+    <g fill="#8BBE63">
+      <ellipse cx="142" cy="57" rx="7" ry="4" transform="rotate(-30 142 57)"/>
+      <ellipse cx="110" cy="67" rx="7" ry="4" transform="rotate(20 110 67)"/>
+      <ellipse cx="198" cy="83" rx="7" ry="4" transform="rotate(10 198 83)"/>
+      <ellipse cx="187" cy="69" rx="6" ry="3.6" transform="rotate(-20 187 69)"/>
+    </g>
+    <ellipse cx="150" cy="168" rx="72" ry="9" fill="#000" opacity=".05"/>`,
+  garlic: () => `
+    <path d="M150 86c-8 10-30 18-36 42-6 24 12 40 36 40s42-16 36-40c-6-24-28-32-36-42z" fill="#F4EFE4" stroke="#E2D9C7" stroke-width="1.5"/>
+    <g stroke="#E2D9C7" stroke-width="1.4" fill="none">
+      <path d="M150 92v74"/><path d="M150 96c-10 16-18 38-16 62"/><path d="M150 96c10 16 18 38 16 62"/>
+    </g>
+    <path d="M144 88c-4-14-2-22 6-26 8 4 10 12 6 26z" fill="#8FBE6A"/>
+    <path d="M124 96c-10-10-16-16-14-24 8 2 16 8 22 18z" fill="#7FAE5C"/>
+    <path d="M176 96c10-10 16-16 14-24-8 2-16 8-22 18z" fill="#7FAE5C"/>
+    <ellipse cx="150" cy="168" rx="48" ry="9" fill="#000" opacity=".05"/>`,
+  "orange-bag": () => `
+    <path d="M96 96c-6 26 6 46 30 52 20 5 40 5 58-4 16-8 22-24 16-46" fill="none" stroke="#C3CCC5" stroke-width="2.4"/>
+    <g stroke="#C3CCC5" stroke-width="1.4" fill="none" opacity=".9">
+      <path d="M104 100c8 12 14 30 16 48"/><path d="M124 96c4 16 8 36 8 54"/>
+      <path d="M176 96c-4 16-10 36-14 52"/><path d="M196 100c-8 12-16 28-20 44"/>
+      <path d="M98 118c26 8 52 8 78 0"/><path d="M100 142c26 8 52 8 76 0"/>
+    </g>
+    <circle cx="126" cy="122" r="21" fill="#E8963F"/><circle cx="122" cy="116" r="7" fill="#F0AE63" opacity=".6"/>
+    <circle cx="170" cy="128" r="21" fill="#E08A34"/><circle cx="166" cy="122" r="6" fill="#EDA75C" opacity=".55"/>
+    <circle cx="146" cy="146" r="19" fill="#EB9A45"/>
+    <circle cx="196" cy="106" r="17" fill="#7E9A5E"/>
+    <g fill="#5F7F45" opacity=".9">
+      <circle cx="192" cy="100" r="4"/><circle cx="202" cy="104" r="3.4"/><circle cx="196" cy="112" r="3"/>
+      <circle cx="188" cy="110" r="2.4"/><circle cx="204" cy="114" r="2"/>
+    </g>
+    <g stroke="#6E8F50" stroke-width="1.2" opacity=".8" stroke-linecap="round">
+      <line x1="192" y1="100" x2="189" y2="94"/><line x1="202" y1="104" x2="207" y2="100"/>
+      <line x1="196" y1="112" x2="196" y2="118"/>
+    </g>
+    <ellipse cx="150" cy="170" rx="60" ry="8" fill="#000" opacity=".05"/>`,
+  tomato: () => `
+    <circle cx="150" cy="120" r="50" fill="#D3412F"/>
+    <path d="M150 71c-14 0-26 5-35 14 8 9 21 15 35 15s27-6 35-15c-9-9-21-14-35-14z" fill="#E35C48" opacity=".5"/>
+    <g fill="#3D7B4E">
+      <path d="M150 68l-16 10 16 8 16-8z"/>
+      <path d="M150 68c-9-6-19-6-25-1 7 3 14 5 20 6z"/>
+      <path d="M150 68c9-6 19-6 25-1-7 3-14 5-20 6z"/>
+      <path d="M150 68c-4-8-2-16 3-20 3 8 3 15-1 21z"/>
+    </g>
+    <path d="M150 74c-6 20-10 40-6 60 3 14 8 24 12 30" fill="none" stroke="#7E2318" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M172 96c-6 4-9 10-8 16 1 5 4 8 8 9" fill="none" stroke="#7E2318" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="132" cy="104" rx="12" ry="8" fill="#E8705C" opacity=".45" transform="rotate(-25 132 104)"/>
+    <ellipse cx="150" cy="172" rx="52" ry="8" fill="#000" opacity=".05"/>`,
+  watermelon: () => `
+    <path d="M92 118a58 58 0 0 0 116 0z" fill="#D9463F"/>
+    <path d="M100 118a50 50 0 0 0 100 0z" fill="#E2574D" opacity=".55"/>
+    <path d="M88 118a62 62 0 0 0 124 0" fill="none" stroke="#3D7B4E" stroke-width="9"/>
+    <path d="M92 118a58 58 0 0 0 116 0" fill="none" stroke="#C9E3B8" stroke-width="4"/>
+    <g fill="#2E2A24">
+      <ellipse cx="126" cy="132" rx="3.4" ry="4.6"/><ellipse cx="150" cy="140" rx="3.4" ry="4.6"/>
+      <ellipse cx="174" cy="132" rx="3.4" ry="4.6"/><ellipse cx="138" cy="152" rx="3.2" ry="4.2"/>
+      <ellipse cx="162" cy="152" rx="3.2" ry="4.2"/><ellipse cx="150" cy="120" rx="3.2" ry="4.2"/>
+    </g>
+    <path d="M88 118h124v4H88z" fill="#E9C9A8" opacity=".85"/>
+    <g stroke="#D8B58F" stroke-width="1" opacity=".8">
+      <line x1="104" y1="120" x2="106" y2="132"/><line x1="130" y1="120" x2="132" y2="136"/>
+      <line x1="168" y1="120" x2="170" y2="134"/><line x1="194" y1="120" x2="196" y2="130"/>
+    </g>
+    <ellipse cx="150" cy="176" rx="66" ry="8" fill="#000" opacity=".05"/>`,
+  "rice-bag": () => `
+    <path d="M112 62h76l10 100h-96z" fill="#EADFC8"/>
+    <path d="M112 62h76l2 18h-80z" fill="#DCCFB2"/>
+    <path d="M118 84h64l8 74h-80z" fill="#F2E9D6"/>
+    <g fill="#C9B892">
+      <ellipse cx="132" cy="104" rx="4" ry="3"/><ellipse cx="150" cy="110" rx="4" ry="3"/>
+      <ellipse cx="168" cy="104" rx="4" ry="3"/><ellipse cx="140" cy="124" rx="4" ry="3"/>
+      <ellipse cx="160" cy="126" rx="4" ry="3"/><ellipse cx="128" cy="140" rx="4" ry="3"/>
+      <ellipse cx="150" cy="144" rx="4" ry="3"/><ellipse cx="172" cy="140" rx="4" ry="3"/>
+    </g>
+    <path d="M112 62c10-8 66-8 76 0-10 6-66 6-76 0z" fill="#D6C7A6"/>
+    <g fill="#A9C7B4" opacity=".55">
+      <circle cx="120" cy="96" r="5"/><circle cx="128" cy="112" r="4"/><circle cx="118" cy="126" r="3.4"/>
+    </g>
+    <ellipse cx="150" cy="170" rx="52" ry="8" fill="#000" opacity=".05"/>`,
+  peanut: () => `
+    <path d="M120 100c-17 0-27 15-25 31 2 19 16 32 34 32 11 0 19-6 21-14 2 8 10 14 21 14 18 0 32-13 34-32 2-16-8-31-25-31-10 0-18 5-22 12-4-7-12-12-22-12z" fill="#D9B87A"/>
+    <g stroke="#B99A62" stroke-width="1.3" fill="none" opacity=".8">
+      <path d="M104 118c10-4 22-2 28 6"/><path d="M100 136c11-2 22 3 27 10"/>
+      <path d="M198 118c-10-4-22-2-28 6"/><path d="M202 136c-11-2-22 3-27 10"/>
+    </g>
+    <g fill="#6B4A28" opacity=".75">
+      <ellipse cx="116" cy="126" rx="7" ry="5" transform="rotate(-20 116 126)"/>
+      <ellipse cx="184" cy="120" rx="6" ry="4.4" transform="rotate(15 184 120)"/>
+      <ellipse cx="150" cy="112" rx="5" ry="3.6"/>
+      <ellipse cx="128" cy="146" rx="4.4" ry="3.2"/>
+    </g>
+    <g fill="#8FA46B" opacity=".7">
+      <circle cx="120" cy="122" r="2.2"/><circle cx="188" cy="124" r="2"/>
+    </g>
+    <ellipse cx="150" cy="172" rx="56" ry="8" fill="#000" opacity=".05"/>`,
+  flour: () => `
+    <path d="M116 64h68l9 98h-86z" fill="#EFE7D6"/>
+    <path d="M116 64h68l1 16h-70z" fill="#E0D6C0"/>
+    <path d="M124 86h52l6 70h-64z" fill="#F7F1E3"/>
+    <g fill="#DCD0B7">
+      <ellipse cx="140" cy="108" rx="12" ry="8"/><ellipse cx="160" cy="126" rx="10" ry="7"/>
+      <ellipse cx="138" cy="140" rx="8" ry="6"/>
+    </g>
+    <g fill="#9DB08A" opacity=".8">
+      <circle cx="176" cy="100" r="3"/><circle cx="182" cy="108" r="2.4"/><circle cx="172" cy="112" r="2"/>
+      <circle cx="150" cy="96" r="2.2"/><circle cx="128" cy="118" r="2"/>
+    </g>
+    <path d="M116 64c9-7 59-7 68 0-9 5-59 5-68 0z" fill="#D8CDB4"/>
+    <ellipse cx="150" cy="170" rx="48" ry="8" fill="#000" opacity=".05"/>`,
+  tremella: () => `
+    <g fill="#FBF6EE" stroke="#E8DFCD" stroke-width="1.4">
+      <ellipse cx="150" cy="118" rx="42" ry="34"/>
+      <ellipse cx="116" cy="106" rx="30" ry="26"/>
+      <ellipse cx="184" cy="106" rx="30" ry="26"/>
+      <ellipse cx="128" cy="140" rx="26" ry="20"/>
+      <ellipse cx="174" cy="140" rx="26" ry="20"/>
+    </g>
+    <g fill="#F1E8D8" opacity=".85">
+      <ellipse cx="150" cy="108" rx="22" ry="17"/><ellipse cx="126" cy="128" rx="14" ry="11"/>
+      <ellipse cx="176" cy="128" rx="14" ry="11"/>
+    </g>
+    <g stroke="#E4D9C4" stroke-width="1" fill="none" opacity=".9">
+      <path d="M150 84c-6 12-8 24-6 36"/><path d="M120 88c4 12 8 24 12 34"/>
+      <path d="M180 88c-4 12-8 24-12 34"/>
+    </g>
+    <path d="M96 148c18 8 90 8 108 0 6 14-12 22-54 22s-60-8-54-22z" fill="#DDE8E1"/>
+    <path d="M100 152c20 6 80 6 100 0" fill="none" stroke="#C6D6CB" stroke-width="2"/>
+    <ellipse cx="150" cy="176" rx="62" ry="7" fill="#000" opacity=".05"/>`,
+  corn: () => `
+    <path d="M96 116h108l-14 46H110z" fill="#F0E6D2"/>
+    <path d="M96 116h108l-2 8H98z" fill="#E0D4BA"/>
+    <g fill="#E8B94A">
+      <ellipse cx="118" cy="134" rx="4" ry="3.2"/><ellipse cx="132" cy="140" rx="4" ry="3.2"/>
+      <ellipse cx="148" cy="134" rx="4" ry="3.2"/><ellipse cx="164" cy="140" rx="4" ry="3.2"/>
+      <ellipse cx="180" cy="134" rx="4" ry="3.2"/><ellipse cx="124" cy="150" rx="4" ry="3.2"/>
+      <ellipse cx="142" cy="152" rx="4" ry="3.2"/><ellipse cx="160" cy="152" rx="4" ry="3.2"/>
+      <ellipse cx="176" cy="150" rx="4" ry="3.2"/>
+    </g>
+    <g fill="#C79A32" opacity=".6">
+      <ellipse cx="138" cy="128" rx="3" ry="2.4"/><ellipse cx="172" cy="128" rx="3" ry="2.4"/>
+    </g>
+    <ellipse cx="150" cy="168" rx="58" ry="7" fill="#000" opacity=".06"/>`,
+  banana: () => `
+    <path d="M96 84c4 42 28 72 64 80 21 5 40-2 48-15-24 5-46-5-60-23-13-16-17-34-17-44-11-5-24-4-35 2z" fill="#E9C542"/>
+    <path d="M96 84c3 30 16 55 38 69-14-18-21-40-20-64-6-4-12-6-18-5z" fill="#F2D96E" opacity=".7"/>
+    <g fill="#4A3B15">
+      <ellipse cx="152" cy="122" rx="4" ry="3"/><ellipse cx="168" cy="140" rx="4.6" ry="3.4"/>
+      <ellipse cx="132" cy="106" rx="3.6" ry="2.8"/><ellipse cx="186" cy="148" rx="4" ry="3"/>
+      <ellipse cx="142" cy="136" rx="3" ry="2.4"/><ellipse cx="176" cy="128" rx="3.2" ry="2.6"/>
+    </g>
+    <path d="M204 148c3-6 2-11-3-14 1 6-1 10-5 13z" fill="#8A7235"/>
+    <path d="M96 84c-4-4-10-5-14-2 4 4 9 6 14 5z" fill="#7E8C46"/>
+    <ellipse cx="150" cy="174" rx="60" ry="7" fill="#000" opacity=".05"/>`,
+  greens: () => `
+    <g stroke="#4E8A5C" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M150 166c-2-28-8-48-20-64"/>
+      <path d="M152 166c2-26 6-44 14-60"/>
+      <path d="M150 168c-10-18-22-30-36-38"/>
+    </g>
+    <g fill="#5C9E68">
+      <path d="M130 102c-16-14-34-14-44-4 10 14 28 22 44 20 3-6 3-11 0-16z"/>
+      <path d="M166 106c14-16 32-18 44-9-8 16-26 26-42 25-4-6-4-11-2-16z"/>
+      <path d="M150 166c-14-14-32-20-48-18 8 16 26 26 46 26 2-3 3-6 2-8z"/>
+    </g>
+    <g fill="#7CB986" opacity=".85">
+      <path d="M132 106c-8-6-17-9-24-8 6 8 15 13 24 14z"/>
+      <path d="M166 112c8-8 17-11 25-10-5 9-15 15-24 16z"/>
+    </g>
+    <g stroke="#C9A57A" stroke-width="1.6" fill="none" opacity=".8" stroke-linecap="round">
+      <path d="M118 92c-4 3-6 6-7 10"/><path d="M186 96c4 3 7 7 8 11"/>
+    </g>
+    <ellipse cx="150" cy="172" rx="50" ry="7" fill="#000" opacity=".06"/>`,
+  "wheat-rain": () => `
+    <rect x="0" y="0" width="300" height="200" fill="#DDE6EE"/>
+    <g stroke="#8FA9C0" stroke-width="2" stroke-linecap="round" opacity=".8">
+      <line x1="60" y1="30" x2="52" y2="56"/><line x1="96" y1="18" x2="88" y2="44"/>
+      <line x1="132" y1="34" x2="124" y2="60"/><line x1="170" y1="20" x2="162" y2="46"/>
+      <line x1="206" y1="36" x2="198" y2="62"/><line x1="240" y1="24" x2="232" y2="50"/>
+      <line x1="78" y1="62" x2="70" y2="88"/><line x1="150" y1="64" x2="142" y2="90"/>
+      <line x1="222" y1="66" x2="214" y2="92"/>
+    </g>
+    <g stroke="#B9A24E" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M110 180v-58"/><path d="M150 182v-66"/><path d="M190 180v-58"/>
+    </g>
+    <g fill="#D9C266">
+      <ellipse cx="110" cy="112" rx="7" ry="13"/><ellipse cx="150" cy="104" rx="8" ry="15"/>
+      <ellipse cx="190" cy="112" rx="7" ry="13"/>
+    </g>
+    <g fill="#B98A3E" opacity=".8">
+      <circle cx="110" cy="116" r="3"/><circle cx="150" cy="110" r="3.4"/><circle cx="190" cy="116" r="3"/>
+    </g>
+    <rect x="0" y="176" width="300" height="24" fill="#C6B98E"/>`,
+  "wheat-grain": () => `
+    <rect x="0" y="0" width="300" height="200" fill="#F4EEE1"/>
+    <g fill="#D9C266">
+      <ellipse cx="92" cy="120" rx="9" ry="17"/><ellipse cx="118" cy="112" rx="9" ry="17"/>
+      <ellipse cx="146" cy="120" rx="9" ry="17"/><ellipse cx="172" cy="110" rx="9" ry="17"/>
+      <ellipse cx="200" cy="120" rx="9" ry="17"/>
+    </g>
+    <g fill="#9C7B4A" opacity=".85">
+      <ellipse cx="150" cy="140" rx="10" ry="18"/><ellipse cx="176" cy="146" rx="9" ry="17"/>
+      <ellipse cx="124" cy="148" rx="9" ry="17"/>
+    </g>
+    <path d="M60 96c40-14 130-14 172 0" fill="none" stroke="#C9B98F" stroke-width="2" stroke-dasharray="5 6"/>
+    <rect x="0" y="172" width="300" height="28" fill="#E6DCC4"/>`,
+  "wheat-bun": () => `
+    <rect x="0" y="0" width="300" height="200" fill="#F6F1E6"/>
+    <ellipse cx="150" cy="128" rx="60" ry="46" fill="#F7EEDC" stroke="#E3D6BC" stroke-width="2"/>
+    <ellipse cx="150" cy="118" rx="46" ry="34" fill="#FBF5E8"/>
+    <path d="M126 104c10-10 38-10 48 0" fill="none" stroke="#E3D6BC" stroke-width="2.4"/>
+    <g fill="#9DB08A" opacity=".9">
+      <circle cx="168" cy="126" r="3.4"/><circle cx="176" cy="134" r="2.6"/><circle cx="160" cy="134" r="2.2"/>
+    </g>
+    <ellipse cx="150" cy="176" rx="66" ry="8" fill="#000" opacity=".05"/>`,
+  jar: () => `
+    <ellipse cx="150" cy="172" rx="52" ry="8" fill="#000" opacity=".05"/>
+    <path d="M126 74h48v70c0 13-11 20-24 20s-24-7-24-20z" fill="#F7F2E6"/>
+    <path d="M131 104h38v40c0 10-9 16-19 16s-19-6-19-16z" fill="#E8C98A"/>
+    <ellipse cx="150" cy="104" rx="19" ry="4.6" fill="#F1D8A4"/>
+    <path d="M126 74h48v70c0 13-11 20-24 20s-24-7-24-20z" fill="none" stroke="#DFD7C6" stroke-width="2"/>
+    <rect x="121" y="64" width="58" height="14" rx="4" fill="#C9BCA2"/>
+    <rect x="125" y="58" width="50" height="7" rx="3.5" fill="#D8CCB4"/>
+    <g stroke="#B6A88C" stroke-width="1.2" opacity=".8">
+      <line x1="136" y1="65" x2="136" y2="77"/><line x1="150" y1="65" x2="150" y2="77"/>
+      <line x1="164" y1="65" x2="164" y2="77"/>
+    </g>
+    <rect x="134" y="112" width="32" height="24" rx="2" fill="#FFFFFF"/>
+    <g stroke="#D8CFBE" stroke-width="1.6" stroke-linecap="round">
+      <line x1="140" y1="119" x2="160" y2="119"/><line x1="140" y1="125" x2="155" y2="125"/>
+      <line x1="140" y1="131" x2="158" y2="131"/>
+    </g>
+    <ellipse cx="133" cy="90" rx="4.5" ry="11" fill="#FFFFFF" opacity=".55"/>`,
+  carton: () => `
+    <ellipse cx="150" cy="170" rx="44" ry="8" fill="#000" opacity=".05"/>
+    <path d="M118 84h64v68h-64z" fill="#FBF8EF" stroke="#E2DBCA" stroke-width="1.6"/>
+    <path d="M118 84l32-24 32 24z" fill="#F2ECDF" stroke="#E2DBCA" stroke-width="1.6"/>
+    <path d="M150 60v24" fill="none" stroke="#E2DBCA" stroke-width="1.4"/>
+    <path d="M152 62l14 9-14 9z" fill="#E7D2B4" opacity=".95"/>
+    <rect x="118" y="98" width="64" height="13" fill="#6E9B58"/>
+    <rect x="118" y="111" width="64" height="4" fill="#94BA78" opacity=".9"/>
+    <g stroke="#D9D1BF" stroke-width="2" stroke-linecap="round">
+      <line x1="130" y1="126" x2="170" y2="126"/><line x1="130" y1="134" x2="158" y2="134"/>
+    </g>
+    <g fill="#8FB874" opacity=".85">
+      <circle cx="132" cy="144" r="2.6"/><circle cx="140" cy="144" r="2.6"/><circle cx="148" cy="144" r="2.6"/>
+    </g>
+    <path d="M118 84h64" fill="none" stroke="#E2DBCA" stroke-width="1.6"/>`,
+  crab: () => `
+    <ellipse cx="150" cy="174" rx="62" ry="8" fill="#000" opacity=".05"/>
+    <path d="M100 116 L70 96 M100 128 L62 122 M102 140 L68 152 M108 150 L82 168" stroke="#C9553F" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M200 116 L230 96 M200 128 L238 122 M198 140 L232 152 M192 150 L218 168" stroke="#C9553F" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M96 104 q-24 -20 -36 -4 q-10 13 5 21 q13 6 21 -2" fill="#E0705A" stroke="#C9553F" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M204 104 q24 -20 36 -4 q10 13 -5 21 q-13 6 -21 -2" fill="#E0705A" stroke="#C9553F" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="150" cy="124" rx="58" ry="41" fill="#E0705A"/>
+    <ellipse cx="150" cy="112" rx="40" ry="20" fill="#EE8A72" opacity=".55"/>
+    <path d="M150 96 v22" stroke="#C9553F" stroke-width="2" opacity=".45"/>
+    <circle cx="134" cy="96" r="5.4" fill="#2A1A16"/>
+    <circle cx="166" cy="96" r="5.4" fill="#2A1A16"/>
+    <circle cx="132" cy="94" r="1.7" fill="#fff"/>
+    <circle cx="164" cy="94" r="1.7" fill="#fff"/>
+  `,
+  egg: () => `
+    <ellipse cx="150" cy="168" rx="56" ry="8" fill="#000" opacity=".05"/>
+    <ellipse cx="114" cy="124" rx="33" ry="43" fill="#FCF5E6" stroke="#EDE2CD" stroke-width="1.6"/>
+    <ellipse cx="104" cy="106" rx="9" ry="14" fill="#FFFFFF" opacity=".7" transform="rotate(-16 104 106)"/>
+    <ellipse cx="190" cy="126" rx="33" ry="43" fill="#FCF5E6" stroke="#EDE2CD" stroke-width="1.6"/>
+    <ellipse cx="190" cy="136" rx="26" ry="31" fill="#FDF8EC"/>
+    <ellipse cx="190" cy="140" rx="17" ry="20" fill="#F0A32F"/>
+    <ellipse cx="190" cy="142" rx="11" ry="13" fill="#F7C24A" opacity=".95"/>
+    <ellipse cx="185" cy="133" rx="4" ry="5" fill="#FFE6AE" opacity=".85"/>
+    <path d="M164 108c6 8 9 18 8 28" fill="none" stroke="#EDE2CD" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="178" cy="104" rx="8" ry="12" fill="#FFFFFF" opacity=".6" transform="rotate(-14 178 104)"/>`,
+  /* 白霜巧克力：场景键沿用货品数据里的 apple3 */
+  apple3: () => `
+    <ellipse cx="150" cy="166" rx="58" ry="9" fill="#000" opacity=".06"/>
+    <rect x="98" y="74" width="104" height="78" rx="6" fill="#79492C"/>
+    <rect x="103" y="79" width="94" height="68" rx="4" fill="#8C5833"/>
+    <g fill="#77452A">
+      <rect x="110" y="86" width="24" height="24" rx="3"/><rect x="138" y="86" width="24" height="24" rx="3"/>
+      <rect x="166" y="86" width="24" height="24" rx="3"/><rect x="110" y="114" width="24" height="24" rx="3"/>
+      <rect x="138" y="114" width="24" height="24" rx="3"/><rect x="166" y="114" width="24" height="24" rx="3"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".5">
+      <ellipse cx="120" cy="94" rx="11" ry="7"/><ellipse cx="152" cy="122" rx="13" ry="8"/>
+      <ellipse cx="176" cy="96" rx="9" ry="6"/><ellipse cx="130" cy="130" rx="8" ry="5"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".3">
+      <ellipse cx="108" cy="112" rx="5" ry="8"/><ellipse cx="190" cy="118" rx="5" ry="8"/>
+    </g>`
+};
+
+const REPLAY = {
+  title:"田间回放 · 一场雨的下游",
+  sub:"你那袋面粉，可能来自半年前的一场雨",
+  steps:[
+    {art:"wheat-rain", text:"小麦抽穗扬花期，连续几天阴雨。花器是开放的，禾谷镰刀菌正好从这里进去。"},
+    {art:"wheat-grain", text:"收获时，病粒混进好麦一起磨成了面粉。从颜色和手感上，你根本分不出来。"},
+    {art:"wheat-bun", text:"呕吐毒素（DON）耐热，蒸成馒头也还在。所以「看着没事」，从来不等于「安全」。"}
+  ]
+};
+
+/* ================================================================
+   渲染层
+================================================================ */
+const app = document.getElementById("app");
+function sceneSVG(key){
+  const f = SCENES[key];
+  return `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="货品插画">${f ? f() : ""}</svg>`;
+}
+function statBar(label, v, cls){
+  const danger = v <= 25 ? " danger" : "";
+  return `<div class="stat" data-k="${cls.toUpperCase()}"><div class="row"><span>${label}</span><b>${v}</b></div>
+    <div class="bar ${cls}${danger}"><i style="width:${v}%"></i></div></div>`;
+}
+function playDelta(){
+  const d = S && S.lastDelta; if(!d) return;
+  ["H","P","T"].forEach(k => {
+    const v = d[k]; if(!v) return;
+    const box = document.querySelector('.stat[data-k="' + k + '"]');
+    if(!box) return;
+    const el = document.createElement("span");
+    el.className = "float-delta " + (v > 0 ? "up" : "down");
+    el.textContent = (v > 0 ? "+" : "") + v;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  });
+  S.lastDelta = null;
+}
+function maybeGuide(){
+  if(localStorage.getItem("qcr_guide")) return;
+  if(!S || S.day !== 1 || S.qi !== 0 || S.outcome) return;
+  const grid = document.querySelector(".act-grid");
+  if(!grid) return;
+  const tip = document.createElement("div");
+  tip.className = "guide-tip";
+  tip.textContent = "第一次来？点『直接卖』开始";
+  grid.appendChild(tip);
+  localStorage.setItem("qcr_guide", "1");
+  setTimeout(() => tip.remove(), 3600);
+}
+function hud(){
+  return `<header class="hud">
+    <span class="logo">七日<em>菜店</em></span>
+    <span class="day-chip">${curSeason().name} · 第 ${S.day} / 7 天</span>
+    <div class="stats">
+      ${statBar("健康", S.H, "h")}${statBar("利润", S.P, "p")}${statBar("信任", S.T, "t")}
+    </div>
+    <button class="icon-btn" id="ruleBtn">📖 手册 (${allRules().length})</button>
+    <button class="icon-btn ach" id="achBtn">🏆 成就 ${achCount()}/${ACHIEVEMENTS.length}</button>
+    <button class="mute" id="quitBtn" title="暂存并回到首页">⏸</button>
+    <button class="mute" id="muteBtn" title="音效开关">${MUTED ? "🔇" : "🔊"}</button>
+  </header>`;
+}
+function allRules(){
+  const r = RULES_BASE.slice();
+  const s = curSeason();
+  r.push("【" + s.name + "】" + s.rule);
+  for(let d = 2; d <= Math.min(S.day, 6); d++) if(RULES_DAILY[d]) r.push(RULES_DAILY[d]);
+  return r;
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const hasSave = !!localStorage.getItem(KEY);
+  let savedSeason = "autumn";
+  if(hasSave){
+    try{ const sv = JSON.parse(localStorage.getItem(KEY)); if(sv && SEASONS[sv.season]) savedSeason = sv.season; }catch(e){}
+  }
+  app.innerHTML = `
+  <div class="home">
+    <div class="home-card">
+      <div class="brand"><span class="dot"></span> 农学 · 植物病理 · 模拟经营
+        <button class="mute" id="muteBtn" style="margin-left:auto" title="音效开关">${MUTED ? "🔇" : "🔊"}</button>
+      </div>
+      <h1>看着坏了，<br><em>其实能吃</em></h1>
+      <p class="lede">《七日菜店》：你在小区门口盘下一家净菜小店，也是给一家人做饭的人。七天，四十份货里随机来二十一份。每一份都要你下判断：<b>卖、加工、扔、退，还是赌一把留到明天。</b></p>
+      <p class="lede">全扔，店会亏死；全卖，人可能<b>化身喷射战士</b>。有些后果，要过两三天才找上门。</p>
+      <div class="home-grid">
+        <div class="stat"><div class="n">7<span style="font-size:13px;color:#96A29A"> 天</span></div><div class="t">一局时长</div></div>
+        <div class="stat"><div class="n">23</div><div class="t">份要判断的货</div></div>
+        <div class="stat"><div class="n">3</div><div class="t">条不能归零的线</div></div>
+      </div>
+      <div class="season-pick">
+        <div class="sp-head">选一个季节开张<span>季节不同，货会坏得不一样</span></div>
+        <div class="sp-grid">${SEASON_ORDER.map(k => `
+          <button class="sp ${k === savedSeason ? "on" : ""}" data-s="${k}" style="--sc:${SEASON_COLOR[k]}">
+            <b>${SEASONS[k].name}</b><small>${SEASONS[k].temp}</small>
+          </button>`).join("")}
+        </div>
+        <p class="sp-note" id="spNote">${SEASONS[savedSeason].lore}</p>
+      </div>
+      <button class="btn" id="startBtn">${hasSave ? "继续营业" : "开张"}</button>
+      ${hasSave ? `<button class="btn ghost" id="newBtn">重新开始</button>` : ``}
+      <details class="howto-fold">
+        <summary>怎么玩（30 秒读完）</summary>
+        <ul class="howto">
+          <li><i>1</i><span>每天三份货。肉眼只能看到两条线索，更多情报要自己花钱买。</span></li>
+          <li><i>2</i><span>健康、利润、信任，任何一条归零，店就开不下去。</span></li>
+          <li><i>3</i><span>卖出去的坏货，后果要过两三天才找上门。</span></li>
+          <li><i>4</i><span>规则手册每天解锁一条。第四天起，供货商不一定说实话。</span></li>
+        </ul>
+      </details>
+      <button class="btn ghost" id="dosBtn">🧫 病害档案 ${dossierCount()} / ${threatTotal()}</button>
+      ${galleryHTML()}
+      <p class="footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>
+    </div>
+  </div>`;
+  let picked = savedSeason;
+  document.querySelectorAll(".sp").forEach(b => {
+    b.onclick = () => {
+      picked = b.dataset.s;
+      document.querySelectorAll(".sp").forEach(x => x.classList.toggle("on", x === b));
+      const note = document.getElementById("spNote");
+      if(note) note.textContent = SEASONS[picked].lore;
+      sfxTap();
+    };
+  });
+  document.getElementById("startBtn").onclick = () => {
+    sfxTap();
+    if(hasSave && load()) route();
+    else { newGame(picked); save(); route(); }
+  };
+  const nb = document.getElementById("newBtn");
+  if(nb) nb.onclick = () => { wipe(); newGame(picked); save(); route(); };
+  const db = document.getElementById("dosBtn");
+  if(db) db.onclick = openDossier;
+}
+
+/* ---------- 互动主屏 ---------- */
+function renderGame(){
+  if(S.phase === "morning") return renderMorning();
+  if(S.phase === "night") return renderNight();
+
+  const c = cur(), it = curItem(), st = getIntel();
+  const outcome = S.outcome;
+
+  app.innerHTML = `
+  ${hud()}
+  <div class="board">
+    <section class="evidence">
+      <div class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</div>
+      <div class="scene-card">${sceneSVG(it.scene)}<div class="tag">${esc(it.name)}</div></div>
+      <div class="goods-progress">${S.queue.map((_, i) =>
+        `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
+      <h2 class="prompt">${esc(it.prompt)}</h2>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
+    </section>
+    <aside class="decide">
+      ${outcome ? renderOutcome(outcome) : `
+      <div class="panel">
+        <h3>买情报 · 想查几个查几个</h3>
+        <div class="intel-btns">
+          <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
+            <span class="ic">🧪</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
+          </button>
+          <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
+            <span class="ic">📞</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
+          </button>
+          <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
+            <span class="ic">📖</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
+          </button>
+        </div>
+        ${intelListHTML(st)}
+      </div>
+      <div class="panel">
+        <h3>处置这份货</h3>
+        <div class="act-grid" ${st.testing ? 'style="opacity:.42;pointer-events:none"' : ""}>
+          <button class="act sell" data-a="sell">直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
+          <button class="act" data-a="process">加工出售<small>利润 +6 · 能灭微生物</small></button>
+          <button class="act danger" data-a="discard">扔掉<small>利润 −8</small></button>
+          <button class="act" data-a="ret" ${S.day > 4 ? "disabled" : ""}>退货<small>利润 −3${S.day > 4 ? " · 已不可退" : " · 仅前四天"}</small></button>
+          <button class="act" data-a="keep" ${S.day >= 7 ? "disabled" : ""} style="grid-column:1/-1">先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
+        </div>
+        <div class="ledger">
+          <div>今日卖出<b>${S.ledger.sold}</b></div>
+          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
+          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
+        </div>
+      </div>`}
+      <div class="panel journal">
+        <h3>这几天的账</h3>
+        ${S.journal.slice(-4).map(j => `<div>${esc(j)}</div>`).join("") || "<div>还没有记录。</div>"}
+      </div>
+      <div class="signoff">${pick(SIGNOFF)}</div>
+    </aside>
+  </div>`;
+
+  document.getElementById("ruleBtn").onclick = openDrawer;
+  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
+  if(outcome){
+    document.getElementById("nextGoodsBtn").onclick = () => {
+      if(app.classList.contains("fading")) return;
+      sfxTap();
+      if(S.qi + 1 >= S.queue.length){
+        app.classList.add("fading");
+        setTimeout(() => { if(!S) return; nextGoods(); route(); }, 260);
+      } else { nextGoods(); route(); }
+    };
+  }else{
+    app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
+      buyInfo(b.dataset.k); route();
+    });
+    app.querySelectorAll(".act").forEach(b => b.onclick = () => { resolve(b.dataset.a); route(); });
+  }
+  if(outcome) playDelta(); else maybeGuide();
+}
+
+function intelListHTML(st){
+  const rows = [];
+  if(st.testing) rows.push(`<div class="assay">
+    <div class="strip"><i></i></div>
+    <div class="txt"><b><span class="dotpulse"></span>试纸浸入样品，显色中…</b>约 1 秒出结果</div>
+  </div>`);
+  if(st.test){
+    const itd = curItem(), dep = DEPTH[cur().id] || {};
+    rows.push(`<div class="intel-item ${st.last === "test" ? "flash" : ""}">
+    <div class="ih">🧪 送检回执 <span class="truth ${st.test.truth}" style="margin:0">${TRUTH_LABEL[st.test.truth]}</span></div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>
+    ${esc(st.test.text)}
+    <div class="dep"><b>检测方法</b>${esc(testMethod(itd))}</div>
+    ${dep.mech ? `<div class="dep"><b>为什么</b>${esc(dep.mech)}</div>` : ``}
+    ${dep.trace ? `<details class="trace"><summary>它怎么变成这样的</summary><div>${esc(dep.trace)}</div></details>` : ``}
+  </div>`);
+  }
+  if(st.ask) rows.push(`<div class="intel-item ${st.last === "ask" ? "flash" : ""}">
+    <div class="ih">📞 供货商说</div>“${esc(st.ask.text)}”</div>`);
+  if(st.manual) rows.push(`<div class="intel-item ${st.last === "manual" ? "flash" : ""}">
+    <div class="ih">📖 手册排除到这两种</div>${st.manual.opts.map(o => "· " + esc(o)).join("<br>")}</div>`);
+  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">还没买情报。三样都能查，结果会一直留在这里。</div></div>`;
+  return `<div class="intel-list">${rows.join("")}</div>`;
+}
+
+function renderOutcome(o){
+  return `<div class="outcome">
+    ${o.fx.length ? `<div class="delta">${o.fx.map(f =>
+      `<span class="${f.v > 0 ? "up" : f.d ? "wait" : "down"}">${f.k === "H" ? "健康" : f.k === "P" ? "利润" : "信任"} ${f.v > 0 ? "+" : ""}${f.v}${f.d ? " ⏳" : ""}</span>`).join("")}</div>` : ``}
+    ${o.fx.some(f => f.d) ? `<p style="font-size:12px;color:var(--amber)">⏳ 带 ⏳ 的影响不会立刻发生，会在未来某天的清晨结算。</p>` : ``}
+    <p>${esc(o.text)}</p>
+    ${o.basis ? `<p class="basis">📋 ${esc(o.basis)}</p>` : ``}
+    ${(() => { const d = DEPTH[cur().id]; return d && d.mech ? `<p class="basis mech">🔬 ${esc(d.mech)}</p>` : ``; })()}
+    <button class="btn dark" id="nextGoodsBtn">${S.qi + 1 >= S.queue.length ? "打烊，进入夜晚" : "下一份货"}</button>
+  </div>`;
+}
+
+/* ---------- 早晨结算 ---------- */
+function renderMorning(){
+  const fx = S.morningFx;
+  app.innerHTML = `
+  ${hud()}
+  <div class="overlay" style="position:static;flex:1">
+    <div class="sheet-card">
+      <div class="kicker">第 ${S.day} 天 · 清晨</div>
+      <h2>${S.day === 1 ? "开张第一天" : "开门之前"}</h2>
+      ${fx.length ? `
+        <p>${fx.some(e => e.seasonEv) ? curSeason().name + "有动静——" : fx.some(e => e.regularEv) ? "街坊今天也来帮忙了——" : fx.some(e => e.inspectEv) ? "监管部门来了——" : "前几天埋下的账，今天找上门了："}</p>
+        <div class="fx-list">${fx.map(e => `
+          <div>${e.seasonEv
+            ? `<span class="tag" style="background:${SEASON_COLOR[S.season] || '#D9AE4A'}20;color:${SEASON_COLOR[S.season] || '#D9AE4A'};border:1px solid ${SEASON_COLOR[S.season] || '#D9AE4A'}40">${SEASONS[S.season].name}事件</span>`
+            : e.regularEv
+              ? `<span class="tag" style="background:#E8F0EA;color:#2E6B4F;border:1px solid #2E6B4F40">熟客</span>`
+              : e.inspectEv
+                ? `<span class="tag" style="background:#FAE9E5;color:#C4482F;border:1px solid #C4482F40">监管</span>`
+                : e.supplierEv
+                  ? `<span class="tag" style="background:#FBF1DE;color:#B9822C;border:1px solid #B9822C40">今日供货商</span>`
+                  : e.priceEv
+                    ? `<span class="tag" style="background:#E8EFF5;color:#4A7BA6;border:1px solid #4A7BA640">菜价</span>`
+                    : `<span class="tag bad">${[
+                      e.h ? `健康 ${e.h}` : "",
+                      e.t ? `信任 ${e.t}` : "",
+                      e.p ? `利润 ${e.p}` : ""
+                    ].filter(Boolean).join(" · ")}</span>`}<span>${esc(e.text)}</span></div>`).join("")}
+        </div>`
+      : `<p>${["货已经在门口了。今天也是三份。","夜里没什么事。你开门、开灯、把菜摆上摊。","早市的老人已经等在门口了。","今天到货的时候，你多看了一眼来路。"][(S.day - 1) % 4]}</p>`}
+      ${S.day in RULES_DAILY ? `<p style="background:var(--amber-soft);border-radius:12px;padding:11px 13px;font-size:13px">📖 手册新增一条：<b>${esc(RULES_DAILY[S.day])}</b></p>` : ``}
+      <button class="btn" id="openShopBtn">开门迎客</button>
+    </div>
+  </div>`;
+  document.getElementById("ruleBtn").onclick = openDrawer;
+  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
+  document.getElementById("openShopBtn").onclick = () => { sfxDoor(); S.phase = "day"; save(); route(); };
+}
+
+/* ---------- 夜晚 ---------- */
+function renderNight(){
+  const n = S.night;
+  app.innerHTML = `
+  <div class="overlay">
+    <div class="sheet-card dark">
+      <div class="kicker">第 ${S.day} 天 · 夜</div>
+      <div class="moon"></div>
+      <h2>${esc(n.title)}</h2>
+      ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
+      ${n.fx.length ? `<div class="fx-list">${n.fx.map(f =>
+        `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span style="opacity:.85">${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+      <div class="ledger" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#B9C7BE">
+        <div>卖出<b style="color:#F3EFE4">${S.ledger.sold}</b></div>
+        <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
+        <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
+      </div>
+      <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
+    </div>
+  </div>`;
+  sfxNight();
+  document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
+}
+
+/* ---------- 手册抽屉 ---------- */
+function openDrawer(){
+  sfxTap();
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="drawer-mask"></div>
+  <div class="drawer">
+    <h2>规则手册</h2>
+    <p class="sub">翻毛了边的小册子，每天你都能读懂更多一点。</p>
+    <div class="rule"><b>先说清楚：四种状态</b>
+      <span style="color:var(--green);font-weight:700">安全</span>：可以正常卖，不用怕。<br>
+      <span style="color:var(--amber);font-weight:700">临界</span>：<b style="color:var(--amber);display:inline;font-size:inherit;letter-spacing:0">今天卖掉没事，放一晚就有风险</b>——它不是“坏了一半”，是“正在变坏的路上”。<br>
+      <span style="color:var(--red);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了，但加热能灭活，加工还能救。<br>
+      <span style="color:var(--red);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热去不掉，只能扔。
+    </div>
+    ${allRules().map((r, i) => `<div class="rule"><b>第 ${i + 1} 条</b>${esc(r)}</div>`).join("")}
+    <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+}
+
+/* ---------- 结局 ---------- */
+function roundRectPath(g, x, y, w, h, r){
+  g.beginPath(); g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function makePoster(e, mode){
+  const W = 1080, H = 1440;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const season = (SEASONS[S.season] && SEASONS[S.season].name) || "秋收";
+  const accent = SEASON_COLOR[S.season] || "#D9AE4A";
+  const frame = e.bad ? "#C0392B" : (e.grade.charAt(0) === "S" ? "#D9AE4A" : e.grade.charAt(0) === "A" ? "#C9CBD0" : "#4E9B72");
+
+  g.fillStyle = "#16201A"; g.fillRect(0, 0, W, H);
+  g.fillStyle = accent; g.fillRect(0, 0, W, 8);
+  g.strokeStyle = frame; g.lineWidth = 8; g.strokeRect(26, 26, W - 52, H - 52);
+
+  g.textAlign = "left"; g.fillStyle = "rgba(233,228,214,.55)"; g.font = "500 30px system-ui,sans-serif";
+  g.fillText("农学研究生 · 植物病理", 76, 128);
+  g.textAlign = "right"; g.fillStyle = accent; g.font = "700 32px system-ui,sans-serif";
+  g.fillText("七日菜店 · " + season, W - 76, 128);
+
+  g.textAlign = "center"; g.fillStyle = frame; g.font = "800 200px system-ui,sans-serif";
+  g.fillText(e.grade, W / 2, 462);
+  g.fillStyle = "#E9E4D6"; g.font = "700 52px system-ui,sans-serif";
+  g.fillText(e.title, W / 2, 552);
+
+  g.strokeStyle = "rgba(233,228,214,.16)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(150, 612); g.lineTo(W - 150, 612); g.stroke();
+
+  const rows = [["健康", S.H, "#4E9B72"], ["利润", S.P, "#D9AE4A"], ["信任", S.T, "#6FA3D6"]];
+  let y = 700;
+  rows.forEach(function(r){
+    g.textAlign = "left"; g.fillStyle = "rgba(233,228,214,.75)"; g.font = "600 32px system-ui,sans-serif";
+    g.fillText(r[0], 130, y);
+    g.textAlign = "right"; g.fillStyle = r[2]; g.font = "700 36px system-ui,sans-serif";
+    g.fillText(String(r[1]), W - 130, y);
+    g.fillStyle = "rgba(233,228,214,.12)"; roundRectPath(g, 130, y + 20, W - 260, 16, 8); g.fill();
+    g.fillStyle = r[2]; roundRectPath(g, 130, y + 20, (W - 260) * Math.max(r[1], 2) / 100, 16, 8); g.fill();
+    y += 92;
+  });
+
+  y += 34;
+  const mine = (S.identified || []).map(function(x){ return x.name + " · " + x.agent; });
+  const d = dossier();
+  const all = Object.values(ITEMS).filter(function(i){ return i.agent && i.agent !== "—" && d[i.id]; })
+    .map(function(i){ return i.name + " · " + i.agent; });
+  const list = mode === "mine" ? mine : all;
+
+  g.textAlign = "left"; g.fillStyle = "rgba(233,228,214,.55)"; g.font = "600 28px system-ui,sans-serif";
+  g.fillText(mode === "mine" ? "本局亲手验出 " + mine.length + " 种病原" : "病害档案已收集 " + all.length + " / " + threatTotal(), 130, y);
+  y += 48;
+  g.font = "500 26px system-ui,sans-serif"; g.fillStyle = "#CFC9B8";
+  if(list.length) list.slice(0, 7).forEach(function(t){ g.fillText("· " + t, 146, y); y += 40; });
+  else { g.fillText("· 这一局，你一次也没验", 146, y); y += 40; }
+
+  g.textAlign = "left"; g.fillStyle = "rgba(233,228,214,.35)"; g.font = "400 22px system-ui,sans-serif";
+  g.fillText("科普演示 · 不构成食品安全建议", 76, H - 84);
+  g.textAlign = "right"; g.fillStyle = accent; g.font = "600 24px system-ui,sans-serif";
+  g.fillText("7 天 · 40 份货 · 5 档风险", W - 76, H - 84);
+
+  const url = cv.toDataURL("image/png");
+  let pv = document.getElementById("posterPreview");
+  if(!pv){
+    pv = document.createElement("div");
+    pv.id = "posterPreview";
+    pv.style.cssText = "margin-top:14px;text-align:center";
+    document.querySelector(".sheet-card").appendChild(pv);
+  }
+  pv.innerHTML = '<img alt="战绩海报" src="' + url + '" style="width:100%;border-radius:12px;border:1px solid rgba(233,228,214,.15)">' +
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">长按图片保存到相册（电脑上右键另存）</div>';
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "看着坏了其实能吃_" + season + "_" + e.grade + (mode === "mine" ? "_本局" : "_档案") + ".png";
+  a.click();
+}
+
+function renderEnding(){
+  const e = ending();
+  const isNew = unlockEnding(e.id);
+  if(!S.histSaved){ S.histSaved = true; saveHistory(e); }
+  sfxGrade(e.grade);
+  if(S.lethalHit) setTimeout(sfxTaunt, 260);
+  app.innerHTML = `
+  <div class="overlay">
+    <div class="sheet-card">
+      <div class="kicker" style="color:${e.bad ? "var(--red)" : "var(--amber)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+      <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:#B9822C"' : ""}>${e.grade}</div>
+      <h2>${esc(e.title)}${isNew ? `<span class="new-badge">新解锁</span>` : ``}</h2>
+      <p style="white-space:pre-line">${esc(e.text)}</p>
+      <div class="end-stats">
+        <div class="stat"><div class="n" style="color:var(--green)">${S.H}</div><div class="t">健康</div><div class="ebar"><i style="width:${S.H}%;background:var(--green)"></i></div></div>
+        <div class="stat"><div class="n" style="color:var(--amber)">${S.P}</div><div class="t">利润</div><div class="ebar"><i style="width:${S.P}%;background:var(--amber)"></i></div></div>
+        <div class="stat"><div class="n" style="color:var(--blue)">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:var(--blue)"></i></div></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
+      ${S.late ? `<p style="font-size:12px;color:var(--red);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
+      ${(S.mistakes && S.mistakes.length) ? `<div class="review">
+        <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
+        ${S.mistakes.map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
+      </div>` : ``}
+      ${(S.identified && S.identified.length) ? `<div class="review">
+        <div class="rv-h">你亲手验出的病原 ${S.identified.length} 种</div>
+        ${S.identified.slice(0, 6).map(x => `<div class="rv-row"><b>${esc(x.name)}</b> · ${esc(x.agent)}</div>`).join("")}
+      </div>` : ``}
+      ${galleryHTML()}
+      ${e.replay ? `<button class="btn dark" id="replayBtn">看看那袋面粉从哪来（田间回放）</button>` : ``}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="posterMine" style="margin-top:0">📸 本局验出版</button>
+        <button class="btn ghost" id="posterAll" style="margin-top:0">📸 档案版</button>
+      </div>
+      <button class="btn" id="againBtn">再开一局</button>
+      <button class="btn ghost" id="homeBtn">回到首页</button>
+    </div>
+  </div>`;
+  if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
+  document.getElementById("posterMine").onclick = () => { sfxTap(); makePoster(e, "mine"); };
+  document.getElementById("posterAll").onclick = () => { sfxTap(); makePoster(e, "all"); };
+  document.getElementById("againBtn").onclick = () => { wipe(); newGame(); save(); route(); };
+  document.getElementById("homeBtn").onclick = () => { wipe(); S = null; renderHome(); };
+
+  // --- 成就触发：结局结算时（gameEnd + endingUnlock） ---
+  const newEnding = checkAchievements("endingUnlock", S);
+  if(newEnding && newEnding.length) showAchieveToast(newEnding);
+  const newGameEnd = checkAchievements("gameEnd", S);
+  if(newGameEnd && newGameEnd.length) showAchieveToast(newGameEnd);
+}
+
+function renderReplay(i){
+  const st = REPLAY.steps[i];
+  app.innerHTML = `
+  <div class="overlay">
+    <div class="sheet-card">
+      <div class="kicker">${esc(REPLAY.title)}</div>
+      <h2 style="font-size:18px">${esc(REPLAY.sub)}</h2>
+      <div class="rep-art">${sceneSVG(st.art)}</div>
+      <div class="rep-dots">${REPLAY.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+      <p>${esc(st.text)}</p>
+      <button class="btn ${i >= REPLAY.steps.length - 1 ? "dark" : ""}" id="repNext">
+        ${i >= REPLAY.steps.length - 1 ? "看完了" : "然后 →"}</button>
+    </div>
+  </div>`;
+  document.getElementById("repNext").onclick = () => {
+    sfxTap();
+    if(i >= REPLAY.steps.length - 1) renderEnding();
+    else renderReplay(i + 1);
+  };
+}
+
+/* ---------- 路由 ---------- */
+let lastShakeKey = "";
+function shakeEl(el, key){
+  if(!el) return;
+  if(key && lastShakeKey === key) return;
+  if(key) lastShakeKey = key;
+  el.classList.remove("shake"); void el.offsetWidth;
+  el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 620);
+}
+function route(){
+  document.documentElement.style.setProperty("--season", (S && SEASON_COLOR[S.season]) || "#D9AE4A");
+  if(!S){ if(app) app.classList.remove("fading"); return renderHome(); }
+  if(S.screen === "ending"){ if(app) app.classList.remove("fading"); renderEnding(); shakeEl(document.querySelector(".sheet-card"), "e"); return; }
+  renderGame();
+  if(app){
+    app.classList.remove("fading");
+    if(S.phase === "morning") shakeEl(document.querySelector(".sheet-card"), "m" + S.day);
+    else if(S.phase === "night") shakeEl(document.querySelector(".sheet-card"), "n" + S.day);
+    else if(S.outcome && (S.outcome.fx || []).some(f => f.k === "H" && f.v < 0))
+      shakeEl(document.querySelector(".outcome"), "o" + S.day + S.qi);
+  }
+}
+
+document.addEventListener("click", function(e){
+  const t = e.target && e.target.closest ? e.target.closest("#muteBtn") : null;
+  if(t){
+    setMute(!MUTED);
+    document.querySelectorAll("#muteBtn").forEach(b => { b.textContent = MUTED ? "🔇" : "🔊"; });
+    if(!MUTED) sfxTap();
+    return;
+  }
+  const g = e.target && e.target.closest ? e.target.closest(".g-item.on") : null;
+  if(g && g.dataset.e){ sfxPage(); openEndingDetail(g.dataset.e); return; }
+  const q = e.target && e.target.closest ? e.target.closest("#quitBtn") : null;
+  if(q){ sfxPage(); save(); S = null; renderHome(); }
+});
+
+renderHome();
+})();
+</script>
+</body>
+</html>
