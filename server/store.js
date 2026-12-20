@@ -162,6 +162,39 @@ export class KvStore {
     });
   }
   async close(){}
+  /* v4.8 多键 REST KV：榜单按日期分键、班级元数据、AI 缓存各自独立键。
+     只有真正的 REST KV 才有这三项能力；FileStore / MemoryStore 不提供。 */
+  async kvGet(key){
+    let raw = null;
+    try{
+      const res = await fetch(`${this.url}/get/${encodeURIComponent(key)}`, {
+        headers:this._headers(), signal:AbortSignal.timeout(8000)
+      });
+      if(res.ok){
+        const data = await res.json();
+        raw = data ? data.result : null;
+      }else{
+        raw = await this._cmd(["GET", key]);
+      }
+    }catch(e){
+      raw = await this._cmd(["GET", key]);
+    }
+    if(raw == null || raw === "") return null;
+    if(typeof raw === "object") return clone(raw);
+    try{ return clone(JSON.parse(raw)); }
+    catch(e){ return raw; }
+  }
+  async kvSet(key, value, ttlSeconds){
+    const val = typeof value === "string" ? value : JSON.stringify(value);
+    const args = ["SET", key, val];
+    if(ttlSeconds && ttlSeconds > 0) args.push("EX", String(Math.floor(ttlSeconds)));
+    await this._cmd(args);
+    return true;
+  }
+  async kvDel(key){
+    await this._cmd(["DEL", key]);
+    return true;
+  }
 }
 
 /* 工厂：QCR_STORE=memory 强制内存；有 KV REST 地址走外部 KV（唯一 persistent=true）；

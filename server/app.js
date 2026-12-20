@@ -8,8 +8,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 import {
   MAX_BODY, MAX_TOTAL, CODE_RE, WRONG_KEYS,
-  cleanText, checkCode, checkClassName, checkNickname, checkScore, dailySeed, dateKey
+  cleanText, checkCode, checkClassName, checkNickname, checkScore, dailySeed, dateKey,
+  challengeSeed, checkChallengeScore
 } from "./validate.js";
+import {
+  CHALLENGE_RETENTION_DAYS, CHALLENGE_TTL_SECONDS, globalKey, classKey, classDateKey,
+  withinRetention, retentionDates, readScores, putScore, publicBoard, readClass, writeClass
+} from "./challenge-board.js";
 import { createAI } from "./ai.js";
 import {
   MAX_QUESTION, MAX_IMAGE_BYTES, buildPrompt, sanitizeModel, buildVisionPrompt,
@@ -230,6 +235,13 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
     if(!value) throw new HttpError(status, code, message);
     return value;
   }
+  /* v4.8：榜单 / 班级 / AI 缓存全部走外部 REST KV；未配置 KV 时明确不可用，不写本地假持久化 */
+  function kvStore(){
+    return (store && store.kind === "kv" && store.persistent && typeof store.kvGet === "function") ? store : null;
+  }
+  function needKv(){
+    return need(kvStore(), 503, "storage_unavailable", "数据不持久 · 榜单不可用（服务端未配置外部 REST KV）");
+  }
   function teacherOf(data, code, req){
     const cls = data.classes[code];
     need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
@@ -367,6 +379,122 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
         console.warn("[qcr] 视觉识别失败：", e && e.message);
         throw new HttpError(502, "vision_failed", "识别暂不可用，请用手动选择");
       }
+    }
+
+    /* ---------- v4.8 每日挑战 / 班级异步榜（REST KV 多键） ---------- */
+    async function sendChallengeBoard(req, res, url, codeRequired){
+      if(!gate(res, limit.read(ip), "read")) return;
+      const kv = needKv();
+      const todayKey = today();
+      const date = url.searchParams.get("date") || todayKey;
+      need(/^\d{4}-\d{2}-\d{2}$/.test(date), 400, "date_invalid", "日期格式应为 YYYY-MM-DD");
+      need(date <= todayKey, 400, "date_invalid", "不能查看未来日期");
+      const codeRaw = url.searchParams.get("code") || url.searchParams.get("classCode");
+      let code = null;
+      if(codeRaw){
+        code = checkCode(codeRaw);
+        need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      }
+      if(codeRequired) need(code, 400, "class_invalid", "缺少班级码");
+      const nicknameRaw = url.searchParams.get("nickname");
+      const nickname = nicknameRaw ? checkNickname(nicknameRaw) : null;
+      if(nicknameRaw && !nickname) throw new HttpError(400, "nickname_invalid", "昵称需为 1–16 个字符");
+      let cls = null;
+      if(code){
+        cls = await readClass(kv, code);
+        need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+      }
+      const expired = !withinRetention(date, todayKey);
+      let board = { scores:{} };
+      if(!expired){
+        const key = code ? classDateKey(code, date) : globalKey(date);
+        board = await readScores(kv, key);
+      }
+      const out = publicBoard(board, nickname);
+      return sendJSON(res, 200, Object.assign({
+        ok:true, date, code, className:cls ? cls.name : "", expired,
+        retentionDays:CHALLENGE_RETENTION_DAYS, dates:retentionDates(todayKey),
+        storage:store.kind, persistent:!!store.persistent, now:todayKey
+      }, out));
+    }
+
+    if(p === "/api/challenge/board"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      return sendChallengeBoard(req, res, url, false);
+    }
+    if(p === "/api/challenge/class/board"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      return sendChallengeBoard(req, res, url, true);
+    }
+    if(p === "/api/challenge/submit"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.submit(ip), "submit")) return;
+      const body = await readJSON(req);
+      const checked = checkChallengeScore(body, today());
+      if(!checked.ok) throw new HttpError(400, checked.error.code, checked.error.message);
+      const v = checked.value;
+      const kv = needKv();
+      let cls = null;
+      if(v.classCode){
+        cls = await readClass(kv, v.classCode);
+        need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+        need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不再收新的成绩");
+      }
+      const ts = Date.now();
+      const globalBoard = await readScores(kv, globalKey(v.dateKey));
+      const globalUpd = putScore(globalBoard, v.nickname, v.score, ts);
+      await kv.kvSet(globalKey(v.dateKey), globalBoard, CHALLENGE_TTL_SECONDS);
+      let classUpd = null;
+      if(v.classCode){
+        const classBoard = await readScores(kv, classDateKey(v.classCode, v.dateKey));
+        classUpd = putScore(classBoard, v.nickname, v.score, ts);
+        await kv.kvSet(classDateKey(v.classCode, v.dateKey), classBoard, CHALLENGE_TTL_SECONDS);
+      }
+      return sendJSON(res, 200, {
+        ok:true, date:v.dateKey, nickname:v.nickname, score:v.score, classCode:v.classCode || null,
+        best:{ nickname:v.nickname, score:globalUpd.record.score },
+        kept:!globalUpd.better, rank:globalUpd.rank, total:globalUpd.total,
+        classRank:classUpd ? classUpd.rank : null,
+        retentionDays:CHALLENGE_RETENTION_DAYS, ttlSeconds:CHALLENGE_TTL_SECONDS,
+        storage:store.kind, persistent:!!store.persistent
+      });
+    }
+    if((p === "/api/challenge/class" || p === "/api/challenge/class/create") && req.method === "POST"){
+      if(!gate(res, limit.create(ip), "class_create")) return;
+      const body = await readJSON(req);
+      const name = checkClassName(body && body.name);
+      if(body && body.name != null && body.name !== "" && !name){
+        throw new HttpError(400, "class_name_invalid", "班级名最多 24 个字，且不能含 < > &");
+      }
+      const kv = needKv();
+      let code = newCode(), guard = 0;
+      while((await kv.kvGet(classKey(code))) && guard++ < 40) code = newCode();
+      const teacherKey = newTeacherKey();
+      const createdAt = Date.now();
+      await writeClass(kv, { code, name, createdAt, teacher:sha256(teacherKey), status:"open", members:{} });
+      return sendJSON(res, 201, {
+        ok:true, code, teacherKey, name, createdAt,
+        joinUrl:`?class=${code}`, retentionDays:CHALLENGE_RETENTION_DAYS,
+        storage:store.kind, persistent:!!store.persistent
+      });
+    }
+    if(p === "/api/challenge/class/join" && req.method === "POST"){
+      if(!gate(res, limit.join(ip), "class_join")) return;
+      const body = await readJSON(req);
+      const code = checkCode(body && body.code);
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      const nickname = checkNickname(body && body.nickname);
+      need(nickname, 400, "nickname_invalid", "昵称需为 1–16 个字符，且不能含 < > &");
+      const kv = needKv();
+      const cls = await readClass(kv, code);
+      need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+      need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不能再加入");
+      if(!cls.members[nickname]) cls.members[nickname] = { joinedAt:Date.now() };
+      await writeClass(kv, cls);
+      return sendJSON(res, 200, {
+        ok:true, code, nickname, members:Object.keys(cls.members).length, name:cls.name || "",
+        retentionDays:CHALLENGE_RETENTION_DAYS, storage:store.kind, persistent:!!store.persistent
+      });
     }
 
     /* ---------- 每日榜 ---------- */

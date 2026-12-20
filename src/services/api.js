@@ -140,6 +140,32 @@ export const api = {
     return request("/daily/submit", { method:"POST", body:payload, timeout:8000 });
   },
 
+  /* ---------- v4.8 每日挑战与班级异步榜 ---------- */
+  async challengeBoard(date, nickname, code){
+    const q = new URLSearchParams();
+    if(date) q.set("date", date);
+    if(nickname) q.set("nickname", nickname);
+    if(code) q.set("code", code);
+    const tail = q.toString();
+    return request("/challenge/board" + (tail ? "?" + tail : ""));
+  },
+  async submitChallenge(payload){
+    return request("/challenge/submit", { method:"POST", body:payload, timeout:8000 });
+  },
+  async createChallengeClass(name){
+    return request("/challenge/class", { method:"POST", body:{ name:name || "" }, timeout:8000 });
+  },
+  async joinChallengeClass(code, nickname){
+    return request("/challenge/class/join", { method:"POST", body:{ code, nickname }, timeout:8000 });
+  },
+  async challengeClassBoard(code, date, nickname){
+    const q = new URLSearchParams();
+    q.set("code", code);
+    if(date) q.set("date", date);
+    if(nickname) q.set("nickname", nickname);
+    return request("/challenge/class/board?" + q.toString());
+  },
+
   /* ---------- 课堂模式 ---------- */
   async createClass(name){
     return request("/class", { method:"POST", body:{ name:name || "" }, timeout:8000 });

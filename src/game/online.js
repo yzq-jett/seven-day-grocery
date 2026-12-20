@@ -56,6 +56,23 @@ function payloadForDate(key, nickname, classCode){
   return buildPayload(dailyRecord(key), nickname, classCode);
 }
 
+/* v4.8 每日挑战提交载荷：只带日期、日期种子、昵称、答对数与班级码 */
+function buildChallengePayload(rec, nickname, classCode){
+  if(!rec) return null;
+  return {
+    dateKey:rec.key,
+    seed:rec.seed,
+    nickname,
+    correct:rec.correct,
+    total:rec.total,
+    classCode:classCode || undefined
+  };
+}
+function classCodeForChallenge(){
+  const c = getClass();
+  return c && c.code ? c.code : null;
+}
+
 /* 把服务端错误码翻成人话；未覆盖的走服务端 message */
 function errorText(e){
   const code = e && e.code;
@@ -83,6 +100,7 @@ function errorText(e){
     image_invalid:"只支持 JPEG / PNG / WebP 图片。",
     image_too_large:"图片不能超过 4 MB。",
     question_invalid:"问题不能为空，且不超过 200 字。",
+    storage_unavailable:"数据不持久 · 榜单不可用（服务端未配置外部 REST KV）。",
     http_error:"服务端返回了错误。"
   };
   return map[code] || (e && e.message) || "出错了。";
@@ -92,5 +110,5 @@ export {
   NICK_KEY, CLASS_KEY,
   getNickname, setNickname,
   getClass, saveClass, clearClass, studentClassCode,
-  buildPayload, payloadForDate, errorText
+  buildPayload, payloadForDate, buildChallengePayload, classCodeForChallenge, errorText
 };

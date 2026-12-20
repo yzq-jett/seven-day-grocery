@@ -2,7 +2,12 @@
    离线也能完整游玩；提交与班级榜入口在 v4.8 班级异步榜中补齐。 */
 import { buildChallenge, challengeRecord, saveChallengeResult } from "../game/challenge.js";
 import { dateKey, dateLabel } from "../game/seed.js";
+import {
+  buildChallengePayload, classCodeForChallenge, errorText, getNickname, setNickname
+} from "../game/online.js";
+import { api, health } from "../services/api.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
+import { openChallengeBoard, openClassBoard } from "./classboard.js";
 import { closeAllDrawers, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
@@ -108,13 +113,69 @@ function openChallenge(opts){
         <div class="ch-score"><b>${correct}/${total}</b><span>${score} 分 · ${rate >= 80 ? "手感很稳" : rate >= 60 ? "还能再准一点" : "明天再来一局"}</span></div>
         <p class="ch-sub">今日本机最佳：${rec ? `${rec.correct}/${rec.total} · ${rec.score} 分` : `${correct}/${total} · ${score} 分`}</p>
         <p class="ch-note">成绩只记录在本机 <code>qcr_challenge_v48</code>；没有写入 7 天正式存档。离线游玩不提交分数。</p>
+        <div id="chSubmitBox"><p class="ch-note">正在检查榜单服务…</p></div>
         <div class="m-actions">
           <button class="btn ghost" id="chAgain">同日再挑战</button>
+          <button class="btn ghost" id="chBoard">${icon("trophy")} 班级榜</button>
+          <button class="btn ghost" id="chGlobal">今日挑战榜</button>
           <button class="btn ghost" id="chClose">关闭</button>
         </div>
       </div>`;
     body.querySelector("#chAgain").onclick = () => { sfxTap(); renderQ(); };
     body.querySelector("#chClose").onclick = () => { sfxTap(); closeAllDrawers(); };
+    body.querySelector("#chBoard").onclick = () => { sfxTap(); openClassBoard({ date:key }); };
+    body.querySelector("#chGlobal").onclick = () => { sfxTap(); openChallengeBoard({ date:key }); };
+    hydrateSubmitBox(rec, key);
+  };
+
+  const hydrateSubmitBox = async (rec, key) => {
+    const box = body.querySelector("#chSubmitBox");
+    if(!box || !rec) return;
+    const st = await health();
+    if(!st.online || !st.persistent){
+      box.innerHTML = `<p class="cm-status unavailable"><span class="cm-dot"></span><b>数据不持久 · 榜单不可用</b> · ${!st.online ? "未连接服务端" : "服务端未配置外部 REST KV"}，已禁用提交；本机成绩仍保留。</p>`;
+      return;
+    }
+    let nick = getNickname();
+    box.innerHTML = `
+      <div class="cm-nickrow">
+        <input id="chNick" maxlength="16" placeholder="昵称（1–16 字，可随时改）" value="${esc(nick)}" aria-label="昵称">
+        <button class="btn cm-save" id="chSaveNick">保存</button>
+      </div>
+      <div class="cm-actions"><button class="btn" id="chSubmit" ${!nick ? "disabled" : ""}>提交今日挑战分数（${rec.score} 分）</button></div>
+      <p class="ch-note" id="chSubmitMsg">只提交昵称、日期与分数；${classCodeForChallenge() ? `已加入班级 <b>${esc(classCodeForChallenge())}</b>，提交会自动计入班级榜。` : "加入班级后提交会计入班级榜。"}</p>`;
+    const saveNick = () => {
+      const input = box.querySelector("#chNick");
+      const v = (input ? input.value : "").trim();
+      if(!v || [...v].length > 16){ const msg = box.querySelector("#chSubmitMsg"); if(msg) msg.textContent = "昵称需为 1–16 个字符。"; return; }
+      nick = setNickname(v);
+      const btn = box.querySelector("#chSubmit"); if(btn) btn.disabled = false;
+      const msg = box.querySelector("#chSubmitMsg"); if(msg) msg.textContent = "昵称已保存，可以提交。";
+    };
+    const sn = box.querySelector("#chSaveNick"); if(sn) sn.onclick = saveNick;
+    const ni = box.querySelector("#chNick");
+    if(ni) ni.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); saveNick(); } });
+    const btn = box.querySelector("#chSubmit");
+    if(btn) btn.onclick = async () => {
+      if(!nick){ const msg = box.querySelector("#chSubmitMsg"); if(msg) msg.textContent = "先填一个昵称，再提交。"; return; }
+      btn.disabled = true; btn.textContent = "正在提交…";
+      try{
+        const res = await api.submitChallenge(buildChallengePayload(rec, nick, classCodeForChallenge()));
+        btn.textContent = res.kept ? `已保留今日最好成绩 ${res.best.score} 分` : `已上榜 · ${res.score} 分`;
+        const msg = box.querySelector("#chSubmitMsg");
+        if(msg) msg.textContent = res.kept
+          ? `已提交，但没有超过你今日最好的成绩；榜上第 ${res.rank} 名。`
+          : `已上榜：第 ${res.rank} 名 · ${res.score} 分${res.classRank ? ` · 班内第 ${res.classRank} 名` : ""}。`;
+      }catch(e){
+        const st2 = await health(true);
+        if(!st2.online || !st2.persistent){
+          box.innerHTML = `<p class="cm-status unavailable"><span class="cm-dot"></span><b>数据不持久 · 榜单不可用</b> · 提交未保存。</p>`;
+          return;
+        }
+        btn.disabled = false; btn.textContent = "重新提交今日挑战分数";
+        const msg = box.querySelector("#chSubmitMsg"); if(msg) msg.textContent = errorText(e);
+      }
+    };
   };
 
   renderStart();

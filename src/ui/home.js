@@ -23,6 +23,7 @@ import { openArchive, openDaily, openMarket, openNotice, openSuppliers, openTrai
 import { openCoach, openPhotoAssist } from "./coach.js";
 import { openBoard, openClassroom } from "./community.js";
 import { openChallenge } from "./challenge.js";
+import { openClassBoard } from "./classboard.js";
 import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
@@ -184,6 +185,7 @@ function openHomeMenu(picked){
       <button class="hm-item" id="hmSup"><span class="hm-ic">${icon("truck")}</span><span class="hm-tx"><b>供货商档案</b><small>信誉 · 履约 · 专属货源</small></span></button>
       <button class="hm-item" id="hmBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>每日榜</b><small>前 20 与我的名次</small></span></button>
       <button class="hm-item" id="hmClass"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>课堂模式</b><small>班级码 · 完成率与卡点</small></span></button>
+      <button class="hm-item" id="hmClassBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>班级异步榜</b><small>班级码 · 当日挑战分数 · 14 天</small></span></button>
     </div>
     <h3 class="hm-h">档案与练习</h3>
     <div class="hm-list">
@@ -223,6 +225,7 @@ function openHomeMenu(picked){
   go("#hmSup", openSuppliers);
   go("#hmBoard", () => openBoard());
   go("#hmClass", () => openClassroom());
+  go("#hmClassBoard", () => openClassBoard());
   go("#hmArchive", openArchive);
   go("#hmTrain", () => openTraining());
   go("#hmCoach", openCoach);
