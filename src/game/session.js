@@ -49,6 +49,7 @@ function newGame(season, opts){
   setS({
     screen:"game", phase:"morning", day:1, queue:[], qi:0, days:[],
     mode, seed, dateKey:key,
+    runId:"r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     season: SEASONS[dailySeason] ? dailySeason : (SEASONS[season] ? season : "autumn"),
     fromShare:!!o.fromShare,
     H:70, P:50, T:60,
@@ -483,6 +484,7 @@ function load(){
     if(!S.mode) S.mode = "free";
     if(S.mode === "daily" && !S.seed) S.seed = dailySeed(S.dateKey || dateKey());
     if(!S.dateKey && S.mode === "daily") S.dateKey = dateKey();
+    if(!S.runId) S.runId = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     if(!Array.isArray(S.priceHistory)) S.priceHistory = [];
     if(S.mode !== "daily") seedRng(null);
     if(!S.days || S.days.length !== 7) S.days = buildDays(S.season, S.mode === "daily" ? S.seed : null);

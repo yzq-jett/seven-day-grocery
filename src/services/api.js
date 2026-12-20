@@ -112,12 +112,14 @@ export async function aiStatus(force = false){
         mode:data.mode || "local",
         chat:!!data.chat,
         vision:!!data.vision,
+        manager:!!data.manager,
+        review:!!data.review,
         model:data.model || "",
         visionModel:data.visionModel || ""
       }
     };
   }catch(e){
-    aiCache = { at:now, value:{ reachable:false, mode:"local", chat:false, vision:false, model:"", visionModel:"" } };
+    aiCache = { at:now, value:{ reachable:false, mode:"local", chat:false, vision:false, manager:false, review:false, model:"", visionModel:"" } };
   }
   return aiCache.value;
 }
@@ -164,6 +166,16 @@ export const api = {
   /* ---------- v4.4 AI（可选） ---------- */
   async coach(question, log){
     return request("/coach", { method:"POST", body:{ question, log:log || [] }, timeout:30000 });
+  },
+  async manager(question, context, meta = {}){
+    return request("/manager", {
+      method:"POST",
+      body:Object.assign({ question, context }, meta),
+      timeout:30000
+    });
+  },
+  async review(payload){
+    return request("/review", { method:"POST", body:payload, timeout:30000 });
   },
   async vision(image){
     return request("/vision", { method:"POST", body:{ image }, timeout:45000 });

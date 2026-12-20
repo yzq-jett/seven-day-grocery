@@ -1,8 +1,12 @@
-/* v4.5.2 AI 店长界面：首页入口 + 对局内「问店长」+ 日终复盘
-   全程只用本地规则与本地检索：不调用 api.coach / aiStatus，不发起任何网络请求。 */
+/* v4.6 AI 店长界面：首页入口 + 对局内「问店长」+ 日终复盘
+   - 默认本地规则与本地检索（与 v4.5.2 完全一致）；
+   - /api/ai/status 报告 chat / manager 可用时，问店长请求 /api/manager；
+   - 模型不可用、超时、500、429 或越界时回退本地，并提示「AI 暂不可用，已回退本地检索。」；
+   - 日终复盘在模型可用时请求 /api/review，按「当天 + 局面」缓存，同局面不重复请求。 */
 import { curItem, getIntel, readSave } from "../game/session.js";
-import { itemFacts, managerBriefing, managerReply } from "../game/manager.js";
+import { itemFacts, managerBriefing, managerReply, managerContext, reviewContext } from "../game/manager.js";
 import { S } from "../game/state.js";
+import { api, aiStatus } from "../services/api.js";
 import { getRaw, removeKey, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
@@ -10,6 +14,8 @@ import { esc } from "./dom.js";
 import { icon } from "./icons.js";
 
 const HIDE_KEY = "qcr_ai_entry_hidden";
+const AI_FALLBACK_NOTE = "AI 暂不可用，已回退本地检索。";
+const AI_REVIEW_FALLBACK_NOTE = "AI 暂不可用，已回退本地复盘。";
 
 function aiEntryHidden(){
   try{ return getRaw(HIDE_KEY) === "1"; }catch(e){ return false; }
@@ -26,17 +32,18 @@ function citeHTML(c){
   </button>`;
 }
 
-function answerHTML(r){
+function answerHTML(r, via, note){
   return `<div class="coach-ans ${r.refused ? "refuse" : ""}">
     <div class="coach-ans-top">
       <span class="m-tag">${r.refused ? "边界说明" : "店长回答"}</span>
-      <em>本地规则 · 零联网</em>
+      <em>${esc(via || "本地规则 · 零联网")}</em>
     </div>
     <p class="coach-ans-text">${esc(r.answer)}</p>
     ${r.citations && r.citations.length
       ? `<div class="coach-cites">${r.citations.map(citeHTML).join("")}</div>`
       : ``}
     ${r.followUp ? `<p class="coach-follow"><span>可以接着问</span>${esc(r.followUp)}</p>` : ``}
+    ${note ? `<p class="coach-note">${esc(note)}</p>` : ``}
   </div>`;
 }
 
@@ -48,7 +55,7 @@ function shell(title, sub, body, cls){
     <h2>${esc(title)}</h2>
     <p class="sub">${sub}</p>
     <div class="mod-body">${body}</div>
-    <p class="disclaimer">AI 店长是内置的本地规则与检索助手：不联网、不调用模型；只说明局面、外观与已知信息、可核查依据，不替你选处置，也不判断能不能吃，不构成食品安全建议。</p>
+    <p class="disclaimer" id="mgrDisclaimer">AI 店长是内置的本地规则与检索助手：不联网、不调用模型；只说明局面、外观与已知信息、可核查依据，不替你选处置，也不判断能不能吃，不构成食品安全建议。</p>
   </div>`;
   document.body.appendChild(wrap);
   wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
@@ -61,6 +68,23 @@ function scrollToAns(){
     const el = document.querySelector(".manager-drawer .coach-ans");
     if(el && el.scrollIntoView) el.scrollIntoView({ block:"nearest" });
   }, 40);
+}
+
+function runIdOf(state){
+  if(state && state.runId) return state.runId;
+  if(state && state.mode === "daily") return "daily-" + (state.dateKey || "");
+  return "home";
+}
+
+function markManagerAI(wrap, st){
+  if(!wrap || !st || !st.chat) return;
+  const badge = wrap.querySelector(".mgr-badge");
+  if(badge){
+    badge.className = "ai-badge on mgr-badge";
+    badge.innerHTML = `<i></i>本地规则 + AI 增强${st.model ? " · " + esc(st.model) : ""}`;
+  }
+  const disc = wrap.querySelector("#mgrDisclaimer");
+  if(disc) disc.textContent = "AI 店长在服务端配置模型时，会把当前页面可见局面（天数、货品可见描述、三条情报状态、已做处置与流水、余额）交给模型；不发送隐藏状态、结局表或成就条件。店长不替你选处置，也不判断能不能吃，不构成食品安全建议。";
 }
 
 /* ================================================================
@@ -78,13 +102,13 @@ function openManager(ctx){
 
   const head = facts ? `
     <div class="coach-head manager-head">
-      <div class="coach-head-top"><span class="m-tag">当前这份货</span><b>${esc(facts.name)}</b><span class="ai-badge on"><i></i>本地规则 · 零联网</span></div>
+      <div class="coach-head-top"><span class="m-tag">当前这份货</span><b>${esc(facts.name)}</b><span class="ai-badge on mgr-badge"><i></i>本地规则 · 零联网</span></div>
       <p class="mgr-prompt">${esc(facts.prompt)}</p>
       <div class="mgr-chips">${facts.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <p class="mgr-note">已买情报：${facts.intel.length ? esc(facts.intel.join("、")) : "还没买"}。店长只复述页面可见信息，不揭晓隐藏状态，也不替你选处置。</p>
     </div>` : `
     <div class="coach-head manager-head">
-      <div class="coach-head-top"><span class="m-tag">当前局面</span><b>${esc(b.headline)}</b><span class="ai-badge on"><i></i>本地规则 · 零联网</span></div>
+      <div class="coach-head-top"><span class="m-tag">当前局面</span><b>${esc(b.headline)}</b><span class="ai-badge on mgr-badge"><i></i>本地规则 · 零联网</span></div>
       <p class="coach-sum">${esc(b.lines[0] || "")}</p>
       <ul class="mgr-lines">${b.lines.slice(1).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
     </div>`;
@@ -114,6 +138,8 @@ function openManager(ctx){
   const ans = wrap.querySelector("#mgrAns");
   const bodyEl = wrap.querySelector("#mgrBody");
   const input = wrap.querySelector("#mgrQ");
+  let mode = null;
+  let busy = false;
 
   bodyEl.addEventListener("click", e => {
     const c = e.target && e.target.closest ? e.target.closest(".coach-cite") : null;
@@ -123,13 +149,40 @@ function openManager(ctx){
     }
   });
 
-  function ask(question){
+  async function ask(question){
+    if(busy) return;
     const q = String(question == null ? (input || {}).value : question).trim();
     if(!q){ ans.innerHTML = `<p class="coach-note">先写一个问题，或点上面的示例。</p>`; return; }
+    busy = true;
     sfxTap();
-    const r = managerReply(q, { state, log, item, st });
-    ans.innerHTML = answerHTML(r);
+    const local = managerReply(q, { state, log, item, st });
+    ans.innerHTML = answerHTML(local, "本地规则 · 零联网");
     scrollToAns();
+    try{
+      const ai = mode || await aiStatus();
+      mode = ai;
+      if(!ai || !ai.chat){ busy = false; return; }
+      ans.innerHTML = answerHTML(local, "本地规则 · 零联网", "正在请求 AI 增强…");
+      const context = managerContext(state, item, st);
+      const res = await api.manager(q, context, { runId:runIdOf(state), day:context.day });
+      if(res && res.mode === "ai"){
+        ans.innerHTML = answerHTML({
+          answer:res.answer, citations:res.citations || [], followUp:res.followUp, refused:false
+        }, "AI 增强", res.rejected ? `已丢弃 ${res.rejected} 条不可信引用。` : "");
+      }else if(res && res.mode === "guard"){
+        ans.innerHTML = answerHTML(res, "本地规则 · 安全护栏");
+      }else{
+        ans.innerHTML = answerHTML(local, "本地规则 · 零联网", "AI 没有给出可用依据，已回退本地规则。");
+      }
+    }catch(e){
+      const note = e && e.status === 429
+        ? "本局或今天问店长次数已达上限，" + AI_FALLBACK_NOTE
+        : AI_FALLBACK_NOTE;
+      ans.innerHTML = answerHTML(local, "本地规则 · 零联网", note);
+    }finally{
+      busy = false;
+      scrollToAns();
+    }
   }
 
   wrap.querySelector("#mgrAsk").onclick = () => ask();
@@ -149,13 +202,30 @@ function openManager(ctx){
     closeAllDrawers();
     document.dispatchEvent(new CustomEvent("qcr:ai-visibility"));
   };
+
+  /* 只有服务端确实配置了模型时才切换徽标；未配置 / 不可达保持 v4.5.2 界面 */
+  aiStatus().then(st => {
+    mode = st;
+    markManagerAI(wrap, st);
+  }).catch(() => {});
 }
 
 /* ================================================================
    日终复盘（夜晚结算页）：按当日真实 log / ledger 生成，可跳过
+   模型可用时请求 /api/review，按「当天 + 局面」缓存，不重复请求
 ================================================================ */
-function aiDayReviewHTML(rv){
+const reviewCache = new Map();
+const reviewDayUsed = new Set();
+
+function reviewKeyFor(state, day, ctx){
+  return `${runIdOf(state)}|${day}|${JSON.stringify(ctx)}`;
+}
+
+function aiDayReviewHTML(rv, ai){
   if(!rv) return "";
+  const isAI = !!(ai && ai.mode === "ai");
+  const summary = isAI && ai.summary ? ai.summary : rv.summary;
+  const tomorrow = isAI && ai.tomorrow ? ai.tomorrow : rv.tomorrow;
   const mistakes = rv.mistakes.length
     ? `<ul class="ai-rv-list">${rv.mistakes.map(m => `<li>
         <b>${esc(m.name)}</b><span>${esc(m.actionLabel)} → ${esc(m.truthLabel)}${m.waste ? " · 误扔" : ""}</span><em>${esc(m.deltaText)}</em>
@@ -165,37 +235,128 @@ function aiDayReviewHTML(rv){
       <b>${esc(x.name)}</b><span>${esc(x.actionLabel)}</span><em>${esc(x.deltaText)}</em>
     </li>`).join("")}</ul>` : ""}
     <p class="ai-rv-ledger">${esc(rv.ledgerText)}</p>`;
-  return `<section class="ai-review" id="dayReview" aria-label="AI 店长日终复盘">
+  const cites = isAI && ai.citations && ai.citations.length
+    ? `<div class="coach-cites">${ai.citations.map(citeHTML).join("")}</div>` : "";
+  const note = ai && ai.note ? `<p class="ai-review-note">${esc(ai.note)}</p>` : "";
+  const rejected = isAI && ai.rejected ? `<p class="ai-review-note">已丢弃 ${esc(ai.rejected)} 条不可信引用。</p>` : "";
+  return `<section class="ai-review" id="dayReview" aria-label="AI 店长日终复盘" data-mode="${isAI ? "ai" : "local"}">
     <div class="ai-review-head">
       <span class="m-tag">${icon("spark")} AI 店长 · 日终复盘</span>
-      <em>本地规则 · 不联网</em>
+      <em>${isAI ? "AI 增强" : "本地规则 · 不联网"}</em>
       <button class="ai-review-skip" id="skipDayReview" type="button">跳过复盘</button>
     </div>
     <div class="ai-review-body">
-      <p class="ai-review-sum">${esc(rv.summary)}</p>
+      <p class="ai-review-sum">${esc(summary)}</p>
+      ${note}
+      ${cites}
+      ${rejected}
       <div class="ai-rv-grid">
         <div><b>误判哪些货</b>${mistakes}</div>
         <div><b>亏在哪</b>${loss}</div>
-        <div><b>明天建议</b><p>${esc(rv.tomorrow)}</p></div>
+        <div><b>明天建议</b><p>${esc(tomorrow)}</p></div>
       </div>
     </div>
   </section>`;
 }
 
 function bindDayReview(){
-  const btn = document.getElementById("skipDayReview");
-  if(!btn) return;
-  btn.onclick = () => {
+  const card = document.getElementById("dayReview");
+  if(!card) return;
+  const btn = card.querySelector("#skipDayReview") || document.getElementById("skipDayReview");
+  if(btn && !btn.disabled) btn.onclick = () => {
     sfxTap();
-    const card = document.getElementById("dayReview");
-    if(card){
-      card.classList.add("skipped");
-      const body = card.querySelector(".ai-review-body");
+    const c = document.getElementById("dayReview");
+    if(c){
+      c.classList.add("skipped");
+      const body = c.querySelector(".ai-review-body");
       if(body) body.hidden = true;
     }
     btn.textContent = "已跳过";
     btn.disabled = true;
   };
+  card.querySelectorAll(".coach-cite").forEach(c => {
+    c.onclick = () => {
+      closeAllDrawers();
+      openSources(parseInt(c.dataset.src, 10));
+    };
+  });
 }
 
-export { aiEntryHidden, setAiEntryHidden, openManager, aiDayReviewHTML, bindDayReview };
+function applyDayReviewAI(rv, ai, key){
+  const card = document.getElementById("dayReview");
+  if(!card || card.dataset.reviewKey !== key) return;
+  const wasSkipped = card.classList.contains("skipped");
+  const tmp = document.createElement("div");
+  tmp.innerHTML = aiDayReviewHTML(rv, ai);
+  const next = tmp.firstElementChild;
+  if(!next) return;
+  next.dataset.reviewKey = key;
+  card.replaceWith(next);
+  bindDayReview();
+  if(wasSkipped){
+    next.classList.add("skipped");
+    const body = next.querySelector(".ai-review-body");
+    if(body) body.hidden = true;
+    const btn = next.querySelector("#skipDayReview");
+    if(btn){ btn.textContent = "已跳过"; btn.disabled = true; }
+  }
+}
+
+function applyDayReviewNote(note, key){
+  if(!note) return;
+  const card = document.getElementById("dayReview");
+  if(!card || card.dataset.reviewKey !== key) return;
+  if(card.querySelector(".ai-review-note")) return;
+  const body = card.querySelector(".ai-review-body");
+  if(!body) return;
+  const p = document.createElement("p");
+  p.className = "ai-review-note";
+  p.textContent = note;
+  const sum = body.querySelector(".ai-review-sum");
+  if(sum && sum.nextSibling) body.insertBefore(p, sum.nextSibling);
+  else body.insertBefore(p, body.firstChild);
+}
+
+async function hydrateDayReview(state, rv){
+  if(!rv) return;
+  const card = document.getElementById("dayReview");
+  if(!card) return;
+  const ctx = reviewContext(rv.day, rv, state);
+  const key = reviewKeyFor(state, rv.day, ctx);
+  card.dataset.reviewKey = key;
+  const cached = reviewCache.get(key);
+  if(cached){
+    if(cached.mode === "ai") applyDayReviewAI(rv, cached, key);
+    return;
+  }
+  if(!rv.hasData) return;
+  let st;
+  try{ st = await aiStatus(); }catch(e){ return; }
+  if(!st || (!st.review && !st.chat)) return;
+  const dayKey = `${runIdOf(state)}|${rv.day}`;
+  if(reviewDayUsed.has(dayKey)) return;
+  reviewDayUsed.add(dayKey);
+  try{
+    const res = await api.review({ context:ctx, runId:runIdOf(state), day:rv.day });
+    if(res && res.mode === "ai"){
+      const ai = {
+        mode:"ai",
+        summary:res.summary || res.answer || "",
+        tomorrow:res.tomorrow || res.followUp || "",
+        citations:res.citations || [],
+        rejected:res.rejected || 0
+      };
+      reviewCache.set(key, ai);
+      applyDayReviewAI(rv, ai, key);
+    }else{
+      reviewCache.set(key, { mode:"local-fallback" });
+    }
+  }catch(e){
+    reviewCache.set(key, { mode:"local-fallback" });
+    applyDayReviewNote(AI_REVIEW_FALLBACK_NOTE, key);
+  }
+}
+
+export {
+  aiEntryHidden, setAiEntryHidden, openManager, aiDayReviewHTML, bindDayReview, hydrateDayReview
+};

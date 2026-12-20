@@ -63,7 +63,7 @@ function renderHome(){
       <div class="hero-bar">
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
         <div class="hero-bar-right">
-          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（本地规则，不联网）" title="AI 店长（本地规则，不联网）">${icon("spark")}<span>AI 店长</span></button>`}
+          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（未配置模型时为本地规则）" title="AI 店长（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span></button>`}
           <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
         </div>
       </div>

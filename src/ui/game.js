@@ -15,7 +15,7 @@ import { openAchievements, openDrawer } from "./drawers.js";
 import { renderEnding } from "./ending.js";
 import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
-import { aiDayReviewHTML, aiEntryHidden, bindDayReview, openManager } from "./manager.js";
+import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
 import { openMarket, openNotice } from "./modules.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
@@ -36,7 +36,7 @@ function renderGame(){
       <div class="plate-head">
         <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <div class="plate-tools">
-          ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（本地规则，不联网）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
+          ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
           <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
         </div>
       </div>
@@ -255,6 +255,7 @@ function renderNight(){
   </div>`;
   sfxNight();
   bindDayReview();
+  hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 

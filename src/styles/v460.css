@@ -1,0 +1,33 @@
+/* v4.6 · AI 店长与日终复盘：模型模式提示与引用 */
+.manager-drawer .mgr-badge{white-space:nowrap;}
+.ai-review-note{
+  margin:0 0 6px !important;
+  font-size:11px !important;
+  line-height:1.6 !important;
+  color:#E0B36D !important;
+}
+.ai-review .coach-cites{margin:6px 0;}
+.ai-review .coach-cite{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:36px;
+  padding:6px 8px;
+  border:1px solid rgba(228,181,105,.24);
+  border-radius:8px;
+  background:rgba(255,255,255,.04);
+  color:#F3EFE4;
+  text-align:left;
+  cursor:pointer;
+}
+.ai-review .coach-cite-id{
+  flex:none;
+  font-size:10px;
+  font-weight:700;
+  color:var(--c-lamp-300);
+}
+.ai-review .coach-cite-tx{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.ai-review .coach-cite-tx b{font-size:11px;font-weight:700;color:#F3EFE4;}
+.ai-review .coach-cite-tx em{font-style:normal;font-size:10.5px;line-height:1.5;color:#C9BDA8;}
+.ai-review .coach-cite-go{display:none;}

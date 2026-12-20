@@ -277,4 +277,65 @@ function managerReply(question, opts){
   };
 }
 
-export { buildDayReview, managerBriefing, itemFacts, managerReply, ADVICE_RE };
+/* ---------- v4.6：发给服务端模型的最小可见上下文（不含 truth / agent / source） ---------- */
+function managerContext(state, item, st){
+  const log = state && Array.isArray(state.log) ? state.log : [];
+  const facts = itemFacts(item, st);
+  const day = num(state && state.day) || 0;
+  const dayLogs = day ? logsForDay(log, day) : [];
+  const season = state && SEASONS[state.season] ? SEASONS[state.season].name : "";
+  const queue = state && Array.isArray(state.queue) ? state.queue : [];
+  const qi = Math.min(num(state && state.qi), queue.length);
+  const carried = state && Array.isArray(state.carried) ? state.carried.length : 0;
+  const lg = (state && state.ledger) || {};
+  return {
+    day,
+    phase:(state && state.phase) || "day",
+    season,
+    mode:state && state.mode === "daily" ? "每日一局" : "自由营业",
+    stats:{ H:num(state && state.H), P:num(state && state.P), T:num(state && state.T) },
+    queue:{ length:queue.length, index:qi, remaining:Math.max(0, queue.length - qi), carried },
+    item:facts ? { name:facts.name, prompt:facts.prompt, info:facts.info, intel:facts.intel } : null,
+    ledger:{ sold:num(lg.sold), dumped:num(lg.dumped), intelSpent:num(lg.intelSpent) },
+    actions:dayLogs.slice(-23).map(x => ({
+      day:num(x.day),
+      name:String(x.id || "").slice(0, 40),
+      actionLabel:actionLabel(x.action) || x.action || "",
+      correct:!!x.correct,
+      waste:!!x.waste,
+      deltaText:deltaText(deltaOf(x))
+    }))
+  };
+}
+
+function reviewContext(day, rv, state){
+  const log = state && Array.isArray(state.log) ? state.log : [];
+  const logs = logsForDay(log, day);
+  const lg = (state && state.ledger) || {};
+  return {
+    day,
+    season:state && SEASONS[state.season] ? SEASONS[state.season].name : "",
+    mode:state && state.mode === "daily" ? "每日一局" : "自由营业",
+    summary:{ total:num(rv && rv.total), correct:num(rv && rv.correct), wrong:num(rv && rv.wrong), waste:num(rv && rv.waste) },
+    mistakes:(rv && Array.isArray(rv.mistakes) ? rv.mistakes : []).slice(0, 10).map(m => ({
+      name:String(m.name || "").slice(0, 40),
+      actionLabel:String(m.actionLabel || "").slice(0, 16),
+      waste:!!m.waste,
+      deltaText:String(m.deltaText || "").slice(0, 80)
+    })),
+    actions:logs.slice(-23).map(x => ({
+      name:String(x.id || "").slice(0, 40),
+      actionLabel:actionLabel(x.action) || x.action || "",
+      waste:!!x.waste,
+      deltaText:deltaText(deltaOf(x))
+    })),
+    ledger:{ sold:num(lg.sold), dumped:num(lg.dumped), intelSpent:num(lg.intelSpent) },
+    ledgerText:String((rv && rv.ledgerText) || "").slice(0, 300),
+    stats:{ H:num(state && state.H), P:num(state && state.P), T:num(state && state.T) }
+  };
+}
+
+export {
+  buildDayReview, managerBriefing, itemFacts, managerReply, ADVICE_RE,
+  managerContext, reviewContext
+};
