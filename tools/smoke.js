@@ -508,6 +508,172 @@ async function main(){
     })()`);
     check("v4.5.2 手机 390×844 AI 入口不挤占首屏", mobAI.ok && mobAI.inV && !mobAI.overflow && mobGame.ok && mobGame.ask && mobGame.prompt && mobGame.infos && mobGame.intel && mobGame.acts);
 
+    /* ================================================================
+       v4.7 AI 情报第 4 渠道：默认关闭 / 开关 / 成本 / 上限 / 复盘联动 / 四尺寸
+    ================================================================ */
+    const freshAi = async (w, h, on = true) => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear();${on ? 'localStorage.setItem("qcr_ai_intel_on","1");' : ""}true`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    };
+
+    /* 1) 默认关闭：入口隐藏、零扣费、零请求 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(550);
+    await page.evaluate(`localStorage.clear()`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    const aiIntelMenuOff = await page.evaluate(`(() => { const b=document.getElementById("hmAiIntelToggle"); return { has:!!b, txt:b?b.innerText:"" }; })()`);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const reqOff0 = reqsOf().length;
+    const aiOff = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      return {
+        btns: document.querySelectorAll(".intel-btn").length,
+        hasAi: !!document.querySelector('[data-k="ai"]'),
+        P: s.P, spent: s.ledger && s.ledger.intelSpent, used: s.aiIntelUsed || 0,
+        ls: localStorage.getItem("qcr_ai_intel_on")
+      };
+    })()`);
+    await sleep(250);
+    check("v4.7 默认关闭：设置项存在且标注默认关闭", aiIntelMenuOff.has && /默认关闭/.test(aiIntelMenuOff.txt));
+    check("v4.7 默认关闭：情报入口隐藏（仍为 3 条）", aiOff.btns === 3 && !aiOff.hasAi && aiOff.ls === null);
+    check("v4.7 默认关闭：不扣钱、不发起任何请求", aiOff.P === 50 && aiOff.spent === 0 && aiOff.used === 0 && reqsOf().length === reqOff0, `P=${aiOff.P} spent=${aiOff.spent} req=+${reqsOf().length - reqOff0}`);
+
+    /* 2) 设置开关：打开后对当前这一局立即生效（不重开、不清档） */
+    const runBefore = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { day:s.day, qi:s.qi, P:s.P }; })()`);
+    await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(500);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("hmAiIntelToggle").click()`); await sleep(450);
+    const lsOn = await page.evaluate(`localStorage.getItem("qcr_ai_intel_on")`);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const runAfter = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const b = document.querySelector('[data-k="ai"]');
+      return { day:s.day, qi:s.qi, P:s.P, btns:document.querySelectorAll(".intel-btn").length, hasAi:!!b, aiText:b?b.innerText:"" };
+    })()`);
+    check("v4.7 设置开关：打开后本局生效、不清档", lsOn === "1" && runAfter.btns === 4 && runAfter.hasAi && runAfter.day === runBefore.day && runAfter.qi === runBefore.qi && runAfter.P === runBefore.P);
+
+    /* 3) 成本 = 当日货品均价（随实际价格变化，不写死）；每份一次 */
+    await freshAi(1440, 900, true);
+    await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3"));
+      s.priceMod = 1.15; s.P = 50; s.aiIntelUsed = 0; s.ledger = { sold:0, dumped:0, intelSpent:0 };
+      localStorage.setItem("qcr_save_v3", JSON.stringify(s)); return true;
+    })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(700);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const aiCostExpected = Math.round(12 * 1.15);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiBought = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const it = document.querySelector(".intel-item.ai-intel");
+      const ai = s.intel && s.intel[s.day + "_" + s.qi] && s.intel[s.day + "_" + s.qi].ai;
+      return {
+        P: s.P, spent: s.ledger && s.ledger.intelSpent, statsIntel: s.stats && s.stats.intel, used: s.aiIntelUsed,
+        ai, txt: it ? it.innerText : "", html: it ? it.innerHTML : ""
+      };
+    })()`);
+    check("v4.7 成本与当日货品均价一致（随 priceMod 变化）", aiBought.P === 50 - aiCostExpected && aiBought.spent === aiCostExpected && aiBought.statsIntel === 1 && aiBought.used === 1 && aiBought.ai && aiBought.ai.cost === aiCostExpected, `cost=${aiCostExpected} P=${aiBought.P}`);
+    check("v4.7 情报只给区间/风险/可信度，不显示百分比与对错", /状态区间/.test(aiBought.txt) && /风险提示/.test(aiBought.txt) && /可信度/.test(aiBought.txt) && /～/.test(aiBought.txt) && /(高|中|低)/.test(aiBought.txt) && !/%/.test(aiBought.txt) && !/看对|误判|正确|错误|买了|花了/.test(aiBought.txt) && !/建议|最好|应该|扔掉|卖掉|加工|退货|能吃|不能吃/.test(aiBought.txt));
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(250);
+    const aiAgain = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
+    check("v4.7 每份货只收一次情报费（回看不重复扣）", aiAgain.P === aiBought.P && aiAgain.spent === aiBought.spent && aiAgain.used === 1);
+
+    /* 4) 每局 2 次上限 + 钱不够不能买 */
+    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    const aiBeforeTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P }; })()`);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
+    check("v4.7 第二次购买按同样成本扣费", aiTwo.used === 2 && aiTwo.P === aiBeforeTwo.P - aiCostExpected && aiTwo.spent === aiCostExpected * 2, `P ${aiBeforeTwo.P}→${aiTwo.P} used=${aiTwo.used}`);
+    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    const aiCap = await page.evaluate(`(() => {
+      const b = document.querySelector('[data-k="ai"]');
+      return { disabled: !!b && b.disabled, txt: b ? b.innerText : "" };
+    })()`);
+    const aiCapBefore = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed }; })()`);
+    await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); if(b) b.click(); return true; })()`); await sleep(250);
+    const aiCapAfter = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed }; })()`);
+    check("v4.7 每局最多 2 次（第三次禁用且不扣费）", aiCap.disabled && /上限/.test(aiCap.txt) && aiCapBefore.P === aiCapAfter.P && aiCapAfter.used === 2);
+
+    await freshAi(1440, 900, true);
+    await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")); s.P=5; s.aiIntelUsed=0; localStorage.setItem("qcr_save_v3", JSON.stringify(s)); return true; })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(700);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const aiPoor = await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); return { disabled:!!b&&b.disabled, txt:b?b.innerText:"", P:JSON.parse(localStorage.getItem("qcr_save_v3")||"{}").P }; })()`);
+    await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); if(b) b.click(); return true; })()`); await sleep(250);
+    const aiPoorAfter = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed, spent:s.ledger&&s.ledger.intelSpent }; })()`);
+    check("v4.7 钱不够不能买（禁用且不扣费）", aiPoor.disabled && /利润不够/.test(aiPoor.txt) && aiPoorAfter.P === 5 && aiPoorAfter.used === 0 && aiPoorAfter.spent === 0);
+
+    /* 5) 四尺寸：新增入口不破坏一屏，五个处置仍在首屏 */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await freshAi(w, h, true);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
+        const intels = [...document.querySelectorAll(".intel-btn")].map(R), acts = [...document.querySelectorAll(".act")].map(R);
+        const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        const aiBtn = document.querySelector('[data-k="ai"]');
+        const ar = aiBtn ? aiBtn.getBoundingClientRect() : null;
+        const hit = ar ? document.elementFromPoint(ar.left + ar.width / 2, ar.top + ar.height / 2) : null;
+        return {
+          nIntel: intels.length, intelIn: intels.every(inV), aiClickable: !!(hit && aiBtn && (hit === aiBtn || aiBtn.contains(hit))),
+          nActs: acts.length, actsIn: acts.every(inV), minAct: Math.min(...acts.map(a => a.h)),
+          hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+          docH: document.documentElement.scrollHeight, vh: innerHeight,
+          evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true
+        };
+      })()`);
+      check(`${tag} v4.7 四情报入口首屏可见且可点`, lay.nIntel === 4 && lay.intelIn && lay.aiClickable && !lay.hScroll);
+      check(`${tag} v4.7 五个处置仍在首屏且 ≥44px`, lay.nActs === 5 && lay.actsIn && lay.minAct >= 44, `${lay.minAct}px`);
+      check(`${tag} v4.7 新增入口后仍一屏`, lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)), `docH ${lay.docH}/${lay.vh}`);
+    }
+
+    /* 6) 日终复盘联动：只算当天、只在结算后揭示 */
+    await freshAi(1440, 900, true);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiPreNight = await page.evaluate(`(() => { const it=document.querySelector(".intel-item.ai-intel"); return it ? it.innerText : ""; })()`);
+    check("v4.7 白天情报结果不提前揭示对错", /状态区间/.test(aiPreNight) && !/看对|买了|花了|误判|正确|错误/.test(aiPreNight));
+    for(let i = 0; i < 3; i++){
+      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
+    }
+    await sleep(450);
+    const rv1 = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const logs = (s.log || []).filter(x => x.day === 1);
+      const aiLogs = logs.filter(x => x.aiIntel);
+      const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
+      const el = document.getElementById("aiIntelReview");
+      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong };
+    })()`);
+    check("v4.7 日终复盘显示当天买了几次/花了多少/看对几次", rv1.has && rv1.count === 1 && rv1.txt.includes("买了 1 次") && rv1.txt.includes("花了 " + rv1.spent) && rv1.txt.includes("看对 " + rv1.correct + " 次"), rv1.txt);
+    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(500);
+    await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(600);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    for(let i = 0; i < 3; i++){
+      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
+    }
+    await sleep(450);
+    const rv2 = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const logs = (s.log || []).filter(x => x.day === 2);
+      const aiLogs = logs.filter(x => x.aiIntel);
+      const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
+      const allAi = (s.log || []).filter(x => x.aiIntel);
+      const el = document.getElementById("aiIntelReview");
+      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong, allAi:allAi.length };
+    })()`);
+    check("v4.7 复盘只统计当天（第 2 天不累计第 1 天）", rv2.has && rv2.count === 1 && rv2.allAi === 2 && rv2.txt.includes("买了 1 次") && rv2.txt.includes("花了 " + rv2.spent) && rv2.txt.includes("看对 " + rv2.correct + " 次") && !/买了 2 次/.test(rv2.txt), rv2.txt);
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")

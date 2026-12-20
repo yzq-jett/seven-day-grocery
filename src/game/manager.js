@@ -91,6 +91,15 @@ function buildDayReview(day, log, ledger){
       : "今天还没有判断记录，明天从第一份货开始记录。");
   }
   const wrong = total - correct;
+  /* v4.7 日终复盘联动：只统计当天日志里买过 AI 情报的记录，结算后才揭示对错 */
+  const aiLogs = logs.filter(x => x && x.aiIntel);
+  const aiWrong = aiLogs.filter(x => x.aiIntel && x.aiIntel.wrong).length;
+  const aiIntel = {
+    count: aiLogs.length,
+    spent: aiLogs.reduce((a, x) => a + num(x.aiIntel && x.aiIntel.cost), 0),
+    correct: aiLogs.length - aiWrong,
+    wrong: aiWrong
+  };
   const summary = total
     ? `第 ${day} 天共判断 ${total} 次：对 ${correct} 次，错 ${wrong} 次${waste ? `（其中误扔好货 ${waste} 次）` : ""}。`
     : `第 ${day} 天没有判断记录。`;
@@ -99,6 +108,7 @@ function buildDayReview(day, log, ledger){
     mistakes, lossItems,
     losses: lossesOf(logs),
     ledgerText: ledgerText(logs, ledger),
+    aiIntel,
     summary,
     tomorrow: "明天：" + advice.join(" "),
     hasData: total > 0
@@ -167,6 +177,7 @@ function itemFacts(item, st){
     if(st.test) intel.push("送检（结果以页面回执为准）");
     if(st.ask) intel.push("问供货商（说法以页面回执为准）");
     if(st.manual) intel.push("翻手册（候选以页面回执为准）");
+    if(st.ai) intel.push("AI 情报（可信度" + st.ai.confidence + "，状态区间与风险提示以页面回执为准）");
   }
   return { name:x.name, prompt:x.prompt || "", info, intel };
 }
@@ -331,6 +342,11 @@ function reviewContext(day, rv, state){
     })),
     ledger:{ sold:num(lg.sold), dumped:num(lg.dumped), intelSpent:num(lg.intelSpent) },
     ledgerText:String((rv && rv.ledgerText) || "").slice(0, 300),
+    aiIntel:{
+      count:num(rv && rv.aiIntel && rv.aiIntel.count),
+      spent:num(rv && rv.aiIntel && rv.aiIntel.spent),
+      correct:num(rv && rv.aiIntel && rv.aiIntel.correct)
+    },
     stats:{ H:num(state && state.H), P:num(state && state.P), T:num(state && state.T) }
   };
 }

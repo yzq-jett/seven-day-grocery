@@ -247,6 +247,7 @@ function aiDayReviewHTML(rv, ai){
     </div>
     <div class="ai-review-body">
       <p class="ai-review-sum">${esc(summary)}</p>
+      ${rv.aiIntel && rv.aiIntel.count ? `<p class="ai-intel-review" id="aiIntelReview">AI 情报：当天买了 <b>${rv.aiIntel.count}</b> 次，花了 <b>${rv.aiIntel.spent}</b> 利润，事后看对 <b>${rv.aiIntel.correct}</b> 次${rv.aiIntel.wrong ? `（错 ${rv.aiIntel.wrong} 次）` : ""}。</p>` : ``}
       ${note}
       ${cites}
       ${rejected}
