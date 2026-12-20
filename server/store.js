@@ -1,8 +1,9 @@
-/* v4.3 存储适配器
+/* v4.3 存储适配器（v4.6.1 起区分「本实例临时存储」与「外部 REST KV 持久存储」）
    三种实现，接口一致：read() 取整份数据，mutate(fn) 读改写（单进程内串行）：
-     - FileStore   默认：JSON 文件，临时文件 + fsync + rename 原子替换；
-     - KvStore     环境变量接 Upstash / Vercel KV 等 REST 型 KV；
-     - MemoryStore 没有持久目录时的兜底（进程退出即丢，界面会标注「本期榜单仅本机」）。
+     - FileStore   默认：本地 JSON 文件（临时文件 + fsync + rename 原子替换）；
+                   FunctionWeb 容器无持久磁盘，重新部署即清空，因此 persistent=false；
+     - KvStore     环境变量接外部 REST KV（Upstash / Vercel KV 等兼容协议），persistent=true；
+     - MemoryStore 没有可写目录或 QCR_STORE=memory 时的兜底（进程退出即丢），persistent=false。
    数据只有昵称、成绩与班级码，不存 IP、不存真实姓名、不存联系方式。 */
 
 import fs from "node:fs/promises";
@@ -51,7 +52,8 @@ export class MemoryStore {
 export class FileStore {
   constructor(file){
     this.kind = "file";
-    this.persistent = true;
+    /* 本地文件只保证当前实例内可读；容器重建 / 重新部署后磁盘清空，不能声称已持久化 */
+    this.persistent = false;
     this.file = file;
     this._data = null;
     this._chain = Promise.resolve();
@@ -162,7 +164,8 @@ export class KvStore {
   async close(){}
 }
 
-/* 工厂：QCR_STORE=memory 强制内存；有 KV REST 地址走 KV；否则 JSON 文件。
+/* 工厂：QCR_STORE=memory 强制内存；有 KV REST 地址走外部 KV（唯一 persistent=true）；
+   否则本地 JSON 文件（重新部署即清空，persistent=false）。
    文件目录不可写时退到内存，并在启动日志里说明——界面会据此提示「本期榜单仅本机」。 */
 export async function createStore(env = process.env){
   const kvUrl = env.QCR_KV_REST_URL || env.QCR_KV_URL;

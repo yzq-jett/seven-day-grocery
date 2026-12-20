@@ -31,7 +31,7 @@ const store = await createStore(process.env);
 const server = http.createServer(createApp({ distDir, store }));
 
 server.listen(PORT, HOST, () => {
-  console.log(`[qcr] ${HOST}:${PORT} · dist=${distDir} · store=${store.kind}${store.persistent ? "" : "（非持久）"}`);
+  console.log(`[qcr] ${HOST}:${PORT} · dist=${distDir} · store=${store.kind}${store.persistent ? "" : "（非持久，重新部署即清空）"}`);
 });
 
 function shutdown(sig){

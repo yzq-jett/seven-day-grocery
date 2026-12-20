@@ -1,10 +1,11 @@
 /* v4.5 一键部署包生成 / 校验（npm run build:deploy / npm run check:deploy）
-   把构建产物与运行时源码同步到 deploy-node/：
+   把构建产物与运行时源码同步到 deploy-node/（FunctionWeb 固定输出目录）：
      dist/    → deploy-node/dist/     （先跑 npm run build）
      server/  → deploy-node/server/   （入口 server/index.js）
-     src 运行时 6 模块 → deploy-node/src/...（server 直接 import 的那 6 个）
+     src 运行时 11 模块 → deploy-node/src/...（server 直接 / 间接 import 的 11 个）
      package.json → 精简清单（只有 start、engines >=20、无 devDependencies，版本跟随根目录）
      README.md    ← tools/deploy-node-README.md（部署包专用说明模板，随仓库维护）
+     .env.example ← 根目录 .env.example（仅变量名与说明；源码 ZIP 不包含 .env*）
    用法：
      node tools/build-deploy-node.js          写入并清理多余文件
      node tools/build-deploy-node.js --check  只校验，不一致时退出码 1，不改任何文件 */
@@ -17,7 +18,7 @@ const DEPLOY = path.join(ROOT, "deploy-node");
 const CHECK = process.argv.includes("--check");
 
 /* server/ 运行时直接 / 间接 import 的前端模块（其余 src/ 不需要进部署包）
-   v4.6：新增 manager.js（本地先拒答与可见上下文）及其依赖 coach / rules / copy */
+   v4.6：新增 manager.js（本地先拒答与可见上下文）及其依赖 coach / rules / state / copy */
 const RUNTIME_SRC = [
   "src/data/items.js",
   "src/data/items.json",
@@ -27,6 +28,7 @@ const RUNTIME_SRC = [
   "src/game/knowledge.js",
   "src/game/coach.js",
   "src/game/rules.js",
+  "src/game/state.js",
   "src/game/manager.js",
   "src/game/photo.js"
 ];
@@ -53,7 +55,7 @@ function deployPackageJSON(){
     private: true,
     version: rootPkg.version,
     type: "module",
-    description: "《看着坏了，其实能吃 · 七日菜店》一键部署包：Node 单进程同时托管前端 dist 与 /api（每日榜 / 课堂 / 教练 / 视觉）",
+    description: "《看着坏了，其实能吃 · 七日菜店》FunctionWeb 部署包：Node 单进程单端口同时托管前端 dist 与 /api（每日榜 / 课堂 / 教练 / 视觉 / 店长 / 复盘）",
     scripts: { start: "node server/index.js" },
     engines: { node: ">=20" }
   };

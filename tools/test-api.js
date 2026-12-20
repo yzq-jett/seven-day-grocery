@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { createApp } from "../server/app.js";
 import { createAI } from "../server/ai.js";
-import { FileStore, MemoryStore } from "../server/store.js";
+import { FileStore, MemoryStore, createStore } from "../server/store.js";
 import { dailySeed, dateKey } from "../server/validate.js";
 
 const results = [];
@@ -53,14 +53,20 @@ try{
   check("健康检查返回 ok", health.status === 200 && health.data.ok, `store=${health.data && health.data.storage}`);
   const pkgVersion = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8")).version;
   check("健康检查版本与 package.json 一致", health.data.version === "v" + pkgVersion, `version=${health.data.version}`);
-  check("存储声明为 file 且持久", health.data.storage === "file" && health.data.persistent === true);
+  check("本地文件存储标记为非持久（重新部署即清空）", health.data.storage === "file" && health.data.persistent === false);
   check("服务端日期与种子", health.data.dateKey === today && health.data.seed === seed, `${health.data.dateKey}/${health.data.seed}`);
 
   const page = await fetch(app.base + "/");
   const pageText = await page.text();
   check("静态首页可访问", page.status === 200 && pageText.includes("看着坏了"), `${page.status} · ${pageText.length} 字节`);
   check("静态资源 404", (await call(app.base, "/missing-abc.js")).status === 404);
-  check("未知接口 404", (await call(app.base, "/api/nope")).status === 404);
+  const unknownApi = await call(app.base, "/api/nope");
+  check("未知接口 404 返回 JSON", unknownApi.status === 404 && String(unknownApi.headers.get("content-type") || "").includes("application/json") && unknownApi.data && unknownApi.data.error === "not_found", `ct=${unknownApi.headers.get("content-type")}`);
+  const apiRoot = await call(app.base, "/api");
+  check("/api 根路径 404 返回 JSON", apiRoot.status === 404 && String(apiRoot.headers.get("content-type") || "").includes("application/json") && apiRoot.data && apiRoot.data.error === "not_found");
+  const spaRes = await fetch(app.base + "/some/spa/route");
+  const spaText = await spaRes.text();
+  check("非 /api 路径回落 index.html", spaRes.status === 200 && spaText.includes("看着坏了"), `${spaRes.status} · ${spaText.length} 字节`);
   check("静态资源拒绝 POST", (await call(app.base, "/", { method:"POST" })).status === 405);
   const traversal = await fetch(app.base + "/%2e%2e/package.json");
   check("路径越界被拒绝", traversal.status === 403 || traversal.status === 404, String(traversal.status));
@@ -435,6 +441,41 @@ try{
   const memHealth = await call(memApp.base, "/api/health");
   check("内存存储标记为非持久", memHealth.data.storage === "memory" && memHealth.data.persistent === false);
   await memApp.close();
+
+  /* ---------- 外部 REST KV 才声明持久（模拟 Upstash REST 协议） ---------- */
+  const kvData = new Map();
+  const kvServer = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = Buffer.concat(chunks).toString("utf8");
+    res.setHeader("content-type", "application/json");
+    if(req.method === "GET" && req.url.startsWith("/get/")){
+      const key = decodeURIComponent(req.url.slice("/get/".length));
+      res.writeHead(200); return res.end(JSON.stringify({ result: kvData.has(key) ? kvData.get(key) : null }));
+    }
+    if(req.method === "POST"){
+      let args = [];
+      try{ args = JSON.parse(body); }catch(e){ args = []; }
+      if(Array.isArray(args) && args[0] === "SET"){
+        kvData.set(args[1], args[2]); res.writeHead(200); return res.end(JSON.stringify({ result:"OK" }));
+      }
+      if(Array.isArray(args) && args[0] === "GET"){
+        res.writeHead(200); return res.end(JSON.stringify({ result: kvData.has(args[1]) ? kvData.get(args[1]) : null }));
+      }
+    }
+    res.writeHead(400); res.end(JSON.stringify({ error:"bad_command" }));
+  });
+  await new Promise(r => kvServer.listen(0, "127.0.0.1", r));
+  const kvUrl = `http://127.0.0.1:${kvServer.address().port}`;
+  const kvStore = await createStore({ QCR_KV_REST_URL: kvUrl, QCR_KV_REST_TOKEN: "test-token", QCR_KV_KEY: "qcr:test" });
+  const kvApp = await start(kvStore);
+  const kvHealth = await call(kvApp.base, "/api/health");
+  check("外部 REST KV 标记为持久", kvHealth.data.storage === "kv" && kvHealth.data.persistent === true, `storage=${kvHealth.data.storage} persistent=${kvHealth.data.persistent}`);
+  const kvWrite = await kvStore.mutate(d => { d.v = 1; return true; });
+  check("外部 REST KV 可读写", kvWrite === true && kvData.has("qcr:test"));
+  await kvApp.close();
+  if(kvServer.closeAllConnections) kvServer.closeAllConnections();
+  await new Promise(r => kvServer.close(r));
 
   /* ---------- 限流（独立实例，避免影响前面的用例） ---------- */
   const rlStore = new MemoryStore();
