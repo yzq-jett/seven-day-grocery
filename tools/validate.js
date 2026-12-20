@@ -63,8 +63,14 @@ const uiText = [...walk(path.join(ROOT, "src"))].map(f => read(f)).join("\n");
 if (!uiText.includes(`全部 ${threatN} 种`)) warn.push(`病害档案 ${threatN} 种，成就文案未写「全部 ${threatN} 种」（请对齐）`);
 if (Object.keys(DEPTH).length < threatN) warn.push(`DEPTH ${Object.keys(DEPTH).length} 条少于病害档案 ${threatN} 种，档案会有空缺`);
 
-/* ---------- 5.1 配图映射回归守卫（v2.1 修过的错配） ---------- */
-const sceneExpect = { sugarcane: "sugarcane", sweetpotato: "sweetpotato", ginger: "ginger", almond: "almond", chocolate: "chocolate" };
+/* ---------- 5.1 配图映射回归守卫（v2.1 修过的错配 + v4.5.2 黑木耳/全量巡检） ---------- */
+const sceneExpect = {
+  sugarcane: "sugarcane", sweetpotato: "sweetpotato", ginger: "ginger", almond: "almond", chocolate: "chocolate",
+  woodear: "woodear", soymilk: "soymilk", greenbean: "greenbean", daylily: "daylily", chive: "chive",
+  cowpea: "cowpea", fern: "fern", cassava: "cassava", coldTomato: "cold-tomato", greentomato: "green-tomato",
+  waxApple: "wax-apple", strawberry2: "strawberry-bruise", orange2: "orange-soft", banana2: "banana-black",
+  grape2: "grape-split", egg2: "egg-cracked", yogurt: "yogurt", peanut2: "peanut-sprout"
+};
 Object.entries(sceneExpect).forEach(([id, scene]) => {
   if (!ITEMS[id]) errors.push(`配图守卫：找不到货品 ${id}`);
   else if (ITEMS[id].scene !== scene) errors.push(`配图守卫：${id} 应使用 ${scene}，实际 ${ITEMS[id].scene}`);

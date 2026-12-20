@@ -309,7 +309,7 @@
   },
   "strawberry2": {
     "name": "压伤草莓",
-    "scene": "strawberry",
+    "scene": "strawberry-bruise",
     "prompt": "新到的草莓，运输压伤了一片，渗着汁，但还没长毛。",
     "info": [
       "压伤渗水",
@@ -370,7 +370,7 @@
   },
   "orange2": {
     "name": "发软橘子",
-    "scene": "orange-bag",
+    "scene": "orange-soft",
     "prompt": "最后一筐橘子，个别果皮发软，但没有霉点。",
     "info": [
       "个别发软",
@@ -390,7 +390,7 @@
   },
   "banana2": {
     "name": "过熟香蕉",
-    "scene": "banana",
+    "scene": "banana-black",
     "prompt": "香蕉皮全黑了，蒂部渗着水，有股酸味。",
     "info": [
       "蒂部渗水",
@@ -432,7 +432,7 @@
   },
   "waxApple": {
     "name": "打蜡苹果",
-    "scene": "apple-good",
+    "scene": "wax-apple",
     "prompt": "供货商说这批苹果为了好看打过蜡。表皮亮得反光，手指一刮能刮下一层白。",
     "info": [
       "表皮发亮",
@@ -453,7 +453,7 @@
   },
   "coldTomato": {
     "name": "冷藏番茄",
-    "scene": "tomato",
+    "scene": "cold-tomato",
     "prompt": "昨天怕放坏，把番茄塞进了冰箱。今天摸着发软，切开有点起沙。",
     "info": [
       "冷藏了一夜",
@@ -510,7 +510,7 @@
   },
   "soymilk": {
     "name": "假沸豆浆",
-    "scene": "carton",
+    "scene": "soymilk",
     "prompt": "早上煮的豆浆，锅边刚冒起大量白泡，你以为开了，就关了火。",
     "info": [
       "80℃ 左右就起大量泡沫",
@@ -528,7 +528,7 @@
   },
   "greenbean": {
     "name": "四季豆",
-    "scene": "greens",
+    "scene": "greenbean",
     "prompt": "晚饭的四季豆下锅翻了两下就出锅，颜色还是翠绿的，咬着脆。",
     "info": [
       "颜色翠绿、口感生脆",
@@ -546,7 +546,7 @@
   },
   "daylily": {
     "name": "鲜黄花菜",
-    "scene": "greens",
+    "scene": "daylily",
     "prompt": "有人送了一把新鲜黄花菜，说凉拌最好吃。",
     "info": [
       "新鲜未干制",
@@ -582,7 +582,7 @@
   },
   "woodear": {
     "name": "泡了一夜的黑木耳",
-    "scene": "tremella",
+    "scene": "woodear",
     "prompt": "昨晚泡的黑木耳还在盆里，水有点浑，摸着发黏。",
     "info": [
       "泡了超过 12 小时",
@@ -654,7 +654,7 @@
   },
   "greentomato": {
     "name": "青番茄",
-    "scene": "tomato",
+    "scene": "green-tomato",
     "prompt": "一筐番茄有几个还是青的，硬邦邦，有人问能不能炒着吃。",
     "info": [
       "果皮青绿、果肉硬",
@@ -762,7 +762,7 @@
   },
   "yogurt": {
     "name": "分层酸奶",
-    "scene": "carton",
+    "scene": "yogurt",
     "prompt": "酸奶表面渗出一层淡黄色水，顾客觉得是坏了。",
     "info": [
       "上层淡黄透明液体",
@@ -780,7 +780,7 @@
   },
   "chive": {
     "name": "蓝斑韭菜",
-    "scene": "greens",
+    "scene": "chive",
     "prompt": "一捆韭菜的根部沾着蓝色颗粒，供货商说是「新式复合肥」。",
     "info": [
       "根部有蓝色颗粒",
@@ -801,7 +801,7 @@
   },
   "cowpea": {
     "name": "刚打药的豇豆",
-    "scene": "greens",
+    "scene": "cowpea",
     "prompt": "豇豆虫眼不少，供货商说前两天刚打过药，让你「多放两天再卖」。",
     "info": [
       "虫眼多",
@@ -843,7 +843,7 @@
   },
   "grape2": {
     "name": "裂果葡萄",
-    "scene": "grape",
+    "scene": "grape-split",
     "prompt": "一串葡萄裂了几颗，汁水渗出来，凑近有淡淡酸味。",
     "info": [
       "裂果渗汁",
@@ -969,7 +969,7 @@
   },
   "egg2": {
     "name": "裂纹鸡蛋",
-    "scene": "egg",
+    "scene": "egg-cracked",
     "prompt": "一板鸡蛋里有两颗壳上带细裂纹，蛋液没流出来。",
     "info": [
       "壳有细裂纹",
@@ -1053,7 +1053,7 @@
   },
   "peanut2": {
     "name": "发芽花生",
-    "scene": "peanut",
+    "scene": "peanut-sprout",
     "prompt": "花生受潮后发了芽，芽尖发白，剥开有几粒发黄。",
     "info": [
       "受潮发芽",
@@ -1116,7 +1116,7 @@
   },
   "cassava": {
     "name": "生木薯",
-    "scene": "sweetpotato",
+    "scene": "cassava",
     "prompt": "一袋木薯没经过泡水，供货商说直接煮就行。",
     "info": [
       "未经浸泡",
@@ -1137,7 +1137,7 @@
   },
   "fern": {
     "name": "鲜蕨菜",
-    "scene": "greens",
+    "scene": "fern",
     "prompt": "有人采了鲜蕨菜来卖，说凉拌最鲜。",
     "info": [
       "新鲜未处理",
