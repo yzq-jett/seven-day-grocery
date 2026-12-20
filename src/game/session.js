@@ -9,7 +9,9 @@ import { STORAGE_VERSION, getRaw, setRaw, removeKey, migrate } from "../services
 import { hooks } from "./hooks.js";
 import { checkAchievements } from "./achievements.js";
 import { ending } from "./ending.js";
-import { calcSellPrice, pickSupplier, risk, seasonAdjust, supplierLieProb } from "./pricing.js";
+import { calcIntelCost, calcSellPrice, pickSupplier, risk, seasonAdjust, supplierLieProb } from "./pricing.js";
+import { AI_INTEL_MAX_PER_RUN, aiIntelVerdict } from "./ai-intel.js";
+import { aiIntelEnabled } from "./ai-intel-settings.js";
 import { unlockDossier } from "./progress.js";
 import { buildNotice } from "./notes.js";
 import { rnd, say, seedRng, shuffle } from "./random.js";
@@ -60,7 +62,7 @@ function newGame(season, opts){
     log:[],
     stats:{ intel:0, wasteSafe:0, accidents:0, kept:0 },
     ledger:{ sold:0, dumped:0, intelSpent:0 },
-    mistakes:[], identified:[], dailyLimit:0, testedToday:0, inspected:false,
+    mistakes:[], identified:[], dailyLimit:0, testedToday:0, aiIntelUsed:0, inspected:false,
     lethalHit:false, lethalInfo:null,
     seasonEvents:[],
     lethalManualSeen:false, lethalDiscardedThisRun:false, regularCalls:0,
@@ -186,7 +188,7 @@ function curItem(){ return ITEMS[cur().id]; }
 function intelKey(){ return S.day + "_" + S.qi; }
 function getIntel(){
   const k = intelKey();
-  if(!S.intel[k]) S.intel[k] = { test:null, ask:null, manual:null, last:null };
+  if(!S.intel[k]) S.intel[k] = { test:null, ask:null, manual:null, ai:null, last:null };
   return S.intel[k];
 }
 
@@ -260,6 +262,27 @@ function buyInfo(kind){
     if(it.manual.some(m => m.indexOf("⚠") >= 0)) S.lethalManualSeen = true;
     st.last = "manual"; S.stats.intel++;
     sfxPaper();
+  }
+  else if(kind === "ai"){
+    /* v4.7 AI 情报第 4 渠道：默认关闭时直接返回，不扣钱、不产生任何请求 */
+    if(!aiIntelEnabled()){ sfxBad(); return; }
+    if(st.ai){ st.last = "ai"; sfxTap(); save(); return; }
+    const cost = calcIntelCost();
+    if((S.aiIntelUsed || 0) >= AI_INTEL_MAX_PER_RUN || S.P < cost){ sfxBad(); return; }
+    S.P -= cost;
+    S.ledger.intelSpent += cost;
+    S.stats.intel++;
+    S.aiIntelUsed = (S.aiIntelUsed || 0) + 1;
+    const verdict = aiIntelVerdict(cur().truth);
+    st.ai = {
+      range:verdict.range, low:verdict.low, high:verdict.high,
+      risk:verdict.risk, hint:verdict.hint,
+      confidence:verdict.confidence,
+      wrong:verdict.wrong,
+      cost, day:S.day, item:cur().id
+    };
+    st.last = "ai";
+    sfxTap();
   }
 
   clampStats(); checkFail(); save();
@@ -355,6 +378,7 @@ function logDecision(action, truth, it, fx, text){
   if(st.test) intel.push("送检");
   if(st.ask) intel.push(st.ask.lied ? "问供货商（被骗）" : "问供货商");
   if(st.manual) intel.push("翻手册");
+  if(st.ai) intel.push("AI 情报（可信度" + st.ai.confidence + "）");
   let correct = true, waste = false, note = "";
   if(truth === "safe"){
     correct = action !== "discard";
@@ -377,6 +401,7 @@ function logDecision(action, truth, it, fx, text){
   S.log.push({
     day:S.day, idx:S.qi + 1, id:it.name, truth,
     intel, action, correct, waste,
+    aiIntel: st.ai ? { cost:st.ai.cost, confidence:st.ai.confidence, wrong:!!st.ai.wrong, range:st.ai.range } : null,
     delta:{ h:sum("H"), t:sum("T"), p:sum("P") },
     delayed:fx.filter(f => f.d).length,
     note, agent:it.agent, source:it.source,
@@ -502,6 +527,7 @@ function load(){
     if(typeof S.qi !== "number" || S.qi < 0) S.qi = 0;
     if(typeof S.dailyLimit !== "number") S.dailyLimit = S.day === 6 ? 3 : 0;
     if(typeof S.testedToday !== "number") S.testedToday = 0;
+    if(typeof S.aiIntelUsed !== "number" || S.aiIntelUsed < 0) S.aiIntelUsed = 0;
     if(typeof S.regularCalls !== "number") S.regularCalls = 0;
     if(typeof S.priceMod !== "number" || !isFinite(S.priceMod)) S.priceMod = 1;
     ["H","P","T"].forEach(k => { if(typeof S[k] !== "number" || !isFinite(S[k])) S[k] = k === "H" ? 70 : k === "P" ? 50 : 60; });

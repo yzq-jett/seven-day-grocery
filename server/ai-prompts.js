@@ -109,7 +109,7 @@ function sanitizeManagerContext(raw){
     name:cleanText(itemRaw.name, 40),
     prompt:cleanText(itemRaw.prompt, 240),
     info:strList(itemRaw.info, 3, 80),
-    intel:strList(itemRaw.intel, 3, 40)
+    intel:strList(itemRaw.intel, 4, 80)
   } : null;
   const actions = Array.isArray(r.actions) ? r.actions.slice(-23).map(x => {
     if(!x || typeof x !== "object") return null;

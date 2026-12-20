@@ -1,7 +1,9 @@
 import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/copy.js";
 import { TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
 import { DEPTH, SOURCES } from "../data/sources.js";
-import { calcSellPrice } from "../game/pricing.js";
+import { calcIntelCost, calcSellPrice } from "../game/pricing.js";
+import { AI_INTEL_MAX_PER_RUN } from "../game/ai-intel.js";
+import { aiIntelEnabled } from "../game/ai-intel-settings.js";
 import { buildDayReview } from "../game/manager.js";
 import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
@@ -28,6 +30,9 @@ function renderGame(){
   const c = cur(), it = curItem(), st = getIntel();
   const foldOpen = !(window.matchMedia && window.matchMedia("(max-width:1023px)").matches);
   const outcome = S.outcome;
+  const aiOn = aiIntelEnabled();
+  const aiCost = calcIntelCost();
+  const aiUsed = S.aiIntelUsed || 0;
 
   app.innerHTML = `
   ${hud()}
@@ -57,7 +62,7 @@ function renderGame(){
       ${outcome ? renderOutcome(outcome) : `
       <div class="panel">
         <h3>买情报 · 想查几个查几个</h3>
-        <div class="intel-btns">
+        <div class="intel-btns${aiOn ? " has-ai" : ""}">
           <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
             <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
           </button>
@@ -67,6 +72,9 @@ function renderGame(){
           <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
             <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
           </button>
+          ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""}>
+            <span class="ic">${icon("spark")}</span><span>AI 情报<small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
+          </button>` : ``}
         </div>
         ${intelListHTML(st)}
       </div>
@@ -155,7 +163,16 @@ function intelListHTML(st){  const rows = [];
     <div class="ih">${icon("phone")} 供货商说</div>“${esc(st.ask.text)}”</div>`);
   if(st.manual) rows.push(`<div class="intel-item ${st.last === "manual" ? "flash" : ""}">
     <div class="ih">${icon("book")} 手册排除到这两种</div>${st.manual.opts.map(o => "· " + esc(o)).join("<br>")}</div>`);
-  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">还没买情报。三样都能查，结果会一直留在这里。</div></div>`;
+  if(aiIntelEnabled() && st.ai){
+    const confCls = st.ai.confidence === "高" ? "high" : st.ai.confidence === "中" ? "mid" : "low";
+    rows.push(`<div class="intel-item ai-intel ${st.last === "ai" ? "flash" : ""}">
+    <div class="ih">${icon("spark")} AI 情报 · 可信度 <span class="ai-conf ${confCls}">${esc(st.ai.confidence)}</span></div>
+    <div class="ai-range"><b>状态区间</b>${esc(st.ai.range)}</div>
+    <div class="ai-risk"><b>风险提示（${esc(st.ai.risk)}）</b>${esc(st.ai.hint)}</div>
+    <div class="ai-foot">仅给状态区间与风险提示，不替代送检，也不替你决定怎么处理。</div>
+  </div>`);
+  }
+  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">${aiIntelEnabled() ? "还没买情报。四样都能查" : "还没买情报。三样都能查"}，结果会一直留在这里。</div></div>`;
   return `<div class="intel-list">${rows.join("")}</div>`;
 }
 

@@ -11,6 +11,11 @@ import { ACHIEVEMENTS } from "../src/data/achievements.js";
 import { SOURCES, DEPTH } from "../src/data/sources.js";
 import { SCENES, SCENE_ART } from "../src/data/scenes.js";
 import { RULES_DAILY, ACH_HINT } from "../src/data/copy.js";
+import { AI_INTEL_MAX_PER_RUN, AI_INTEL_WRONG_RATE, CONFIDENCE_LABELS, aiIntelVerdict } from "../src/game/ai-intel.js";
+import { aiIntelEnabled, setAiIntelEnabled } from "../src/game/ai-intel-settings.js";
+import { calcIntelCost } from "../src/game/pricing.js";
+import { setS } from "../src/game/state.js";
+import { mulberry32 } from "../src/game/seed.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => fs.readFileSync(path.isAbsolute(p[0]) ? p[0] : path.join(ROOT, ...p), "utf8");
@@ -259,6 +264,73 @@ if (fs.existsSync(single)) {
 } else {
   warn.push("dist-single 尚未构建（npm run build:single）");
 }
+
+/* ---------- 12. v4.7 AI 情报第 4 渠道守卫 ---------- */
+if (AI_INTEL_WRONG_RATE !== 0.2) errors.push(`AI 情报误判概率常量应为 0.2，实际 ${AI_INTEL_WRONG_RATE}`);
+if (AI_INTEL_MAX_PER_RUN !== 2) errors.push(`AI 情报每局上限应为 2，实际 ${AI_INTEL_MAX_PER_RUN}`);
+["src/game/ai-intel.js", "src/game/ai-intel-settings.js", "src/styles/v470.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.7 文件：${f}`);
+});
+const aiIntelUiGuards = [
+  ["hmAiIntelToggle", "首页菜单设置缺少 AI 情报开关 hmAiIntelToggle"],
+  ["aiIntelReview", "日终复盘缺少 AI 情报当日汇总 aiIntelReview"],
+  ["data-k=\"ai\"", "对局情报区缺少 AI 情报入口 data-k=\"ai\""],
+  ["AI_INTEL_MAX_PER_RUN", "对局页未引用每局上限常量 AI_INTEL_MAX_PER_RUN"],
+  ["calcIntelCost", "对局页未按均价计算 AI 情报费用 calcIntelCost"],
+  ["aiIntelEnabled", "缺少 AI 情报默认关闭开关读取 aiIntelEnabled"],
+  ["qcr:ai-intel-visibility", "缺少 AI 情报开关即时生效事件 qcr:ai-intel-visibility"],
+  ["aiIntel", "决策日志缺少 AI 情报字段 aiIntel"]
+];
+aiIntelUiGuards.forEach(([k, msg]) => { if (!uiText.includes(k)) errors.push(msg); });
+
+/* 默认关闭：未写入设置键时为关闭；开启/关闭可切换 */
+if (aiIntelEnabled()) errors.push("AI 情报默认应为关闭，实际为开启");
+setAiIntelEnabled(true);
+if (!aiIntelEnabled()) errors.push("AI 情报开关打开后应生效");
+setAiIntelEnabled(false);
+if (aiIntelEnabled()) errors.push("AI 情报开关关闭后应恢复关闭");
+
+/* 费用按当局实际价格计算（不是写死常量） */
+setS({ priceMod: 1.15, queue: [{ id: "a" }, { id: "b" }, { id: "c" }] });
+const costHigh = calcIntelCost();
+setS({ priceMod: 0.85, queue: [{ id: "a" }, { id: "b" }] });
+const costLow = calcIntelCost();
+setS(null);
+if (costHigh !== Math.round(12 * 1.15)) errors.push(`AI 情报费用应随当日价格变化：1.15 倍应为 ${Math.round(12 * 1.15)}，实际 ${costHigh}`);
+if (costLow !== Math.round(12 * 0.85)) errors.push(`AI 情报费用应随当日价格变化：0.85 倍应为 ${Math.round(12 * 0.85)}，实际 ${costLow}`);
+if (costHigh === costLow) errors.push("AI 情报费用疑似写死常量");
+
+/* 固定种子可复现：误判率约 20%，范围/可信度/文案边界稳定 */
+const AI_TRUTHS = ["safe", "borderline", "microbe", "toxin", "lethal"];
+const LABELS = { safe:"安全", borderline:"临界", microbe:"变质 · 微生物型", toxin:"变质 · 毒素型", lethal:"致命 · 无解药" };
+const BAD_AI_TEXT_RE = /建议|最好|应该|扔掉|卖掉|加工|退货|能吃|不能吃|放心吃|直接卖|留着|留下/;
+function runFixed(seed, n) {
+  const rand = mulberry32(seed);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(aiIntelVerdict(AI_TRUTHS[i % AI_TRUTHS.length], rand));
+  return out;
+}
+const fixedA = runFixed(20261220, 3000);
+const fixedB = runFixed(20261220, 3000);
+if (JSON.stringify(fixedA) !== JSON.stringify(fixedB)) errors.push("AI 情报固定种子结果不可复现");
+const wrongCount = fixedA.filter(x => x.wrong).length;
+const wrongRate = wrongCount / fixedA.length;
+if (wrongRate < 0.17 || wrongRate > 0.23) errors.push(`AI 情报误判率偏离 20%：${(wrongRate * 100).toFixed(1)}%`);
+fixedA.forEach((v, i) => {
+  const truth = AI_TRUTHS[i % AI_TRUTHS.length];
+  if (!CONFIDENCE_LABELS.includes(v.confidence)) errors.push(`AI 情报可信度非法：${v.confidence}`);
+  if (!v.range.includes("～")) errors.push(`AI 情报应给状态区间而非精确状态：${v.range}`);
+  const labels = v.range.split("～").map(s => s.trim());
+  if (labels.length !== 2 || !labels.every(l => Object.values(LABELS).includes(l))) errors.push(`AI 情报状态区间格式异常：${v.range}`);
+  if (!v.wrong && !v.range.includes(LABELS[truth])) errors.push(`AI 情报正确判断未覆盖真实状态：${truth} / ${v.range}`);
+  if (v.wrong && v.range.includes(LABELS[truth])) errors.push(`AI 情报误判仍暴露真实状态：${truth} / ${v.range}`);
+  if (/%/.test(v.range + v.hint + v.risk + v.confidence)) errors.push("AI 情报文案出现百分比");
+  if (BAD_AI_TEXT_RE.test(v.range + v.hint + v.risk)) errors.push(`AI 情报出现处置/食用结论：${v.range} / ${v.hint}`);
+});
+/* 误判时也显示同样的高/中/低三档，不因对错改变可信度分布 */
+const wrongConf = new Set(fixedA.filter(x => x.wrong).map(x => x.confidence));
+const rightConf = new Set(fixedA.filter(x => !x.wrong).map(x => x.confidence));
+if (wrongConf.size !== 3 || rightConf.size !== 3) errors.push("AI 情报误判/正确结果的可信度分布不一致（可能靠 UI 露馅）");
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
