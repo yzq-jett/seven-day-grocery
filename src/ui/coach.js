@@ -13,6 +13,7 @@ import { currentLog } from "../game/log.js";
 import { photoAdvice, symptomList } from "../game/photo.js";
 import { S } from "../game/state.js";
 import { api, aiStatus } from "../services/api.js";
+import { aiUsageHTML, getAiStatus } from "../services/ai-usage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
@@ -43,10 +44,10 @@ function panel(title, sub, body, cls){
 
 function modeBadge(st){
   if(!st) return `<span class="ai-badge"><i></i>正在检测服务端…</span>`;
-  if(!st.reachable) return `<span class="ai-badge off"><i></i>本地检索 · 离线</span>`;
-  if(st.chat) return `<span class="ai-badge on"><i></i>本地检索 + AI 增强${st.model ? " · " + esc(st.model) : ""}</span>`;
-  /* 服务端可达但没配 Key：如实说明「接口已接好，当前未配置模型」，不暗示真实模型已上线 */
-  return `<span class="ai-badge"><i></i>接口已接好，当前未配置模型</span>`;
+  if(!st.reachable) return `<span class="ai-badge off"><i></i>本地模式 · 离线</span>`;
+  if(st.chat) return `<span class="ai-badge on"><i></i>AI 模式 · 本地检索 + AI 增强${st.model ? " · " + esc(st.model) : ""}</span>`;
+  /* 服务端可达但没配模型：如实说明，不暗示真实模型已上线 */
+  return `<span class="ai-badge"><i></i>本地模式 · 接口已接未配置模型</span>`;
 }
 
 function citeHTML(c){
@@ -92,6 +93,7 @@ function openCoach(){
         <div class="coach-head-top"><span class="m-tag">诊断</span><b>本局决策日志</b>${modeBadge(null)}</div>
         <p class="coach-sum">${esc(d.summary)}</p>
         <p class="coach-mode" id="coachMode"></p>
+        <div id="coachUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus())}</div>
       </div>
       ${d.findings.length ? d.findings.map(f => `
         <div class="m-find ${f.tone}">
@@ -145,6 +147,8 @@ function openCoach(){
       ans.innerHTML = answerHTML(local, "本地检索", "AI 暂不可用，已回退本地检索。");
     }finally{
       busy = false;
+      const usageSlot = wrap.querySelector("#coachUsage");
+      if(usageSlot) usageSlot.innerHTML = aiUsageHTML(getAiStatus());
       scrollToResult(".coach-ans");
     }
   }
@@ -165,9 +169,11 @@ function openCoach(){
     mode = st;
     const slot = wrap.querySelector(".coach-head-top .ai-badge");
     if(slot) slot.outerHTML = modeBadge(st);
+    const usageSlot = wrap.querySelector("#coachUsage");
+    if(usageSlot) usageSlot.innerHTML = aiUsageHTML(st);
     const noteEl = wrap.querySelector("#coachMode");
     if(noteEl && st.reachable && !st.chat){
-      noteEl.textContent = "本地检索已可用；AI 增强接口已接好，当前未配置模型（服务端未设置 QCR_AI_API_KEY），不会假装调用模型。";
+      noteEl.textContent = "本地检索已可用；AI 增强已接好接口，当前未配置模型，不会假装调用模型。";
     }
   });
 }
@@ -258,6 +264,7 @@ function openPhotoAssist(){
           ${badge}
         </div>
         <p class="coach-sum">${sum}</p>
+        <div id="phUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus(), { vision:true })}</div>
       </div>
       <div class="ph-upload">
         <label class="ph-file" for="phFile">${icon("camera")} 选择 / 拍摄一张图片</label>

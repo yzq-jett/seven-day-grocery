@@ -11,6 +11,8 @@
  *   3. 只提交昵称与成绩，不提交任何设备标识、真实姓名或联系方式。
  */
 
+import { applyAiUsage, getAiSessionId, getAiUsage, noteAiStatus } from "./ai-usage.js";
+
 export class ApiError extends Error {
   constructor(message, code = "api_error", status = 0){
     super(message);
@@ -29,8 +31,9 @@ export function isRemoteEnabled(){
 
 function withTimeout(ms){
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ms);
-  return { signal:ctrl.signal, done:() => clearTimeout(timer) };
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
+  return { signal:ctrl.signal, done:() => clearTimeout(timer), isTimeout:() => timedOut };
 }
 
 async function request(path, { method = "GET", body, headers = {}, timeout = 6000 } = {}){
@@ -47,15 +50,19 @@ async function request(path, { method = "GET", body, headers = {}, timeout = 600
     let data = null;
     try{ data = text ? JSON.parse(text) : null; }catch(e){ /* 非 JSON 响应按空处理 */ }
     if(!res.ok){
-      throw new ApiError(
+      const err = new ApiError(
         (data && data.message) || `请求失败（HTTP ${res.status}）`,
         (data && data.error) || "http_error",
         res.status
       );
+      if(data && data.usage) err.usage = data.usage;
+      err.payload = data;
+      throw err;
     }
     return data;
   }catch(e){
     if(e instanceof ApiError) throw e;
+    if(t.isTimeout()) throw new ApiError("请求超时", "timeout", 0);
     const offline = e && (e.name === "AbortError" || e.name === "TypeError");
     throw new ApiError(
       offline ? "连不上服务端" : (e && e.message) || "请求失败",
@@ -64,6 +71,23 @@ async function request(path, { method = "GET", body, headers = {}, timeout = 600
     );
   }finally{
     t.done();
+  }
+}
+
+/* v4.9：所有 AI 请求带会话 ID；成功或失败都用服务端返回的 usage 同步本次会话计数 */
+function aiHeaders(extra = {}){
+  return Object.assign({ "x-qcr-session":getAiSessionId() }, extra);
+}
+async function aiRequest(path, opts = {}){
+  try{
+    const data = await request(path, Object.assign({}, opts, {
+      headers:aiHeaders(opts.headers || {})
+    }));
+    if(data && data.usage) applyAiUsage(data.usage);
+    return data;
+  }catch(e){
+    if(e && e.usage) applyAiUsage(e.usage);
+    throw e;
   }
 }
 
@@ -102,29 +126,44 @@ let aiCache = { at:0, value:null };
 const AI_TTL = 30000;
 export async function aiStatus(force = false){
   const now = Date.now();
-  if(!force && aiCache.value && now - aiCache.at < AI_TTL) return aiCache.value;
-  try{
-    const data = await request("/ai/status", { timeout:2500 });
-    aiCache = {
-      at:now,
-      value:{
-        reachable:true,
-        mode:data.mode || "local",
-        chat:!!data.chat,
-        vision:!!data.vision,
-        manager:!!data.manager,
-        review:!!data.review,
-        model:data.model || "",
-        visionModel:data.visionModel || "",
-        cacheMode:data.cacheMode || "memory",
-        cachePersistent:!!data.cachePersistent,
-        cacheNote:data.cacheNote || ""
-      }
-    };
-  }catch(e){
-    aiCache = { at:now, value:{ reachable:false, mode:"local", chat:false, vision:false, manager:false, review:false, model:"", visionModel:"", cacheMode:"memory", cachePersistent:false, cacheNote:"" } };
+  if(!force && aiCache.value && now - aiCache.at < AI_TTL){
+    /* 状态可缓存，计数不能缓存：始终带当前会话的最新 usage */
+    const cached = Object.assign({}, aiCache.value, { usage:getAiUsage() });
+    noteAiStatus(cached);
+    return cached;
   }
-  return aiCache.value;
+  try{
+    const data = await request("/ai/status", { timeout:2500, headers:aiHeaders() });
+    const value = {
+      reachable:true,
+      mode:data.mode || "local",
+      configured:data.configured != null ? !!data.configured : !!data.chat,
+      chat:!!data.chat,
+      vision:!!data.vision,
+      manager:!!data.manager,
+      review:!!data.review,
+      model:data.model || "",
+      visionModel:data.visionModel || "",
+      cacheMode:data.cacheMode || "memory",
+      cachePersistent:!!data.cachePersistent,
+      cacheNote:data.cacheNote || "",
+      sessionLimit:Number(data.sessionLimit) || 0,
+      usage:data.usage || null
+    };
+    if(value.usage) applyAiUsage(value.usage);
+    aiCache = { at:now, value };
+    noteAiStatus(value);
+    return value;
+  }catch(e){
+    const value = {
+      reachable:false, mode:"local", configured:false, chat:false, vision:false,
+      manager:false, review:false, model:"", visionModel:"",
+      cacheMode:"memory", cachePersistent:false, cacheNote:"", sessionLimit:0, usage:null
+    };
+    aiCache = { at:now, value };
+    noteAiStatus(value);
+    return value;
+  }
 }
 
 export const api = {
@@ -194,20 +233,20 @@ export const api = {
 
   /* ---------- v4.4 AI（可选） ---------- */
   async coach(question, log){
-    return request("/coach", { method:"POST", body:{ question, log:log || [] }, timeout:30000 });
+    return aiRequest("/coach", { method:"POST", body:{ question, log:log || [] }, timeout:30000 });
   },
   async manager(question, context, meta = {}){
-    return request("/manager", {
+    return aiRequest("/manager", {
       method:"POST",
       body:Object.assign({ question, context }, meta),
       timeout:30000
     });
   },
   async review(payload){
-    return request("/review", { method:"POST", body:payload, timeout:30000 });
+    return aiRequest("/review", { method:"POST", body:payload, timeout:30000 });
   },
   async vision(image){
-    return request("/vision", { method:"POST", body:{ image }, timeout:45000 });
+    return aiRequest("/vision", { method:"POST", body:{ image }, timeout:45000 });
   },
 
   /* 旧版本留下的空实现现在有了真实去处：按日期榜单 */

@@ -7,6 +7,7 @@ import { curItem, getIntel, readSave } from "../game/session.js";
 import { itemFacts, managerBriefing, managerReply, managerContext, reviewContext } from "../game/manager.js";
 import { S } from "../game/state.js";
 import { api, aiStatus } from "../services/api.js";
+import { aiUsageHTML, getAiStatus } from "../services/ai-usage.js";
 import { getRaw, removeKey, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
@@ -76,6 +77,12 @@ function runIdOf(state){
   return "home";
 }
 
+function refreshManagerUsage(wrap){
+  if(!wrap) return;
+  const slot = wrap.querySelector("#mgrUsage");
+  if(slot) slot.innerHTML = aiUsageHTML(getAiStatus());
+}
+
 function markManagerAI(wrap, st){
   if(!wrap || !st || !st.chat) return;
   const badge = wrap.querySelector(".mgr-badge");
@@ -124,6 +131,7 @@ function openManager(ctx){
 
   const body = `<div id="mgrBody">
     ${head}
+    <div id="mgrUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus())}</div>
     <h3 class="m-h">${icon("search")} 问店长</h3>
     <div class="coach-ask">
       <input id="mgrQ" maxlength="200" placeholder="只说明局面与依据，不替你选处置…" aria-label="向 AI 店长提问">
@@ -184,12 +192,15 @@ function openManager(ctx){
         ans.innerHTML = answerHTML(local, "本地规则 · 零联网", "AI 没有给出可用依据，已回退本地规则。");
       }
     }catch(e){
-      const note = e && e.status === 429
-        ? "本局或今天问店长次数已达上限，" + AI_FALLBACK_NOTE
-        : AI_FALLBACK_NOTE;
+      const note = e && e.code === "session_limit"
+        ? "本次会话 AI 调用已达上限，" + AI_FALLBACK_NOTE
+        : e && e.status === 429
+          ? "本局或今天问店长次数已达上限，" + AI_FALLBACK_NOTE
+          : AI_FALLBACK_NOTE;
       ans.innerHTML = answerHTML(local, "本地规则 · 零联网", note);
     }finally{
       busy = false;
+      refreshManagerUsage(wrap);
       scrollToAns();
     }
   }
@@ -216,6 +227,7 @@ function openManager(ctx){
   aiStatus().then(st => {
     mode = st;
     markManagerAI(wrap, st);
+    refreshManagerUsage(wrap);
   }).catch(() => {});
 }
 

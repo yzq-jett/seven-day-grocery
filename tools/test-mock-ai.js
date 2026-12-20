@@ -232,6 +232,135 @@ async function main(){
     const fbQuota = await ansInfo();
     check("前端次数 429：提示上限并回退本地", gotQuota && /次数已达上限/.test(fbQuota.txt) && /AI 暂不可用，已回退本地检索/.test(fbQuota.txt));
 
+    /* 7.5) v4.9 拍照辅助：mock 视觉 → 候选需确认 → 生成风险点；超时/500/429 回退手动 */
+    const openPhotoFresh = async () => {
+      await page.send("Page.navigate", { url:base }); await sleep(450);
+      await page.evaluate(`localStorage.clear(); sessionStorage.clear(); true`);
+      await page.send("Page.navigate", { url:base }); await sleep(750);
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(260);
+      await page.evaluate(`document.getElementById("hmPhoto").click()`); await sleep(520);
+    };
+    const pickPhoto = async () => {
+      await page.evaluate(`(() => {
+        const input = document.getElementById("phFile");
+        const bytes = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);
+        const file = new File([bytes], "test.png", { type:"image/png" });
+        const dt = new DataTransfer(); dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event("change", { bubbles:true }));
+        return true;
+      })()`);
+      await waitFor(`!!document.getElementById("phVision")`, 2500);
+    };
+    const photoInfo = () => page.evaluate(`(() => {
+      const d = document.querySelector(".photo-drawer");
+      return {
+        badge: (document.querySelector(".photo-drawer .ai-badge") || {}).textContent || "",
+        note: (document.querySelector(".photo-drawer .cm-msg") || {}).textContent || "",
+        cands: [...document.querySelectorAll(".ph-cand")].map(x => x.innerText),
+        hasOut: !!document.querySelector(".ph-out"),
+        hasManual: !!document.getElementById("phManual"),
+        hasVision: !!document.getElementById("phVision"),
+        usage: (document.getElementById("phUsage") || {}).innerText || "",
+        text: d ? d.innerText : "",
+        html: d ? d.innerHTML : ""
+      };
+    })()`);
+
+    mock.mode = "ok";
+    mock.reply = JSON.stringify({ candidates:[
+      { name:"裂口番茄", confidence:0.82, reasons:["裂口边缘发暗"] },
+      { name:"不存在的货", confidence:0.99, reasons:["编造"] }
+    ] });
+    await openPhotoFresh();
+    await pickPhoto();
+    await waitFor(`/视觉模型已配置/.test((document.querySelector(".photo-drawer .ai-badge")||{}).textContent||"")`, 2500);
+    const photo0 = await photoInfo();
+    check("v4.9 视觉已配置：显示视觉模型名与用量，候选需玩家确认", /视觉模型已配置/.test(photo0.badge) && /mock-model/.test(photo0.badge)
+      && /本次会话已用 0 \/ 40 次/.test(photo0.usage) && /模型名：mock-model/.test(photo0.usage), photo0.badge.trim());
+    const visionReqBefore = mock.requests.length;
+    await page.evaluate(`document.getElementById("phVision").click()`);
+    const gotCands = await waitFor(`document.querySelectorAll(".ph-cand").length >= 1 && !!document.querySelector(".photo-drawer .cm-msg")`, 4000);
+    const photo1 = await photoInfo();
+    check("v4.9 视觉候选：只返回已存在货品，不自动生成风险点", gotCands && photo1.cands.length === 1 && /裂口番茄/.test(photo1.cands[0])
+      && !/不存在的货/.test(photo1.text) && !photo1.hasOut && !/识别成功/.test(photo1.text) && /需你确认|确认是哪一件/.test(photo1.note)
+      && mock.requests.length === visionReqBefore + 1, photo1.note);
+    check("v4.9 视觉调用计入本次会话已用次数", /本次会话已用 1 \/ 40 次/.test(photo1.usage), photo1.usage.replace(/\n/g, " "));
+    await page.evaluate(`(() => {
+      const r = document.querySelector('input[name="phCand"]'); if(r) r.checked = true;
+      const b = document.getElementById("phConfirm"); if(b) b.click();
+      return true;
+    })()`);
+    const gotAdvice = await waitFor(`!!document.querySelector(".ph-out")`, 3000);
+    const photo2 = await photoInfo();
+    check("v4.9 玩家确认后才生成风险点", gotAdvice && /已确认货品/.test(photo2.text) && /风险点/.test(photo2.text) && /不判断/.test(photo2.text));
+
+    const failCases = [
+      ["500", "HTTP 500", 3500],
+      ["429", "429", 3500],
+      ["timeout", "超时", 5500]
+    ];
+    for(const [mode, expect, waitMs] of failCases){
+      mock.mode = mode;
+      await openPhotoFresh();
+      await pickPhoto();
+      const t0 = Date.now();
+      await page.evaluate(`document.getElementById("phVision").click()`);
+      const gotFail = await waitFor(`(() => { const m=document.querySelector(".photo-drawer .cm-msg"); return !!m && String(m.textContent||"").includes(${JSON.stringify(expect)}); })()`, waitMs);
+      const elapsed = Date.now() - t0;
+      const pf = await photoInfo();
+      const timeoutOk = mode !== "timeout" || elapsed >= 2800;
+      check(`v4.9 视觉 ${mode}：提示原因并回退手动、不显示伪造候选`, gotFail && timeoutOk && pf.note.includes(expect)
+        && /已回退手动选择/.test(pf.note) && pf.cands.length === 0 && !pf.hasOut && pf.hasManual
+        && /本次会话已用 1 \/ 40 次/.test(pf.usage), `耗时 ${elapsed}ms · ${pf.note}`);
+    }
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+
+    /* 7.6) v4.9 AI 使用可见：模式 / 模型名 / 会话计数 / 缓存标注 / 不显示 Key 与 URL */
+    mock.mode = "ok";
+    mock.reply = JSON.stringify({ insufficient:false, diagnosis:"mock 店长用量面板回答：页面可见信息已核对。", citations:[], followUp:"继续核对。" });
+    const freshUsageGame = async () => {
+      await page.send("Page.navigate", { url:base }); await sleep(450);
+      await page.evaluate(`localStorage.clear(); sessionStorage.clear(); true`);
+      await page.send("Page.navigate", { url:base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+      await page.evaluate(`document.getElementById("askManagerBtn").click()`); await sleep(500);
+    };
+    await freshUsageGame();
+    const mgrUsage0 = await waitFor(`/AI 模式/.test((document.getElementById("mgrUsage")||{}).innerText||"") && /mock-model/.test((document.getElementById("mgrUsage")||{}).innerText||"")`, 3500);
+    const u0 = await page.evaluate(`(() => { const el=document.getElementById("mgrUsage"); return el ? { txt:el.innerText, html:el.innerHTML } : { txt:"", html:"" }; })()`);
+    check("v4.9 店长面板显示当前模式、模型名与已用/上限", mgrUsage0 && /AI 模式/.test(u0.txt) && /模型名：mock-model/.test(u0.txt)
+      && /本次会话已用 0 \/ 40 次/.test(u0.txt) && /缓存命中 0 次/.test(u0.txt), u0.txt.replace(/\n/g, " "));
+    const usageReqBefore = mock.requests.length;
+    await page.evaluate(`document.getElementById("mgrQ").value = "今天店面进度如何？"; document.getElementById("mgrAsk").click(); true`);
+    const gotU1 = await waitFor(`(() => { const a=document.querySelector(".manager-drawer .coach-ans"); const u=document.getElementById("mgrUsage"); return !!a && /mock 店长用量面板回答/.test(a.innerText) && !!u && String(u.innerText||"").includes("本次会话已用 1 / 40 次"); })()`, 4000);
+    await page.evaluate(`document.getElementById("mgrQ").value = "  今天店面进度如何?  "; document.getElementById("mgrAsk").click(); true`);
+    const gotU2 = await waitFor(`(() => { const a=document.querySelector(".manager-drawer .coach-ans"); const u=document.getElementById("mgrUsage"); return !!a && /缓存命中/.test(a.innerText) && !!u && /缓存命中 1 次/.test(u.innerText); })()`, 3500);
+    const uAfter = await page.evaluate(`(() => {
+      const el=document.getElementById("mgrUsage");
+      return { txt:el ? el.innerText : "", body:document.body.innerText, html:document.body.innerHTML };
+    })()`);
+    check("v4.9 会话计数与实际请求一致：缓存命中不计入已用只标缓存", gotU1 && gotU2
+      && /本次会话已用 1 \/ 40 次/.test(uAfter.txt) && /缓存命中 1 次（缓存，不计入调用）/.test(uAfter.txt)
+      && mock.requests.length === usageReqBefore + 1, `requests +${mock.requests.length - usageReqBefore}`);
+    check("v4.9 界面不出现 Key / 接口地址", !/mock-key-not-real/.test(uAfter.body) && !uAfter.html.includes(mockBase) && !/QCR_AI/.test(uAfter.body + uAfter.html));
+
+    /* 设置里的 AI 使用情况面板 */
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(450);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(260);
+    const hasUsageEntry = await page.evaluate(`!!document.getElementById("hmAiUsage")`);
+    await page.evaluate(`document.getElementById("hmAiUsage").click()`); await sleep(650);
+    const setUsage = await page.evaluate(`(() => {
+      const d = document.querySelector(".ai-usage-drawer");
+      return { open:!!d, txt:d ? d.innerText : "", body:document.body.innerText, html:document.body.innerHTML };
+    })()`);
+    check("v4.9 设置 → AI 使用情况显示模式/模型名/次数/缓存且不含 Key/URL", hasUsageEntry && setUsage.open
+      && /AI 模式/.test(setUsage.txt) && /模型名：mock-model/.test(setUsage.txt) && /视觉模型：mock-model/.test(setUsage.txt)
+      && /本次会话已用 1 \/ 40 次/.test(setUsage.txt) && /缓存命中 1 次/.test(setUsage.txt)
+      && !/mock-key-not-real/.test(setUsage.body) && !setUsage.html.includes(mockBase) && !/QCR_AI/.test(setUsage.txt + setUsage.html), setUsage.txt.replace(/\n/g, " ").slice(0, 120));
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+
     /* 8) v4.8 mock REST KV + mock 模型全链路：每日挑战 → 班级榜 → AI 缓存写 KV */
     const kvMap = new Map();
     const kvTtl = new Map();

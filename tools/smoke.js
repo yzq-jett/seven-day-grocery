@@ -752,6 +752,43 @@ async function main(){
     check("v4.8 离线班级榜明确不可用且禁用入口", /数据不持久 · 榜单不可用/.test(chBoardOff.text) && !chBoardOff.join && !chBoardOff.create && !chBoardOff.submit);
     await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(200);
 
+    /* ================================================================
+       v4.9 AI 使用可见 / 拍照提示：四尺寸一屏与无横向滚动、不出现 Key/URL
+    ================================================================ */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(520);
+      await page.evaluate(`localStorage.clear(); sessionStorage.clear(); true`);
+      await page.send("Page.navigate", { url: base }); await sleep(850);
+      const homeLay = await page.evaluate(`(() => {
+        const de = document.documentElement;
+        return { oneScreen:de.scrollHeight <= innerHeight + 1, hScroll:de.scrollWidth > innerWidth + 1 };
+      })()`);
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(260);
+      const hasUsageEntry = await page.evaluate(`!!document.getElementById("hmAiUsage")`);
+      await page.evaluate(`document.getElementById("hmAiUsage").click()`); await sleep(700);
+      const usage = await page.evaluate(`(() => {
+        const d = document.querySelector(".ai-usage-drawer"), de = document.documentElement;
+        return { open:!!d, text:d?d.innerText:"", html:document.body.innerHTML, hScroll:de.scrollWidth > innerWidth + 1 };
+      })()`);
+      check(`${tag} 无服务端「AI 使用情况」显示本地模式与已用/上限`, hasUsageEntry && usage.open && /本地模式/.test(usage.text)
+        && /本次会话已用 0 \/ 40 次/.test(usage.text) && /缓存命中/.test(usage.text), usage.text.replace(/\n/g, " ").slice(0, 60));
+      check(`${tag} AI 使用提示不破坏一屏且无横向滚动`, !usage.hScroll && !homeLay.hScroll && (w < 1024 || homeLay.oneScreen), `docHScroll=${usage.hScroll}`);
+      check(`${tag} 界面不出现 Key / URL 标识`, !/QCR_AI|Bearer|api_key|mock-key/i.test(usage.text + usage.html));
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      if(w === 390){
+        await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(650);
+        const mgr390 = await page.evaluate(`(() => {
+          const d = document.querySelector(".manager-drawer"), u = document.getElementById("mgrUsage"), de = document.documentElement;
+          return { usage:u?u.innerText:"", hScroll:de.scrollWidth > innerWidth + 1, drawerOvf:d ? d.scrollWidth > d.clientWidth + 1 : true };
+        })()`);
+        check("390x844 店长 AI 使用提示无横向滚动", /本地模式/.test(mgr390.usage) && /本次会话已用 0 \/ 40 次/.test(mgr390.usage)
+          && !mgr390.hScroll && !mgr390.drawerOvf);
+        await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      }
+    }
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")

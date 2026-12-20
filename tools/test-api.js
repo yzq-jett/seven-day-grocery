@@ -395,6 +395,7 @@ try{
   const mockApp = await start(new MemoryStore(), { ai:mockAI });
   const mockStatus = await call(mockApp.base, "/api/ai/status");
   check("mock 配置后 /api/ai/status 返回 manager/review 与模型名", mockStatus.data.chat === true && mockStatus.data.manager === true && mockStatus.data.review === true && mockStatus.data.model === "mock-model");
+  check("v4.9 状态不返回接口地址与密钥", !JSON.stringify(mockStatus.data).includes("mock-key-not-real") && !JSON.stringify(mockStatus.data).includes(mockBase) && !/baseUrl|apiKey|QCR_AI/i.test(JSON.stringify(mockStatus.data)));
 
   mock.mode = "ok";
   mock.reply = JSON.stringify({ insufficient:false, diagnosis:"mock 模型店长回答：当前局面与可见信息已核对。", citations:[], followUp:"还想核对哪一项？" });
@@ -677,6 +678,50 @@ try{
   await kvCacheApp2.close();
   if(kvServer2.closeAllConnections) kvServer2.closeAllConnections();
   await new Promise(r => kvServer2.close(r));
+
+  /* ---------- v4.9 会话计数：实际请求 +1，缓存命中只记 cached，不计入 used ---------- */
+  const usageCalls = { n:0 };
+  const usageAI = {
+    status:() => ({ configured:true, chat:true, vision:true, manager:true, review:true, model:"usage-model", visionModel:"usage-vision", provider:"openai-compatible" }),
+    async chat(){ usageCalls.n++; return JSON.stringify({ insufficient:false, diagnosis:"会话计数回答：已核对页面可见信息。", citations:[], followUp:"继续核对。" }); },
+    async vision(){ usageCalls.n++; return JSON.stringify({ candidates:[{ name:"裂口番茄", confidence:0.7, reasons:["裂口边缘发暗"] }] }); }
+  };
+  const usageApp = await start(new MemoryStore(), { ai:usageAI });
+  const sh = { "x-qcr-session":"usage-sess-1" };
+  const uStatus = await call(usageApp.base, "/api/ai/status", { headers:sh });
+  check("v4.9 ai/status 返回会话已用次数/上限与模式标记", uStatus.data.usage && uStatus.data.usage.used === 0 && uStatus.data.usage.cached === 0
+    && uStatus.data.usage.limit === 40 && uStatus.data.usage.remaining === 40 && uStatus.data.configured === true && uStatus.data.model === "usage-model",
+    JSON.stringify(uStatus.data.usage));
+  const uCtx = { day:1, stats:{ H:70, P:50, T:60 }, queue:{ length:3, index:1, remaining:2, carried:0 }, ledger:{ sold:0, dumped:0, intelSpent:0 }, actions:[] };
+  const uM1 = await call(usageApp.base, "/api/manager", { method:"POST", headers:sh, body:{ question:"当前局面怎么样？", runId:"usage-run", context:uCtx } });
+  const uM2 = await call(usageApp.base, "/api/manager", { method:"POST", headers:sh, body:{ question:" 当前局面怎么样? ", runId:"usage-run", context:uCtx } });
+  check("v4.9 会话计数：真实调用 used+1，缓存命中不计入 used 只标缓存", uM1.status === 200 && uM1.data.mode === "ai" && uM1.data.cached === false
+    && uM1.data.usage.used === 1 && uM1.data.usage.cached === 0 && uM2.status === 200 && uM2.data.cached === true
+    && uM2.data.usage.used === 1 && uM2.data.usage.cached === 1 && usageCalls.n === 1, `used=${uM2.data.usage && uM2.data.usage.used} cached=${uM2.data.usage && uM2.data.usage.cached}`);
+  const uV = await call(usageApp.base, "/api/vision", { method:"POST", headers:sh, body:{ image:px } });
+  check("v4.9 会话计数：视觉调用计入 used，缓存次数保留", uV.status === 200 && uV.data.usage.used === 2 && uV.data.usage.cached === 1 && usageCalls.n === 2);
+  const uStatus2 = await call(usageApp.base, "/api/ai/status", { headers:sh });
+  check("v4.9 ai/status 的会话计数与响应一致", uStatus2.data.usage.used === 2 && uStatus2.data.usage.cached === 1 && uStatus2.data.usage.remaining === 38);
+  await usageApp.close();
+
+  /* 会话上限：QCR_AI_SESSION_LIMIT=2 时第 3 次被 429 拦截且不再调用模型 */
+  const limitCalls = { n:0 };
+  const limitAI = {
+    status:() => ({ configured:true, chat:true, vision:true, manager:true, review:true, model:"limit-model", visionModel:"limit-model", provider:"openai-compatible" }),
+    async chat(){ limitCalls.n++; return JSON.stringify({ insufficient:false, diagnosis:"会话上限测试回答。", citations:[], followUp:"继续。" }); },
+    async vision(){ limitCalls.n++; return JSON.stringify({ candidates:[] }); }
+  };
+  process.env.QCR_AI_SESSION_LIMIT = "2";
+  const limitApp = await start(new MemoryStore(), { ai:limitAI });
+  delete process.env.QCR_AI_SESSION_LIMIT;
+  const lh = { "x-qcr-session":"usage-limit-1" };
+  const l1 = await call(limitApp.base, "/api/manager", { method:"POST", headers:lh, body:{ question:"今天进度怎么样？", runId:"lim-run", context:uCtx } });
+  const l2 = await call(limitApp.base, "/api/manager", { method:"POST", headers:lh, body:{ question:"当前局面怎么样？", runId:"lim-run", context:uCtx } });
+  const l3 = await call(limitApp.base, "/api/manager", { method:"POST", headers:lh, body:{ question:"今天还剩几份货？", runId:"lim-run", context:uCtx } });
+  check("v4.9 会话上限：达到上限后 429 且不再调用模型", l1.status === 200 && l2.status === 200 && l3.status === 429 && l3.data.error === "session_limit"
+    && l3.data.usage && l3.data.usage.used === 2 && l3.data.usage.limit === 2 && limitCalls.n === 2,
+    `calls=${limitCalls.n} l3=${l3.status}/${l3.data && l3.data.error}`);
+  await limitApp.close();
 
   /* ---------- 限流（独立实例，避免影响前面的用例） ---------- */
   const rlStore = new MemoryStore();
