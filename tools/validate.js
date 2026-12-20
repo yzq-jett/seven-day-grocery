@@ -120,9 +120,23 @@ gameFiles.forEach(f => {
   if (/from "\.\.\/ui\//.test(t)) errors.push(`${rel} 反向依赖 ui/，请走 game/hooks.js`);
 });
 const managerUiTxt = read("src", "ui", "manager.js");
-if (/\bfetch\s*\(|from\s+["'][^"']*services\/api|aiStatus\s*\(|api\.coach\s*\(|\.coach\s*\(/.test(managerUiTxt)) {
-  errors.push("ui/manager.js 不得发起网络请求或调用 AI 接口（AI 店长必须纯本地）");
+if (/\bfetch\s*\(/.test(managerUiTxt)) {
+  errors.push("ui/manager.js 不得直接 fetch，应走 services/api.js");
 }
+if (!/from\s+["'][^"']*services\/api/.test(managerUiTxt)) {
+  errors.push("ui/manager.js 应通过 services/api.js 接入 /api/manager 与 /api/review");
+}
+["api.manager", "api.review", "aiStatus", "AI 暂不可用，已回退本地", "reviewCache", "hydrateDayReview"].forEach(k => {
+  if (!managerUiTxt.includes(k)) errors.push(`ui/manager.js 缺少 v4.6 接入锚点 ${k}`);
+});
+const appTxt = read("server", "app.js");
+["/api/manager", "/api/review", "manager_run", "manager_day"].forEach(k => {
+  if (!appTxt.includes(k)) errors.push(`server/app.js 缺少 ${k}`);
+});
+const promptsTxt = read("server", "ai-prompts.js");
+["buildManagerPrompt", "sanitizeManagerModel", "buildReviewPrompt", "sanitizeReviewModel", "sanitizeManagerContext", "sanitizeReviewContext"].forEach(k => {
+  if (!promptsTxt.includes(k)) errors.push(`server/ai-prompts.js 缺少 ${k}`);
+});
 ["services/storage.js", "services/api.js"].forEach(f => {
   if (!exists("src", f)) errors.push(`缺少 src/${f}`);
 });
@@ -131,7 +145,7 @@ const storageTxt = read("src", "services", "storage.js");
   if (!storageTxt.includes(k)) errors.push(`storage.js 缺少 ${k}`);
 });
 const apiTxt = read("src", "services", "api.js");
-["isRemoteEnabled", "ApiError", "health", "dailyBoard", "submitDaily", "createClass", "joinClass", "classStats", "finishClass", "deleteClass", "leaderboard", "aiStatus", "coach", "vision"].forEach(k => {
+["isRemoteEnabled", "ApiError", "health", "dailyBoard", "submitDaily", "createClass", "joinClass", "classStats", "finishClass", "deleteClass", "leaderboard", "aiStatus", "coach", "manager", "review", "vision"].forEach(k => {
   if (!apiTxt.includes(k)) errors.push(`api.js 缺少接口 ${k}`);
 });
 

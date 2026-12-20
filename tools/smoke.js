@@ -430,19 +430,22 @@ async function main(){
         clickable:!!(hit && (hit === b || b.contains(hit))), overflow:document.documentElement.scrollWidth > innerWidth + 1 };
     })()`);
     check("v4.5.2 首页 AI 店长入口首屏可见且不挤占", aiEntry.ok && aiEntry.inV && aiEntry.clickable && !aiEntry.overflow);
-    const netStart = page.events.filter(e => e.method === "Network.requestWillBeSent").length;
+    const reqsOf = () => page.events.filter(e => e.method === "Network.requestWillBeSent");
+    const modelReqN = () => reqsOf().filter(e => /\/api\/(manager|review)(\?|$)/.test(e.params.request.url)).length;
+    const extReqN = () => reqsOf().filter(e => !e.params.request.url.startsWith(base)).length;
+    const netStart = { model:modelReqN(), ext:extReqN() };
     await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(300);
     await page.evaluate(`document.getElementById("mgrQ").value = "豆浆怎么处理？"; document.getElementById("mgrAsk").click()`); await sleep(180);
     const aiBoundary = await page.evaluate(`(() => {
       const a = document.querySelector(".manager-drawer .coach-ans");
-      return { refused:!!(a && a.classList.contains("refuse")), txt:a ? a.innerText : "", ev:!!document.querySelector(".manager-drawer .coach-ev") };
+      return { refused:!!(a && a.classList.contains("refuse")), txt:a ? a.innerText : "", ev:!!document.querySelector(".manager-drawer .coach-ev"), badge:(document.querySelector(".manager-drawer .mgr-badge")||{}).textContent||"" };
     })()`);
     await page.evaluate(`document.getElementById("mgrQ").value = "花生发霉后黄曲霉毒素耐热吗？"; document.getElementById("mgrAsk").click()`); await sleep(220);
     const aiKnow = await page.evaluate(`({ cites:document.querySelectorAll(".manager-drawer .coach-cite").length, ev:!!document.querySelector(".manager-drawer .coach-ev") })`);
-    const netAfter = page.events.filter(e => e.method === "Network.requestWillBeSent").length;
+    const netAfter = { model:modelReqN(), ext:extReqN() };
     check("v4.5.2 店长拒答处置/能不能吃且不泄露档案结论", aiBoundary.refused && !aiBoundary.ev && /不替你选处置/.test(aiBoundary.txt) && !/建议加工|适合加工|最好卖|明显不能吃|放心吃|变质 · 毒素型/.test(aiBoundary.txt));
     check("v4.5.2 店长本地检索可答来源问题且不展示结论", aiKnow.cites >= 1 && !aiKnow.ev);
-    check("v4.5.2 店长打开与提问零外网请求", netAfter === netStart, `请求数 ${netAfter - netStart}`);
+    check("v4.6 无 Key 时店长不请求 /api/manager 或 /api/review、无外网请求，界面保持本地", netAfter.model === netStart.model && netAfter.ext === netStart.ext && /本地规则 · 零联网/.test(aiBoundary.badge), `model=${netAfter.model - netStart.model} ext=${netAfter.ext - netStart.ext} badge=${aiBoundary.badge.trim()}`);
     await page.evaluate(`document.getElementById("mgrHideBtn").click()`); await sleep(350);
     const aiHidden = await page.evaluate(`({ btn:!document.getElementById("aiManagerBtn"), ls:localStorage.getItem("qcr_ai_entry_hidden") })`);
     await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(250);
@@ -456,7 +459,7 @@ async function main(){
       return { ok:true, inV:r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, h:Math.round(r.height) };
     })()`);
     await page.evaluate(`document.getElementById("askManagerBtn").click()`); await sleep(300);
-    const askNetStart = page.events.filter(e => e.method === "Network.requestWillBeSent").length;
+    const askNetStart = { model:modelReqN(), ext:extReqN() };
     await page.evaluate(`document.getElementById("mgrQ").value = "这份货该卖吗？"; document.getElementById("mgrAsk").click()`); await sleep(200);
     const askBoundary = await page.evaluate(`(() => {
       const a = document.querySelector(".manager-drawer .coach-ans"), save = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
@@ -464,10 +467,10 @@ async function main(){
       const txt = a ? a.innerText : "";
       return { refused:!!(a && a.classList.contains("refuse")), leaked:!!lab && txt.indexOf(lab) >= 0, ev:!!document.querySelector(".manager-drawer .coach-ev"), txt };
     })()`);
-    const askNetAfter = page.events.filter(e => e.method === "Network.requestWillBeSent").length;
+    const askNetAfter = { model:modelReqN(), ext:extReqN() };
     check("v4.5.2 对局内问店长入口首屏可见、不挤占", askBtnLayout.ok && askBtnLayout.inV && askBtnLayout.h <= 40, askBtnLayout.ok ? `${askBtnLayout.h}px` : "missing");
     check("v4.5.2 问店长不给处置答案/不泄露隐藏状态", askBoundary.refused && !askBoundary.leaked && !askBoundary.ev && /不替你选处置/.test(askBoundary.txt));
-    check("v4.5.2 对局内问店长零外网请求", askNetAfter === askNetStart, `请求数 ${askNetAfter - askNetStart}`);
+    check("v4.6 无 Key 时对局问店长不请求模型接口、无外网请求", askNetAfter.model === askNetStart.model && askNetAfter.ext === askNetStart.ext, `model=${askNetAfter.model - askNetStart.model} ext=${askNetAfter.ext - askNetStart.ext}`);
     await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
     for(let i = 0; i < 3; i++){
       await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
