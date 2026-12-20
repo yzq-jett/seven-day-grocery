@@ -45,6 +45,10 @@ document.addEventListener("click", function(e){
 document.addEventListener("qcr:ai-visibility", function(){
   if(S) route(); else renderHome();
 });
+/* v4.7 AI 情报第 4 渠道开关：打开后对当前这一局立即生效，不重开、不清档 */
+document.addEventListener("qcr:ai-intel-visibility", function(){
+  if(S) route(); else renderHome();
+});
 
 /* v4.2 声音：在第一次用户手势后才创建 AudioContext；在此之前不自动播放。
    诊断入口只读，供自动化验收检查“手势前 0 个上下文 / 静音持久化”。 */

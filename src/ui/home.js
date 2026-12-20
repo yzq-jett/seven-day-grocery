@@ -23,6 +23,7 @@ import { openArchive, openDaily, openMarket, openNotice, openSuppliers, openTrai
 import { openCoach, openPhotoAssist } from "./coach.js";
 import { openBoard, openClassroom } from "./community.js";
 import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
+import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
 import { warmScenes } from "./scenes.js";
 
@@ -187,6 +188,7 @@ function openHomeMenu(picked){
     <h3 class="hm-h">设置</h3>
     <div class="hm-list">
       <button class="hm-item" id="hmAiToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 店长入口</b><small>${aiEntryHidden() ? "已隐藏 · 首页与对局内都不显示，点一下恢复" : "已显示 · 点一下隐藏，不影响主流程"}</small></span><span class="hm-badge d-badge">${aiEntryHidden() ? "已隐藏" : "已显示"}</span></button>
+      <button class="hm-item" id="hmAiIntelToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 情报（第 4 渠道）</b><small>${aiIntelEnabled() ? "已开启 · 对局情报区显示入口，本局生效" : "默认关闭 · 关闭时不显示入口、不扣钱、不发起请求"}</small></span><span class="hm-badge d-badge">${aiIntelEnabled() ? "已开启" : "已关闭"}</span></button>
       <button class="hm-item" id="hmMute"><span class="hm-ic">${icon(MUTED ? "mute" : "sound")}</span><span class="hm-tx"><b>音效</b><small>${MUTED ? "已关闭" : "已开启"} · 点一下切换</small></span></button>
       <button class="hm-item" id="hmInstall"><span class="hm-ic">${icon("install")}</span><span class="hm-tx"><b>添加到桌面</b><small>离线也能打开</small></span></button>
       ${saved ? `<button class="hm-item" id="hmRestart"><span class="hm-ic">${icon("restart")}</span><span class="hm-tx"><b>重新开始</b><small>放弃当前这一局，重新选季节</small></span></button>` : ``}
@@ -221,6 +223,13 @@ function openHomeMenu(picked){
   if(mb) mb.onclick = () => { setMute(!MUTED); closeAllDrawers(); openHomeMenu(picked); };
   const at = wrap.querySelector("#hmAiToggle");
   if(at) at.onclick = () => { sfxTap(); setAiEntryHidden(!aiEntryHidden()); closeAllDrawers(); document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); };
+  const ait = wrap.querySelector("#hmAiIntelToggle");
+  if(ait) ait.onclick = () => {
+    sfxTap();
+    setAiIntelEnabled(!aiIntelEnabled());
+    closeAllDrawers();
+    document.dispatchEvent(new CustomEvent("qcr:ai-intel-visibility"));
+  };
   const rb = wrap.querySelector("#hmRestart");
   if(rb) rb.onclick = () => { wipe(); setS(null); closeAllDrawers(); renderHome(); };
 }
