@@ -15,6 +15,7 @@ import { AI_INTEL_MAX_PER_RUN, AI_INTEL_WRONG_RATE, CONFIDENCE_LABELS, aiIntelVe
 import { aiIntelEnabled, setAiIntelEnabled } from "../src/game/ai-intel-settings.js";
 import { calcIntelCost } from "../src/game/pricing.js";
 import { setS } from "../src/game/state.js";
+import { buildChallenge, challengeSeed, CHALLENGE_KEY, CHALLENGE_COUNT } from "../src/game/challenge.js";
 import { mulberry32 } from "../src/game/seed.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -331,6 +332,26 @@ fixedA.forEach((v, i) => {
 const wrongConf = new Set(fixedA.filter(x => x.wrong).map(x => x.confidence));
 const rightConf = new Set(fixedA.filter(x => !x.wrong).map(x => x.confidence));
 if (wrongConf.size !== 3 || rightConf.size !== 3) errors.push("AI 情报误判/正确结果的可信度分布不一致（可能靠 UI 露馅）");
+
+/* ---------- 13. v4.8 每日挑战 / 班级榜 / KV 降级守卫 ---------- */
+if (CHALLENGE_COUNT !== 5) errors.push(`每日挑战题数应为 5，实际 ${CHALLENGE_COUNT}`);
+if (CHALLENGE_KEY === "qcr_save_v3") errors.push("每日挑战不能写入正式存档键 qcr_save_v3");
+["src/game/challenge.js", "src/ui/challenge.js", "src/styles/v480.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.8 文件：${f}`);
+});
+const chA = buildChallenge("2026-12-20");
+const chB = buildChallenge("2026-12-20");
+const chC = buildChallenge("2026-12-21");
+if (JSON.stringify(chA) !== JSON.stringify(chB)) errors.push("每日挑战同一天两次题面不一致");
+if (JSON.stringify(chA.questions.map(q => q.id)) === JSON.stringify(chC.questions.map(q => q.id))) errors.push("每日挑战跨天没有换题");
+if (chA.seed !== challengeSeed("2026-12-20")) errors.push("每日挑战种子与日期种子函数不一致");
+if (chA.questions.length !== 5 || chA.questions.some(q => !q.id || !q.prompt || !q.answer || !q.options || q.options.length !== 3)) errors.push("每日挑战题面字段不完整");
+if (chA.questions.some(q => !["sell", "process", "discard"].includes(q.answer))) errors.push("每日挑战答案不在三处置内");
+if (!uiText.includes("railChallenge") || !uiText.includes("hmChallenge")) errors.push("每日挑战缺少首页 / 菜单入口");
+if (/qcr_save_v3/.test(read("src", "game", "challenge.js"))) {
+  const code = read("src", "game", "challenge.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  if (/qcr_save_v3/.test(code)) errors.push("challenge.js 不应读写正式存档键 qcr_save_v3");
+}
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
