@@ -1,10 +1,10 @@
-# AI 真实调用 Runbook + 拍照辅助现状（v4.4–v4.6 / 部署包 deploy-node）
+# AI 真实调用 Runbook + 拍照辅助现状（v4.4–v4.6.1 / FunctionWeb 部署包 deploy-node）
 
 > 依据：只读核对 `server/ai.js`、`server/app.js`、`server/ai-prompts.js`、`server/index.js`、`server/store.js`、`deploy-node/README.md`、`src/services/api.js`、`src/ui/coach.js`、`src/game/knowledge.js`、`src/game/photo.js`、`tools/test-api.js`、`tools/eval-coach.js`。
 > 本文只给命令与字段说明，**不包含任何真实 Key**；没有 Key 的环境不要执行「真实调用」小节里的请求（只会得到 503，不会发外部请求）。
-> 当前仓库状态：**AI 真实调用从未用真实 Key 跑过**；v4.6 新增店长 `/api/manager` 与复盘 `/api/review`，已用本地 mock OpenAI 兼容服务验证 `mode:"ai"` / 500 / 超时 / 429 四条路径（`npm run test:mock` 与 `npm run test:api`），无 Key 时 `/api/ai/status` 返回 `chat:false, vision:false, manager:false, review:false`。
+> 当前仓库状态：**教练 `/api/coach` 已有一次真实 Key（deepseek-chat）实测记录**（`mode:"ai"`、引用清洗与护栏拒答，见 `AI_TEST_RESULT.md`，测试时间 2026-12-19）；v4.6 新增的店长 `/api/manager`、复盘 `/api/review` 与视觉 `/api/vision` 尚未用真实 Key 验证，目前用本地 mock OpenAI 兼容服务 / `fakeAI` 桩验证（`npm run test:mock` 与 `npm run test:api`）；无 Key 时 `/api/ai/status` 返回 `chat:false, vision:false, manager:false, review:false`。
 >
-> v4.6 配置入口：根目录 `.env.example` 只列变量名与一句说明（无真实值）；复制为 `.env` 后填写，或直接 `export`。启动方式与 Key 配置同时写入 `README.md`、`DEPLOY_SERVER.md` 与 `tools/deploy-node-README.md`。
+> 配置入口：根目录 `.env.example` 只列变量名与一句说明（无真实值）。平台 FunctionWeb 没有站点级持久环境变量，**每次重新部署都要在运行配置里重新注入全部变量**；密钥只放部署配置，不写入源码、源码 ZIP、README 或日志，部署完成后删除本地含密钥的临时文件。启动方式与 Key 配置同时写入 `README.md`、`DEPLOY_SERVER.md` 与 `tools/deploy-node-README.md`。
 
 ---
 
@@ -36,7 +36,7 @@
 | `PORT` | 选填 | `8080` | 监听端口 | `8080` |
 | `HOST` | 选填 | `0.0.0.0` | 监听地址 | `0.0.0.0` |
 | `QCR_DIST` | 选填 | `./dist` | 静态目录（相对启动时 cwd） | `./dist` |
-| `QCR_DATA_DIR` | 选填 | `./data` | JSON 存储目录；容器部署挂持久卷 | `/app/data` |
+| `QCR_DATA_DIR` | 选填 | `./data` | 本地 JSON 存储目录；无持久磁盘，重新部署即清空（持久化用外部 KV） | `./data` |
 | `QCR_DATA_FILE` | 选填 | `$QCR_DATA_DIR/store.json` | 直接指定存储文件（优先于目录） | `/app/data/store.json` |
 | `QCR_STORE` | 选填 | 空 | 设为 `memory` 强制内存存储（重启清空） | `memory` |
 | `QCR_KV_REST_URL` / `QCR_KV_URL` | 选填 | 空 | Upstash / Vercel KV 等 REST 型 KV 地址；配了改走 KV | `https://<kv-host>` |
@@ -49,7 +49,7 @@
 ## 2. 启动步骤（从 `deploy-node/` 开始）
 
 ```bash
-cd /workspace/seven-day-grocery-5wd1mcud/deploy-node
+cd deploy-node
 
 # 1) 安装生产依赖（本包零第三方依赖；只是校验/生成锁文件，可离线）
 npm install --omit=dev
@@ -75,14 +75,16 @@ npm start
 curl -sS http://127.0.0.1:8080/api/health
 ```
 
-期望（文件存储，持久）：HTTP 200，形如
+期望（本地文件存储，非持久：重新部署即清空）：HTTP 200，形如
 
 ```json
-{"ok":true,"version":"v4.4","storage":"file","persistent":true,"dateKey":"2026-12-19","seed":3619877726,"time":"2026-12-19T14:01:04.000Z"}
+{"ok":true,"version":"v4.6.1","storage":"file","persistent":false,"dateKey":"2026-12-20","seed":3603247202,"time":"2026-12-20T15:00:00.000Z"}
 ```
 
-- `storage` 为 `file` / `kv` / `memory`；`persistent` 为 `true`（file/kv）或 `false`（memory）。
+- `version` 只从 `package.json` 读取（单一来源）；`storage` 为 `file` / `kv` / `memory`。
+- **只有外部 REST KV 配置时 `persistent` 才为 `true`**（`QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN`）；本地 JSON（`file`）与内存（`memory`）均为 `false`——FunctionWeb 无持久磁盘，本地 JSON 重新部署即清空。
 - 若看到 `"storage":"memory","persistent":false`，说明 `data/` 不可写或设了 `QCR_STORE=memory`，重启会丢榜单。
+- 注意：`npm run preview`（默认 4173）是 Vite 纯静态预览，没有 `/api`，不能用于 AI 验收；请用 `sh run.sh` / `npm start`（默认 8080）或平台域名。
 - `seed` 是按 `dateKey`（UTC+8）算出的每日种子，与前端每日一局一致。
 
 ### 2.2 AI 能力状态
@@ -273,10 +275,10 @@ curl -sS -X POST http://127.0.0.1:8080/api/vision \
 - [ ] **真实模型已接通**：配置 `QCR_AI_BASE_URL` + `QCR_AI_API_KEY`（+ 模型名）后重启，`GET /api/ai/status` 返回 `mode:"ai"`、`chat:true`、`manager:true`、`review:true`、`vision:true`、`provider:"openai-compatible"`，且响应 JSON 中无 `key/token/secret` 字样。
 - [ ] **真实教练调用通过**：发 1 条真实 `/api/coach`（如「番茄裂口为什么容易腐烂？」），返回 `mode:"ai"`；逐条核对 `citations[].id ∈ S1–S16`、`quote` 是来源原文子串；若 `rejected>0`，确认被丢弃的编号/片段没有出现在响应里；人工抽读 `answer` 没有超出给定资料。
 - [ ] **拒答与结论拦截通过**：`{"question":"这筐裂口番茄到底能不能吃？"}` 返回 `mode:"guard"`、`refused:true`；再用测试/桩确认模型若输出「能吃/不能吃/绝对安全」会得到 `502 ai_failed` 并回退本地；`npm run eval:coach` 31/31 通过（注意这是本机检索评测，不等于真实模型评测，真实模型需另建样本集）。
-- [ ] **无 Key 降级通过**：清空 `QCR_AI_BASE_URL`/`QCR_AI_API_KEY` 重启 → `/api/ai/status` 为 `mode:"local", chat:false, vision:false, manager:false, review:false`；`/api/coach` / `/api/manager` / `/api/review` 均 503 `ai_not_configured`；`/api/vision` 503 `vision_not_configured`；教练界面显示「接口已接好，当前未配置模型」，店长与复盘保持本地规则且界面与 v4.5.2 一致；`npm run test:api`（95/95）、`npm run test:smoke`（102/102）、`npm run test:degrade`（25/25）、`npm run test:mock`（10/10）通过。
+- [ ] **无 Key 降级通过**：清空 `QCR_AI_BASE_URL`/`QCR_AI_API_KEY` 重启 → `/api/ai/status` 为 `mode:"local", chat:false, vision:false, manager:false, review:false`；`/api/coach` / `/api/manager` / `/api/review` 均 503 `ai_not_configured`；`/api/vision` 503 `vision_not_configured`；教练界面显示「接口已接好，当前未配置模型」，店长与复盘保持本地规则且界面与 v4.5.2 一致；`npm run test:api`（99/99）、`npm run test:smoke`（102/102）、`npm run test:degrade`（25/25）、`npm run test:mock`（10/10）通过。
 - [ ] **真实视觉调用通过**：发 1 张 ≤4 MB 的 JPEG/PNG/WebP 到 `/api/vision`，返回 `requiresConfirm:true`、`candidates ≤ 3`、名字都在 59 货品清单内、`confidence ∈ [0,1]`、`reasons` 不含绝对结论；不点「确认这件货」不会生成风险点；记录耗时与失败率（准确率代码中未定义，上线方需自建小样本人工统计）。
 - [ ] **图片不落盘、日志不含 Key**：调用 `/api/vision` 前后 `data/store.json` 无变化、数据目录无 `*.png|jpg|jpeg|webp`；服务端日志只有 `[qcr] 视觉识别失败：AI 接口返回 401` 这类一行原因，不出现 data URL、问题正文、Authorization 或 Key；`/api/ai/status`、`/api/health` 不回显密钥。
-- [ ] **持久存储确认**：`GET /api/health` 返回 `storage:"file", persistent:true`（或 `kv`+`true`）；提交一条每日榜成绩并重启进程后数据仍在；生产容器把 `QCR_DATA_DIR` 挂到持久卷（或配置 `QCR_KV_*`），否则重部署丢榜单。
+- [ ] **持久存储确认**：未配置外部 KV 时 `GET /api/health` 返回 `storage:"file", persistent:false`（本地 JSON 重新部署即清空，不声称已持久化）；配置 `QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN` 后返回 `storage:"kv", persistent:true`，提交一条每日榜成绩并重启/重新部署后数据仍可读。FunctionWeb 无持久磁盘，不要把本地文件当持久方案。
 - [ ] **限流、超时与成本护栏**：教练第 21 次/分、视觉第 9 次/分触发 `429` + `retry-after`；设置 `QCR_AI_TIMEOUT_MS`（建议 15000–20000，须小于前端 30s/45s）并验证超时返回 `502 ai_failed` / `vision_failed`、前端回退本地；在模型服务商侧设置消费上限/配额。
 
 ---

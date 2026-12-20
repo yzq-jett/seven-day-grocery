@@ -1,4 +1,4 @@
-# 七日菜店 · 接口文档（v4.6）
+# 七日菜店 · 接口文档（v4.6.1）
 
 > 基地址：与静态站点同源（默认 `/api`）。
 > 内容类型：请求与响应均为 `application/json;charset=utf-8`。
@@ -47,16 +47,16 @@
 ```json
 {
   "ok": true,
-  "version": "v4.3",
+  "version": "v4.6.1",
   "storage": "file",
-  "persistent": true,
-  "dateKey": "2026-12-19",
-  "seed": 3619877726,
-  "time": "2026-12-18T18:28:08.210Z"
+  "persistent": false,
+  "dateKey": "2026-12-20",
+  "seed": 3603247202,
+  "time": "2026-12-20T15:00:00.000Z"
 }
 ```
 
-`storage` 为 `file` / `kv` / `memory`；`memory` 时 `persistent` 为 `false`。
+`storage` 为 `file` / `kv` / `memory`；只有外部 REST KV 配置时 `persistent` 才为 `true`，本地 `file`（重新部署即清空）与 `memory` 均为 `false`。`version` 只从 `package.json` 读取（单一来源）。
 
 ---
 
@@ -74,7 +74,7 @@
   "me": { "rank": 1, "nickname": "小满", "score": 87, "correct": 20, "total": 23, "grade": "A" },
   "total": 4,
   "storage": "file",
-  "persistent": true,
+  "persistent": false,
   "now": "2026-12-19"
 }
 ```
@@ -120,7 +120,7 @@
   "total": 4,
   "date": "2026-12-19",
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 
@@ -139,7 +139,7 @@
   "createdAt": 1797618296000,
   "joinUrl": "?class=K7MA2Q",
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 
@@ -186,7 +186,7 @@
   "top": [{ "rank": 1, "nickname": "陈同学", "score": 78, "correct": 18, "total": 23, "grade": "A" }],
   "recent": [],
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 

@@ -117,5 +117,5 @@ npm run build:deploy        # 同步 deploy-node/；npm run check:deploy 只校�
 4. **1440×900 主视觉层次**：案板/竹筐右半被任务卡纸卡部分遮挡（设计取舍）；如需完全露出需再调画布焦点。
 5. **桌面首页一屏放满不滚动**：1920/1440/1280 文档高等于视口高；后续若加长文案需重新量测。
 6. **`deploy-node` 仍依赖 6 个 `src` 模块而非单文件 bundle**；改主仓库后需 `npm run build && npm run build:deploy`（`npm run check:deploy` 可发现漂移）。
-7. **云平台持久化**：容器部署须把 `data/` 挂持久卷或配置 `QCR_KV_*`，本地只验证了文件存储与重开可读。
+7. **云平台持久化**：v4.6.1 起按 FunctionWeb 约束，本地 JSON 无持久磁盘、重新部署即清空；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`），详见 `DEPLOY_SERVER.md`。
 8. **`package-lock.json` 版本号**已随本轮统一为 4.5.0（devDependencies 未变）。
