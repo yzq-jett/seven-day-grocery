@@ -487,10 +487,15 @@ async function main(){
         namesOk:wrong.every(x => items[0] && items[0].includes(x.id)), all4:items.length === 3 && /明天：/.test(items[2] || "") };
     })()`);
     check("v4.5.2 日终复盘逐项对应当日真实记录（对错/误判/亏在哪/明天建议）", rv.has && rv.totalOk && rv.correctOk && rv.wrongOk && rv.namesOk && rv.all4, rv.sum.slice(0, 28));
-    await page.evaluate(`document.getElementById("skipDayReview").click()`); await sleep(120);
+    await page.evaluate(`document.getElementById("skipDayReview").click()`); await sleep(180);
     const rvSkip = await page.evaluate(`({ hidden:document.querySelector(".ai-review-body").hidden, disabled:document.getElementById("skipDayReview").disabled })`);
-    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(500);
-    const rvNext = await page.evaluate(`(() => { const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"); return { day:s.day, phase:s.phase, morning:!!document.getElementById("openShopBtn") }; })()`);
+    await page.evaluate(`document.getElementById("nightBtn").click()`);
+    let rvNext = { day:0, phase:"", morning:false };
+    for(let i = 0; i < 30; i++){
+      rvNext = await page.evaluate(`(() => { const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"); return { day:s.day, phase:s.phase, morning:!!document.getElementById("openShopBtn") }; })()`);
+      if(rvNext.day === 2 && rvNext.phase === "morning" && rvNext.morning) break;
+      await sleep(120);
+    }
     check("v4.5.2 日终复盘可跳过且不阻断进入下一天", rvSkip.hidden && rvSkip.disabled && rvNext.day === 2 && rvNext.phase === "morning" && rvNext.morning, `day ${rvNext.day} / ${rvNext.phase}`);
     await page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:1, mobile:true });
     await page.send("Page.navigate", { url: base }); await sleep(700);

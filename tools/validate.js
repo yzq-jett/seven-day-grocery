@@ -352,6 +352,20 @@ if (/qcr_save_v3/.test(read("src", "game", "challenge.js"))) {
   const code = read("src", "game", "challenge.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   if (/qcr_save_v3/.test(code)) errors.push("challenge.js 不应读写正式存档键 qcr_save_v3");
 }
+if (!exists("server", "challenge-board.js") || !exists("server", "ai-cache.js") || !exists("src", "ui", "classboard.js")) {
+  errors.push("缺少 v4.8 服务端榜单 / AI 缓存 / 班级榜模块");
+}
+if (!uiText.includes("数据不持久 · 榜单不可用")) errors.push("未配置 KV 时缺少「数据不持久 · 榜单不可用」提示");
+if (!uiText.includes("railChallenge") || !uiText.includes("hmClassBoard")) errors.push("缺少班级异步榜入口");
+const boardSrc = read("server", "challenge-board.js");
+if (!/CHALLENGE_RETENTION_DAYS\s*=\s*14/.test(boardSrc)) errors.push("榜单保留天数应为 14 天");
+if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(boardSrc)) errors.push("榜单 KV 键未设置 14 天 TTL");
+if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
+if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
+const pkgJson = JSON.parse(read("package.json"));
+if (pkgJson.version !== "4.8.0") errors.push(`package.json 版本应为 4.8.0，实际 ${pkgJson.version}`);
+if (!read("src", "data", "changelog.js").includes('v:"v4.8.0"')) errors.push("更新日志缺少 v4.8.0 条目");
+if (!read("src", "data", "changelog.js").includes("每日挑战") || !read("src", "data", "changelog.js").includes("AI 缓存")) errors.push("v4.8.0 更新日志内容不完整");
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
