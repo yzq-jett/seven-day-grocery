@@ -16,6 +16,7 @@ export function createAI(env = process.env){
 
   function status(){
     return {
+      configured:enabled,
       chat:enabled,
       vision:enabled && visionOn,
       manager:enabled,
@@ -49,6 +50,14 @@ export function createAI(env = process.env){
       const data = await res.json();
       const msg = data && data.choices && data.choices[0] && data.choices[0].message;
       return (msg && msg.content) || "";
+    }catch(e){
+      /* v4.9：把超时单独标出来，供调用方按「超时 / 500 / 429」分类提示 */
+      if(ctrl.signal.aborted){
+        const err = new Error("AI 请求超时");
+        err.timeout = true;
+        throw err;
+      }
+      throw e;
     }finally{
       clearTimeout(timer);
     }

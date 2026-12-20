@@ -199,7 +199,34 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
   };
   const managerRunQuota = new Map();
   const managerDayQuota = new Map();
+  /* v4.9：本次会话的 AI 调用计数（单进程内存，仅当前会话有效）。
+     used 只在真正发起模型请求时 +1（含超时 / 500 / 429 失败请求）；缓存命中只累计 cached，不计入 used。 */
+  const AI_SESSION_LIMIT = Math.max(1, Math.floor(Number(process.env.QCR_AI_SESSION_LIMIT || 40)));
+  const sessionUsage = new Map();
   const today = () => dateKey(now());
+
+  function sessionIdOf(req){
+    const raw = req && req.headers ? req.headers["x-qcr-session"] : "";
+    const s = typeof raw === "string" ? raw.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) : "";
+    return s || ("ip:" + clientIp(req));
+  }
+  function usageBucket(sid){
+    let u = sessionUsage.get(sid);
+    if(!u){ u = { used:0, cached:0 }; sessionUsage.set(sid, u); }
+    if(sessionUsage.size > 4000){
+      const first = sessionUsage.keys().next().value;
+      if(first !== undefined && first !== sid) sessionUsage.delete(first);
+    }
+    return u;
+  }
+  function usageSnapshot(sid){
+    const u = usageBucket(sid);
+    return { used:u.used, cached:u.cached, limit:AI_SESSION_LIMIT, remaining:Math.max(0, AI_SESSION_LIMIT - u.used) };
+  }
+  function bumpUsed(sid){ usageBucket(sid).used++; }
+  function bumpCached(sid){ usageBucket(sid).cached++; }
+  function sessionLimitReached(sid){ return usageBucket(sid).used >= AI_SESSION_LIMIT; }
+  function aiUsageFor(req){ return usageSnapshot(sessionIdOf(req)); }
 
   function hitQuota(map, key, max){
     const nowTs = Date.now();
@@ -277,11 +304,14 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
       if(!gate(res, limit.read(ip), "read")) return;
       const st = model.status();
-      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local" }, st, {
+      const configured = st.configured != null ? !!st.configured : !!st.chat;
+      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local", configured }, st, {
         cacheMode:aiCache.mode,
         cachePersistent:aiCache.persistent,
         cacheTtlSeconds:aiCache.ttlSeconds,
-        cacheNote:aiCache.note
+        cacheNote:aiCache.note,
+        usage:aiUsageFor(req),
+        sessionLimit:AI_SESSION_LIMIT
       }));
     }
 
@@ -292,19 +322,24 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       const question = cleanText(body && body.question, MAX_QUESTION);
       need(question, 400, "question_invalid", "问题不能为空，且不超过 200 字");
       need(model.status().chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地检索");
+      const sid = sessionIdOf(req);
       const local = localAnswer(question);
-      if(local.refused) return sendJSON(res, 200, Object.assign({ ok:true, mode:"guard" }, local));
+      if(local.refused) return sendJSON(res, 200, Object.assign({ ok:true, mode:"guard", usage:usageSnapshot(sid) }, local));
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地检索");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.chat([{ role:"user", content:buildPrompt(question, body.log) }], { json:true });
         const out = sanitizeModel(raw, question);
         if(out.insufficient){
           /* 先把本地答案摊开，再覆盖 mode/reason：否则本地 answer() 里的 reason:"" 会把 ai_insufficient 冲掉 */
-          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) }));
         }
         return sendJSON(res, 200, {
           ok:true, mode:"ai", answer:out.answer, citations:out.citations,
           followUp:out.followUp || local.followUp, refused:false,
-          rejected:out.rejected, insufficient:false
+          rejected:out.rejected, insufficient:false, usage:usageSnapshot(sid)
         });
       }catch(e){
         console.warn("[qcr] AI 诊断失败，回退本地：", e && e.message);
@@ -320,8 +355,9 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       const st = model.status();
       need(st.manager != null ? st.manager : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地规则");
       const ctx = sanitizeManagerContext(body && body.context);
+      const sid = sessionIdOf(req);
       const local = managerLocalAnswer(question, ctx);
-      if(local.refused) return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"guard" }));
+      if(local.refused) return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"guard", usage:usageSnapshot(sid) }));
       const runId = cleanText(body && body.runId, 64) || "default";
       const runOk = hitQuota(managerRunQuota, `${ip}|${runId}`, 20);
       if(!runOk) return quotaGate(res, false, "manager_run", "本局问店长次数已达上限，已回退本地");
@@ -331,15 +367,20 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       const key = cacheKey("manager", today(), ctx, question);
       const hit = await aiCache.get(key);
       if(hit && hit.mode === "ai"){
+        bumpCached(sid);
         return sendJSON(res, 200, Object.assign({}, hit, {
-          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
         }));
       }
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地规则");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.chat([{ role:"user", content:buildManagerPrompt(question, ctx) }], { json:true });
         const out = sanitizeManagerModel(raw, question);
         if(out.insufficient){
-          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) }));
         }
         const payload = {
           ok:true, mode:"ai", answer:out.answer, citations:out.citations,
@@ -348,7 +389,7 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
         };
         const stored = await aiCache.set(key, payload);
         return sendJSON(res, 200, Object.assign({}, payload, {
-          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
         }));
       }catch(e){
         aiFailure(e, "AI 店长");
@@ -363,18 +404,24 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       need(ctx.day >= 1, 400, "review_invalid", "缺少当日复盘数据");
       const st = model.status();
       need(st.review != null ? st.review : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地复盘");
+      const sid = sessionIdOf(req);
       const key = cacheKey("review", today(), ctx);
       const hit = await aiCache.get(key);
       if(hit && hit.mode === "ai"){
+        bumpCached(sid);
         return sendJSON(res, 200, Object.assign({}, hit, {
-          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
         }));
       }
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地复盘");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.chat([{ role:"user", content:buildReviewPrompt(ctx) }], { json:true });
         const out = sanitizeReviewModel(raw);
         if(out.insufficient){
-          return sendJSON(res, 200, { ok:true, mode:"local-fallback", reason:"ai_insufficient" });
+          return sendJSON(res, 200, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) });
         }
         const payload = {
           ok:true, mode:"ai", answer:out.answer, summary:out.answer, tomorrow:out.followUp,
@@ -382,7 +429,7 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
         };
         const stored = await aiCache.set(key, payload);
         return sendJSON(res, 200, Object.assign({}, payload, {
-          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
         }));
       }catch(e){
         aiFailure(e, "AI 复盘");
@@ -400,15 +447,31 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
           : new HttpError(400, "image_invalid", "只支持 JPEG / PNG / WebP 的 data URL");
       }
       need(model.status().vision, 503, "vision_not_configured", "服务端没有配置视觉模型，请用手动选择");
+      const sid = sessionIdOf(req);
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退手动选择");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.vision(body.image, buildVisionPrompt());
         return sendJSON(res, 200, {
           ok:true, mode:"vision", requiresConfirm:true, candidates:sanitizeVision(raw),
-          note:"识别结果只是候选：需要你确认是哪一件货，才生成风险点。"
+          note:"识别结果只是候选：需要你确认是哪一件货，才生成风险点。",
+          usage:usageSnapshot(sid)
         });
       }catch(e){
         console.warn("[qcr] 视觉识别失败：", e && e.message);
-        throw new HttpError(502, "vision_failed", "识别暂不可用，请用手动选择");
+        /* v4.9：按失败原因分类，不吞掉超时 / 429 / 上游 5xx，也不回传任何伪造候选 */
+        if(e && e.timeout){
+          throw new HttpError(504, "vision_timeout", "视觉模型请求超时");
+        }
+        if(e && e.upstreamStatus === 429){
+          throw new HttpError(429, "vision_rate_limited", "视觉模型请求太频繁（429）");
+        }
+        if(e && e.upstreamStatus){
+          throw new HttpError(502, "vision_failed", `视觉模型服务异常（HTTP ${e.upstreamStatus}）`);
+        }
+        throw new HttpError(502, "vision_failed", "视觉模型服务异常");
       }
     }
 
@@ -743,7 +806,12 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       return await serveStatic(req, res, url);
     }catch(e){
       if(e instanceof HttpError){
-        return sendJSON(res, e.status, { ok:false, error:e.code, message:e.message });
+        const payload = { ok:false, error:e.code, message:e.message };
+        /* v4.9：AI 接口失败也带会话计数，前端与实际请求次数保持一致 */
+        if(/^\/api\/(ai\/status|coach|manager|review|vision)$/.test(url.pathname)){
+          payload.usage = aiUsageFor(req);
+        }
+        return sendJSON(res, e.status, payload);
       }
       console.error("[qcr] 请求处理异常：", e && e.stack ? e.stack : e);
       return sendJSON(res, 500, { ok:false, error:"internal", message:"服务端出了点问题" });

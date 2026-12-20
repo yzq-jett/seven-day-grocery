@@ -423,6 +423,45 @@ try{
   const mockTimeout = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"上游超时时的局面？", runId:"mock-timeout", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
   const elapsed = Date.now() - t0;
   check("mock OpenAI 兼容服务：超时回退（502）", mockTimeout.status === 502 && mockTimeout.data.error === "ai_failed" && elapsed >= 2500, `耗时 ${elapsed}ms`);
+
+  /* ---------- v4.9 视觉：成功候选需确认 / 关闭视觉 / 超时 500 429 分类 / 会话计数 ---------- */
+  mock.mode = "ok";
+  mock.reply = JSON.stringify({ candidates:[
+    { name:"裂口番茄", confidence:0.82, reasons:["裂口边缘发暗"] },
+    { name:"不存在的货", confidence:0.99, reasons:["编造"] }
+  ] });
+  const vOk = await call(mockApp.base, "/api/vision", { method:"POST", headers:{ "x-qcr-session":"vis-ok-1" }, body:{ image:px } });
+  check("v4.9 视觉 mode:vision 只返回候选且 requiresConfirm", vOk.status === 200 && vOk.data.mode === "vision" && vOk.data.requiresConfirm === true
+    && vOk.data.candidates.length === 1 && vOk.data.candidates[0].name === "裂口番茄" && vOk.data.usage.used === 1, `used=${vOk.data && vOk.data.usage && vOk.data.usage.used}`);
+  check("v4.9 视觉不返回伪造候选与「识别成功」假象", !JSON.stringify(vOk.data).includes("不存在的货") && !/识别成功/.test(JSON.stringify(vOk.data)));
+
+  mock.mode = "500";
+  const v500 = await call(mockApp.base, "/api/vision", { method:"POST", headers:{ "x-qcr-session":"vis-500-1" }, body:{ image:px } });
+  check("v4.9 视觉上游 500：返回原因并计入实际请求", v500.status === 502 && v500.data.error === "vision_failed" && /HTTP 500/.test(v500.data.message)
+    && v500.data.usage && v500.data.usage.used === 1 && !v500.data.candidates, v500.data && v500.data.message);
+
+  mock.mode = "429";
+  const v429 = await call(mockApp.base, "/api/vision", { method:"POST", headers:{ "x-qcr-session":"vis-429-1" }, body:{ image:px } });
+  check("v4.9 视觉上游 429：返回 429 原因并计入实际请求", v429.status === 429 && v429.data.error === "vision_rate_limited" && /429/.test(v429.data.message)
+    && v429.data.usage && v429.data.usage.used === 1 && !v429.data.candidates, v429.data && v429.data.message);
+
+  mock.mode = "timeout";
+  const vT0 = Date.now();
+  const vTimeout = await call(mockApp.base, "/api/vision", { method:"POST", headers:{ "x-qcr-session":"vis-timeout-1" }, body:{ image:px } });
+  const vElapsed = Date.now() - vT0;
+  check("v4.9 视觉超时：返回 504 超时原因并计入实际请求", vTimeout.status === 504 && vTimeout.data.error === "vision_timeout" && /超时/.test(vTimeout.data.message)
+    && vElapsed >= 2500 && vTimeout.data.usage && vTimeout.data.usage.used === 1 && !vTimeout.data.candidates, `耗时 ${vElapsed}ms · ${vTimeout.data && vTimeout.data.message}`);
+
+  const noVisAI = createAI({
+    QCR_AI_BASE_URL:mockBase, QCR_AI_API_KEY:"mock-key-not-real",
+    QCR_AI_MODEL:"mock-model", QCR_AI_VISION:"0", QCR_AI_TIMEOUT_MS:"3000"
+  });
+  const noVisApp = await start(new MemoryStore(), { ai:noVisAI });
+  const noVisStatus = await call(noVisApp.base, "/api/ai/status");
+  check("v4.9 单独关闭视觉：chat=true 但 vision=false", noVisStatus.data.chat === true && noVisStatus.data.vision === false && noVisStatus.data.visionModel === "");
+  const noVisResp = await call(noVisApp.base, "/api/vision", { method:"POST", body:{ image:px } });
+  check("v4.9 视觉关闭时 /api/vision 503 vision_not_configured", noVisResp.status === 503 && noVisResp.data.error === "vision_not_configured");
+  await noVisApp.close();
   await mockApp.close();
   if(mockServer.closeAllConnections) mockServer.closeAllConnections();
   await new Promise(r => mockServer.close(r));
