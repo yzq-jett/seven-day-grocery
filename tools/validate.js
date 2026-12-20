@@ -363,9 +363,39 @@ if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(b
 if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
 if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
 const pkgJson = JSON.parse(read("package.json"));
-if (pkgJson.version !== "4.8.0") errors.push(`package.json 版本应为 4.8.0，实际 ${pkgJson.version}`);
+if (pkgJson.version !== "4.9.0") errors.push(`package.json 版本应为 4.9.0，实际 ${pkgJson.version}`);
+if (!read("src", "data", "changelog.js").includes('v:"v4.9.0"')) errors.push("更新日志缺少 v4.9.0 条目");
+if (!read("src", "data", "changelog.js").includes("拍照辅助") || !read("src", "data", "changelog.js").includes("AI 使用可见")) errors.push("v4.9.0 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.8.0"')) errors.push("更新日志缺少 v4.8.0 条目");
-if (!read("src", "data", "changelog.js").includes("每日挑战") || !read("src", "data", "changelog.js").includes("AI 缓存")) errors.push("v4.8.0 更新日志内容不完整");
+
+/* ---------- 14. v4.9 拍照辅助 / AI 使用可见守卫 ---------- */
+["src/services/ai-usage.js", "src/ui/ai-usage-ui.js", "src/styles/v490.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.9 文件：${f}`);
+});
+const v49Guards = [
+  ["未配置视觉模型 · 手动兜底", "拍照辅助缺少「未配置视觉模型 · 手动兜底」提示"],
+  ["visionErrorText", "拍照辅助缺少视觉失败分类提示"],
+  ["hmAiUsage", "首页设置缺少 AI 使用情况入口"],
+  ["AI 使用情况", "缺少 AI 使用情况面板文案"],
+  ["x-qcr-session", "AI 请求未带会话 ID 头"],
+  ["session_limit", "服务端缺少会话调用上限错误码"],
+  ["noteAiStatus", "缺少 AI 状态 / 计数同步"]
+];
+v49Guards.forEach(([k, msg]) => {
+  const hay = k === "session_limit" ? appTxt : k === "visionErrorText" ? read("src", "ui", "coach.js") : uiText;
+  if (!hay.includes(k)) errors.push(msg);
+});
+/* 计数口径与上限守卫：真实请求才计 used，缓存命中只记 cached */
+["bumpUsed(sid)", "bumpCached(sid)", "AI_SESSION_LIMIT"].forEach(k => {
+  if (!appTxt.includes(k)) errors.push(`server/app.js 缺少会话计数锚点 ${k}`);
+});
+if (!/use:0, cached:0, limit:AI_SESSION_LIMIT/.test(appTxt) && !/AI_SESSION_LIMIT\s*=/.test(appTxt)) errors.push("server/app.js 缺少会话上限常量");
+const aiUsageSrc = read("src", "services", "ai-usage.js");
+if (/QCR_AI_API_KEY|QCR_AI_BASE_URL|apiKey|baseUrl/.test(aiUsageSrc)) errors.push("ai-usage.js 不应包含密钥或接口地址字段");
+const v49UiAll = uiText + read("src", "ui", "ai-usage-ui.js");
+if (/QCR_AI_API_KEY|QCR_AI_BASE_URL/.test(read("src", "ui", "coach.js") + read("src", "ui", "manager.js") + read("src", "ui", "ai-usage-ui.js"))) {
+  errors.push("界面源码不应显示密钥 / 接口地址环境变量名");
+}
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
