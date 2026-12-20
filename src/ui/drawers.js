@@ -281,10 +281,10 @@ function openDrawer(){
     <p class="sub">翻毛了边的小册子，每天你都能读懂更多一点。</p>
     ${S ? "" : `<div class="rule"><b>提示</b>开张后每天会再解锁一条；对局中可从顶栏的 📖 翻开。</div>`}
     <div class="rule"><b>先说清楚：四种状态</b>
-      <span style="color:var(--c-leaf-600);font-weight:700">安全</span>：可以正常卖，不用怕。<br>
-      <span style="color:var(--c-lamp-600);font-weight:700">临界</span>：<b style="color:var(--c-lamp-600);display:inline;font-size:inherit;letter-spacing:0">今天卖掉没事，放一晚就有风险</b>——它不是“坏了一半”，是“正在变坏的路上”。<br>
-      <span style="color:var(--c-clay-500);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了，但加热能灭活，加工还能救。<br>
-      <span style="color:var(--c-clay-500);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热去不掉，只能扔。
+      <span style="color:var(--c-leaf-600);font-weight:700">安全</span>：状态正常。<br>
+      <span style="color:var(--c-lamp-600);font-weight:700">临界</span>：<b style="color:var(--c-lamp-600);display:inline;font-size:inherit;letter-spacing:0">它不是“坏了一半”，是“正在变坏的路上”</b>——时间与温度会放大风险。<br>
+      <span style="color:var(--c-clay-500);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了；充分加热能灭活。<br>
+      <span style="color:var(--c-clay-500);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热不能去除。
     </div>
     ${allRules().map((r, i) => `<div class="rule"><b>第 ${i + 1} 条</b>${esc(r)}</div>`).join("")}
     <button class="btn ghost" id="drawerSrc" style="margin-top:10px">📚 科普依据</button>

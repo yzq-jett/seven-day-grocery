@@ -15,8 +15,23 @@ function unlockEnding(id){
   return isNew;
 }
 const DOS_KEY = "qcr_dossier";
+/* v4.5.2 中性化改名：旧存档的病害档案仍按原名保存，读取时映射到新名，避免已收录条目变回未收录 */
+const LEGACY_NAMES = {
+  "烂角苹果":"一角变褐的苹果", "霉变花生":"变色花生", "烂生姜":"一角发软的生姜", "死蟹":"不动的螃蟹",
+  "假沸豆浆":"起泡豆浆", "没腌透的咸菜":"腌了三天的咸菜", "过熟香蕉":"全黑香蕉", "完好苹果":"光亮苹果",
+  "褐腐桃":"褐色软斑桃", "药水荔枝":"刺鼻味荔枝", "雪白莲藕":"颜色很白的莲藕", "刚打药的豇豆":"虫眼豇豆",
+  "红心甘蔗":"断面发红的甘蔗"
+};
 function dossier(){
-  try{ return getJSON(DOS_KEY, {}); }catch(e){ return {}; }
+  try{
+    const raw = getJSON(DOS_KEY, {});
+    const out = {};
+    Object.keys(raw).forEach(k => {
+      const nk = LEGACY_NAMES[k] || k;
+      if(!out[nk]) out[nk] = raw[k];
+    });
+    return out;
+  }catch(e){ return {}; }
 }
 function dossierCount(){ return Object.keys(dossier()).length; }
 function threatTotal(){ return Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").length; }

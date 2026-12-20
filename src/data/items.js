@@ -7,11 +7,11 @@ import ITEMS from "./items.json" with { type: "json" };
 
 const TRUTH_LABEL = {safe:"安全", borderline:"临界", microbe:"变质 · 微生物型", toxin:"变质 · 毒素型", lethal:"致命 · 无解药"};
 const TRUTH_DESC = {
-  safe:"可以正常卖，不用怕。",
-  borderline:"今天卖掉没事，隔夜或拖一天就有风险。",
-  microbe:"已经坏了，但加热能灭活——加工还能救回来。",
-  toxin:"已经坏了，加热也去不掉毒素——只能扔。",
-  lethal:"已经不是“会不会拉肚子”的级别。这类毒素没有解药，一次就够。"
+  safe:"状态正常。",
+  borderline:"处于临界状态：时间与温度会放大风险。",
+  microbe:"已变质，存在微生物繁殖；充分加热能灭活。",
+  toxin:"已变质，已产生毒素；加热不能去除。",
+  lethal:"致命风险：这类毒素没有解药。"
 };
 
 /* 科普依据数据见 sources.js（外置以控制体积，并纳入离线缓存） */
