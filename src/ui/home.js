@@ -22,6 +22,7 @@ import { icon } from "./icons.js";
 import { openArchive, openDaily, openMarket, openNotice, openSuppliers, openTraining } from "./modules.js";
 import { openCoach, openPhotoAssist } from "./coach.js";
 import { openBoard, openClassroom } from "./community.js";
+import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { route } from "./router.js";
 import { warmScenes } from "./scenes.js";
 
@@ -61,7 +62,10 @@ function renderHome(){
       <div class="hero-scrim"></div>
       <div class="hero-bar">
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
-        <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
+        <div class="hero-bar-right">
+          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（本地规则，不联网）" title="AI 店长（本地规则，不联网）">${icon("spark")}<span>AI 店长</span></button>`}
+          <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
+        </div>
       </div>
       <div class="hero-stage">
         <div class="hero-sheet">
@@ -127,6 +131,8 @@ function renderHome(){
     else { newGame(picked); save(); route(); }
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
+  const aiBtn = document.getElementById("aiManagerBtn");
+  if(aiBtn) aiBtn.onclick = () => { openManager({ from:"home" }); };
   const rail = (id, fn) => {
     const b = document.getElementById(id);
     if(b) b.onclick = () => { sfxTap(); fn(); };
@@ -180,6 +186,7 @@ function openHomeMenu(picked){
     </div>
     <h3 class="hm-h">设置</h3>
     <div class="hm-list">
+      <button class="hm-item" id="hmAiToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 店长入口</b><small>${aiEntryHidden() ? "已隐藏 · 首页与对局内都不显示，点一下恢复" : "已显示 · 点一下隐藏，不影响主流程"}</small></span><span class="hm-badge d-badge">${aiEntryHidden() ? "已隐藏" : "已显示"}</span></button>
       <button class="hm-item" id="hmMute"><span class="hm-ic">${icon(MUTED ? "mute" : "sound")}</span><span class="hm-tx"><b>音效</b><small>${MUTED ? "已关闭" : "已开启"} · 点一下切换</small></span></button>
       <button class="hm-item" id="hmInstall"><span class="hm-ic">${icon("install")}</span><span class="hm-tx"><b>添加到桌面</b><small>离线也能打开</small></span></button>
       ${saved ? `<button class="hm-item" id="hmRestart"><span class="hm-ic">${icon("restart")}</span><span class="hm-tx"><b>重新开始</b><small>放弃当前这一局，重新选季节</small></span></button>` : ``}
@@ -212,6 +219,8 @@ function openHomeMenu(picked){
   go("#hmPhoto", openPhotoAssist);
   const mb = wrap.querySelector("#hmMute");
   if(mb) mb.onclick = () => { setMute(!MUTED); closeAllDrawers(); openHomeMenu(picked); };
+  const at = wrap.querySelector("#hmAiToggle");
+  if(at) at.onclick = () => { sfxTap(); setAiEntryHidden(!aiEntryHidden()); closeAllDrawers(); document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); };
   const rb = wrap.querySelector("#hmRestart");
   if(rb) rb.onclick = () => { wipe(); setS(null); closeAllDrawers(); renderHome(); };
 }

@@ -41,6 +41,10 @@ document.addEventListener("click", function(e){
   const q = e.target && e.target.closest ? e.target.closest("#quitBtn") : null;
   if(q){ sfxPage(); save(); setS(null); renderHome(); }
 });
+/* v4.5.2 AI 店长入口开关：隐藏/恢复后只重绘当前页，不打断对局与存档 */
+document.addEventListener("qcr:ai-visibility", function(){
+  if(S) route(); else renderHome();
+});
 
 /* v4.2 声音：在第一次用户手势后才创建 AudioContext；在此之前不自动播放。
    诊断入口只读，供自动化验收检查“手势前 0 个上下文 / 静音持久化”。 */

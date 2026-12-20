@@ -119,6 +119,10 @@ gameFiles.forEach(f => {
   if (/localStorage\./.test(t)) errors.push(`${rel} 直接访问 localStorage，应走 services/storage.js`);
   if (/from "\.\.\/ui\//.test(t)) errors.push(`${rel} 反向依赖 ui/，请走 game/hooks.js`);
 });
+const managerUiTxt = read("src", "ui", "manager.js");
+if (/\bfetch\s*\(|from\s+["'][^"']*services\/api|aiStatus\s*\(|api\.coach\s*\(|\.coach\s*\(/.test(managerUiTxt)) {
+  errors.push("ui/manager.js 不得发起网络请求或调用 AI 接口（AI 店长必须纯本地）");
+}
 ["services/storage.js", "services/api.js"].forEach(f => {
   if (!exists("src", f)) errors.push(`缺少 src/${f}`);
 });
@@ -156,6 +160,10 @@ const uiGuards = [
   ["hmSrc", "首页菜单缺少科普依据 hmSrc"],
   ["hmUpd", "首页菜单缺少更新日志 hmUpd"],
   ["hmRestart", "首页菜单缺少重新开始 hmRestart"],
+  ["aiManagerBtn", "缺少 AI 店长首页入口 aiManagerBtn"],
+  ["askManagerBtn", "缺少对局内问店长入口 askManagerBtn"],
+  ["dayReview", "缺少日终复盘区块 dayReview"],
+  ["skipDayReview", "日终复盘缺少跳过按钮 skipDayReview"],
   ["home-drawer", "缺少 home-drawer 样式类"],
   ["scene-fold", "缺少对局折叠看货 scene-fold"],
   ["act-bar", "缺少手机底部动作栏 act-bar"],

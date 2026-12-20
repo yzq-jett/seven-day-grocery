@@ -2,6 +2,7 @@ import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/cop
 import { TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
 import { DEPTH, SOURCES } from "../data/sources.js";
 import { calcSellPrice } from "../game/pricing.js";
+import { buildDayReview } from "../game/manager.js";
 import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
@@ -14,6 +15,7 @@ import { openAchievements, openDrawer } from "./drawers.js";
 import { renderEnding } from "./ending.js";
 import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
+import { aiDayReviewHTML, aiEntryHidden, bindDayReview, openManager } from "./manager.js";
 import { openMarket, openNotice } from "./modules.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
@@ -33,7 +35,10 @@ function renderGame(){
     <section class="evidence ${outcome ? "has-out" : ""}">
       <div class="plate-head">
         <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
-        <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+        <div class="plate-tools">
+          ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（本地规则，不联网）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
+          <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+        </div>
       </div>
       <h2 class="prompt">${esc(it.prompt)}</h2>
       <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
@@ -101,6 +106,8 @@ function renderGame(){
   document.getElementById("ruleBtn").onclick = openDrawer;
   document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
   bindHud();
+  const askBtn = document.getElementById("askManagerBtn");
+  if(askBtn) askBtn.onclick = () => { openManager({ from:"game" }); };
   if(outcome){
     app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
       if(app.classList.contains("fading")) return;
@@ -242,10 +249,12 @@ function renderNight(){
         <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
         <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
       </div>
+      ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger))}
       <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
     </div>
   </div>`;
   sfxNight();
+  bindDayReview();
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 

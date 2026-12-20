@@ -82,10 +82,17 @@ function coachAnswer(question, opts){
   const base = knowledgeAnswer(question);
   const d = diagnose(o.log);
   let answer = base.answer;
-  if(!base.refused && base.evidence) answer += ` 本作货品档案（不是外部依据）：${base.evidence.text}`;
-  if(d && !d.empty && d.findings && d.findings.length) answer += ` 本局诊断：${d.summary}`;
-  const followUp = (d && d.findings && d.findings[0] && d.findings[0].question) || base.followUp;
-  return Object.assign({}, base, { mode:"local", answer, followUp, diagnosis:d });
+  if(!o.neutral){
+    if(!base.refused && base.evidence) answer += ` 本作货品档案（不是外部依据）：${base.evidence.text}`;
+    if(d && !d.empty && d.findings && d.findings.length) answer += ` 本局诊断：${d.summary}`;
+  }
+  const followUp = o.neutral
+    ? (base.refused ? "可以换个更具体的机理或来源问法；店长不替你选处置，也不下结论。" : "可以继续问这类风险的具体机理，或点开引用核对原文。")
+    : ((d && d.findings && d.findings[0] && d.findings[0].question) || base.followUp);
+  const out = Object.assign({}, base, { mode:"local", answer, followUp, diagnosis:d });
+  /* 店长中性模式：不展示货品档案里的结论，也不把“本局诊断”混进具体知识回答 */
+  if(o.neutral) out.evidence = null;
+  return out;
 }
 
 function runDiagnosis(log, adapter){
