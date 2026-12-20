@@ -10,7 +10,7 @@ import path from "node:path";
 import { createApp } from "../server/app.js";
 import { createAI } from "../server/ai.js";
 import { FileStore, MemoryStore, createStore } from "../server/store.js";
-import { dailySeed, dateKey } from "../server/validate.js";
+import { dailySeed, dateKey, challengeSeed } from "../server/validate.js";
 
 const results = [];
 function check(name, ok, detail = ""){
@@ -268,16 +268,16 @@ try{
   check("店长输入裁剪：保留可见信息", sentPrompt.includes("裂口番茄") && sentPrompt.includes("秋收") && sentPrompt.includes("当前数值"));
 
   reply.value = JSON.stringify({ insufficient:false, diagnosis:"建议直接卖掉这份货。", citations:[], followUp:"" });
-  const mgrAdvice = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"guard-out-1", context:managerCtx } });
+  const mgrAdvice = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"今天进度怎么样？", runId:"guard-out-1", context:managerCtx } });
   check("店长输出处置建议被拦截（502 回退本地）", mgrAdvice.status === 502 && mgrAdvice.data.error === "ai_failed");
   reply.value = JSON.stringify({ insufficient:false, diagnosis:"这份货是临界状态。", citations:[], followUp:"" });
-  const mgrHidden = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"guard-out-2", context:managerCtx } });
+  const mgrHidden = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"本局情况如何？", runId:"guard-out-2", context:managerCtx } });
   check("店长输出泄露隐藏状态被拦截（502 回退本地）", mgrHidden.status === 502 && mgrHidden.data.error === "ai_failed");
   reply.value = JSON.stringify({ insufficient:false, diagnosis:"这份货可以吃，放心。", citations:[], followUp:"" });
-  const mgrVerdict = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"guard-out-3", context:managerCtx } });
+  const mgrVerdict = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"当前状态如何？", runId:"guard-out-3", context:managerCtx } });
   check("店长输出能不能吃结论被拦截（502 回退本地）", mgrVerdict.status === 502 && mgrVerdict.data.error === "ai_failed");
   reply.value = JSON.stringify({ insufficient:true, diagnosis:"", citations:[], followUp:"" });
-  const mgrInsuff = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"insuff-run", context:managerCtx } });
+  const mgrInsuff = await call(aiApp.base, "/api/manager", { method:"POST", body:{ question:"今天还剩几份货？", runId:"insuff-run", context:managerCtx } });
   check("店长模型依据不足回退本地", mgrInsuff.status === 200 && mgrInsuff.data.mode === "local-fallback" && mgrInsuff.data.reason === "ai_insufficient");
 
   /* ---------- v4.6 日终复盘 ---------- */
@@ -297,10 +297,12 @@ try{
   const rvPrompt = (reply.lastMessages && reply.lastMessages[0] && reply.lastMessages[0].content) || "";
   check("复盘输入裁剪：隐藏状态 / 结局 / 成就不进模型", !/toxin|隐藏备注|结局表|成就条件/.test(rvPrompt));
   reply.value = JSON.stringify({ insufficient:false, diagnosis:"明天建议直接把这份货扔掉。", citations:[], followUp:"" });
-  const rvAdvice = await call(aiApp.base, "/api/review", { method:"POST", body:{ runId:"rv-run2", context:reviewCtx } });
+  const reviewCtx2 = Object.assign({}, reviewCtx, { summary:{ total:4, correct:3, wrong:1, waste:0 } });
+  const rvAdvice = await call(aiApp.base, "/api/review", { method:"POST", body:{ runId:"rv-run2", context:reviewCtx2 } });
   check("复盘输出处置建议被拦截（502 回退本地）", rvAdvice.status === 502 && rvAdvice.data.error === "ai_failed");
   reply.value = JSON.stringify({ insufficient:true, diagnosis:"", citations:[], followUp:"" });
-  const rvInsuff = await call(aiApp.base, "/api/review", { method:"POST", body:{ runId:"rv-run3", context:reviewCtx } });
+  const reviewCtx3 = Object.assign({}, reviewCtx, { summary:{ total:5, correct:4, wrong:1, waste:1 } });
+  const rvInsuff = await call(aiApp.base, "/api/review", { method:"POST", body:{ runId:"rv-run3", context:reviewCtx3 } });
   check("复盘模型依据不足回退本地", rvInsuff.status === 200 && rvInsuff.data.mode === "local-fallback" && rvInsuff.data.reason === "ai_insufficient");
 
   const afterStore = JSON.stringify(await aiStore.read());
@@ -405,20 +407,20 @@ try{
   check("mock OpenAI 兼容服务：复盘 mode:ai", mockRv.status === 200 && mockRv.data.mode === "ai" && mockRv.data.summary.includes("mock 模型复盘"));
 
   mock.mode = "500";
-  const mock500 = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"mock-500", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
+  const mock500 = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"上游500时的局面？", runId:"mock-500", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
   check("mock OpenAI 兼容服务：上游 500 回退错误（502）", mock500.status === 502 && mock500.data.error === "ai_failed");
-  const mock500Rv = await call(mockApp.base, "/api/review", { method:"POST", body:{ runId:"mock-500", context:{ day:2, summary:{ total:1, correct:1, wrong:0, waste:0 } } } });
+  const mock500Rv = await call(mockApp.base, "/api/review", { method:"POST", body:{ runId:"mock-500", context:{ day:2, summary:{ total:2, correct:1, wrong:1, waste:0 } } } });
   check("mock OpenAI 兼容服务：复盘上游 500（502）", mock500Rv.status === 502 && mock500Rv.data.error === "ai_failed");
 
   mock.mode = "429";
-  const mock429 = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"mock-429", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
+  const mock429 = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"上游429时的局面？", runId:"mock-429", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
   check("mock OpenAI 兼容服务：上游 429 回退（429）", mock429.status === 429 && mock429.data.error === "ai_rate_limited");
-  const mock429Rv = await call(mockApp.base, "/api/review", { method:"POST", body:{ runId:"mock-429", context:{ day:2, summary:{ total:1, correct:1, wrong:0, waste:0 } } } });
+  const mock429Rv = await call(mockApp.base, "/api/review", { method:"POST", body:{ runId:"mock-429", context:{ day:2, summary:{ total:6, correct:4, wrong:2, waste:1 } } } });
   check("mock OpenAI 兼容服务：复盘上游 429（429）", mock429Rv.status === 429 && mock429Rv.data.error === "ai_rate_limited");
 
   mock.mode = "timeout";
   const t0 = Date.now();
-  const mockTimeout = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"mock-timeout", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
+  const mockTimeout = await call(mockApp.base, "/api/manager", { method:"POST", body:{ question:"上游超时时的局面？", runId:"mock-timeout", context:{ day:2, stats:{ H:70, P:50, T:60 } } } });
   const elapsed = Date.now() - t0;
   check("mock OpenAI 兼容服务：超时回退（502）", mockTimeout.status === 502 && mockTimeout.data.error === "ai_failed" && elapsed >= 2500, `耗时 ${elapsed}ms`);
   await mockApp.close();
@@ -476,6 +478,166 @@ try{
   await kvApp.close();
   if(kvServer.closeAllConnections) kvServer.closeAllConnections();
   await new Promise(r => kvServer.close(r));
+
+  /* ---------- v4.8：未配置 KV 时榜单/班级禁用，不写假数据 ---------- */
+  const noKvStore = new MemoryStore();
+  const noKvApp = await start(noKvStore);
+  const noKvStatus = await call(noKvApp.base, "/api/ai/status");
+  check("v4.8 未配置 KV 时 health.persistent=false 且 AI 缓存走内存", (await call(noKvApp.base, "/api/health")).data.persistent === false
+    && noKvStatus.data.cacheMode === "memory" && noKvStatus.data.cachePersistent === false && /内存/.test(noKvStatus.data.cacheNote || ""), noKvStatus.data.cacheNote);
+  const noKvBefore = JSON.stringify(await noKvStore.read());
+  const noKvSubmit = await call(noKvApp.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today), nickname:"小满", correct:4, total:5 } });
+  check("v4.8 未配 KV：挑战提交 503 storage_unavailable", noKvSubmit.status === 503 && noKvSubmit.data.error === "storage_unavailable" && /数据不持久/.test(noKvSubmit.data.message));
+  const noKvBoard = await call(noKvApp.base, `/api/challenge/board?date=${today}`);
+  const noKvCreate = await call(noKvApp.base, "/api/challenge/class", { method:"POST", body:{ name:"测试班" } });
+  const noKvJoin = await call(noKvApp.base, "/api/challenge/class/join", { method:"POST", body:{ code:"ABCDEF", nickname:"小满" } });
+  check("v4.8 未配 KV：榜单/班级接口均 503 且不写入假数据", noKvBoard.status === 503 && noKvCreate.status === 503 && noKvJoin.status === 503
+    && JSON.stringify(await noKvStore.read()) === noKvBefore);
+  await noKvApp.close();
+
+  /* ---------- v4.8：REST KV mock（支持 SET EX / GET / DEL 与 TTL 记录） ---------- */
+  const kv2 = new Map();
+  const kvTtl = new Map();
+  const kvServer2 = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = Buffer.concat(chunks).toString("utf8");
+    res.setHeader("content-type", "application/json");
+    if(req.method === "GET" && req.url.startsWith("/get/")){
+      const key = decodeURIComponent(req.url.slice("/get/".length));
+      res.writeHead(200); return res.end(JSON.stringify({ result: kv2.has(key) ? kv2.get(key) : null }));
+    }
+    if(req.method === "POST"){
+      let args = [];
+      try{ args = JSON.parse(body); }catch(e){ args = []; }
+      if(Array.isArray(args) && args[0] === "SET"){
+        kv2.set(args[1], args[2]);
+        if(args[3] === "EX") kvTtl.set(args[1], Number(args[4]));
+        res.writeHead(200); return res.end(JSON.stringify({ result:"OK" }));
+      }
+      if(Array.isArray(args) && args[0] === "GET"){
+        res.writeHead(200); return res.end(JSON.stringify({ result: kv2.has(args[1]) ? kv2.get(args[1]) : null }));
+      }
+      if(Array.isArray(args) && args[0] === "DEL"){
+        kv2.delete(args[1]); kvTtl.delete(args[1]);
+        res.writeHead(200); return res.end(JSON.stringify({ result:1 }));
+      }
+    }
+    res.writeHead(400); res.end(JSON.stringify({ error:"bad_command" }));
+  });
+  await new Promise(r => kvServer2.listen(0, "127.0.0.1", r));
+  const kvUrl2 = `http://127.0.0.1:${kvServer2.address().port}`;
+  const kvStore2 = await createStore({ QCR_KV_REST_URL:kvUrl2, QCR_KV_REST_TOKEN:"test-token", QCR_KV_KEY:"qcr:v48:test" });
+  const kvApp2 = await start(kvStore2);
+  const kvHealth2 = await call(kvApp2.base, "/api/health");
+  check("v4.8 配置 REST KV：health persistent=true 且 AI 缓存模式 kv", kvHealth2.data.storage === "kv" && kvHealth2.data.persistent === true && kvHealth2.data.aiCache === "kv" && kvHealth2.data.aiCachePersistent === true);
+  const kvAiStatus = await call(kvApp2.base, "/api/ai/status");
+  check("v4.8 配置 REST KV：AI 状态标明缓存写 KV", kvAiStatus.data.cacheMode === "kv" && kvAiStatus.data.cachePersistent === true && /REST KV/.test(kvAiStatus.data.cacheNote || ""));
+
+  const kcls = await call(kvApp2.base, "/api/challenge/class", { method:"POST", body:{ name:"异步一班" } });
+  check("v4.8 KV 班级码创建", kcls.status === 201 && /^[A-HJ-NP-Z2-9]{6}$/.test(kcls.data.code) && kcls.data.persistent === true, `code=${kcls.data.code}`);
+  const kjoin = await call(kvApp2.base, "/api/challenge/class/join", { method:"POST", body:{ code:kcls.data.code, nickname:"小满" } });
+  const kjoin2 = await call(kvApp2.base, "/api/challenge/class/join", { method:"POST", body:{ code:kcls.data.code, nickname:"小满" } });
+  check("v4.8 KV 班级加入与去重", kjoin.status === 200 && kjoin2.status === 200 && kjoin.data.members === 1 && kjoin2.data.members === 1);
+  const ksub = await call(kvApp2.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today), nickname:"小满", correct:4, total:5, classCode:kcls.data.code } });
+  check("v4.8 KV 挑战提交返回分数与名次", ksub.status === 200 && ksub.data.score === 80 && ksub.data.rank === 1 && ksub.data.classRank === 1 && ksub.data.persistent === true, `score=${ksub.data.score}`);
+  const kboard = await call(kvApp2.base, `/api/challenge/board?date=${today}&nickname=${encodeURIComponent("小满")}`);
+  const kcb = await call(kvApp2.base, `/api/challenge/class/board?code=${kcls.data.code}&date=${today}&nickname=${encodeURIComponent("小满")}`);
+  const kTop = kboard.data.top[0] || {};
+  check("v4.8 KV 榜单只显示昵称与分数（+名次）", kboard.status === 200 && kboard.data.me.rank === 1 && kboard.data.me.nickname === "小满" && kboard.data.me.score === 80
+    && Object.keys(kTop).sort().join(",") === "nickname,rank,score" && kcb.status === 200 && Object.keys(kcb.data.top[0] || {}).sort().join(",") === "nickname,rank,score",
+    Object.keys(kTop).join(","));
+  check("v4.8 KV 榜单不含正确数/评级/错判", !/correct|total|grade|wrong|stuck/.test(JSON.stringify({ top:kboard.data.top, me:kboard.data.me, ctop:kcb.data.top })));
+  const kworse = await call(kvApp2.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today), nickname:"小满", correct:3, total:5 } });
+  check("v4.8 KV 同昵称同日保留最好分数", kworse.status === 200 && kworse.data.kept === true && kworse.data.best.score === 80);
+  const ksecond = await call(kvApp2.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today), nickname:"阿禾", correct:3, total:5 } });
+  const kboard2 = await call(kvApp2.base, `/api/challenge/board?date=${today}`);
+  check("v4.8 KV 榜单排序", ksecond.status === 200 && kboard2.data.top.length === 2 && kboard2.data.top[0].nickname === "小满" && kboard2.data.top[0].score === 80 && kboard2.data.top[1].nickname === "阿禾");
+  const kGlobalKey = `qcr:v48:challenge:${today}`;
+  const kClassKey = `qcr:v48:class:${kcls.data.code}:score:${today}`;
+  check("v4.8 KV 按日期分键且写 14 天 TTL", kv2.has(kGlobalKey) && kv2.has(kClassKey) && kvTtl.get(kGlobalKey) === 14 * 24 * 3600 && kvTtl.get(kClassKey) === 14 * 24 * 3600,
+    `ttl=${kvTtl.get(kGlobalKey)}`);
+  const oldDate = (() => { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 15); return d.toISOString().slice(0, 10); })();
+  const kOld = await call(kvApp2.base, `/api/challenge/board?date=${oldDate}`);
+  check("v4.8 KV 超过 14 天的日期不再返回数据", kOld.status === 200 && kOld.data.expired === true && kOld.data.top.length === 0 && kOld.data.total === 0);
+  const futureDate = (() => { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+  const kFuture = await call(kvApp2.base, `/api/challenge/board?date=${futureDate}`);
+  check("v4.8 KV 未来日期被拒绝", kFuture.status === 400 && kFuture.data.error === "date_invalid");
+  const kForged = await call(kvApp2.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today) + 1, nickname:"小满", correct:5, total:5 } });
+  check("v4.8 KV 伪造种子被拒绝", kForged.status === 400 && kForged.data.error === "seed_mismatch");
+  const kBadTotal = await call(kvApp2.base, "/api/challenge/submit", { method:"POST", body:{ dateKey:today, seed:challengeSeed(today), nickname:"小满", correct:3, total:4 } });
+  check("v4.8 KV 题数不是 5 被拒绝", kBadTotal.status === 400 && kBadTotal.data.error === "total_invalid");
+  await kvApp2.close();
+
+  /* ---------- v4.8：AI 缓存命中不重复调用（KV + 无 KV 内存） ---------- */
+  const cacheReply = {
+    manager: JSON.stringify({ insufficient:false, diagnosis:"缓存测试店长回答：当前局面可见信息已核对。", citations:[], followUp:"继续核对。" }),
+    review: JSON.stringify({ insufficient:false, diagnosis:"缓存测试复盘：第 2 天记录已核对。", citations:[], followUp:"明天继续。" })
+  };
+  const cacheCalls = { n:0 };
+  const cacheAI = {
+    status:() => ({ chat:true, vision:true, manager:true, review:true, model:"cache-model", visionModel:"", provider:"openai-compatible" }),
+    async chat(messages){
+      cacheCalls.n++;
+      const txt = JSON.stringify(messages);
+      return /复盘/.test(txt) ? cacheReply.review : cacheReply.manager;
+    },
+    async vision(){ return ""; }
+  };
+  const memCacheApp = await start(new MemoryStore(), { ai:cacheAI });
+  const cacheCtx = { day:2, stats:{ H:70, P:50, T:60 }, queue:{ length:3, index:1, remaining:2, carried:0 }, ledger:{ sold:1, dumped:0, intelSpent:0 }, actions:[] };
+  const c1 = await call(memCacheApp.base, "/api/manager", { method:"POST", body:{ question:" 当前局面怎么样？ ", runId:"cache-1", context:cacheCtx } });
+  const c1Calls = cacheCalls.n;
+  const c2 = await call(memCacheApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样?", runId:"cache-1", context:cacheCtx } });
+  check("v4.8 无 KV：AI 缓存命中不重复调用模型（归一化问题）", c1.status === 200 && c1.data.mode === "ai" && c1.data.cached === false && c1.data.cacheMode === "memory"
+    && c2.status === 200 && c2.data.cached === true && c2.data.cachePersistent === false && cacheCalls.n === c1Calls, `calls=${cacheCalls.n} vs ${c1Calls}`);
+  const c3 = await call(memCacheApp.base, "/api/manager", { method:"POST", body:{ question:"今天的进度如何？", runId:"cache-1", context:cacheCtx } });
+  check("v4.8 AI 缓存：不同问题会重新调用模型", c3.status === 200 && c3.data.cached === false && cacheCalls.n === c1Calls + 1);
+  const ctx2 = Object.assign({}, cacheCtx, { stats:{ H:71, P:50, T:60 } });
+  const c4 = await call(memCacheApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"cache-1", context:ctx2 } });
+  check("v4.8 AI 缓存：局面摘要不同会重新调用模型", c4.status === 200 && c4.data.cached === false && cacheCalls.n === c1Calls + 2);
+  const rvCtx = { day:2, summary:{ total:3, correct:2, wrong:1, waste:0 }, ledger:{ sold:2, dumped:0, intelSpent:0 } };
+  const r1 = await call(memCacheApp.base, "/api/review", { method:"POST", body:{ runId:"cache-rv", context:rvCtx } });
+  const rCalls = cacheCalls.n;
+  const r2 = await call(memCacheApp.base, "/api/review", { method:"POST", body:{ runId:"cache-rv", context:rvCtx } });
+  check("v4.8 AI 缓存：日终复盘同日同局面命中不重复调用", r1.status === 200 && r1.data.mode === "ai" && r1.data.cached === false && r2.status === 200 && r2.data.cached === true && cacheCalls.n === rCalls);
+  const memCacheApp2 = await start(new MemoryStore(), { ai:cacheAI });
+  const cRebuild = await call(memCacheApp2.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"cache-1", context:cacheCtx } });
+  check("v4.8 无 KV：缓存只在内存，重建进程后失效（重新调用模型）", cRebuild.status === 200 && cRebuild.data.cached === false && cacheCalls.n === rCalls + 1, `calls=${cacheCalls.n}`);
+  await memCacheApp.close();
+  await memCacheApp2.close();
+
+  /* KV 下 AI 缓存写 KV：换一个 app 实例（模拟进程重建）仍能命中 */
+  const kvCacheAI = {
+    status:() => ({ chat:true, vision:true, manager:true, review:true, model:"cache-model", visionModel:"", provider:"openai-compatible" }),
+    async chat(messages){
+      cacheCalls.n++;
+      const txt = JSON.stringify(messages);
+      return /复盘/.test(txt) ? cacheReply.review : cacheReply.manager;
+    },
+    async vision(){ return ""; }
+  };
+  const kvCacheStore = await createStore({ QCR_KV_REST_URL:kvUrl2, QCR_KV_REST_TOKEN:"test-token", QCR_KV_KEY:"qcr:v48:cachekv" });
+  const kvCacheApp = await start(kvCacheStore, { ai:kvCacheAI });
+  const kc1 = await call(kvCacheApp.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样？", runId:"kvc-1", context:cacheCtx } });
+  const kvCalls1 = cacheCalls.n;
+  const kc2 = await call(kvCacheApp.base, "/api/manager", { method:"POST", body:{ question:" 当前局面怎么样? ", runId:"kvc-1", context:cacheCtx } });
+  const kvCacheKeys = [...kv2.keys()].filter(k => k.startsWith("qcr:v48:aicache:manager:"));
+  check("v4.8 有 KV：店长问答写入 KV 且归一化问题命中不重复调用", kc1.status === 200 && kc1.data.cached === false && kc1.data.cacheMode === "kv" && kc2.status === 200 && kc2.data.cached === true && cacheCalls.n === kvCalls1
+    && kvCacheKeys.length >= 1 && kvTtl.get(kvCacheKeys[0]) === 24 * 3600, `keys=${kvCacheKeys.length} ttl=${kvTtl.get(kvCacheKeys[0])}`);
+  await kvCacheApp.close();
+  const kvCacheStore2 = await createStore({ QCR_KV_REST_URL:kvUrl2, QCR_KV_REST_TOKEN:"test-token", QCR_KV_KEY:"qcr:v48:cachekv" });
+  const kvCacheApp2 = await start(kvCacheStore2, { ai:kvCacheAI });
+  const kcRebuild = await call(kvCacheApp2.base, "/api/manager", { method:"POST", body:{ question:"当前局面怎么样", runId:"kvc-2", context:cacheCtx } });
+  check("v4.8 有 KV：进程重建后仍从 KV 命中缓存", kcRebuild.status === 200 && kcRebuild.data.cached === true && cacheCalls.n === kvCalls1, `calls=${cacheCalls.n}`);
+  const kvR1 = await call(kvCacheApp2.base, "/api/review", { method:"POST", body:{ runId:"kvr-1", context:rvCtx } });
+  const kvRCalls = cacheCalls.n;
+  const kvR2 = await call(kvCacheApp2.base, "/api/review", { method:"POST", body:{ runId:"kvr-1", context:rvCtx } });
+  const kvRvKeys = [...kv2.keys()].filter(k => k.startsWith("qcr:v48:aicache:review:"));
+  check("v4.8 有 KV：复盘写入 KV 并命中缓存", kvR1.status === 200 && kvR1.data.cached === false && kvR2.status === 200 && kvR2.data.cached === true && cacheCalls.n === kvRCalls && kvRvKeys.length >= 1);
+  await kvCacheApp2.close();
+  if(kvServer2.closeAllConnections) kvServer2.closeAllConnections();
+  await new Promise(r => kvServer2.close(r));
 
   /* ---------- 限流（独立实例，避免影响前面的用例） ---------- */
   const rlStore = new MemoryStore();

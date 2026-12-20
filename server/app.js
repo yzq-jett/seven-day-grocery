@@ -16,6 +16,7 @@ import {
   withinRetention, retentionDates, readScores, putScore, publicBoard, readClass, writeClass
 } from "./challenge-board.js";
 import { createAI } from "./ai.js";
+import { createAICache, cacheKey } from "./ai-cache.js";
 import {
   MAX_QUESTION, MAX_IMAGE_BYTES, buildPrompt, sanitizeModel, buildVisionPrompt,
   sanitizeVision, validateImage,
@@ -183,6 +184,7 @@ function classStats(data, code, today){
 export function createApp({ distDir, store, ai, version = APP_VERSION, now = () => new Date() } = {}){
   if(!store) throw new Error("createApp 需要 store");
   const model = ai || createAI(process.env);
+  const aiCache = createAICache({ store });
   const root = path.resolve(distDir || "dist");
   const limit = {
     read:bucket(180, 60000),
@@ -262,6 +264,8 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
         version,
         storage:store.kind,
         persistent:!!store.persistent,
+        aiCache:aiCache.mode,
+        aiCachePersistent:aiCache.persistent,
         dateKey:today(),
         seed:dailySeed(today()),
         time:new Date().toISOString()
@@ -273,7 +277,12 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
       if(!gate(res, limit.read(ip), "read")) return;
       const st = model.status();
-      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local" }, st));
+      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local" }, st, {
+        cacheMode:aiCache.mode,
+        cachePersistent:aiCache.persistent,
+        cacheTtlSeconds:aiCache.ttlSeconds,
+        cacheNote:aiCache.note
+      }));
     }
 
     if(p === "/api/coach"){
@@ -319,17 +328,28 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       const dayOk = hitQuota(managerDayQuota, `${ip}|${runId}|${ctx.day}`, 5);
       if(!dayOk) return quotaGate(res, false, "manager_day", "今天问店长次数已达上限，已回退本地");
       if(!gate(res, limit.manager(ip), "manager")) return;
+      const key = cacheKey("manager", today(), ctx, question);
+      const hit = await aiCache.get(key);
+      if(hit && hit.mode === "ai"){
+        return sendJSON(res, 200, Object.assign({}, hit, {
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent
+        }));
+      }
       try{
         const raw = await model.chat([{ role:"user", content:buildManagerPrompt(question, ctx) }], { json:true });
         const out = sanitizeManagerModel(raw, question);
         if(out.insufficient){
           return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
         }
-        return sendJSON(res, 200, {
+        const payload = {
           ok:true, mode:"ai", answer:out.answer, citations:out.citations,
           followUp:out.followUp || local.followUp, refused:false,
           rejected:out.rejected, insufficient:false
-        });
+        };
+        const stored = await aiCache.set(key, payload);
+        return sendJSON(res, 200, Object.assign({}, payload, {
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent
+        }));
       }catch(e){
         aiFailure(e, "AI 店长");
       }
@@ -343,16 +363,27 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       need(ctx.day >= 1, 400, "review_invalid", "缺少当日复盘数据");
       const st = model.status();
       need(st.review != null ? st.review : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地复盘");
+      const key = cacheKey("review", today(), ctx);
+      const hit = await aiCache.get(key);
+      if(hit && hit.mode === "ai"){
+        return sendJSON(res, 200, Object.assign({}, hit, {
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent
+        }));
+      }
       try{
         const raw = await model.chat([{ role:"user", content:buildReviewPrompt(ctx) }], { json:true });
         const out = sanitizeReviewModel(raw);
         if(out.insufficient){
           return sendJSON(res, 200, { ok:true, mode:"local-fallback", reason:"ai_insufficient" });
         }
-        return sendJSON(res, 200, {
+        const payload = {
           ok:true, mode:"ai", answer:out.answer, summary:out.answer, tomorrow:out.followUp,
           citations:out.citations, rejected:out.rejected, insufficient:false
-        });
+        };
+        const stored = await aiCache.set(key, payload);
+        return sendJSON(res, 200, Object.assign({}, payload, {
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent
+        }));
       }catch(e){
         aiFailure(e, "AI 复盘");
       }

@@ -84,7 +84,12 @@ function markManagerAI(wrap, st){
     badge.innerHTML = `<i></i>本地规则 + AI 增强${st.model ? " · " + esc(st.model) : ""}`;
   }
   const disc = wrap.querySelector("#mgrDisclaimer");
-  if(disc) disc.textContent = "AI 店长在服务端配置模型时，会把当前页面可见局面（天数、货品可见描述、三条情报状态、已做处置与流水、余额）交给模型；不发送隐藏状态、结局表或成就条件。店长不替你选处置，也不判断能不能吃，不构成食品安全建议。";
+  if(disc){
+    const cacheNote = st.cachePersistent === false
+      ? "当前未配置外部 REST KV：AI 缓存只在本进程内存中，服务重启即失效。"
+      : "AI 缓存按「当天 + 局面摘要 + 归一化问题」写入外部 REST KV，命中不重复调用模型。";
+    disc.textContent = "AI 店长在服务端配置模型时，会把当前页面可见局面（天数、货品可见描述、三条情报状态、已做处置与流水、余额）交给模型；不发送隐藏状态、结局表或成就条件。店长不替你选处置，也不判断能不能吃，不构成食品安全建议。" + cacheNote;
+  }
 }
 
 /* ================================================================
@@ -166,9 +171,13 @@ function openManager(ctx){
       const context = managerContext(state, item, st);
       const res = await api.manager(q, context, { runId:runIdOf(state), day:context.day });
       if(res && res.mode === "ai"){
+        const notes = [];
+        if(res.cached) notes.push("缓存命中：本次未重复调用模型。");
+        if(res.rejected) notes.push(`已丢弃 ${res.rejected} 条不可信引用。`);
+        if(res.cachePersistent === false) notes.push("当前未配置 REST KV：缓存仅进程内存，服务重启即失效。");
         ans.innerHTML = answerHTML({
           answer:res.answer, citations:res.citations || [], followUp:res.followUp, refused:false
-        }, "AI 增强", res.rejected ? `已丢弃 ${res.rejected} 条不可信引用。` : "");
+        }, res.cached ? "AI 增强 · 缓存命中" : "AI 增强", notes.join(" "));
       }else if(res && res.mode === "guard"){
         ans.innerHTML = answerHTML(res, "本地规则 · 安全护栏");
       }else{
@@ -242,7 +251,7 @@ function aiDayReviewHTML(rv, ai){
   return `<section class="ai-review" id="dayReview" aria-label="AI 店长日终复盘" data-mode="${isAI ? "ai" : "local"}">
     <div class="ai-review-head">
       <span class="m-tag">${icon("spark")} AI 店长 · 日终复盘</span>
-      <em>${isAI ? "AI 增强" : "本地规则 · 不联网"}</em>
+      <em>${isAI ? (ai.cached ? "AI 增强 · 缓存命中" : "AI 增强") : "本地规则 · 不联网"}</em>
       <button class="ai-review-skip" id="skipDayReview" type="button">跳过复盘</button>
     </div>
     <div class="ai-review-body">
@@ -345,7 +354,9 @@ async function hydrateDayReview(state, rv){
         summary:res.summary || res.answer || "",
         tomorrow:res.tomorrow || res.followUp || "",
         citations:res.citations || [],
-        rejected:res.rejected || 0
+        rejected:res.rejected || 0,
+        cached:!!res.cached,
+        note:res.cachePersistent === false ? "未配置外部 REST KV：复盘缓存只在本进程内存，服务重启即失效。" : ""
       };
       reviewCache.set(key, ai);
       applyDayReviewAI(rv, ai, key);

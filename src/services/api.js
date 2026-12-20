@@ -115,11 +115,14 @@ export async function aiStatus(force = false){
         manager:!!data.manager,
         review:!!data.review,
         model:data.model || "",
-        visionModel:data.visionModel || ""
+        visionModel:data.visionModel || "",
+        cacheMode:data.cacheMode || "memory",
+        cachePersistent:!!data.cachePersistent,
+        cacheNote:data.cacheNote || ""
       }
     };
   }catch(e){
-    aiCache = { at:now, value:{ reachable:false, mode:"local", chat:false, vision:false, manager:false, review:false, model:"", visionModel:"" } };
+    aiCache = { at:now, value:{ reachable:false, mode:"local", chat:false, vision:false, manager:false, review:false, model:"", visionModel:"", cacheMode:"memory", cachePersistent:false, cacheNote:"" } };
   }
   return aiCache.value;
 }

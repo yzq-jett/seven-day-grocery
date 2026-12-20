@@ -674,6 +674,79 @@ async function main(){
     })()`);
     check("v4.7 复盘只统计当天（第 2 天不累计第 1 天）", rv2.has && rv2.count === 1 && rv2.allAi === 2 && rv2.txt.includes("买了 1 次") && rv2.txt.includes("花了 " + rv2.spent) && rv2.txt.includes("看对 " + rv2.correct + " 次") && !/买了 2 次/.test(rv2.txt), rv2.txt);
 
+    /* ================================================================
+       v4.8 每日挑战：首页入口 / 同日同题 / 离线可玩 / 不写正式存档 / 四尺寸
+    ================================================================ */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      const homeCh = await page.evaluate(`(() => {
+        const b = document.getElementById("railChallenge");
+        const de = document.documentElement;
+        return {
+          rail: !!b,
+          hScroll: de.scrollWidth > innerWidth + 1,
+          oneScreen: de.scrollHeight <= innerHeight + 1,
+          railText: b ? b.innerText : ""
+        };
+      })()`);
+      check(`${tag} 首页每日挑战入口存在`, homeCh.rail && /每日挑战/.test(homeCh.railText));
+      check(`${tag} 新增入口无横向滚动${w >= 1024 ? "且首页一屏" : ""}`, !homeCh.hScroll && (w < 1024 || homeCh.oneScreen));
+      await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(420);
+      const chPanel = await page.evaluate(`(() => {
+        const d = document.querySelector(".ch-drawer"), de = document.documentElement;
+        return { open:!!d, text:d ? d.innerText : "", hScroll:de.scrollWidth > innerWidth + 1, start:!!document.getElementById("chStart"), docH:de.scrollHeight, vh:innerHeight };
+      })()`);
+      check(`${tag} 每日挑战面板可打开且同题说明可见`, chPanel.open && chPanel.start && /同一题面/.test(chPanel.text) && /不写正式存档|不写入 7 天正式存档/.test(chPanel.text) && !chPanel.hScroll, `docH ${chPanel.docH}/${chPanel.vh}`);
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    }
+
+    /* 同一天两次进入题面一致；离线完整游玩 5 题；不写 qcr_save_v3 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(550);
+    await page.evaluate(`localStorage.clear()`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    const beforeSave = await page.evaluate(`localStorage.getItem("qcr_save_v3")`);
+    await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(350);
+    const q1a = await page.evaluate(`(() => { const d=document.querySelector(".ch-drawer"); document.getElementById("chStart").click(); return true; })()`);
+    await sleep(300);
+    const firstQ1 = await page.evaluate(`(() => { const n=document.querySelector(".ch-name"), p=document.querySelector(".ch-prompt"); return (n?n.textContent:"") + "|" + (p?p.textContent:""); })()`);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(320);
+    await page.evaluate(`document.getElementById("chStart").click()`); await sleep(300);
+    const firstQ2 = await page.evaluate(`(() => { const n=document.querySelector(".ch-name"), p=document.querySelector(".ch-prompt"); return (n?n.textContent:"") + "|" + (p?p.textContent:""); })()`);
+    check("v4.8 同一天两次进入每日挑战题面一致", !!firstQ1 && firstQ1 === firstQ2, firstQ1.slice(0, 24));
+    for(let i = 0; i < 5; i++){
+      await page.evaluate(`(() => { const o=document.querySelector(".ch-opt"); if(o) o.click(); return true; })()`);
+      await sleep(160);
+      await page.evaluate(`(() => { const n=document.getElementById("chNext"); if(n) n.click(); return true; })()`);
+      await sleep(220);
+    }
+    const chEnd = await page.evaluate(`(() => {
+      const score = document.querySelector(".ch-score b");
+      const ch = JSON.parse(localStorage.getItem("qcr_challenge_v48") || "{}");
+      const keys = Object.keys(ch);
+      const submitBox = document.getElementById("chSubmitBox");
+      return {
+        score: score ? score.textContent : "",
+        save: localStorage.getItem("qcr_save_v3"),
+        challengeRec: keys.length ? ch[keys[0]] : null,
+        submitText: submitBox ? submitBox.innerText : "",
+        hasSubmitBtn: !!document.getElementById("chSubmit"),
+        hasBoardBtn: !!document.getElementById("chBoard")
+      };
+    })()`);
+    check("v4.8 离线也能完整玩完每日挑战并记本机", /\/5/.test(chEnd.score) && !!chEnd.challengeRec && chEnd.challengeRec.done === true && chEnd.challengeRec.total === 5);
+    check("v4.8 每日挑战不写入正式存档键 qcr_save_v3", beforeSave === null && chEnd.save === null);
+    check("v4.8 离线时不提交不假装保存（明确提示榜单不可用）", /数据不持久 · 榜单不可用/.test(chEnd.submitText) && !chEnd.hasSubmitBtn && chEnd.hasBoardBtn);
+    await page.evaluate(`document.getElementById("chBoard").click()`); await sleep(420);
+    const chBoardOff = await page.evaluate(`(() => { const d=document.querySelector(".cb-drawer"); return { text:d?d.innerText:"", join:!!document.getElementById("cbJoin"), create:!!document.getElementById("cbCreate"), submit:!!document.getElementById("cbSubmit") }; })()`);
+    check("v4.8 离线班级榜明确不可用且禁用入口", /数据不持久 · 榜单不可用/.test(chBoardOff.text) && !chBoardOff.join && !chBoardOff.create && !chBoardOff.submit);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(200);
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
