@@ -35,6 +35,7 @@ npm start            # 默认 http://127.0.0.1:8080
 | `QCR_AI_TIMEOUT_MS` | `20000` | 模型请求超时 |
 
 所有密钥只从环境变量读取；仓库里没有任何令牌，`.env` 也不要提交。平台提供的环境变量面板即可。
+本地配置可复制根目录 `.env.example` 为 `.env`（只含变量名与一句说明，无真实值），填好后用 `node --env-file=.env server/index.js` 启动，或直接 `export` 对应变量后 `npm start`。`.env` 已在 `.gitignore` 中忽略。
 
 ## 3. 一键部署插件 / FunctionWeb 约束
 
@@ -104,24 +105,28 @@ npm run build
 - 只结束某个班：教师页「结束班级」；只删一个班：教师页「删除数据」。
 - 日志：只打印启动信息与服务端异常堆栈，不记录昵称、成绩或 IP。
 
-## 8. 可选 AI（v4.4）
+## 8. 可选 AI（v4.4 起，v4.6 扩展店长与日终复盘）
 
-不配置时：教练与拍照辅助完全在浏览器本地完成，静态站点照常可玩。
+不配置时：教练、拍照辅助、AI 店长与日终复盘完全在浏览器本地完成，静态站点照常可玩。
 
 ```bash
+cp .env.example .env                  # 只含变量名与说明，不含任何真实值
+# 编辑 .env：填入 QCR_AI_BASE_URL 与 QCR_AI_API_KEY（或直接 export 下面变量）
 export QCR_AI_BASE_URL="https://api.openai.com/v1"
 export QCR_AI_API_KEY="****"          # 只放服务端环境变量，不要提交到仓库
 export QCR_AI_MODEL="gpt-4o-mini"
 export QCR_AI_VISION_MODEL="gpt-4o-mini"
-npm start
+npm run build
+npm start                             # 或 node --env-file=.env server/index.js
 ```
 
-- 校验：`curl -s https://your-host/api/ai/status`，应返回 `chat:true` 与模型名（不含密钥）。
+- 校验：`curl -s https://your-host/api/ai/status`，应返回 `chat:true`、`manager:true`、`review:true` 与模型名（不含密钥）。
 - 教练：先本地检索，再把来源片段交给模型；引用必须能在 S1–S16 原文里找到，否则丢弃；出现「能不能吃」类结论整段回退本地。
+- 店长 / 复盘（v4.6）：`POST /api/manager` 与 `POST /api/review` 复用同一 OpenAI 兼容接口；单次 `max_tokens` 400，服务端超时默认 20 秒，前端 30 秒。输入只接收页面可见信息（天数、货品可见描述、三条情报状态、已做处置与流水、余额），服务端按白名单裁剪，不发送隐藏真实状态、结局表与成就条件。输出命中处置建议、能不能吃结论、隐藏状态泄露或编造引用时回退本地，违规文本不显示。
 - 视觉：只返回候选货品，前端要求用户确认后才生成风险点；图片在请求内存中转发，不落盘、不写日志。
-- 限流：教练 20 次/分/IP，视觉 8 次/分/IP；问题 ≤200 字，图片 ≤4 MB。
-- 费用与合规：模型调用由部署方承担；请使用合规地区的模型服务，并按机构要求告知学生「图片会发给模型服务商」。
-- 关闭某一项：删掉 `QCR_AI_API_KEY` 即全部回退本地；只关视觉可设 `QCR_AI_VISION=0`。
+- 限流：教练 20 次/分/IP，店长 20 次/分/IP（另每局最多 20 次、每游戏日最多 5 次），复盘 5 次/分/IP（前端每天 1 次并按局面缓存），视觉 8 次/分/IP；问题 ≤200 字，图片 ≤4 MB。
+- 费用与合规：模型调用由部署方承担；请使用合规地区的模型服务，并按机构要求告知学生「图片与页面可见局面会发给模型服务商」。
+- 关闭某一项：删掉 `QCR_AI_API_KEY` 即全部回退本地（界面与 v4.5.2 一致）；只关视觉可设 `QCR_AI_VISION=0`。
 
 ## 9. 隐私边界（部署方需知）
 

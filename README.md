@@ -2,10 +2,10 @@
 
 把植物病理与食品安全知识做成 7 天经营决策的浏览器科普小游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断——卖错货的后果会延迟 1–3 天出现。
 
-**当前版本：`v4.5.2`**（2026-12-20，见 [`src/data/changelog.js`](src/data/changelog.js) 与应用内「更新日志」）
+**当前版本：`v4.6.0`**（2026-12-20，见 [`src/data/changelog.js`](src/data/changelog.js) 与应用内「更新日志」）
 
 - 玩法：40+ 份货品、5 档隐藏真实状态、3 种情报、5 种处置、季节与事件、13 个结局、成就与病害档案。
-- 形态：原生 HTML/CSS/JS + Vite 构建，纯静态可部署；可选 Node 单进程服务端（每日榜 / 课堂模式 / 诊断教练 / 拍照辅助）。
+- 形态：原生 HTML/CSS/JS + Vite 构建，纯静态可部署；可选 Node 单进程服务端（每日榜 / 课堂模式 / 诊断教练 / 拍照辅助 / AI 店长 / 日终复盘）。
 - 质量：数据校验、平衡模拟、API / 降级 / 冒烟测试、本地教练评测与 GitHub Actions 质量门禁。
 - 在线体验 / 离线：PWA 离线可开；`build:single` 可产出双击即玩的单文件版。
 
@@ -42,9 +42,10 @@ npm run validate      # 数据一致性与体积校验
 ```bash
 npm run validate      # 数据 / 架构 / 体积检查
 npm run simulate      # 6 策略 × 10 局平衡模拟
-npm run test:api      # 服务端 API（63 项）
+npm run test:api      # 服务端 API（95 项，含本地 mock OpenAI 兼容服务）
 npm run test:degrade  # 断 API / 无模型降级（25 项）
-npm run test:smoke    # 无头 Chrome 冒烟（91 项，需本机安装 Chrome/Chromium）
+npm run test:smoke    # 无头 Chrome 冒烟（102 项，需本机安装 Chrome/Chromium）
+npm run test:mock     # 本地 mock OpenAI 兼容服务 + 浏览器 AI 四路径（10 项）
 npm run eval:coach    # 本地教练检索评测（31 题）
 npm run check:content # 科普内容 / 来源检查
 ```
@@ -107,17 +108,18 @@ npm ci && npm run build
 
 ```bash
 npm ci && npm run build     # 先产出 dist/
-npm run build:deploy        # 生成 deploy-node/（dist + server + 6 个运行时 src 模块 + 精简 package.json + README）
+npm run build:deploy        # 生成 deploy-node/（dist + server + 运行时 src 模块 + 精简 package.json + README + .env.example）
 npm run check:deploy        # 只校验 deploy-node/ 是否与源码一致（CI / 发布前用）
 
 cd deploy-node
 npm install --omit=dev      # 可选：本包无第三方依赖
 PORT=8080 npm start         # 入口 server/index.js，默认监听 0.0.0.0:8080
-curl -s http://127.0.0.1:8080/api/health   # {"ok":true,"version":"v4.5.2","storage":"file","persistent":true,...}
+curl -s http://127.0.0.1:8080/api/health   # {"ok":true,"version":"v4.6.0","storage":"file","persistent":true,...}
 ```
 
 - `deploy-node/` 是生成物，已在 `.gitignore` 中忽略；发布时把该目录打成部署包放到 Releases。
-- 服务端环境变量（均可选）：`PORT`、`HOST`、`QCR_DATA_DIR`、`QCR_STORE`、`QCR_KV_*`；AI 增强：`QCR_AI_BASE_URL`、`QCR_AI_API_KEY`、`QCR_AI_MODEL`、`QCR_AI_VISION_MODEL`、`QCR_AI_VISION`、`QCR_AI_TIMEOUT_MS`。未配置 Key 时界面明确显示「接口已接好，当前未配置模型」，不会假装调用模型。
+- 服务端环境变量（均可选）：`PORT`、`HOST`、`QCR_DATA_DIR`、`QCR_STORE`、`QCR_KV_*`；AI 增强：`QCR_AI_BASE_URL`、`QCR_AI_API_KEY`、`QCR_AI_MODEL`、`QCR_AI_VISION_MODEL`、`QCR_AI_VISION`、`QCR_AI_TIMEOUT_MS`。未配置 Key 时界面明确显示「接口已接好，当前未配置模型」，AI 店长与日终复盘保持本地规则，不会假装调用模型。
+- 配置 Key：复制根目录 `.env.example` 为 `.env`（只含变量名与说明，无真实值），填入 `QCR_AI_BASE_URL` 与 `QCR_AI_API_KEY` 后启动；可直接 `export` 变量或运行 `node --env-file=.env server/index.js`（Node 20.6+ 支持 `--env-file`）。`.env` 已被 `.gitignore` 忽略，不要提交真实密钥。
 - 运行时数据默认写入 `./data/store.json`（已忽略，不进 Git）；容器部署请把 `data/` 挂到持久卷或配置 KV。详见 `deploy-node/README.md` 与 [`DEPLOY_SERVER.md`](DEPLOY_SERVER.md)、[`AI_RUNBOOK.md`](AI_RUNBOOK.md)。
 
 ## 分支、Tag 与发布规则
@@ -132,5 +134,5 @@ curl -s http://127.0.0.1:8080/api/health   # {"ok":true,"version":"v4.5.2","stor
 ## 数据、存档与隐私
 
 - 单机进度存 `localStorage`（`qcr_save_v3`、`qcr_daily`、`qcr_ach`、`qcr_class` 等，`STORAGE_VERSION = 4`）；无账号、无登录、无第三方统计脚本。
-- 服务端只在启用时保存每日榜昵称/成绩与课堂模式数据（`data/store.json` 或 KV），不保存问题正文、回答或图片；AI 请求只在用户主动提问/点击识别时转发给所配置的服务商，详见 [`AI_RUNBOOK.md`](AI_RUNBOOK.md) 与 [`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)。
+- 服务端只在启用时保存每日榜昵称/成绩与课堂模式数据（`data/store.json` 或 KV），不保存问题正文、回答或图片；AI 请求只在用户主动提问/点击识别/进入日终复盘时转发给所配置的服务商，且店长与复盘只发送页面可见信息（不含隐藏真实状态、结局表与成就条件），详见 [`AI_RUNBOOK.md`](AI_RUNBOOK.md) 与 [`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)。
 - 拍照辅助用于外观候选匹配，**不是疾病诊断**；任何情况下都不给出「能不能吃」的绝对结论。

@@ -1,6 +1,6 @@
-# 七日菜店 v4.5.2 · 一键部署包（Node）
+# 七日菜店 v4.6.0 · 一键部署包（Node）
 
-单进程、单端口：同一个 Node 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、课堂模式、诊断教练、拍照辅助）。
+单进程、单端口：同一个 Node 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、课堂模式、诊断教练、拍照辅助、AI 店长、日终复盘）。
 零第三方依赖，只用 Node 内置模块，**Node 20 及以上**可直接运行。
 
 ## 目录
@@ -10,12 +10,13 @@ deploy-node/
 ├─ package.json        精简清单：只有 start，engines >= 20，无 devDependencies
 ├─ dist/               前端构建产物（index.html / assets / icons / art / manifest.webmanifest / sw.js）
 ├─ server/             服务端源码（入口 server/index.js）
-└─ src/                服务端运行时引用到的 6 个前端数据模块（见下「为什么有 src/」）
+├─ src/                服务端运行时引用到的前端数据与本地规则模块（见下「为什么有 src/」）
+└─ .env.example        环境变量示例（只含变量名与说明，无真实值）
 ```
 
-**为什么有 `src/`**：`server/ai-prompts.js` 为了复用同一份货品数据、来源与本地检索，直接 import 了
-`src/data/items.js|items.json|sources.js|endings.js` 与 `src/game/knowledge.js|photo.js`。
-这 6 个文件是服务端运行时所必需，必须和 `server/` 一起部署；其余 `src/`（界面、样式、构建配置）不需要。
+**为什么有 `src/`**：`server/ai-prompts.js` 为了复用同一份货品数据、来源、本地检索与店长本地先拒答，直接 / 间接 import 了
+`src/data/items.js|items.json|sources.js|endings.js|copy.js` 与 `src/game/knowledge.js|coach.js|rules.js|manager.js|photo.js`。
+这些文件是服务端运行时所必需，必须和 `server/` 一起部署；其余 `src/`（界面、样式、构建配置）不需要。
 
 ## 启动
 
@@ -35,11 +36,11 @@ PORT=8080 npm start           # 等价于 node server/index.js
 curl -i http://127.0.0.1:8080/                     # 200 text/html
 curl -i http://127.0.0.1:8080/manifest.webmanifest # 200 application/manifest+json
 curl -i http://127.0.0.1:8080/sw.js                # 200 text/javascript
-curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.5.2","storage":"file","persistent":true,...}
+curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.6.0","storage":"file","persistent":true,...}
 ```
 
 `/api/health` 返回当前存储形态：`storage` 为 `file` / `kv` / `memory`，`persistent` 为 `true` / `false`，
-另带 `version`（读取本目录 `package.json` 的版本号，4.5.1 → `v4.5.2`）、`dateKey`、`seed`（与前端每日一局复算一致）。
+另带 `version`（读取本目录 `package.json` 的版本号，4.6.0 → `v4.6.0`）、`dateKey`、`seed`（与前端每日一局复算一致）。
 
 ## 环境变量
 
@@ -57,13 +58,15 @@ curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.5.
 | `QCR_TRUST_PROXY` | 空 | 设为 `1` 时用 `X-Forwarded-For` 做限流 |
 | `QCR_AI_BASE_URL` | 空 | 可选：OpenAI 兼容接口地址（如 `https://api.openai.com/v1`） |
 | `QCR_AI_API_KEY` | 空 | 可选：模型密钥，只在服务端使用，不返回前端 |
-| `QCR_AI_MODEL` | `gpt-4o-mini` | 可选：教练模型名 |
+| `QCR_AI_MODEL` | `gpt-4o-mini` | 可选：教练 / 店长 / 复盘模型名 |
 | `QCR_AI_VISION_MODEL` | 同 `QCR_AI_MODEL` | 可选：视觉模型名 |
 | `QCR_AI_VISION` | 空 | 设为 `0` 单独关闭视觉识别 |
 | `QCR_AI_TIMEOUT_MS` | `20000` | 模型请求超时 |
 
-**不配置任何 `QCR_AI_*` 也能上线**：诊断教练走本地检索，拍照辅助走手动选择，界面会写明「接口已接好，当前未配置模型」；
-`/api/ai/status` 返回 `chat:false`、`vision:false`。
+**不配置任何 `QCR_AI_*` 也能上线**：诊断教练走本地检索，拍照辅助走手动选择，AI 店长与日终复盘保持本地规则，界面会写明「接口已接好，当前未配置模型」；
+`/api/ai/status` 返回 `chat:false`、`vision:false`、`manager:false`、`review:false`。
+
+配置 Key：复制 `.env.example` 为 `.env` 并填入 `QCR_AI_BASE_URL` 与 `QCR_AI_API_KEY`，然后 `node --env-file=.env server/index.js`（或直接 `export` 后 `npm start`）。`.env` 不要提交或打进发布包。
 
 ## 数据与持久化
 
@@ -90,7 +93,7 @@ npm run build:deploy     # 生成 deploy-node/：dist、server、src 运行时 6
 npm run check:deploy     # 只校验不改文件；与主仓库不一致时退出码 1
 ```
 
-- 生成内容：`dist/` ← 根目录 `dist/`，`server/` ← 根目录 `server/`，`src/` 只带服务端 import 的 6 个模块，
+- 生成内容：`dist/` ← 根目录 `dist/`，`server/` ← 根目录 `server/`，`src/` 只带服务端 import 的运行时模块（数据 + 本地规则 + 检索），
   `package.json` 为部署包专用精简清单（只有 `start`、`engines.node >=20`、无 devDependencies，版本跟随根目录）。
 - 脚本不会覆盖 `README.md`（人工维护），也不会动运行时产生的 `data/` 与 `node_modules/`。
 - 发布时直接打 `deploy-node/` 的 zip（解压即部署）；主仓库根目录 `npm run check:deploy` 可确认没有手工漂移。
