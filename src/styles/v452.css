@@ -1,0 +1,41 @@
+/* 七日菜店 v4.5.2 · 对局页首屏布局：说明文字前置
+   货品图尺寸/比例/裁切完全沿用 v4.5.1（v45.css 的 height clamp 与 4:3 规则不改），
+   只调整 DOM 顺序与间距，让题面与信息标签先于图片出现在首屏。 */
+
+@media (min-width:1024px){
+  .evidence > .prompt{
+    flex:0 0 auto;
+    margin:0 0 6px;
+  }
+  .evidence > .infos{
+    flex:0 0 auto;
+    margin:0 0 8px;
+    flex-wrap:wrap;
+  }
+  .evidence > .scene-fold{
+    margin:0 0 8px;
+  }
+  .evidence > .goods-progress{
+    margin:0 0 6px;
+  }
+  .evidence > .carry-note{
+    margin-top:4px;
+    padding-top:6px;
+  }
+}
+
+@media (max-width:1023px){
+  .evidence > .prompt{
+    margin:0 0 6px;
+  }
+  .evidence > .infos{
+    margin:0 0 8px;
+    flex-wrap:wrap;
+  }
+  .evidence > .scene-fold{
+    margin:0 0 8px;
+  }
+  .evidence > .goods-progress{
+    margin:0 0 6px;
+  }
+}

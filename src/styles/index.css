@@ -25,6 +25,7 @@
 @import "./v43.css";
 @import "./v44.css";
 @import "./v45.css";
+@import "./v452.css";
 
 /* daisyUI 只取「按钮 / 徽章」两类组件的交互与无障碍结构（focus-visible、disabled、aria 状态），
    组件类统一加 d- 前缀，避免和现有 .btn / .badge / .stat / .drawer 撞名；

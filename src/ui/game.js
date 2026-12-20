@@ -35,6 +35,8 @@ function renderGame(){
         <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
       </div>
+      <h2 class="prompt">${esc(it.prompt)}</h2>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <details class="scene-fold" ${foldOpen ? "open" : ""}>
         <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
         <figure class="scene-card specimen">
@@ -44,8 +46,6 @@ function renderGame(){
       </details>
       <div class="goods-progress">${S.queue.map((_, i) =>
         `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
-      <h2 class="prompt">${esc(it.prompt)}</h2>
-      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
     </section>
     <aside class="decide ${outcome ? "has-out" : "has-act"}">
