@@ -13,20 +13,22 @@ import {
 import { createAI } from "./ai.js";
 import {
   MAX_QUESTION, MAX_IMAGE_BYTES, buildPrompt, sanitizeModel, buildVisionPrompt,
-  sanitizeVision, validateImage
+  sanitizeVision, validateImage,
+  sanitizeManagerContext, sanitizeReviewContext, buildManagerPrompt, buildReviewPrompt,
+  managerLocalAnswer, sanitizeManagerModel, sanitizeReviewModel
 } from "./ai-prompts.js";
 import { answer as localAnswer } from "../src/game/knowledge.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 /* 健康检查版本号统一从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
-   4.5.2 → v4.5.2，与前端 VERSION 同源，避免升级时再漏改这里。 */
+   4.6.0 → v4.6.0，与前端 VERSION 同源，避免升级时再漏改这里。 */
 function readAppVersion(){
   try{
     const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
     if(pkg && pkg.version) return "v" + pkg.version;
   }catch(e){ /* 读不到时退回当前版本号 */ }
-  return "v4.5.2";
+  return "v4.6.0";
 }
 const APP_VERSION = readAppVersion();
 const MIME = {
@@ -186,9 +188,37 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
     create:bucket(10, 60000),
     join:bucket(30, 60000),
     aiAsk:bucket(20, 60000),
+    manager:bucket(20, 60000),
+    review:bucket(5, 60000),
     vision:bucket(8, 60000)
   };
+  const managerRunQuota = new Map();
+  const managerDayQuota = new Map();
   const today = () => dateKey(now());
+
+  function hitQuota(map, key, max){
+    const nowTs = Date.now();
+    let b = map.get(key);
+    if(!b || nowTs - b.at > 24 * 3600 * 1000){ b = { count:0, at:nowTs }; map.set(key, b); }
+    b.count++;
+    if(map.size > 4000){
+      for(const [k, v] of map) if(nowTs - v.at > 24 * 3600 * 1000) map.delete(k);
+    }
+    return b.count <= max;
+  }
+  function quotaGate(res, ok, scope, message){
+    if(ok) return true;
+    sendJSON(res, 429, { ok:false, error:"rate_limited", message }, {
+      "retry-after":"60",
+      "x-ratelimit-scope":scope
+    });
+    return false;
+  }
+  function aiFailure(e, label){
+    console.warn(`[qcr] ${label}失败，回退本地：`, e && e.message);
+    if(e && e.upstreamStatus === 429) throw new HttpError(429, "ai_rate_limited", "AI 请求太频繁，已回退本地");
+    throw new HttpError(502, "ai_failed", "AI 暂不可用，已回退本地");
+  }
 
   function gate(res, b, name){
     if(b.ok) return true;
@@ -260,6 +290,61 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       }catch(e){
         console.warn("[qcr] AI 诊断失败，回退本地：", e && e.message);
         throw new HttpError(502, "ai_failed", "AI 暂不可用，已回退本地检索");
+      }
+    }
+
+    if(p === "/api/manager"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      const body = await readJSON(req);
+      const question = cleanText(body && body.question, MAX_QUESTION);
+      need(question, 400, "question_invalid", "问题不能为空，且不超过 200 字");
+      const st = model.status();
+      need(st.manager != null ? st.manager : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地规则");
+      const ctx = sanitizeManagerContext(body && body.context);
+      const local = managerLocalAnswer(question, ctx);
+      if(local.refused) return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"guard" }));
+      const runId = cleanText(body && body.runId, 64) || "default";
+      const runOk = hitQuota(managerRunQuota, `${ip}|${runId}`, 20);
+      if(!runOk) return quotaGate(res, false, "manager_run", "本局问店长次数已达上限，已回退本地");
+      const dayOk = hitQuota(managerDayQuota, `${ip}|${runId}|${ctx.day}`, 5);
+      if(!dayOk) return quotaGate(res, false, "manager_day", "今天问店长次数已达上限，已回退本地");
+      if(!gate(res, limit.manager(ip), "manager")) return;
+      try{
+        const raw = await model.chat([{ role:"user", content:buildManagerPrompt(question, ctx) }], { json:true });
+        const out = sanitizeManagerModel(raw, question);
+        if(out.insufficient){
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
+        }
+        return sendJSON(res, 200, {
+          ok:true, mode:"ai", answer:out.answer, citations:out.citations,
+          followUp:out.followUp || local.followUp, refused:false,
+          rejected:out.rejected, insufficient:false
+        });
+      }catch(e){
+        aiFailure(e, "AI 店长");
+      }
+    }
+
+    if(p === "/api/review"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.review(ip), "review")) return;
+      const body = await readJSON(req);
+      const ctx = sanitizeReviewContext(body && body.context);
+      need(ctx.day >= 1, 400, "review_invalid", "缺少当日复盘数据");
+      const st = model.status();
+      need(st.review != null ? st.review : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地复盘");
+      try{
+        const raw = await model.chat([{ role:"user", content:buildReviewPrompt(ctx) }], { json:true });
+        const out = sanitizeReviewModel(raw);
+        if(out.insufficient){
+          return sendJSON(res, 200, { ok:true, mode:"local-fallback", reason:"ai_insufficient" });
+        }
+        return sendJSON(res, 200, {
+          ok:true, mode:"ai", answer:out.answer, summary:out.answer, tomorrow:out.followUp,
+          citations:out.citations, rejected:out.rejected, insufficient:false
+        });
+      }catch(e){
+        aiFailure(e, "AI 复盘");
       }
     }
 

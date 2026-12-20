@@ -16,13 +16,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEPLOY = path.join(ROOT, "deploy-node");
 const CHECK = process.argv.includes("--check");
 
-/* server/ 运行时直接 import 的 6 个前端模块（其余 src/ 不需要进部署包） */
+/* server/ 运行时直接 / 间接 import 的前端模块（其余 src/ 不需要进部署包）
+   v4.6：新增 manager.js（本地先拒答与可见上下文）及其依赖 coach / rules / copy */
 const RUNTIME_SRC = [
   "src/data/items.js",
   "src/data/items.json",
   "src/data/sources.js",
   "src/data/endings.js",
+  "src/data/copy.js",
   "src/game/knowledge.js",
+  "src/game/coach.js",
+  "src/game/rules.js",
+  "src/game/manager.js",
   "src/game/photo.js"
 ];
 
@@ -71,6 +76,8 @@ function desiredFiles(){
   const readmeTemplate = path.join(ROOT, "tools", "deploy-node-README.md");
   if(!fs.existsSync(readmeTemplate)) die("缺少部署包 README 模板 tools/deploy-node-README.md");
   files.set("README.md", fs.readFileSync(readmeTemplate));
+  const envExample = path.join(ROOT, ".env.example");
+  if(fs.existsSync(envExample)) files.set(".env.example", fs.readFileSync(envExample));
   return files;
 }
 
@@ -84,6 +91,7 @@ function managedExisting(){
   }
   if(fs.existsSync(path.join(DEPLOY, "package.json"))) out.push("package.json");
   if(fs.existsSync(path.join(DEPLOY, "README.md"))) out.push("README.md");
+  if(fs.existsSync(path.join(DEPLOY, ".env.example"))) out.push(".env.example");
   return out;
 }
 
