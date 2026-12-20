@@ -1,0 +1,142 @@
+/* 七日菜店 v2.6
+   1) 货品图受容器约束：任何尺寸都不再挤压/遮挡每日说明文字
+   2) 首页任务卡：一进首页就知道今天做什么
+   3) 即时反馈：处置后立刻给结果 + 知识点 + 来源等级与出处入口
+   4) 手机同屏处置的细节打磨
+   外置以守住可维护性，单文件构建会内联 */
+
+/* ================= 1. 货品图尺寸约束 ================= */
+.scene-img{display:block;width:100%;height:100%;object-fit:contain}
+.scene-card{position:relative}
+
+@media (min-width:1024px){
+  /* 桌面：图片按 3:2 定高，高度只跟视口走，绝不撑开或压住下方文字 */
+  .scene-fold{flex:0 0 auto;min-height:0;display:flex;flex-direction:column}
+  .scene-fold > .scene-card{flex:0 0 auto;display:block}
+  .scene-card{
+    --scene-h:clamp(180px,40vh,400px);
+    height:var(--scene-h);
+    max-width:calc(var(--scene-h) * 1.5);
+    width:100%;
+    min-height:0;
+    margin:0 0 14px;
+    overflow:hidden;
+  }
+  .scene-card svg{display:block;width:100%;height:100%}
+  .scene-card .scene-img{width:100%;height:100%}
+  .evidence{justify-content:flex-start}
+}
+@media (min-width:1024px) and (max-height:760px){
+  .scene-card{--scene-h:clamp(160px,40vh,290px)}
+  .prompt{font-size:18px;margin-bottom:10px}
+}
+
+/* 手机：折叠态保持 v2.5 的紧凑高度，展开也不超过 30vh */
+@media (max-width:1023px){
+  .scene-fold[open] > .scene-card{height:min(118px,26vh);min-height:0;max-height:min(118px,26vh);overflow:hidden}
+  .scene-fold[open] > .scene-card .scene-img{object-fit:contain}
+}
+
+/* ================= 2. 首页任务卡 ================= */
+.task-card{
+  margin:16px 0 0;padding:15px 16px 14px;border-radius:18px;
+  background:linear-gradient(180deg,#22332A 0%,#1B2620 100%);
+  border:1px solid rgba(78,155,114,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -34px rgba(0,0,0,.9)
+}
+.tc-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tc-season{font-size:12px;font-weight:800;color:#10180F;background:var(--sc,#D9AE4A);border-radius:99px;padding:3px 10px}
+.tc-day{font-size:12px;font-weight:800;color:#8FDCB0;background:rgba(78,155,114,.18);border:1px solid rgba(78,155,114,.4);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.tc-state{font-size:11px;color:#8FA093;margin-left:auto;white-space:nowrap}
+.tc-goal{margin:11px 0 12px;font-size:15px;line-height:1.65;color:#E9E4D6;letter-spacing:-.1px}
+.tc-goal b{display:block;font-size:10.5px;letter-spacing:.14em;color:#8FDCB0;margin-bottom:3px;font-weight:800}
+.tc-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tc-fact{background:rgba(255,255,255,.045);border:1px solid rgba(233,228,214,.08);border-radius:11px;padding:8px 10px;min-width:0}
+.tc-fact b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:#F2EEE2;line-height:1.15}
+.tc-fact span{display:block;font-size:10.5px;color:#8FA093;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-meta{margin:11px 0 0;font-size:10.5px;color:#7F8C82;line-height:1.6}
+.task-card + .season-pick{margin-top:14px}
+.task-card + .btn{margin-top:14px}
+.tc-fact.dim b{color:#C7CEC2}
+
+@media (max-width:640px){
+  .task-card{padding:13px 13px 12px;border-radius:16px;margin-top:13px}
+  .tc-goal{font-size:13.5px;line-height:1.6;margin:9px 0 10px}
+  .tc-facts{grid-template-columns:repeat(2,1fr);gap:7px}
+  .tc-fact{padding:7px 9px}
+  .tc-fact b{font-size:17px}
+  .tc-meta{font-size:10px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .task-card{display:none}
+}
+
+/* ================= 3. 即时反馈：结果 + 知识点 + 出处 ================= */
+.oc-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.oc-top .delta{margin-bottom:0}
+.oc-what{font-size:11px;font-weight:700;color:#8FA093;margin-right:2px}
+.oc-badge{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 10px;border:1px solid transparent}
+.oc-badge.good{background:var(--green-soft);color:#8FDCB0;border-color:rgba(78,155,114,.45)}
+.oc-badge.bad{background:var(--red-soft);color:#FF9C86;border-color:rgba(224,112,90,.45)}
+.oc-badge.warn{background:var(--amber-soft);color:#EFC97E;border-color:rgba(227,180,95,.4)}
+.oc-note{font-size:11.5px;color:#8FA093;line-height:1.6}
+.oc-know{margin:10px 0 9px;padding:11px 12px;border-radius:12px;background:#1F2D24;border:1px solid rgba(78,155,114,.26)}
+.oc-know b{display:block;font-size:10.5px;letter-spacing:.14em;color:#8FDCB0;margin-bottom:4px;font-weight:800}
+.oc-know p{margin:0;font-size:12.5px;line-height:1.72;color:#C7D2C6}
+.oc-src{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;font-size:11px;color:#8FA093;line-height:1.5}
+.outcome .basis b{display:inline;margin-right:5px;font-size:10px;letter-spacing:.1em;color:#8FDCB0}
+.oc-src .src-pill{font-size:10px}
+.oc-src em{font-style:normal;color:#8FA093;min-width:0;overflow-wrap:anywhere}
+.src-link{
+  border:0;background:transparent;color:#8FDCB0;font-size:11.5px;font-weight:800;
+  padding:4px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px
+}
+.src-link:hover{color:#B6F0CE}
+.src-card.focus{box-shadow:0 0 0 2px rgba(78,155,114,.65);border-color:rgba(78,155,114,.65)}
+.next-bar{display:none}
+
+@media (max-width:1023px){
+  .oc-know{padding:9px 10px;margin:8px 0}  .oc-know p{font-size:12px;line-height:1.65}
+  .oc-src{margin-bottom:8px;gap:5px}
+  .src-link{min-height:40px;display:inline-flex;align-items:center}
+  .outcome{padding:13px 13px 12px}
+  .outcome .delta{margin-bottom:7px}
+  .outcome p{font-size:12.5px;line-height:1.65;margin-bottom:5px}
+  .outcome .oc-verdict{margin-bottom:7px}
+  .oc-note{font-size:11px;line-height:1.55}
+  /* 结果页里信息胶囊已经看过，收起来给结果让位 */
+  .evidence.has-out .infos{display:none}
+  .decide.has-out .oc-note{display:none}
+  /* 结果页：主按钮固定在底部，永远不用滚动去找 */
+  .decide.has-out{padding-bottom:calc(84px + env(safe-area-inset-bottom))}  .outcome .oc-next{display:none}
+  .next-bar{
+    display:block;
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:#1A241D;border-top:1px solid rgba(233,228,214,.12);
+    box-shadow:0 -12px 28px -18px rgba(0,0,0,.85)
+  }
+  .next-bar .btn{margin:0;min-height:48px;padding:12px}
+}
+@media (max-width:1023px) and (max-height:720px){
+  /* 矮屏（含横屏）：结果页独占一屏，避免结果被底部按钮压住 */
+  .evidence.has-out{display:none}
+}
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  .decide.has-out{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .next-bar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+  .next-bar .btn{min-height:44px;padding:9px;font-size:13.5px}
+}
+
+/* ================= 4. 手机同屏细节 ================= */
+@media (max-width:1023px){
+  .hud .stat .row span{font-size:9px}
+  .intel-btn .ic{flex:0 0 24px;height:24px;border-radius:7px;font-size:12px}
+  .intel-btn small{font-size:10.5px}
+  .act small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .decide{gap:10px}
+}
+
+/* 新手提示原来绝对定位在面板外，会压在下方账目上；v2.6 改成占用正常流 */
+.guide-tip{position:static;display:block;grid-column:1/-1;bottom:auto;margin-top:4px;text-align:center}
+@media (max-width:1023px){ .guide-tip{display:none} }

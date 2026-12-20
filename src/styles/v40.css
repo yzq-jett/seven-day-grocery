@@ -1,0 +1,746 @@
+/* 七日菜店 v4.0 · 视觉重构：画册 / 标本风（方向 A）
+   原则：
+   1) 图占七成、字占三成：首页是一整屏主视觉（程序化静物），文字收在一张纸签里
+   2) 开张按钮像挂在摊前的木牌；其余入口收进菜单，不挤主视觉
+   3) 对局回到干净的画册排版：一张 4:3 标本卡 + 细分隔线，去掉并排等权卡片与多余边框
+   4) 全站统一图标（ui/icons.js）、圆角与阴影；颜色仍只引用 tokens.css
+   5) 硬约束不变：手机一屏五个处置、六尺寸、旧存档、PWA 离线、单文件、≤99 文件 / ≤50 MiB */
+
+:root{
+  --hairline:rgba(240,226,199,.10);
+  --hairline-strong:rgba(240,226,199,.18);
+  --sh-plate:0 1px 0 rgba(255,255,255,.72),0 18px 34px -26px rgba(0,0,0,.85);
+  --sh-sign:0 22px 38px -22px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,226,180,.22);
+  --home-max:1120px;
+}
+
+/* 统一图标：所有 icon() 输出都是 1em 描边，跟着文字大小走 */
+.ic-svg{vertical-align:-.16em;flex:0 0 auto}
+
+/* ================================================================
+   1. 首页：整屏主视觉 + 纸签 + 木牌
+================================================================ */
+.home{
+  display:block;
+  padding:0;
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  background:var(--c-night-900);
+}
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  overflow:hidden;
+  isolation:isolate;
+}
+/* 纸签 + 木牌的一列：手机里是正常流，桌面（≥1024）改成左下角的一列车 */
+.hero-stage{
+  position:relative;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+}
+.hero-art{position:absolute;inset:0;z-index:0}
+.hero-art > div{position:absolute;inset:0}
+.hero-art svg{display:block;width:100%;height:100%}
+.hero-art .art-tall{display:none}
+.hero-scrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(13,10,7,.70) 0%,rgba(13,10,7,.14) 24%,rgba(13,10,7,0) 46%,rgba(13,10,7,.55) 76%,rgba(13,10,7,.95) 100%),
+    linear-gradient(90deg,rgba(13,10,7,.74) 0%,rgba(13,10,7,.18) 48%,rgba(13,10,7,0) 68%);
+}
+.hero-bar{
+  position:absolute;top:0;left:0;right:0;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+  padding:calc(var(--s-3) + env(safe-area-inset-top)) clamp(var(--s-3),4vw,var(--s-6));
+}
+.hero .home-menu-btn{
+  display:inline-flex;align-items:center;gap:var(--s-2);
+  min-height:44px;padding:0 var(--s-4);
+  border:1px solid rgba(228,181,105,.32);
+  border-radius:var(--r-pill);
+  background:rgba(13,10,7,.42);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  color:var(--c-lamp-200);
+  font-size:13px;font-weight:700;letter-spacing:.06em;
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out);
+}
+.hero .home-menu-btn:hover{border-color:rgba(228,181,105,.62);background:rgba(228,181,105,.10)}
+.hero .brand{color:#C9B99C;font-size:12px;letter-spacing:.14em;margin:0}
+.hero .brand .dot{background:var(--c-leaf-400);box-shadow:0 0 8px rgba(104,189,141,.8)}
+.hero .ver{color:var(--c-lamp-300);background:rgba(228,181,105,.12);box-shadow:inset 0 0 0 1px rgba(228,181,105,.26)}
+
+/* 纸签：字的全部就在这一张纸上 */
+.hero-sheet{
+  position:absolute;
+  z-index:3;
+  left:clamp(var(--s-4),4.4vw,var(--s-7));
+  bottom:clamp(var(--s-5),7vh,var(--s-7));
+  width:min(430px,42vw);
+  padding:var(--s-5) var(--s-5) var(--s-4);
+  transform:rotate(-.5deg);
+  color:var(--c-ink-900);
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-lg);
+  background-image:
+    var(--grain),
+    linear-gradient(180deg,var(--c-paper-50) 0%,var(--c-paper-100) 62%,var(--c-paper-200) 100%);
+  box-shadow:0 40px 70px -46px #000,inset 0 1px 0 rgba(255,255,255,.7);
+}
+.hero-sheet::before{
+  content:"";
+  position:absolute;left:var(--s-4);right:var(--s-4);top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c-lamp-500),transparent);
+  opacity:.6;
+}
+.hero-kicker{
+  display:flex;align-items:center;gap:var(--s-2);
+  font-size:11.5px;font-weight:700;letter-spacing:.18em;
+  color:var(--c-lamp-600);
+  margin:0 0 var(--s-3);
+}
+.hero-kicker i{width:18px;height:1px;background:currentColor;opacity:.7}
+.hero h1{
+  font-family:var(--font-serif);
+  font-size:clamp(30px,3.4vw,46px);
+  font-weight:800;
+  line-height:1.14;
+  letter-spacing:.01em;
+  color:var(--c-ink-900);
+  margin:0 0 var(--s-3);
+}
+.hero h1 em{font-style:normal;color:var(--c-lamp-600)}
+.hero .lede{font-size:13.5px;line-height:1.85;color:var(--c-ink-700);margin:0}
+.hero .lede b{color:var(--c-clay-500);font-weight:700}
+.hero-note{
+  margin:var(--s-3) 0 0;
+  font-size:12.5px;
+  line-height:1.7;
+  color:var(--c-leaf-600);
+  border-top:1px dashed rgba(63,139,99,.35);
+  padding-top:var(--s-2);
+}
+.hero-note b{font-family:var(--font-serif);font-size:15px}
+
+/* 季节：四张小纸片，选完就开张 */
+.hero .season-pick{margin:var(--s-4) 0 0}
+.hero .sp-head{font-size:10.5px;letter-spacing:.16em;margin-bottom:var(--s-2)}
+.hero .sp-grid{grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.hero .sp{
+  padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-sm);
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+}
+.hero .sp b{font-size:13.5px}
+.hero .sp small{font-size:11px;color:var(--c-ink-300)}
+.hero .sp.on{
+  border-color:var(--c-lamp-500);
+  background-image:linear-gradient(180deg,rgba(228,181,105,.22),rgba(228,181,105,.08));
+  box-shadow:inset 0 0 0 1px rgba(228,181,105,.45);
+}
+.hero .sp-note{font-size:11.5px;line-height:1.7;color:var(--c-ink-500);margin-top:var(--s-2)}
+
+/* 木牌：挂在摊前的开张牌 */
+.wood-sign{
+  position:absolute;
+  z-index:3;
+  right:clamp(var(--s-4),4.4vw,var(--s-7));
+  bottom:clamp(var(--s-5),7vh,var(--s-7));
+  min-width:200px;
+  padding:var(--s-4) var(--s-5) var(--s-3);
+  text-align:center;
+  transform:rotate(-1.4deg);
+  color:#FBEFD6;
+  border:1px solid #43290F;
+  border-radius:var(--r-sm);
+  background-color:#6E4523;
+  background-image:
+    var(--grain-dark),
+    linear-gradient(180deg,#8A5C2E 0%,#764A26 46%,#5C3819 100%);
+  box-shadow:var(--sh-sign);
+  transition:transform var(--dur-1) var(--ease-out),filter var(--dur-2) var(--ease-out);
+}
+/* 两道挂绳 + 两颗钉 */
+.wood-sign::before{
+  content:"";
+  position:absolute;left:22%;right:22%;top:-18px;height:18px;
+  border-left:1px solid rgba(228,181,105,.45);
+  border-right:1px solid rgba(228,181,105,.45);
+  background:linear-gradient(180deg,rgba(228,181,105,.16),transparent);
+  pointer-events:none;
+}
+.wood-sign::after{
+  content:"";
+  position:absolute;left:12px;right:12px;top:6px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,226,180,.28),transparent);
+}
+.wood-sign .ws-nail,
+.wood-sign .ws-nail::after{
+  position:absolute;top:9px;width:5px;height:5px;border-radius:50%;
+  background:#3A2310;box-shadow:inset 0 -1px 0 rgba(255,226,180,.35);
+}
+.wood-sign .ws-nail{left:14px}
+.wood-sign .ws-nail::after{content:"";left:auto;right:14px;position:absolute;transform:translateX(0)}
+.wood-sign b{
+  display:block;
+  font-family:var(--font-serif);
+  font-size:clamp(22px,2.2vw,28px);
+  font-weight:800;
+  letter-spacing:.10em;
+  line-height:1.2;
+  text-shadow:0 1px 0 rgba(0,0,0,.35);
+}
+.wood-sign small{
+  display:block;
+  margin-top:3px;
+  font-size:11.5px;
+  letter-spacing:.06em;
+  color:rgba(251,239,214,.70);
+  font-variant-numeric:tabular-nums;
+}
+.wood-sign:hover{transform:rotate(-1.4deg) translateY(-2px);filter:brightness(1.06)}
+.wood-sign:active{transform:rotate(-1.4deg) scale(.985)}
+
+/* 首页下半段：今天的店 */
+.home-body{
+  max-width:var(--home-max);
+  margin:0 auto;
+  padding:var(--s-6) clamp(var(--s-4),4vw,var(--s-6)) calc(var(--s-7) + env(safe-area-inset-bottom));
+}
+.home-task{
+  color:var(--c-ink-900);
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  padding:var(--s-5) var(--s-5) var(--s-4);
+  background-image:var(--grain),linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  box-shadow:var(--sh-plate);
+}
+.ht-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-3)}
+.ht-head h2{
+  font-family:var(--font-serif);
+  font-size:18px;font-weight:800;letter-spacing:.06em;
+  color:var(--c-ink-900);
+  margin:0;
+}
+.home-task .tc-day{
+  color:var(--c-leaf-600);
+  background:rgba(63,139,99,.10);
+  border:1px solid rgba(63,139,99,.28);
+  border-radius:var(--r-sm);
+  font-size:11px;font-weight:800;letter-spacing:.06em;
+  padding:2px 8px;
+}
+.home-task .tc-goal{color:var(--c-ink-700);font-size:14px;line-height:1.8;margin:0 0 var(--s-4)}
+.home-task .tc-goal b{display:block;color:var(--c-lamp-600);font-size:10px;letter-spacing:.18em;margin-bottom:2px}
+.home-task .tc-facts{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  border-top:1px solid var(--c-paper-line);
+  padding-top:var(--s-3);
+  margin-bottom:var(--s-2);
+}
+.home-task .tc-fact{
+  background:none;border:0;box-shadow:none;
+  padding:0 var(--s-3);
+  border-left:1px solid var(--c-paper-line);
+}
+.home-task .tc-fact:first-child{border-left:0;padding-left:0}
+.home-task .tc-fact b{
+  display:block;
+  font-family:var(--font-serif);
+  font-size:26px;font-weight:800;line-height:1.1;
+  color:var(--c-ink-900);
+  font-variant-numeric:tabular-nums;
+}
+.home-task .tc-fact span{display:block;margin-top:2px;font-size:11.5px;color:var(--c-ink-300);letter-spacing:.02em}
+.home-task .tc-meta{
+  color:var(--c-ink-300);
+  font-size:11.5px;
+  line-height:1.75;
+  letter-spacing:0;
+  margin:0;
+  padding-top:var(--s-2);
+  border-top:1px dashed var(--c-paper-line);
+}
+.home-body .footer-note{
+  max-width:720px;
+  color:#8B7C64;
+  font-size:11.5px;
+  line-height:1.8;
+  margin:var(--s-5) 0 0;
+}
+
+/* ================================================================
+   2. 顶栏：去掉盒子，只留一条细分隔线
+================================================================ */
+.hud{
+  background:linear-gradient(180deg,rgba(22,17,12,.96),rgba(16,12,9,.92));
+  border-bottom:1px solid var(--hairline);
+  box-shadow:none;
+  gap:var(--s-3);
+}
+.hud .icon-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:0;
+  border-radius:var(--r-sm);
+  background:transparent;
+  padding:6px 8px;
+  color:#D6C8AE;
+  font-size:12.5px;font-weight:600;
+  min-height:36px;
+}
+.hud .icon-btn:hover{background:rgba(228,181,105,.10);border-color:transparent;color:var(--c-lamp-200)}
+.hud .icon-btn.ach{color:var(--c-lamp-300);border:0}
+.hud .mute{
+  width:36px;height:36px;min-width:36px;
+  display:inline-grid;place-items:center;
+  border:0;border-radius:var(--r-pill);
+  background:transparent;color:#D6C8AE;
+}
+.hud .mute:hover{background:rgba(228,181,105,.10);color:var(--c-lamp-200);border-color:transparent}
+.hud .stat .row span{color:#A2937B}
+.hud .bar{height:4px;background:rgba(246,240,225,.08)}
+
+/* ================================================================
+   3. 对局 · 左页：一张标本卡
+================================================================ */
+.board{background:transparent}
+.evidence{
+  flex:0 0 58%;
+  border-right:1px solid var(--hairline);
+  padding:var(--s-4) clamp(var(--s-4),3.4vw,var(--s-6)) var(--s-6);
+  display:flex;
+  flex-direction:column;
+}
+.plate-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);
+  padding-bottom:var(--s-2);
+  margin-bottom:var(--s-3);
+  border-bottom:1px solid var(--hairline);
+}
+.plate-head .stage-tag{margin:0}
+.plate-no{
+  font-family:var(--font-serif);
+  font-size:11.5px;
+  letter-spacing:.14em;
+  color:#8A7B64;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+/* 4:3 标本卡：纸托 + 细边 + 底部一条说明 */
+.evidence .scene-card{
+  width:100%;
+  max-width:100%;
+  aspect-ratio:4 / 3;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  margin:0 auto var(--s-4);
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-sm);
+  background-image:var(--grain),linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  box-shadow:var(--sh-plate);
+}
+.specimen-art{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  place-items:center;
+  padding:var(--s-3);
+  background-image:radial-gradient(78% 70% at 50% 42%,rgba(255,255,255,.55),transparent 70%);
+}
+.specimen-art svg,
+.specimen-art img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  max-height:100%;
+}
+.specimen-cap{
+  flex:0 0 auto;
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);
+  padding:var(--s-2) var(--s-3);
+  border-top:1px solid var(--c-paper-line);
+  background-image:linear-gradient(180deg,var(--c-paper-100),var(--c-paper-200));
+  color:var(--c-ink-500);
+}
+.specimen-cap b{
+  font-family:var(--font-serif);
+  font-size:15px;font-weight:800;letter-spacing:.04em;
+  color:var(--c-ink-900);
+}
+.specimen-cap span{font-size:11px;letter-spacing:.06em;color:var(--c-ink-300);font-variant-numeric:tabular-nums}
+
+.goods-progress{gap:var(--s-1);margin:0 0 var(--s-4)}
+.goods-progress i{height:2px;border-radius:var(--r-pill);background:rgba(246,240,225,.10)}
+.goods-progress i.done{background:rgba(104,189,141,.55)}
+.goods-progress i.cur{background:var(--c-lamp-400);box-shadow:0 0 8px rgba(228,181,105,.55)}
+.prompt{
+  font-family:var(--font-serif);
+  font-size:clamp(19px,1.6vw,24px);
+  font-weight:700;
+  line-height:1.6;
+  letter-spacing:.01em;
+  color:var(--c-paper-50);
+  margin:0 0 var(--s-3);
+}
+/* 题面下的三条线索：改成一行小字，不再是一排胶囊 */
+.infos{gap:var(--s-4);margin-bottom:var(--s-1)}
+.infos span{
+  position:relative;
+  font-size:12px;
+  color:#B3A48B;
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:0;
+}
+.infos span + span::before{
+  content:"·";
+  position:absolute;left:calc(var(--s-2) * -1);top:-1px;
+  color:#5E5140;
+}
+.carry-note{
+  color:#A99A80;
+  border-top:1px dashed rgba(228,181,105,.24);
+  padding-top:var(--s-2);
+  margin-top:var(--s-3);
+  font-size:11.5px;
+}
+
+/* ================================================================
+   4. 对局 · 右页：柜面改成一列，收起卡片边框
+================================================================ */
+.decide{
+  background-image:none;
+  background-color:transparent;
+  border-left:1px solid var(--hairline);
+  padding:var(--s-4) clamp(var(--s-4),3vw,var(--s-5)) var(--s-5);
+  gap:var(--s-4);
+}
+.panel{
+  border:0;
+  border-bottom:1px solid var(--hairline);
+  border-radius:0;
+  padding:0 0 var(--s-3);
+  background-image:none;
+  background-color:transparent;
+  box-shadow:none;
+}
+.panel:hover{border-color:var(--hairline)}
+.panel:last-of-type{border-bottom:0}
+.panel h3{
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.2em;
+  color:#9C8B70;
+  margin:0 0 var(--s-3);
+}
+.panel h3::after{background:linear-gradient(90deg,var(--hairline),transparent)}
+.intel-btns{gap:0}
+.intel-btn{
+  border:0;
+  border-bottom:1px solid rgba(246,240,225,.07);
+  border-radius:0;
+  background:transparent;
+  padding:var(--s-2) var(--s-2);
+  gap:var(--s-3);
+  font-size:13px;
+}
+.intel-btn:last-child{border-bottom:0}
+.intel-btn:hover:not([disabled]){
+  border-color:rgba(246,240,225,.07);
+  background:rgba(228,181,105,.055);
+  transform:none;
+}
+.intel-btn .ic{
+  flex:0 0 30px;width:30px;height:30px;
+  border-radius:var(--r-pill);
+  background:rgba(228,181,105,.10);
+  color:var(--c-lamp-300);
+}
+.intel-btn small{color:#9C8B70;font-size:10.5px}
+.intel-btn.done{
+  border-color:rgba(104,189,141,.24);
+  background:rgba(104,189,141,.05);
+}
+.intel-btn.done .ic{background:rgba(104,189,141,.16);color:var(--c-leaf-300)}
+
+/* 情报回执：唯一保留完整纸感的一块，因为要读 */
+.intel-list{gap:var(--s-2);margin-top:var(--s-3)}
+.intel-item{
+  border-radius:var(--r-sm);
+  box-shadow:var(--sh-slip);
+}
+.assay{border-radius:var(--r-sm)}
+
+/* 底部处置：纸签等宽，一屏五个 */
+.act-grid{gap:var(--s-2)}
+.act{border-radius:var(--r-sm);min-height:56px}
+.act small{color:var(--c-ink-300)}
+/* 桌面：2 列 5 个，最后一个占满一行，避免右下角空一块 */
+.act[data-a="keep"]{grid-column:1 / -1}
+.act-bar{border-top:1px solid var(--hairline);box-shadow:none;background-image:linear-gradient(180deg,#16110C,#100C09)}
+.act-bar::before{background:linear-gradient(90deg,transparent,rgba(228,181,105,.18),transparent)}
+.ledger{border-top:1px solid var(--hairline);margin-top:var(--s-3)}
+/* 首次进店的提示：改成一枚纸签别在「处置这份货」右端，不再像一条走位的黄线 */
+.act-panel{position:relative}
+.guide-tip{
+  position:absolute;
+  left:auto;right:0;top:-28px;bottom:auto;
+  width:max-content;
+  padding:3px 10px;
+  text-align:center;
+  font-size:11px;
+  color:var(--c-lamp-300);
+  background:rgba(20,16,12,.92);
+  border:1px solid rgba(228,181,105,.34);
+  border-radius:var(--r-pill);
+}
+
+/* 结果卡与日志：延续纸感，收紧装饰 */
+.outcome{border-radius:var(--r-sm)}
+.outcome .oc-top{align-items:center}
+.outcome .oc-know{border-radius:var(--r-sm)}
+.journal{color:#8B7C64}
+.journal div{border-left-color:rgba(246,240,225,.10)}
+.signoff{color:#6E6151}
+
+/* 覆盖屏与抽屉：只统一圆角与阴影，不改 v3.2 的信息层 */
+.sheet-card{border-radius:var(--r-lg)}
+.drawer h2{font-family:var(--font-serif)}
+.hm-item{border-radius:var(--r-sm)}
+.hm-item .hm-ic{display:inline-grid;place-items:center;width:30px;height:30px}
+.hm-item .hm-ic .ic-svg{width:18px;height:18px}
+
+/* ================================================================
+   5. 手机：主视觉仍占七成，一屏五个处置不变
+================================================================ */
+@media (max-width:1023px){
+  .hero{min-height:100svh}
+  .hero-art .art-wide{display:none}
+  .hero-art .art-tall{display:block}
+  .hero-bar{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-left)) 0 calc(12px + env(safe-area-inset-right))}
+  .hero .brand{font-size:11px;letter-spacing:.08em;gap:6px;margin:0}
+  .hero .brand-tx{display:none}
+  .hero-sheet{
+    position:relative;
+    left:auto;bottom:auto;right:auto;
+    width:auto;
+    margin:0 12px calc(86px + env(safe-area-inset-bottom));
+    padding:var(--s-4) var(--s-4) var(--s-3);
+    transform:none;
+  }
+  .hero h1{font-size:clamp(28px,8.6vw,34px);margin-bottom:var(--s-2)}
+  .hero .lede{
+    font-size:12px;line-height:1.65;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .hero .season-pick{margin-top:var(--s-3)}
+  .hero .sp-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .hero .sp{padding:5px 4px;text-align:center;border-left-width:2px}
+  .hero .sp b{font-size:11.5px}
+  .hero .sp small{display:none}
+  .hero .sp-note{display:none}
+  .hero .sp-head{font-size:10px;letter-spacing:.1em;margin-bottom:6px}
+  .wood-sign{
+    right:14px;
+    bottom:calc(14px + env(safe-area-inset-bottom));
+    min-width:150px;
+    padding:10px 16px 8px;
+  }
+  .wood-sign b{font-size:21px}
+  .wood-sign small{font-size:10.5px}
+
+  .home-body{padding:var(--s-4) 12px calc(var(--s-5) + env(safe-area-inset-bottom))}
+  .home-task{padding:var(--s-3)}
+  .ht-head h2{font-size:16px}
+  .home-task .tc-goal{font-size:12.5px;line-height:1.7;margin-bottom:var(--s-3)}
+  .home-task .tc-facts{grid-template-columns:1fr 1fr;row-gap:var(--s-3)}
+  .home-task .tc-fact{padding:0 var(--s-2)}
+  .home-task .tc-fact:nth-child(3){border-left:0;padding-left:0}
+  .home-task .tc-fact b{font-size:20px}
+  .home-task .tc-fact span{font-size:10.5px}
+  .home-task .tc-meta{font-size:10.5px}
+  .home-body .footer-note{font-size:10.5px;margin-top:var(--s-4)}
+
+  .hud .icon-btn{padding:4px 6px;min-height:44px}
+  .hud .mute{width:44px;height:44px;min-width:44px}
+  .evidence{padding:var(--s-2) calc(var(--s-3) + env(safe-area-inset-right)) var(--s-2) calc(var(--s-3) + env(safe-area-inset-left))}
+  .plate-head{padding-bottom:6px;margin-bottom:var(--s-2)}
+  .evidence .scene-card{max-width:none}
+  /* 手机上展开只是一张手掌大小的标本卡，不挤掉处置栏 */
+  .evidence .scene-fold[open] > .scene-card{
+    width:min(62vw,250px);
+    height:auto;
+    min-height:0;
+    max-height:none;
+    aspect-ratio:4 / 3;
+    margin:0 auto var(--s-2);
+  }
+  .specimen-art{padding:var(--s-2)}
+  .specimen-cap{padding:6px 10px}
+  .specimen-cap b{font-size:13px}
+  .specimen-cap span{font-size:10px}
+  .prompt{font-size:17px}
+  .infos{gap:var(--s-3)}
+  .infos span{font-size:11px}
+  .decide{padding:var(--s-2) calc(var(--s-3) + env(safe-area-inset-right)) calc(var(--s-3) + env(safe-area-inset-bottom)) calc(var(--s-3) + env(safe-area-inset-left));gap:var(--s-2)}
+  .panel{padding-bottom:var(--s-2)}
+  .panel h3{margin-bottom:var(--s-2)}
+  .act-panel{padding:0;border:0}
+  .act{min-height:50px;padding:var(--s-2) 6px;font-size:13px}
+  .act small{font-size:10px}
+  .act-bar::before{margin-bottom:var(--s-2)}
+  .decide.has-act{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .hero h1{font-size:26px}
+  .hero .lede{font-size:12px}
+  .wood-sign{min-width:132px;padding:8px 12px 6px}
+  .wood-sign b{font-size:19px}
+  .home-task .tc-fact b{font-size:18px}
+}
+@media (max-width:1023px) and (max-height:700px){
+  /* 矮屏：纸签收紧，保证木牌和一屏处置都不用滚 */
+  .hero-sheet{padding:var(--s-3);margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .hero h1{font-size:26px}
+  .hero .lede{display:none}
+  .hero .sp-grid{grid-template-columns:repeat(4,1fr)}
+  .hero .sp b{font-size:11px}
+}
+
+/* ================================================================
+   5b. 桌面（≥1024）：主视觉 + 左下纸签列 + 右下任务卡，首屏一屏讲完
+   手机那套（纸签全宽、木牌浮在纸签下）保持不变。
+================================================================ */
+@media (min-width:1024px){
+  /* 首页用同一格栅叠两层：底层是整屏主视觉，上层是右下的任务卡 */
+  .home{display:grid;grid-template-columns:minmax(0,1fr)}
+  .hero{
+    grid-area:1 / 1;
+    min-height:100vh;
+    min-height:100svh;
+  }
+  .hero-stage{
+    position:absolute;
+    left:clamp(var(--s-4),4.4vw,var(--s-7));
+    bottom:clamp(var(--s-5),7vh,var(--s-7));
+    width:clamp(440px,32vw,580px);
+    align-items:flex-start;
+    gap:var(--s-4);
+  }
+  .hero-sheet{
+    position:relative;
+    left:auto;bottom:auto;
+    width:100%;
+    padding:var(--s-6) var(--s-6) var(--s-5);
+  }
+  .hero h1{font-size:clamp(40px,3.2vw,56px)}
+  .hero .lede{font-size:clamp(13.5px,1.05vw,17px)}
+  .hero .sp b{font-size:clamp(13.5px,1vw,16px)}
+  .hero-note{font-size:13px}
+  .hero-note b{font-size:17px}
+  .wood-sign{
+    position:relative;
+    right:auto;bottom:auto;
+    min-width:clamp(220px,15vw,280px);
+    padding:var(--s-4) var(--s-6) var(--s-3);
+  }
+  /* 右下任务卡：和主视觉同一格栅格，叠在上面但只有卡片本身接收点击 */
+  .home-body{
+    grid-area:1 / 1;
+    z-index:4;
+    align-self:end;
+    justify-self:end;
+    width:min(680px,44vw);
+    max-width:none;
+    margin:0;
+    padding:0 clamp(var(--s-4),4.4vw,var(--s-7)) calc(var(--s-6) + env(safe-area-inset-bottom)) 0;
+    pointer-events:none;
+  }
+  .home-body > *{pointer-events:auto}
+  /* 快捷入口叠在主视觉上：加一层深色玻璃底，压住案板与竹筐的花纹保证可读 */
+  .home-rail{
+    margin-bottom:var(--s-4);
+    padding:0 var(--s-3);
+    border:1px solid var(--hairline);
+    border-radius:var(--r-md);
+    background:rgba(13,10,7,.58);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    overflow:hidden;
+  }
+  .home-rail .rail-item:first-child{padding-left:var(--s-3)}
+  .home-body .footer-note{max-width:none;margin-top:var(--s-4)}
+}
+
+/* 矮屏桌面（1280×720 / 1366×768）：复用手机那套收敛策略，纸签压低、木牌仍在首屏 */
+@media (min-width:1024px) and (max-height:760px){
+  .hero-stage{
+    bottom:var(--s-5);
+    gap:var(--s-3);
+  }
+  .hero-sheet{padding:var(--s-4) var(--s-4) var(--s-3)}
+  .hero h1{font-size:clamp(30px,2.6vw,34px);margin-bottom:var(--s-2)}
+  .hero .lede{
+    font-size:12.5px;line-height:1.7;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .hero .season-pick{margin-top:var(--s-3)}
+  .hero .sp-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .hero .sp{padding:6px;text-align:center}
+  .hero .sp b{font-size:12.5px}
+  .hero .sp small,.hero .sp-note{display:none}
+  .wood-sign{min-width:200px;padding:var(--s-3) var(--s-5) var(--s-2)}
+  .home-body{padding-bottom:var(--s-5)}
+  .home-rail{margin-bottom:var(--s-3)}
+  .home-task{padding:var(--s-4) var(--s-4) var(--s-3)}
+  .home-task .tc-goal{margin-bottom:var(--s-3)}
+  .home-body .footer-note{margin-top:var(--s-3)}
+}
+
+@media (min-width:1024px) and (max-height:640px){
+  /* 更矮的桌面：页脚说明让位，保证任务卡仍完整在首屏 */
+  .home-body .footer-note{display:none}
+}
+
+/* ================================================================
+   6. 可读性下限：首屏与对局里的小字不小于 12px
+   （Lighthouse 的 legible font-size 审计按字符数统计，10–11px 的标签会拉低分数）
+================================================================ */
+.hero-kicker,
+.hero .sp small,
+.hero .sp-note,
+.wood-sign small,
+.home-task .tc-fact span,
+.home-task .tc-meta,
+.home-body .footer-note,
+.rail-item small,
+.hero .brand,
+.plate-no,
+.specimen-cap span,
+.carry-note,
+.intel-btn small,
+.guide-tip,
+.journal,
+.signoff{font-size:12px}
+@media (max-width:1023px){
+  .home-task .tc-fact span,
+  .home-task .tc-meta,
+  .home-body .footer-note{font-size:12px}
+}

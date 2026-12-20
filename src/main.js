@@ -1,0 +1,116 @@
+import "./styles/index.css";
+
+import { S, setS } from "./game/state.js";
+import { MUTED, setMute, audioState, installAudioUnlock, sfxPage, sfxTap } from "./services/sound.js";
+import { hooks } from "./game/hooks.js";
+import { dailyDone } from "./game/daily.js";
+import { load, newGame, readSave, save } from "./game/session.js";
+import { clearShareUrl, readShare } from "./game/share.js";
+import { app, shakeEl } from "./ui/dom.js";
+import { icon } from "./ui/icons.js";
+import { openDecisionLog, openEndingDetail, openSources, showAchieveToast } from "./ui/drawers.js";
+import { route } from "./ui/router.js";
+import { renderHome } from "./ui/home.js";
+import { openDaily } from "./ui/modules.js";
+
+/* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
+app.addEventListener("click", e => {
+  const b = e.target && e.target.closest ? e.target.closest(".src-link") : null;
+  if(!b) return;
+  e.preventDefault();
+  const v = b.getAttribute("data-src");
+  openSources(v === null || v === "" ? -1 : parseInt(v, 10));
+});
+/* v2.6 增强场景图：外置到 art/scenes，单文件构建时会替换成 data URI 内联 */
+
+document.addEventListener("click", function(e){
+  const t = e.target && e.target.closest ? e.target.closest("#muteBtn") : null;
+  if(t){
+    setMute(!MUTED);
+    document.querySelectorAll("#muteBtn").forEach(b => {
+      b.innerHTML = icon(MUTED ? "mute" : "sound");
+      b.setAttribute("aria-label", MUTED ? "音效已关闭，点一下开启" : "音效已开启，点一下关闭");
+    });
+    if(!MUTED) sfxTap();
+    return;
+  }
+  const g = e.target && e.target.closest ? e.target.closest(".g-item.on") : null;
+  if(g && g.dataset.e){ sfxPage(); openEndingDetail(g.dataset.e); return; }
+  const lg = e.target && e.target.closest ? e.target.closest("#logHudBtn") : null;
+  if(lg){ openDecisionLog(); return; }
+  const q = e.target && e.target.closest ? e.target.closest("#quitBtn") : null;
+  if(q){ sfxPage(); save(); setS(null); renderHome(); }
+});
+
+/* v4.2 声音：在第一次用户手势后才创建 AudioContext；在此之前不自动播放。
+   诊断入口只读，供自动化验收检查“手势前 0 个上下文 / 静音持久化”。 */
+installAudioUnlock();
+if(typeof window !== "undefined") window.__qcrAudio = audioState;
+
+let swReg = null, swRefreshing = false;
+if(!document.querySelector('meta[name="qcr-single"]') && "serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  const hadController = !!navigator.serviceWorker.controller;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").then(function(reg){
+      swReg = reg;
+      const askCache = function(){ if(reg.active) reg.active.postMessage({ type:"CACHE_INDEX" }); };
+      if(reg.active) askCache(); else reg.addEventListener("updatefound", function(){
+        const w = reg.installing;
+        if(w) w.addEventListener("statechange", function(){ if(w.state === "activated") askCache(); });
+      });
+      reg.update().catch(function(){});
+      setInterval(function(){ reg.update().catch(function(){}); }, 30 * 60 * 1000);
+    }).catch(function(){ /* 离线缓存失败不影响游戏 */ });
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(!hadController || swRefreshing) return;
+      swRefreshing = true;
+      location.reload();
+    });
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && swReg) swReg.update().catch(function(){});
+  });
+}
+/* 把界面能力注入游戏逻辑层（game/ 不再反向 import ui/） */
+hooks.route = route;
+hooks.toast = showAchieveToast;
+hooks.shake = (selector, key) => shakeEl(document.querySelector(selector), key);
+
+/* v4.2 分享链接：打开 ?d=日期&s=种子&h=校验码
+   - 校验通过且本机没有进行中的存档：直接进入那一天的每日一局；
+   - 已在进行同一局：直接续上；
+   - 还有其他存档：先回首页，弹出那一天的每日一局面板，避免覆盖玩家进度；
+   - 校验失败：只提示，不改变任何存档。 */
+function shareToast(text){
+  const d = document.createElement("div");
+  d.className = "share-toast";
+  d.textContent = text;
+  document.body.appendChild(d);
+  setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 420); }, 4200);
+}
+(function bootShare(){
+  const shared = readShare();
+  if(!shared){ renderHome(); return; }
+  clearShareUrl();
+  if(!shared.ok){
+    renderHome();
+    shareToast("分享链接无效：" + shared.reason);
+    return;
+  }
+  const cur = readSave();
+  if(!cur){
+    newGame(null, { mode:"daily", dateKey:shared.key, fromShare:true });
+    save();
+    route();
+    shareToast(`已进入 ${shared.key} 的每日一局：和当天所有人同一批货。`);
+    return;
+  }
+  if(cur.mode === "daily" && cur.dateKey === shared.key && !dailyDone(shared.key)){
+    load();
+    route();
+    return;
+  }
+  renderHome();
+  shareToast(`分享的是 ${shared.key} 的每日一局，点「每日一局」继续。`);
+  setTimeout(() => { if(!document.querySelector(".drawer")) openDaily(shared.key, { fromShare:true }); }, 140);
+})();

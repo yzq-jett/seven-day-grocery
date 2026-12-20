@@ -1,0 +1,165 @@
+/* 七日菜店 v3.1 · 设计令牌
+   视觉语言：暖光暗底（深夜菜场）+ 米白纸感卡片 + 琥珀强调 + 科学绿（正确 / 依据）
+   约定：
+   - 所有颜色、间距、圆角、阴影只在这里定义，组件样式一律引用变量，不写字面色值
+   - 8pt 间距体系（4 / 8 / 12 / 16 / 24 / 32 / 40 / 48），命名 --s-1 … --s-8
+   - 圆角全部自定义（--r-*），不使用 daisyUI 默认的 --radius-box / --radius-field
+   - 纸纹噪点是内联 SVG data URI，不新增任何图片文件 */
+
+:root{
+  /* ---------- 色板：深夜（外壳） ---------- */
+  --c-night-950:#0D0A07;
+  --c-night-900:#14100C;
+  --c-night-850:#1A1511;
+  --c-night-800:#211B15;
+  --c-night-700:#2A231B;
+  --c-night-600:#352C22;
+
+  /* ---------- 色板：暖光 / 琥珀（强调） ---------- */
+  --c-lamp-200:#F7E3BC;
+  --c-lamp-300:#F1D08F;
+  --c-lamp-400:#E4B569;
+  --c-lamp-500:#CF9840;
+  --c-lamp-600:#A6721F;
+
+  /* ---------- 色板：米白纸感 ---------- */
+  --c-paper-50:#FCF8ED;
+  --c-paper-100:#F6F0E1;
+  --c-paper-200:#EEE5D3;
+  --c-paper-300:#E0D3B9;
+  --c-paper-line:#D6C7AB;
+
+  /* ---------- 色板：科学绿（正确 / 依据） ---------- */
+  --c-leaf-200:#C6E7D2;
+  --c-leaf-300:#96D0AD;
+  --c-leaf-400:#68BD8D;
+  --c-leaf-500:#3F8B63;
+  --c-leaf-600:#2B6B4B;
+
+  /* ---------- 色板：墨（纸面正文） ---------- */
+  --c-ink-900:#241D15;
+  --c-ink-700:#413528;
+  --c-ink-500:#6A5B48;
+  --c-ink-300:#96866D;
+
+  /* ---------- 色板：变质 / 毒素 ---------- */
+  --c-clay-300:#EFA694;
+  --c-clay-400:#D2704F;
+  --c-clay-500:#B2553A;
+
+  /* ---------- 色板：冷色（菜价情报） ---------- */
+  --c-sky-400:#7FB0D6;
+
+  /* ---------- 语义映射：覆盖 v2.x 的变量名，旧规则自动换色 ---------- */
+  --bg:var(--c-night-900);
+  --ink-bg:var(--c-night-900);
+  --surface:var(--c-night-800);
+  --surface-2:var(--c-night-700);
+  --surface-3:var(--c-night-600);
+  --panel:var(--c-night-700);
+  --card:var(--c-night-700);
+  --ink:var(--c-paper-100);
+  --muted:#B3A48B;
+  --line:rgba(240,226,199,.12);
+  --line-strong:rgba(240,226,199,.24);
+  --line-soft:rgba(240,226,199,.07);
+  --green:var(--c-leaf-400);
+  --green-soft:rgba(104,189,141,.13);
+  --amber:var(--c-lamp-400);
+  --amber-soft:rgba(228,181,105,.13);
+  --red:var(--c-clay-400);
+  --red-soft:rgba(210,112,79,.14);
+  --blue:var(--c-sky-400);
+  --blue-soft:rgba(127,176,214,.13);
+  --st-safe:var(--c-leaf-400);
+  --st-border:var(--c-lamp-400);
+  --st-microbe:#E08A3C;
+  --st-toxin:var(--c-clay-400);
+  --st-lethal:#C0392B;
+
+  /* ---------- 字体：标题宋 / 正文黑，均为系统已装字体的字体栈，不新增字体文件 ---------- */
+  --stack-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --stack-sans:"Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-serif:var(--stack-serif);
+  --font-sans:var(--stack-sans);
+
+  /* ---------- 8pt 间距 ---------- */
+  --s-1:4px;
+  --s-2:8px;
+  --s-3:12px;
+  --s-4:16px;
+  --s-5:24px;
+  --s-6:32px;
+  --s-7:40px;
+  --s-8:48px;
+
+  /* ---------- 圆角：全部自定义，无 daisyUI 默认值 ---------- */
+  --r-xs:3px;
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:14px;
+  --r-xl:20px;
+  --r-2xl:28px;
+  --r-pill:999px;
+  --r:var(--r-lg);
+
+  /* ---------- 阴影：暗底上的纸片需要一层暖边 + 一层深投影 ---------- */
+  --sh-paper:inset 0 1px 0 rgba(255,255,255,.72),0 1px 0 rgba(255,255,255,.35),0 14px 30px -22px rgba(0,0,0,.9);
+  --sh-paper-lift:inset 0 1px 0 rgba(255,255,255,.8),0 18px 34px -22px rgba(0,0,0,.95);
+  --sh-wood:inset 0 1px 0 rgba(255,238,206,.07),0 18px 40px -30px rgba(0,0,0,.95);
+  --sh-lamp:0 0 0 1px rgba(228,181,105,.34),0 10px 26px -18px rgba(228,181,105,.5);
+
+  /* ---------- 纸纹噪点：内联 SVG，不新增图片文件 ---------- */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.06'/%3E%3C/svg%3E");
+  --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+}
+
+/* ---------- Tailwind 令牌命名空间：让工具类可以直接用同一套值 ---------- */
+@theme{
+  /* 先清空 Tailwind 默认调色板 / 字体 / 圆角，只留本项目自己的一套，
+     否则 dist 里会白白带上一整套用不到的默认色阶（约 20 KB） */
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+
+  --font-serif:var(--stack-serif);
+  --font-sans:var(--stack-sans);
+
+  --color-night-950:var(--c-night-950);
+  --color-night-900:var(--c-night-900);
+  --color-night-850:var(--c-night-850);
+  --color-night-800:var(--c-night-800);
+  --color-night-700:var(--c-night-700);
+  --color-night-600:var(--c-night-600);
+
+  --color-lamp-200:var(--c-lamp-200);
+  --color-lamp-300:var(--c-lamp-300);
+  --color-lamp-400:var(--c-lamp-400);
+  --color-lamp-500:var(--c-lamp-500);
+  --color-lamp-600:var(--c-lamp-600);
+
+  --color-paper-50:var(--c-paper-50);
+  --color-paper-100:var(--c-paper-100);
+  --color-paper-200:var(--c-paper-200);
+  --color-paper-300:var(--c-paper-300);
+
+  --color-leaf-300:var(--c-leaf-300);
+  --color-leaf-400:var(--c-leaf-400);
+  --color-leaf-500:var(--c-leaf-500);
+  --color-leaf-600:var(--c-leaf-600);
+
+  --color-ink-900:var(--c-ink-900);
+  --color-ink-700:var(--c-ink-700);
+  --color-ink-500:var(--c-ink-500);
+  --color-ink-300:var(--c-ink-300);
+
+  --color-clay-400:var(--c-clay-400);
+  --color-clay-500:var(--c-clay-500);
+
+  --radius-xs:var(--r-xs);
+  --radius-sm:var(--r-sm);
+  --radius-md:var(--r-md);
+  --radius-lg:var(--r-lg);
+  --radius-xl:var(--r-xl);
+  --radius-2xl:var(--r-2xl);
+}

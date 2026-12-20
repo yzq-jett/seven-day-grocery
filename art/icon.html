@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>icon</title>
+<style>
+  html,body{margin:0;padding:0;width:1080px;height:1080px;overflow:hidden;background:#0F1712}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .stage{position:relative;width:1080px;height:1080px;overflow:hidden;
+    background:radial-gradient(118% 92% at 50% 18%,#27392D 0%,#1A2720 48%,#0E1611 100%)}
+  .noise{position:absolute;inset:0;width:100%;height:100%;opacity:.05;mix-blend-mode:overlay}
+  .halo{position:absolute;left:50%;top:376px;width:780px;height:780px;margin:-390px 0 0 -390px;border-radius:50%;
+    background:radial-gradient(circle,rgba(78,160,112,.17) 0%,rgba(78,160,112,0) 66%)}
+  .seal{position:absolute;left:50%;top:376px;width:626px;height:626px;margin:-313px 0 0 -313px;border-radius:50%;
+    border:2px dashed rgba(217,174,74,.20)}
+  .apple{position:absolute;left:50%;top:376px;width:600px;height:600px;margin:-300px 0 0 -300px;
+    filter:drop-shadow(0 30px 46px rgba(0,0,0,.5))}
+  h1{position:absolute;left:0;right:0;margin:0;text-align:center;font-size:96px;line-height:1.12;
+    font-weight:900;letter-spacing:.06em;text-indent:.06em;color:#EFE9DA}
+  .l1{top:730px}
+  .l2{top:838px;color:#D9AE4A}
+  .sub{position:absolute;left:0;right:0;top:970px;text-align:center;font-size:28px;letter-spacing:.46em;
+    text-indent:.46em;color:rgba(206,220,208,.52);font-weight:500}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="halo"></div>
+  <div class="seal"></div>
+
+  <svg class="apple" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="peel" cx="30%" cy="22%" r="88%">
+        <stop offset="0" stop-color="#E2705E"/><stop offset=".56" stop-color="#CB4E43"/><stop offset="1" stop-color="#9C332C"/>
+      </radialGradient>
+      <linearGradient id="flesh" x1="0" y1="0" x2=".9" y2="1">
+        <stop offset="0" stop-color="#FDF6E4"/><stop offset=".5" stop-color="#F7EFD8"/><stop offset="1" stop-color="#E6D8B4"/>
+      </linearGradient>
+
+      <clipPath id="aclip">
+        <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                 C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"/>
+      </clipPath>
+      <mask id="holes">
+        <rect x="0" y="0" width="200" height="200" fill="#000"/>
+        <circle cx="157" cy="87" r="33" fill="#fff"/>
+        <circle cx="165" cy="115" r="34" fill="#fff"/>
+        <circle cx="155" cy="141" r="32" fill="#fff"/>
+      </mask>
+      <mask id="notbite">
+        <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+                 C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z" fill="#fff"/>
+        <circle cx="157" cy="87" r="33" fill="#000"/>
+        <circle cx="165" cy="115" r="34" fill="#000"/>
+        <circle cx="155" cy="141" r="32" fill="#000"/>
+      </mask>
+    </defs>
+
+    <!-- 咬口处露出的果肉 -->
+    <g clip-path="url(#aclip)">
+      <rect x="0" y="0" width="200" height="200" fill="url(#flesh)" mask="url(#holes)"/>
+      <circle cx="146" cy="74" r="2.4" fill="rgba(170,146,100,.5)"/>
+      <circle cx="150" cy="126" r="2.1" fill="rgba(170,146,100,.45)"/>
+    </g>
+
+    <!-- 果皮 -->
+    <g mask="url(#notbite)">
+      <path d="M100,64 C86,46 62,44 52,58 C38,80 34,118 45,146 C56,172 80,178 100,172
+               C120,178 144,172 155,146 C166,118 162,80 148,58 C138,44 114,46 100,64 Z"
+            fill="url(#peel)"/>
+      <g clip-path="url(#aclip)">
+        <ellipse cx="63" cy="82" rx="24" ry="13" fill="rgba(255,255,255,.15)" transform="rotate(-30 63 82)"/>
+        <ellipse cx="60" cy="78" rx="11" ry="6" fill="rgba(255,255,255,.22)" transform="rotate(-30 60 78)"/>
+        <circle cx="72" cy="133" r="16" fill="#A97244"/>
+        <circle cx="66" cy="128" r="7" fill="#8F5C34" opacity=".8"/>
+        <circle cx="80" cy="141" r="4.5" fill="#8F5C34" opacity=".6"/>
+      </g>
+    </g>
+
+    <!-- 果柄与叶片 -->
+    <path d="M99,62 C100,50 102,40 104,33" stroke="#6E4A2E" stroke-width="8"
+          stroke-linecap="round" fill="none"/>
+    <path d="M106,47 C120,27 150,27 160,37 C146,53 120,55 106,47 Z" fill="#4E8C5E"/>
+    <path d="M110,45 C124,39 142,36 154,37" stroke="#6BA87A" stroke-width="3"
+          fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <h1 class="l1">看着坏了</h1>
+  <h1 class="l2">其实能吃</h1>
+  <div class="sub">七日菜店</div>
+
+  <svg class="noise" viewBox="0 0 1080 1080" preserveAspectRatio="none">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+</div>
+</body>
+</html>

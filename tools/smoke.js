@@ -1,0 +1,438 @@
+/* 七日菜店 v3.1 · 冒烟测试（npm run test:smoke）
+   不引入 puppeteer：用 Node 内置 http 起静态服务 + 内置 WebSocket 直连 Chrome DevTools Protocol。
+   覆盖：
+     1) 首页渲染（标题 / 开张按钮 / 版本角标）
+     2) 开张后五个处置按钮全部渲染，且手机上都在首屏内、可点区域 ≥44px
+     3) 菜单抽屉能开、关闭键 44×44、滚动时关闭键不被内容盖住（elementFromPoint 命中）
+     4) 规则手册抽屉可开可关（Esc）
+     5) 全流程控制台 0 错误
+   用法：node tools/smoke.js [--keep]  （--keep 保留临时 profile，便于排查）
+   退出码：0 全通过；1 有失败项。 */
+
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const ROOT = path.resolve("dist");
+/* 注意：/usr/local/bin/google-chrome 在本环境是个只接收 URL 的包装脚本，
+   必须走真实二进制 /opt/google/chrome/chrome，所以按下面的顺序找 */
+const CHROME = ["/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
+
+const MIME = { ".html": "text/html;charset=utf-8", ".js": "text/javascript;charset=utf-8", ".css": "text/css;charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon" };
+
+function serve(){
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split("?")[0]);
+    let file = path.join(ROOT, url === "/" ? "index.html" : url);
+    if(!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    if(!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(ROOT, "index.html");
+    res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise(r => server.listen(0, "127.0.0.1", () => r({ server, port: server.address().port })));
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function launch(profile){
+  const port = 9500 + Math.floor(Math.random() * 400);
+  const proc = spawn(CHROME, [
+    "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--hide-scrollbars",
+    "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+    `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "about:blank"
+  ], { stdio: "ignore" });
+  for(let i = 0; i < 60; i++){
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const page = list.find(t => t.type === "page");
+      if(page) return { proc, port, wsUrl: page.webSocketDebuggerUrl };
+    } catch(_e) { /* 还没起来 */ }
+    await sleep(120);
+  }
+  throw new Error("Chrome 未能启动");
+}
+
+async function cdp(wsUrl){
+  const ws = new WebSocket(wsUrl);
+  let id = 0;
+  const pending = new Map();
+  const events = [];
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if(m.id && pending.has(m.id)){
+      const { res, rej } = pending.get(m.id);
+      pending.delete(m.id);
+      m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result);
+    } else if(m.method) events.push(m);
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    const mid = ++id;
+    pending.set(mid, { res, rej });
+    ws.send(JSON.stringify({ id: mid, method, params }));
+  });
+  await send("Runtime.enable");
+  await send("Page.enable");
+  const evaluate = async expr => {
+    const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+    if(r.exceptionDetails) throw new Error("页面报错：" + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+    return r.result.value;
+  };
+  return { send, evaluate, events, close: () => ws.close() };
+}
+
+const results = [];
+function check(name, ok, detail = ""){
+  results.push({ name, ok, detail });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  · " + detail : ""}`);
+}
+
+async function main(){
+  if(!CHROME) throw new Error("找不到 Chrome，无法跑冒烟测试");
+  if(!fs.existsSync(path.join(ROOT, "index.html"))) throw new Error("dist/index.html 不存在，先跑 npm run build");
+
+  const { server, port } = await serve();
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "qcr-smoke-"));
+  const { proc, wsUrl } = await launch(profile);
+  const page = await cdp(wsUrl);
+  const base = `http://127.0.0.1:${port}/`;
+
+  try {
+    for(const [w, h] of [[390, 844], [1440, 900]]){
+      await page.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+      await page.send("Page.navigate", { url: base });
+      await sleep(900);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base });
+      await sleep(1000);
+      const tag = `${w}x${h}`;
+
+      const home = await page.evaluate(`(() => ({
+        title: (document.querySelector(".home h1") || {}).textContent || "",
+        start: !!document.getElementById("startBtn"),
+        menu: !!document.getElementById("homeMenuBtn"),
+        ver: document.querySelector(".ver") ? document.querySelector(".ver").textContent : "",
+        hOverflow: document.documentElement.scrollWidth > innerWidth + 1
+      }))()`);
+      check(`${tag} 首页渲染`, home.start && home.menu && home.title.includes("看着坏了"), `版本 ${home.ver}`);
+      check(`${tag} 无横向滚动`, !home.hOverflow);
+
+      await page.evaluate(`document.getElementById("startBtn").click()`);
+      await sleep(800);
+      const game = await page.evaluate(`(() => {
+        const acts = [...document.querySelectorAll(".act")];
+        const vh = innerHeight, vw = innerWidth;
+        return {
+          n: acts.length,
+          allVisible: acts.every(a => { const r = a.getBoundingClientRect(); return r.top >= -1 && r.bottom <= vh + 1 && r.left >= -1 && r.right <= vw + 1; }),
+          minH: Math.min(...acts.map(a => Math.round(a.getBoundingClientRect().height))),
+          labels: acts.map(a => (a.textContent || "").trim().slice(0, 4)),
+          hasBar: !!document.querySelector(".act-bar"),
+          prompt: !!document.querySelector(".prompt")
+        };
+      })()`);
+      check(`${tag} 五个处置按钮`, game.n === 5 && game.allVisible, `高 ${game.minH}px · ${game.labels.join("/")}`);
+      check(`${tag} 处置按钮 ≥44px`, game.minH >= 44, `${game.minH}px`);
+      check(`${tag} 货品题面在首屏`, game.prompt && game.hasBar);
+
+      /* 菜单抽屉 + 关闭键 + 滚动遮挡 */
+      await page.evaluate(`document.getElementById("ruleBtn").click()`);
+      await sleep(450);
+      const dr = await page.evaluate(`(() => {
+        const d = document.querySelector(".drawer"), c = document.getElementById("drawerClose"), b = document.querySelector(".drawer-body");
+        if(!d || !c) return { ok:false };
+        b.scrollTop = 320;
+        const r = c.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { ok:true, w: Math.round(r.width), h: Math.round(r.height), scrolled: Math.round(b.scrollTop),
+          scrollable: b.scrollHeight > b.clientHeight + 2,
+          onTop: !!(hit && (hit.id === "drawerClose" || hit.closest && hit.closest("#drawerClose"))),
+          modal: d.getAttribute("aria-modal"), role: d.getAttribute("role"),
+          overflow: getComputedStyle(document.documentElement).scrollWidth > innerWidth + 1 };
+      })()`);
+      check(`${tag} 规则手册抽屉可开`, dr.ok);
+      check(`${tag} 关闭键 44×44`, dr.w === 44 && dr.h === 44, `${dr.w}×${dr.h}`);
+      check(`${tag} 滚动后关闭键仍在最上层`, dr.onTop, `scrollTop=${dr.scrolled}${dr.scrollable ? "" : "（内容不足一屏，无需滚动）"}`);
+      check(`${tag} 抽屉标注 dialog/aria-modal`, dr.role === "dialog" && dr.modal === "true");
+
+      await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      await sleep(300);
+      const closed = await page.evaluate(`!document.querySelector(".drawer") && !document.body.classList.contains("drawer-open")`);
+      check(`${tag} Esc 关闭抽屉`, closed);
+
+      await page.evaluate(`document.getElementById("quitBtn").click()`);
+      await sleep(400);
+      const backHome = await page.evaluate(`!!document.getElementById("homeMenuBtn")`);
+      check(`${tag} 暂存回首页`, backHome);
+    }
+
+    /* v4.5 桌面首页布局：1920×1080 / 1440×900 / 1280×720
+       首屏必须同时看到纸签、开张木牌与「今天的店」任务卡，且互不遮挡；主视觉黑板不能被裁出顶栏。 */
+    for(const [w, h] of [[1920, 1080], [1440, 900], [1280, 720]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:false });
+      await page.send("Page.navigate", { url: base });
+      await sleep(800);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base });
+      await sleep(1000);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const q = s => document.querySelector(s);
+        const vw = innerWidth, vh = innerHeight;
+        const sheet = R(q(".hero-sheet")), sign = R(q("#startBtn")), task = R(q("#taskCard")), bar = R(q(".hero-bar")), menu = R(q("#homeMenuBtn"));
+        const inter = (a, b) => !!(a && b && a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1);
+        const inView = r => !!r && r.y >= -1 && r.bottom <= vh + 1 && r.x >= -1 && r.right <= vw + 1;
+        let board = null;
+        const svg = q(".art-wide svg");
+        if(svg){
+          for(const g of svg.querySelectorAll("g")){
+            if((g.getAttribute("transform") || "").includes("translate(120 96)")){
+              const b = g.getBBox(), m = g.getScreenCTM();
+              const a = new DOMPoint(b.x, b.y).matrixTransform(m), c = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+              board = { x:a.x, y:a.y, right:c.x, bottom:c.y };
+              break;
+            }
+          }
+        }
+        const hitIn = (r, sel) => { if(!r) return false; const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return !!(el && el.closest && el.closest(sel)); };
+        return {
+          vw, vh,
+          hOverflow: document.documentElement.scrollWidth > vw + 1,
+          sheetRatio: sheet ? sheet.w / vw : 0,
+          h1: parseFloat(getComputedStyle(q(".hero h1")).fontSize),
+          sheetIn: inView(sheet), signIn: inView(sign), taskIn: inView(task), menuIn: inView(menu),
+          noOverlap: !inter(sheet, sign) && !inter(sheet, task) && !inter(sign, task) && !inter(bar, sheet) && !inter(bar, sign) && !inter(bar, task),
+          startClickable: hitIn(sign, "#startBtn"),
+          menuClickable: hitIn(menu, "#homeMenuBtn"),
+          boardClear: !!board && !!bar && board.y >= bar.bottom - 1 && !inter(board, menu)
+        };
+      })()`);
+      check(`${tag} 无横向滚动`, !lay.hOverflow);
+      check(`${tag} 纸签宽度 clamp ≥ 26% 视口`, lay.sheetRatio >= 0.26, `${(lay.sheetRatio * 100).toFixed(1)}% · h1 ${lay.h1}px`);
+      check(`${tag} 纸签 / 木牌 / 任务卡都在首屏`, lay.sheetIn && lay.signIn && lay.taskIn && lay.menuIn);
+      check(`${tag} 纸签、木牌、任务卡、顶栏互不重叠`, lay.noOverlap);
+      check(`${tag} 开张按钮与菜单键可点（未被遮挡）`, lay.startClickable && lay.menuClickable);
+      check(`${tag} 主视觉黑板未被裁切、未被菜单键压住`, lay.boardClear);
+    }
+
+    /* v4.5.1 桌面对局一屏：1536×864 / 1366×768 / 1024×768
+       首页与对局页文档高度 ≤ 视口高、无横向滚动；HUD、货品图、提示与标签、三条情报、五个处置按钮同时可见；
+       图片高度优先（≤56% 视口高），关键块互不重叠，按钮 ≥44px，两栏都不需要内部滚动。 */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1024, 768]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:false });
+      await page.send("Page.navigate", { url: base });
+      await sleep(700);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base });
+      await sleep(900);
+      const homeLay = await page.evaluate(`(() => {
+        const de = document.documentElement;
+        const t = document.getElementById("taskCard"), s = document.getElementById("startBtn");
+        const inV = el => { if(!el) return false; const r = el.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1; };
+        return { vhOk: de.scrollHeight <= innerHeight + 1, hScroll: de.scrollWidth > innerWidth + 1, task: inV(t), start: inV(s) };
+      })()`);
+      check(`${tag} 首页一屏（无整页纵向滚动）`, homeLay.vhOk && !homeLay.hScroll, "scrollHeight ≤ innerHeight");
+      check(`${tag} 首页任务卡与开张按钮首屏可见`, homeLay.task && homeLay.start);
+
+      await page.evaluate(`document.getElementById("startBtn").click()`);
+      await sleep(900);
+      const gl = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const q = s => document.querySelector(s), Q = s => [...document.querySelectorAll(s)];
+        const de = document.documentElement, vw = innerWidth, vh = innerHeight;
+        const inV = r => !!r && r.y >= -1 && r.bottom <= vh + 1 && r.x >= -1 && r.right <= vw + 1;
+        const inter = (a,b) => !!(a && b && a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1);
+        const hudEl = q(".hud");
+        const hud = R(hudEl), card = R(q(".scene-card")), art = R(q(".specimen-art")), cap = R(q(".specimen-cap"));
+        const prompt = R(q(".prompt")), infos = R(q(".infos"));
+        const intel = Q(".intel-btn").map(R), acts = Q(".act").map(R);
+        const intelWrap = R(q(".intel-btns")), actGrid = R(q(".act-grid"));
+        const ev = q(".evidence"), dec = q(".decide");
+        const blocks = [hud, card, prompt, infos, intelWrap, actGrid];
+        let overlap = false;
+        for(let i = 0; i < blocks.length; i++) for(let j = i + 1; j < blocks.length; j++) if(inter(blocks[i], blocks[j])) overlap = true;
+        const hudText = (hudEl || {}).textContent || "";
+        return {
+          docH: de.scrollHeight, vhOk: de.scrollHeight <= vh + 1, hScroll: de.scrollWidth > vw + 1,
+          evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
+          hud: inV(hud) && /健康/.test(hudText) && /利润/.test(hudText) && /信任/.test(hudText) && /第\\s*\\d+\\s*\\/\\s*7\\s*天/.test(hudText),
+          artIn: inV(art) && !!art && art.h > 0 && inV(cap),
+          artShare: art ? art.h / vh : 1,
+          textIn: inV(prompt) && inV(infos) && inV(cap),
+          intelOk: intel.length === 3 && intel.every(inV),
+          actsOk: acts.length === 5 && acts.every(a => inV(a) && a.h >= 44) && inV(actGrid),
+          overlap
+        };
+      })()`);
+      check(`${tag} 对局页一屏（无整页 / 无横向滚动）`, gl.vhOk && !gl.hScroll && !gl.evOvf && !gl.decOvf, `docH ${gl.docH} / vh ${h}`);
+      check(`${tag} HUD 天数/健康/利润/信任在首屏`, gl.hud);
+      check(`${tag} 货品图高度优先且在首屏（≤56% 视口高）`, gl.artIn && gl.artShare <= 0.56, `${(gl.artShare * 100).toFixed(1)}% 视口高`);
+      check(`${tag} 提示与货品名/信息标签在首屏`, gl.textIn);
+      check(`${tag} 三条情报在首屏`, gl.intelOk);
+      check(`${tag} 五个处置按钮首屏可见且 ≥44px`, gl.actsOk);
+      check(`${tag} 对局页关键块互不重叠`, !gl.overlap);
+    }
+
+    /* v4.5.1 结局页：桌面两栏 + 生成图互斥折叠 */
+    const END_SAVE = `(() => {
+      const raw = localStorage.getItem("qcr_save_v3");
+      if(!raw) return "no-save";
+      const s = JSON.parse(raw);
+      if(!Array.isArray(s.log) || !s.log.length) return "no-log";
+      const base = s.log[s.log.length - 1];
+      const log = [];
+      for(let i = 0; i < 8; i++){ const x = JSON.parse(JSON.stringify(base)); x.day = (i % 7) + 1; x.id = (base.id || "item") + "-" + i; x.correct = i % 3 !== 0; log.push(x); }
+      s.log = log; s.day = 7; s.screen = "ending"; s.over = null; s.H = 72; s.P = 58; s.T = 66; s.qi = 0; s.outcome = null;
+      localStorage.setItem("qcr_save_v3", JSON.stringify(s));
+      return "ok";
+    })()`;
+    const MEASURE_END = `(() => {
+      const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+      const q = s => document.querySelector(s), Q = s => [...document.querySelectorAll(s)];
+      const de = document.documentElement, vw = innerWidth, vh = innerHeight;
+      const inV = r => !!r && r.y >= -1 && r.bottom <= vh + 1 && r.x >= -1 && r.right <= vw + 1;
+      const ov = q(".overlay"), card = R(q(".sheet-card")), cols = q(".ending-cols");
+      const main = R(q(".ending-main")), side = R(q(".ending-side"));
+      const inter = (a,b) => !!(a && b && a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1);
+      const segs = Q("[data-poster]");
+      const panel = q("#posterPreview");
+      const actions = Q(".ending-foot .end-actions .btn").map(R);
+      const singleRow = actions.length > 0 && Math.max(...actions.map(r => r.y)) - Math.min(...actions.map(r => r.y)) < 4;
+      return {
+        docH: de.scrollHeight, vhOk: de.scrollHeight <= vh + 1, hScroll: de.scrollWidth > vw + 1,
+        overlayOvf: ov ? ov.scrollHeight > ov.clientHeight + 1 : true,
+        cardIn: inV(card), cardFixed: !!card && card.h <= vh,
+        colsDisplay: cols ? getComputedStyle(cols).display : null,
+        mainIn: inV(main), sideIn: inV(side), colsOverlap: inter(main, side),
+        actionsCount: actions.length, actionsSingleRow: singleRow, actionsInView: actions.every(inV),
+        segCount: segs.length, segPressed: segs.filter(b => b.getAttribute("aria-pressed") === "true").length,
+        panelHidden: panel ? panel.hidden : false, canvasCount: Q(".poster-panel canvas").length
+      };
+    })()`;
+    const enterEnding = async (w, h, mobile) => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile });
+      await page.send("Page.navigate", { url: base }); await sleep(650);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(650);
+      await page.evaluate(`document.querySelector(".act").click()`); await sleep(650);
+      const r = await page.evaluate(END_SAVE);
+      if(r !== "ok") throw new Error("进入结局失败：" + r);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(1000);
+    };
+    for(const [w, h] of [[1536, 864], [1440, 900], [1366, 768], [1024, 768]]){
+      const tag = `${w}x${h}`;
+      await enterEnding(w, h, false);
+      const m = await page.evaluate(MEASURE_END);
+      if(w >= 1280){
+        check(`${tag} 结局页无整页滚动`, m.vhOk && !m.hScroll && !m.overlayOvf && m.cardIn, `docH ${m.docH} / vh ${h}`);
+        check(`${tag} 结局页两栏不重叠`, m.colsDisplay === "grid" && !m.colsOverlap && m.mainIn && m.sideIn, `${m.colsDisplay}`);
+      }else{
+        check(`${tag} 结局页退回单栏且不整页滚动`, m.vhOk && !m.hScroll && !m.overlayOvf && m.cardIn && m.colsDisplay !== "grid", `cols ${m.colsDisplay}`);
+      }
+      if(w >= 1280) check(`${tag} 结局页操作按钮单独一行且在首屏`, m.actionsCount >= 3 && m.actionsSingleRow && m.actionsInView, `${m.actionsCount} 个`);
+      check(`${tag} 结局页生成图默认全收起（一行入口）`, m.segCount === 4 && m.segPressed === 0 && m.panelHidden && m.canvasCount === 0);
+    }
+
+    /* 生成图互斥折叠：分享图 → 复盘图 → 周报 → 分享图；任意时刻只有 1 个面板 / 1 张 canvas */
+    await enterEnding(1536, 864, false);
+    const posterState = () => page.evaluate(`(() => {
+      const q = s => document.querySelector(s), Q = s => [...document.querySelectorAll(s)];
+      const panels = Q(".poster-panel").filter(p => !p.hidden && getComputedStyle(p).display !== "none");
+      const canvases = Q(".poster-panel canvas");
+      const cv = canvases[0] || null;
+      const ov = q(".ending-overlay");
+      const card = q(".ending-card"), panel = q("#posterPreview"), main = q(".ending-main"), side = q(".ending-side");
+      const cr = card ? card.getBoundingClientRect() : null, pr = panel ? panel.getBoundingClientRect() : null;
+      const mr = main ? main.getBoundingClientRect() : null, sr = side ? side.getBoundingClientRect() : null;
+      return {
+        panels: panels.length,
+        canvases: canvases.length,
+        totalCanvas: Q("canvas").length,
+        imgs: Q(".poster-panel img").length,
+        w: cv ? cv.width : 0, h: cv ? cv.height : 0,
+        kind: (q("#posterPreview") || { dataset:{} }).dataset.kind || null,
+        pressed: Q("[data-poster]").filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.poster).join(","),
+        hasPoster: !!(ov && ov.classList.contains("has-poster")),
+        panelHidden: !!(q("#posterPreview") && q("#posterPreview").hidden),
+        err: (q(".poster-err") || {}).textContent || "",
+        drawerClear: !!(cr && pr && pr.width > 0 && pr.left >= cr.right - 1 && pr.right <= innerWidth + 1),
+        colsNoOverlap: !!(mr && sr && !(mr.left < sr.right - 1 && mr.right > sr.left + 1 && mr.top < sr.bottom - 1 && mr.bottom > sr.top + 1)),
+        docH: document.documentElement.scrollHeight, vh: innerHeight
+      };
+    })()`);
+    const clickPoster = async k => { await page.evaluate(`document.querySelector('[data-poster="${k}"]').click()`); await sleep(420); };
+
+    await clickPoster("mine");
+    let ps = await posterState();
+    check("生成图：点分享图只开这一张（1 面板 / 1 canvas / 1080×1440）", ps.panels === 1 && ps.canvases === 1 && ps.totalCanvas === 1 && ps.kind === "mine" && ps.pressed === "mine" && ps.w === 1080 && ps.h === 1440 && ps.docH <= ps.vh + 1, `${ps.kind} ${ps.w}×${ps.h}`);
+    check("生成图：桌面抽屉不压两栏与底部按钮、两栏不重叠", ps.drawerClear && ps.colsNoOverlap && ps.hasPoster);
+    await clickPoster("review");
+    ps = await posterState();
+    check("生成图：切到复盘图，分享图已收起且只剩 1 张 canvas", ps.panels === 1 && ps.canvases === 1 && ps.totalCanvas === 1 && ps.kind === "review" && ps.pressed === "review" && ps.imgs === 0 && ps.w === 1080 && ps.h === 1440, `${ps.kind} ${ps.w}×${ps.h}`);
+    await clickPoster("week");
+    ps = await posterState();
+    check("生成图：切到周报只保留 1 张 1080×1920 canvas", ps.panels === 1 && ps.canvases === 1 && ps.kind === "week" && ps.pressed === "week" && ps.w === 1080 && ps.h === 1920, `${ps.kind} ${ps.w}×${ps.h}`);
+    await clickPoster("mine");
+    ps = await posterState();
+    check("生成图：再切回分享图，前一张已清掉", ps.panels === 1 && ps.canvases === 1 && ps.kind === "mine" && ps.pressed === "mine" && ps.w === 1080 && ps.h === 1440, `${ps.kind} ${ps.w}×${ps.h}`);
+    await clickPoster("mine");
+    ps = await posterState();
+    check("生成图：再点同一个收起（0 面板 / 0 canvas / 高亮清空）", ps.panels === 0 && ps.canvases === 0 && ps.totalCanvas === 0 && ps.panelHidden && ps.pressed === "" && !ps.hasPoster, `hidden=${ps.panelHidden}`);
+
+    /* 生成失败只在该面板内报错，不保留旧图 */
+    await clickPoster("mine");
+    await page.evaluate(`window.__origToDataURL = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function(){ throw new Error("boom"); }; true`);
+    await clickPoster("review");
+    ps = await posterState();
+    await page.evaluate(`HTMLCanvasElement.prototype.toDataURL = window.__origToDataURL; true`);
+    check("生成图：生成失败只在面板内报错、不保留旧图", ps.panels === 1 && ps.canvases === 0 && ps.totalCanvas === 0 && ps.imgs === 0 && ps.kind === "review" && ps.pressed === "review" && !!ps.err, (ps.err || "").slice(0, 30));
+
+    /* 退出结局页再进：默认仍是全部收起，不残留上一张 */
+    await clickPoster("mine");
+    const savedEnd = await page.evaluate(`localStorage.getItem("qcr_save_v3")`);
+    await page.evaluate(`document.getElementById("homeBtn").click()`);
+    await sleep(500);
+    const atHome = await page.evaluate(`!!document.getElementById("homeMenuBtn")`);
+    await page.evaluate(`localStorage.setItem("qcr_save_v3", ${JSON.stringify(savedEnd)})`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(1000);
+    ps = await posterState();
+    check("生成图：退出结局页再进，默认全部收起无残留", atHome && ps.panels === 0 && ps.canvases === 0 && ps.totalCanvas === 0 && ps.panelHidden && ps.pressed === "" && !ps.hasPoster);
+
+    /* 手机端同样一次只开一张 */
+    await enterEnding(390, 844, true);
+    await clickPoster("mine");
+    let pm = await posterState();
+    const m1 = pm.panels === 1 && pm.canvases === 1 && pm.kind === "mine";
+    await clickPoster("review");
+    pm = await posterState();
+    const m2 = pm.panels === 1 && pm.canvases === 1 && pm.totalCanvas === 1 && pm.kind === "review" && pm.pressed === "review";
+    await clickPoster("review");
+    pm = await posterState();
+    check("手机结局页生成图同样互斥（切换清旧 / 再点收起）", m1 && m2 && pm.panels === 0 && pm.canvases === 0 && pm.panelHidden);
+
+    const errors = page.events.filter(e =>
+      e.method === "Runtime.exceptionThrown" ||
+      (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
+    );
+    check("控制台 0 错误", errors.length === 0, errors.length ? JSON.stringify(errors[0]).slice(0, 200) : "");
+  } finally {
+    page.close();
+    proc.kill("SIGKILL");
+    server.close();
+    if(!process.argv.includes("--keep")) { try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch(_e) { /* 临时目录清不掉不影响结果 */ } }
+  }
+
+  const failed = results.filter(r => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} 通过`);
+  if(failed.length){ console.log("失败项：" + failed.map(f => f.name).join("、")); process.exit(1); }
+}
+
+main().catch(e => { console.error("冒烟测试异常：", e.message); process.exit(1); });

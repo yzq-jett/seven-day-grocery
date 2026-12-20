@@ -1,0 +1,512 @@
+/* v4.3 单进程 HTTP 应用：同一个端口上同时提供 dist 静态站点与 /api。
+   不部署服务端时，dist 仍然是完整可玩的静态站点；接口全部失败时前端自行降级。
+   依赖只有 Node 内置模块（Node 20+）。 */
+
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+import {
+  MAX_BODY, MAX_TOTAL, CODE_RE, WRONG_KEYS,
+  cleanText, checkCode, checkClassName, checkNickname, checkScore, dailySeed, dateKey
+} from "./validate.js";
+import { createAI } from "./ai.js";
+import {
+  MAX_QUESTION, MAX_IMAGE_BYTES, buildPrompt, sanitizeModel, buildVisionPrompt,
+  sanitizeVision, validateImage
+} from "./ai-prompts.js";
+import { answer as localAnswer } from "../src/game/knowledge.js";
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/* 健康检查版本号统一从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
+   4.5.1 → v4.5.1，与前端 VERSION 同源，避免升级时再漏改这里。 */
+function readAppVersion(){
+  try{
+    const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    if(pkg && pkg.version) return "v" + pkg.version;
+  }catch(e){ /* 读不到时退回当前版本号 */ }
+  return "v4.5.1";
+}
+const APP_VERSION = readAppVersion();
+const MIME = {
+  ".html":"text/html;charset=utf-8", ".js":"text/javascript;charset=utf-8",
+  ".css":"text/css;charset=utf-8", ".json":"application/json;charset=utf-8",
+  ".webmanifest":"application/manifest+json", ".svg":"image/svg+xml",
+  ".png":"image/png", ".webp":"image/webp", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
+  ".ico":"image/x-icon", ".txt":"text/plain;charset=utf-8", ".map":"application/json"
+};
+
+function sha256(s){ return crypto.createHash("sha256").update(String(s)).digest("hex"); }
+function newTeacherKey(){ return crypto.randomBytes(18).toString("base64url"); }
+function newCode(){
+  let out = "";
+  for(let i = 0; i < 6; i++) out += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+  return out;
+}
+function clientIp(req){
+  if(process.env.QCR_TRUST_PROXY === "1"){
+    const xf = req.headers["x-forwarded-for"];
+    if(typeof xf === "string" && xf) return xf.split(",")[0].trim();
+  }
+  return (req.socket && req.socket.remoteAddress) || "unknown";
+}
+
+/* 固定窗口限流：单进程内存计数，够挡住手滑与脚本刷接口 */
+function bucket(max, windowMs){
+  const map = new Map();
+  return function hit(ip){
+    const now = Date.now();
+    let b = map.get(ip);
+    if(!b || now - b.start >= windowMs){ b = { start:now, count:0 }; map.set(ip, b); }
+    b.count++;
+    if(map.size > 4000){
+      for(const [k, v] of map) if(now - v.start > windowMs) map.delete(k);
+    }
+    return { ok:b.count <= max, retry:Math.max(1, Math.ceil((b.start + windowMs - now) / 1000)) };
+  };
+}
+
+class HttpError extends Error {
+  constructor(status, code, message){ super(message); this.status = status; this.code = code; }
+}
+
+function sendJSON(res, status, obj, extra = {}){
+  const body = Buffer.from(JSON.stringify(obj));
+  res.writeHead(status, {
+    "content-type":"application/json;charset=utf-8",
+    "content-length":body.length,
+    "cache-control":"no-store",
+    ...extra
+  });
+  res.end(body);
+}
+
+function readJSON(req, limit = MAX_BODY){
+  return new Promise((resolve, reject) => {
+    let size = 0, done = false;
+    const chunks = [];
+    const finish = (fn, v) => { if(done) return; done = true; fn(v); };
+    req.on("data", chunk => {
+      if(done) return;
+      size += chunk.length;
+      if(size > limit){
+        /* 超限立刻回 413，但把剩余请求体读掉再结束连接，避免客户端只看到 socket 断开 */
+        finish(reject, new HttpError(413, "body_too_large", `请求体超过 ${Math.round(limit / 1024)} KB`));
+        req.resume();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if(done) return;
+      const raw = Buffer.concat(chunks).toString("utf8").trim();
+      if(!raw) return finish(resolve, null);
+      try{ finish(resolve, JSON.parse(raw)); }
+      catch(e){ finish(reject, new HttpError(400, "bad_json", "请求体不是合法 JSON")); }
+    });
+    req.on("error", e => finish(reject, e));
+  });
+}
+
+function cacheFor(rel, ext){
+  if(rel === "/index.html" || rel === "/sw.js") return "no-cache, no-store, must-revalidate";
+  if(rel.startsWith("/assets/")) return "public, max-age=31536000, immutable";
+  if(rel.startsWith("/icons/") || rel.startsWith("/art/")) return "public, max-age=604800";
+  if(ext === ".html") return "no-cache, must-revalidate";
+  return "public, max-age=300";
+}
+
+function sortScores(day){
+  return Object.values(day).sort((a, b) =>
+    (b.correct - a.correct) || (b.score - a.score) || (a.ts - b.ts)
+  );
+}
+function pub(rec){
+  return { nickname:rec.nickname, score:rec.score, correct:rec.correct, total:rec.total, grade:rec.grade };
+}
+
+function classStats(data, code, today){
+  const cls = data.classes[code];
+  const memberNames = Object.keys(data.members[code] || {});
+  const recs = [];
+  for(const [date, day] of Object.entries(data.scores || {})){
+    for(const rec of Object.values(day)) if(rec.classCode === code) recs.push(Object.assign({ date }, rec));
+  }
+  const todayRecs = recs.filter(r => r.date === today);
+  const use = todayRecs.length ? todayRecs : recs;
+  const usedDate = use.length ? use.map(r => r.date).sort().pop() : null;
+  const submitted = [...new Set(use.map(r => r.nickname))];
+  const memberN = memberNames.length;
+  const completion = memberN ? Math.round(submitted.length / memberN * 1000) / 1000 : 0;
+  const avgScore = use.length ? Math.round(use.reduce((a, r) => a + r.score, 0) / use.length) : null;
+
+  const wrongDist = {};
+  WRONG_KEYS.forEach(k => { wrongDist[k] = 0; });
+  use.forEach(r => {
+    for(const [k, n] of Object.entries(r.wrong || {})) if(k in wrongDist) wrongDist[k] += n;
+  });
+
+  const stuckMap = new Map();
+  use.forEach(r => (r.stuck || []).forEach(s => stuckMap.set(s, (stuckMap.get(s) || 0) + 1)));
+  const stuck = [...stuckMap.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 8)
+    .map(([label, count]) => ({ label, count }));
+
+  const top = use.slice().sort((a, b) => b.correct - a.correct || b.score - a.score || a.ts - b.ts)
+    .slice(0, 10).map(r => Object.assign({ date:r.date }, pub(r)));
+
+  return {
+    code,
+    name:cls.name || "",
+    status:cls.status,
+    createdAt:cls.createdAt,
+    date:usedDate,
+    members:memberN,
+    submitted:submitted.length,
+    completion,
+    avgScore,
+    wrongDist,
+    stuck,
+    missing:memberNames.filter(n => !submitted.includes(n)).slice(0, 12),
+    top,
+    recent:use.slice().sort((a, b) => b.ts - a.ts).slice(0, 10).map(r => Object.assign({ date:r.date }, pub(r)))
+  };
+}
+
+export function createApp({ distDir, store, ai, version = APP_VERSION, now = () => new Date() } = {}){
+  if(!store) throw new Error("createApp 需要 store");
+  const model = ai || createAI(process.env);
+  const root = path.resolve(distDir || "dist");
+  const limit = {
+    read:bucket(180, 60000),
+    write:bucket(60, 60000),
+    submit:bucket(20, 60000),
+    create:bucket(10, 60000),
+    join:bucket(30, 60000),
+    aiAsk:bucket(20, 60000),
+    vision:bucket(8, 60000)
+  };
+  const today = () => dateKey(now());
+
+  function gate(res, b, name){
+    if(b.ok) return true;
+    sendJSON(res, 429, { ok:false, error:"rate_limited", message:"请求太频繁，歇一会儿再试" }, {
+      "retry-after":String(b.retry),
+      "x-ratelimit-scope":name
+    });
+    return false;
+  }
+  function need(value, status, code, message){
+    if(!value) throw new HttpError(status, code, message);
+    return value;
+  }
+  function teacherOf(data, code, req){
+    const cls = data.classes[code];
+    need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+    const key = req.headers["x-teacher-key"];
+    need(typeof key === "string" && key && sha256(key) === cls.teacher, 401, "teacher_key_invalid", "教师密钥不对，只有创建者能看这个班");
+    return cls;
+  }
+
+  async function handleApi(req, res, url){
+    const ip = clientIp(req);
+    const p = url.pathname;
+
+    if(p === "/api/health"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      if(!gate(res, limit.read(ip), "read")) return;
+      return sendJSON(res, 200, {
+        ok:true,
+        version,
+        storage:store.kind,
+        persistent:!!store.persistent,
+        dateKey:today(),
+        seed:dailySeed(today()),
+        time:new Date().toISOString()
+      });
+    }
+
+    /* ---------- AI：状态 / 诊断 / 视觉 ---------- */
+    if(p === "/api/ai/status"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      if(!gate(res, limit.read(ip), "read")) return;
+      const st = model.status();
+      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local" }, st));
+    }
+
+    if(p === "/api/coach"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.aiAsk(ip), "ai")) return;
+      const body = await readJSON(req);
+      const question = cleanText(body && body.question, MAX_QUESTION);
+      need(question, 400, "question_invalid", "问题不能为空，且不超过 200 字");
+      need(model.status().chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地检索");
+      const local = localAnswer(question);
+      if(local.refused) return sendJSON(res, 200, Object.assign({ ok:true, mode:"guard" }, local));
+      try{
+        const raw = await model.chat([{ role:"user", content:buildPrompt(question, body.log) }], { json:true });
+        const out = sanitizeModel(raw, question);
+        if(out.insufficient){
+          /* 先把本地答案摊开，再覆盖 mode/reason：否则本地 answer() 里的 reason:"" 会把 ai_insufficient 冲掉 */
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
+        }
+        return sendJSON(res, 200, {
+          ok:true, mode:"ai", answer:out.answer, citations:out.citations,
+          followUp:out.followUp || local.followUp, refused:false,
+          rejected:out.rejected, insufficient:false
+        });
+      }catch(e){
+        console.warn("[qcr] AI 诊断失败，回退本地：", e && e.message);
+        throw new HttpError(502, "ai_failed", "AI 暂不可用，已回退本地检索");
+      }
+    }
+
+    if(p === "/api/vision"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.vision(ip), "vision")) return;
+      const body = await readJSON(req, Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 8192);
+      const img = validateImage(body && body.image);
+      if(!img.ok){
+        throw img.code === "image_too_large"
+          ? new HttpError(413, "image_too_large", "图片不能超过 4 MB")
+          : new HttpError(400, "image_invalid", "只支持 JPEG / PNG / WebP 的 data URL");
+      }
+      need(model.status().vision, 503, "vision_not_configured", "服务端没有配置视觉模型，请用手动选择");
+      try{
+        const raw = await model.vision(body.image, buildVisionPrompt());
+        return sendJSON(res, 200, {
+          ok:true, mode:"vision", requiresConfirm:true, candidates:sanitizeVision(raw),
+          note:"识别结果只是候选：需要你确认是哪一件货，才生成风险点。"
+        });
+      }catch(e){
+        console.warn("[qcr] 视觉识别失败：", e && e.message);
+        throw new HttpError(502, "vision_failed", "识别暂不可用，请用手动选择");
+      }
+    }
+
+    /* ---------- 每日榜 ---------- */
+    if(p === "/api/daily"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      if(!gate(res, limit.read(ip), "read")) return;
+      const date = url.searchParams.get("date") || today();
+      need(/^\d{4}-\d{2}-\d{2}$/.test(date), 400, "date_invalid", "日期格式应为 YYYY-MM-DD");
+      const nicknameRaw = url.searchParams.get("nickname");
+      const nickname = nicknameRaw ? checkNickname(nicknameRaw) : null;
+      if(nicknameRaw && !nickname) throw new HttpError(400, "nickname_invalid", "昵称需为 1–16 个字符");
+      const data = await store.read();
+      const day = (data.scores[date] || {});
+      const sorted = sortScores(day);
+      const top = sorted.slice(0, 20).map((r, i) => Object.assign({ rank:i + 1 }, pub(r)));
+      let me = null;
+      if(nickname){
+        const i = sorted.findIndex(r => r.nickname === nickname);
+        if(i >= 0) me = Object.assign({ rank:i + 1 }, pub(sorted[i]));
+      }
+      return sendJSON(res, 200, {
+        ok:true, date, top, me, total:sorted.length,
+        storage:store.kind, persistent:!!store.persistent, now:today()
+      });
+    }
+
+    if(p === "/api/daily/submit"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.submit(ip), "submit")) return;
+      const body = await readJSON(req);
+      const checked = checkScore(body, today());
+      if(!checked.ok) throw new HttpError(400, checked.error.code, checked.error.message);
+      const v = checked.value;
+
+      let result;
+      try{
+        result = await store.mutate(data => {
+          if(v.classCode){
+            const cls = data.classes[v.classCode];
+            need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+            need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不再收新的成绩");
+          }
+          const day = data.scores[v.dateKey] || (data.scores[v.dateKey] = {});
+          const prev = day[v.nickname] || null;
+          const better = !prev || v.correct > prev.correct || (v.correct === prev.correct && v.score > prev.score);
+          const rec = {
+            nickname:v.nickname,
+            correct:v.correct, total:v.total, score:v.score, grade:v.grade,
+            wrong:v.wrong, stuck:v.stuck,
+            classCode:v.classCode || null,
+            ts:Date.now(),
+            submits:prev ? (prev.submits || 1) + 1 : 1
+          };
+          /* 同昵称同日只保留最好一次：分数不更好就保留原记录；
+             但如果这次带了班级码，仍要把班级挂上，否则「先玩后入班」的学生永远进不了班级统计。 */
+          if(better){
+            day[v.nickname] = rec;
+          }else{
+            day[v.nickname] = Object.assign({}, prev, {
+              classCode:v.classCode || prev.classCode || null,
+              submits:rec.submits
+            });
+          }
+          const sorted = sortScores(day);
+          const mine = day[v.nickname];
+          return {
+            best:pub(mine),
+            kept:!better,
+            rank:sorted.findIndex(r => r.nickname === v.nickname) + 1,
+            total:sorted.length,
+            date:v.dateKey
+          };
+        });
+      }catch(e){
+        if(e instanceof HttpError) throw e;
+        throw e;
+      }
+      return sendJSON(res, 200, Object.assign({ ok:true }, result, {
+        storage:store.kind, persistent:!!store.persistent
+      }));
+    }
+
+    /* ---------- 课堂模式 ---------- */
+    if(p === "/api/class" && req.method === "POST"){
+      if(!gate(res, limit.create(ip), "class_create")) return;
+      const body = await readJSON(req);
+      const name = checkClassName(body && body.name);
+      if(body && body.name != null && body.name !== "" && !name){
+        throw new HttpError(400, "class_name_invalid", "班级名最多 24 个字，且不能含 < > &");
+      }
+      const out = await store.mutate(data => {
+        let code = newCode();
+        let guard = 0;
+        while(data.classes[code] && guard++ < 40) code = newCode();
+        const teacherKey = newTeacherKey();
+        const createdAt = Date.now();
+        data.classes[code] = { code, name, createdAt, teacher:sha256(teacherKey), status:"open" };
+        data.members[code] = {};
+        return { code, teacherKey, name, createdAt };
+      });
+      return sendJSON(res, 201, Object.assign({ ok:true }, out, {
+        joinUrl:`?class=${out.code}`,
+        storage:store.kind, persistent:!!store.persistent
+      }));
+    }
+
+    if(p === "/api/class/join" && req.method === "POST"){
+      if(!gate(res, limit.join(ip), "class_join")) return;
+      const body = await readJSON(req);
+      const code = checkCode(body && body.code);
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      const nickname = checkNickname(body && body.nickname);
+      need(nickname, 400, "nickname_invalid", "昵称需为 1–16 个字符，且不能含 < > &");
+      const out = await store.mutate(data => {
+        const cls = data.classes[code];
+        need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+        need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不能再加入");
+        const members = data.members[code] || (data.members[code] = {});
+        if(!members[nickname]) members[nickname] = { joinedAt:Date.now() };
+        return { code, nickname, members:Object.keys(members).length, name:cls.name || "" };
+      });
+      return sendJSON(res, 200, Object.assign({ ok:true }, out, {
+        storage:store.kind, persistent:!!store.persistent
+      }));
+    }
+
+    if(p === "/api/class/stats" && req.method === "GET"){
+      if(!gate(res, limit.read(ip), "read")) return;
+      const code = checkCode(url.searchParams.get("code"));
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      const data = await store.read();
+      teacherOf(data, code, req);
+      const stats = classStats(data, code, today());
+      return sendJSON(res, 200, Object.assign({ ok:true }, stats, {
+        storage:store.kind, persistent:!!store.persistent
+      }));
+    }
+
+    if(p === "/api/class/finish" && req.method === "POST"){
+      if(!gate(res, limit.write(ip), "write")) return;
+      const body = await readJSON(req);
+      const code = checkCode(body && body.code);
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      const out = await store.mutate(data => {
+        const cls = teacherOf(data, code, req);
+        cls.status = "closed";
+        cls.closedAt = Date.now();
+        return { code, status:cls.status, closedAt:cls.closedAt };
+      });
+      return sendJSON(res, 200, Object.assign({ ok:true }, out));
+    }
+
+    if(p === "/api/class" && req.method === "DELETE"){
+      if(!gate(res, limit.write(ip), "write")) return;
+      const code = checkCode(url.searchParams.get("code"));
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      await store.mutate(data => {
+        teacherOf(data, code, req);
+        delete data.classes[code];
+        delete data.members[code];
+        for(const [date, day] of Object.entries(data.scores || {})){
+          for(const nick of Object.keys(day)) if(day[nick].classCode === code) delete day[nick];
+          if(!Object.keys(day).length) delete data.scores[date];
+        }
+        return true;
+      });
+      return sendJSON(res, 200, { ok:true, code, deleted:true });
+    }
+
+    throw new HttpError(404, "not_found", "没有这个接口");
+  }
+
+  async function serveStatic(req, res, url){
+    let rel;
+    try{ rel = decodeURIComponent(url.pathname); }
+    catch(e){ throw new HttpError(400, "bad_path", "路径编码不对"); }
+    if(rel === "/") rel = "/index.html";
+    const target = path.resolve(root, "." + rel);
+    if(target !== root && !target.startsWith(root + path.sep)) throw new HttpError(403, "forbidden", "路径越界");
+    let stat = null;
+    try{ stat = await fsp.stat(target); }catch(e){ /* 不存在 */ }
+    let file = target;
+    if(!stat || stat.isDirectory()){
+      if(/\.[a-z0-9]+$/i.test(rel)) throw new HttpError(404, "not_found", "文件不存在");
+      file = path.join(root, "index.html");
+      try{ stat = await fsp.stat(file); }
+      catch(e){ throw new HttpError(503, "dist_missing", "没有找到 dist/index.html，请先运行 npm run build"); }
+    }
+    const ext = path.extname(file).toLowerCase();
+    const headers = {
+      "content-type":MIME[ext] || "application/octet-stream",
+      "content-length":stat.size,
+      "cache-control":cacheFor(rel, ext)
+    };
+    if(req.method === "HEAD"){ res.writeHead(200, headers); return res.end(); }
+    res.writeHead(200, headers);
+    fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+  }
+
+  return async function handler(req, res){
+    res.setHeader("x-content-type-options", "nosniff");
+    res.setHeader("referrer-policy", "strict-origin-when-cross-origin");
+    res.setHeader("permissions-policy", "geolocation=(), microphone=(), camera=()");
+    let url;
+    try{ url = new URL(req.url || "/", "http://localhost"); }
+    catch(e){ return sendJSON(res, 400, { ok:false, error:"bad_url", message:"请求地址不合法" }); }
+
+    try{
+      if(url.pathname === "/api" || url.pathname.startsWith("/api/")){
+        return await handleApi(req, res, url);
+      }
+      if(req.method !== "GET" && req.method !== "HEAD"){
+        throw new HttpError(405, "method_not_allowed", "静态资源只支持 GET / HEAD");
+      }
+      return await serveStatic(req, res, url);
+    }catch(e){
+      if(e instanceof HttpError){
+        return sendJSON(res, e.status, { ok:false, error:e.code, message:e.message });
+      }
+      console.error("[qcr] 请求处理异常：", e && e.stack ? e.stack : e);
+      return sendJSON(res, 500, { ok:false, error:"internal", message:"服务端出了点问题" });
+    }
+  };
+}
+
+export { HttpError, CODE_RE };

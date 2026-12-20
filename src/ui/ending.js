@@ -1,0 +1,168 @@
+import { TRUTH_LABEL } from "../data/items.js";
+import { checkAchievements } from "../game/achievements.js";
+import { dailyRecord, emojiRows, resultDetail, saveDailyResult, shareText } from "../game/daily.js";
+import { ending } from "../game/ending.js";
+import { logLoss, logMeta, logPayload, logToText } from "../game/log.js";
+import { saveHistory, unlockEnding } from "../game/progress.js";
+import { buildReview } from "../game/review.js";
+import { radar } from "../game/radar.js";
+import { actionLabel } from "../game/rules.js";
+import { newGame } from "../game/session.js";
+import { S, setS } from "../game/state.js";
+import { sfxGrade, sfxSettle, sfxTap, sfxTaunt } from "../services/sound.js";
+import { save, wipe } from "../game/session.js";
+import { app, downloadData, esc } from "./dom.js";
+import { galleryHTML, showAchieveToast } from "./drawers.js";
+import { renderReplay } from "./game.js";
+import { renderHome } from "./home.js";
+import { icon } from "./icons.js";
+import { copyText } from "./modules.js";
+import { openCoach } from "./coach.js";
+import { openBoard } from "./community.js";
+import { closePoster, makePoster, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
+import { radarHTML } from "./radar.js";
+import { route } from "./router.js";
+
+function renderEnding(){
+  const e = ending();
+  const isNew = unlockEnding(e.id);
+  if(!S.histSaved){ S.histSaved = true; saveHistory(e); }
+  /* v4.1 每日一局：把这一局的结果记进 qcr_daily，用于战绩与分享 */
+  if(S.mode === "daily" && !S.dailySaved){
+    const rows = emojiRows(S.log);
+    const detail = resultDetail(S.log);
+    saveDailyResult({
+      key:S.dateKey, seed:S.seed, season:S.season,
+      grade:e.grade, title:e.title,
+      rows, cells:rows.join(""),
+      correct:(S.log || []).filter(x => x.correct).length,
+      total:(S.log || []).length,
+      wrong:detail.wrong, stuck:detail.stuck
+    });
+    S.dailySaved = true;
+    save();
+  }
+  sfxSettle();
+  sfxGrade(e.grade);
+  if(S.lethalHit) setTimeout(sfxTaunt, 260);
+  closePoster();
+  app.innerHTML = `
+  <div class="overlay ending-overlay">
+    <div class="sheet-card ending-card">
+      <div class="ending-cols">
+        <section class="ending-col ending-main">
+          <div class="kicker" style="color:${e.bad ? "var(--c-clay-500)" : "var(--c-lamp-600)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+          <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:var(--c-lamp-600)"' : ""}>${e.grade}</div>
+          <h2>${esc(e.title)}${isNew ? `<span class="new-badge">新解锁</span>` : ``}</h2>
+          <p style="white-space:pre-line">${esc(e.text)}</p>
+          <div class="end-stats">
+            <div class="stat"><div class="n" style="color:var(--c-leaf-600)">${S.H}</div><div class="t">健康</div><div class="ebar"><i style="width:${S.H}%;background:var(--c-leaf-500)"></i></div></div>
+            <div class="stat"><div class="n" style="color:var(--c-lamp-600)">${S.P}</div><div class="t">利润</div><div class="ebar"><i style="width:${S.P}%;background:var(--c-lamp-500)"></i></div></div>
+            <div class="stat"><div class="n" style="color:#2F6389">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:#4C7FA8"></i></div></div>
+          </div>
+          <p style="font-size:12px;color:var(--c-ink-500);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
+          ${S.late ? `<p style="font-size:12px;color:var(--c-clay-500);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
+          ${(S.log && S.log.length) ? reviewHTML(S.log) : ((S.mistakes && S.mistakes.length) ? `<div class="review">
+            <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
+            ${S.mistakes.map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
+          </div>` : ``)}
+        </section>
+        <section class="ending-col ending-side">
+          ${(S.log && S.log.length) ? radarHTML(radar(S.log)) : ``}
+          ${(S.identified && S.identified.length) ? `<div class="review">
+            <div class="rv-h">你亲手验出的病原 ${S.identified.length} 种</div>
+            ${S.identified.slice(0, 6).map(x => `<div class="rv-row"><b>${esc(x.name)}</b> · ${esc(x.agent)}</div>`).join("")}
+          </div>` : ``}
+          ${(S.log && S.log.length) ? pathHTML(S.log) : ``}
+          ${galleryHTML()}
+          ${e.replay ? `<button class="btn dark" id="replayBtn">看看那袋面粉从哪来（田间回放）</button>` : ``}
+        </section>
+      </div>
+      <div class="ending-foot">
+        <div class="poster-dock" id="posterDock">
+          <div class="poster-seg" role="group" aria-label="生成图（一次只开一张）">
+            <button class="seg-btn" type="button" data-poster="mine" aria-pressed="false">🖼 分享图 · 本局</button>
+            <button class="seg-btn" type="button" data-poster="all" aria-pressed="false">🖼 分享图 · 档案</button>
+            ${(S.log && S.log.length) ? `<button class="seg-btn" type="button" data-poster="review" aria-pressed="false">${icon("file")} 复盘图</button>` : ``}
+            <button class="seg-btn" type="button" data-poster="week" aria-pressed="false">${icon("news")} 经营周报</button>
+          </div>
+          <div class="poster-panel" id="posterPreview" hidden></div>
+        </div>
+        <div class="end-actions">
+          ${S.mode === "daily" ? `<button class="btn ghost" id="dailyShare">${icon("share")} 复制今日战绩</button>
+          <button class="btn ghost" id="boardBtn">${icon("trophy")} 今日榜</button>` : ``}
+          <button class="btn ghost" id="coachBtn">${icon("compass")} 诊断</button>
+          <button class="btn" id="againBtn">再开一局</button>
+          <button class="btn ghost" id="homeBtn">回到首页</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
+  document.querySelectorAll("[data-poster]").forEach(btn => {
+    btn.onclick = () => {
+      const kind = btn.dataset.poster;
+      if(posterKind() === kind){ closePoster(); return; }
+      sfxTap();
+      try{
+        let ok = true;
+        if(kind === "mine") ok = makePoster(e, "mine");
+        else if(kind === "all") ok = makePoster(e, "all");
+        else if(kind === "review") ok = makeReviewPoster();
+        else if(kind === "week") ok = makeWeekReport();
+        if(ok === false) posterError(kind);
+      }catch(err){ posterError(kind); }
+    };
+  });
+  const ds = document.getElementById("dailyShare");
+  if(ds) ds.onclick = () => {
+    sfxTap();
+    copyText(shareText(dailyRecord(S.dateKey))).then(ok => {
+      ds.innerHTML = ok ? `${icon("check")} 已复制` : `${icon("share")} 复制失败`;
+    });
+  };
+  document.getElementById("coachBtn").onclick = () => { sfxTap(); openCoach(); };
+  const bb = document.getElementById("boardBtn");
+  if(bb) bb.onclick = () => { sfxTap(); openBoard(); };
+  const pj = document.getElementById("pathJson"), pt = document.getElementById("pathTxt");
+  if(pj) pj.onclick = () => { sfxTap(); downloadData(JSON.stringify(logPayload(S.log, logMeta()), null, 2), `七日菜店_决策日志_${S.season}_${Date.now()}.json`, "application/json;charset=utf-8"); };
+  if(pt) pt.onclick = () => { sfxTap(); downloadData(logToText(S.log, logMeta()), `七日菜店_决策日志_${S.season}_${Date.now()}.txt`, "text/plain;charset=utf-8"); };
+  document.getElementById("againBtn").onclick = () => { closePoster(); wipe(); newGame(); save(); route(); };
+  document.getElementById("homeBtn").onclick = () => { closePoster(); wipe(); setS(null); renderHome(); };
+
+  // --- 成就触发：结局结算时（gameEnd + endingUnlock） ---
+  const newEnding = checkAchievements("endingUnlock", S);
+  if(newEnding && newEnding.length) showAchieveToast(newEnding);
+  const newGameEnd = checkAchievements("gameEnd", S);
+  if(newGameEnd && newGameEnd.length) showAchieveToast(newGameEnd);
+}
+
+function reviewHTML(log){
+  const r = buildReview(log);
+  return `<div class="review log-review">
+    <div class="rv-h">复盘 · ${r.total} 次判断，判错 ${r.errors.length} 件${r.waste.length ? ` · 误扔 ${r.waste.length} 件` : ""}</div>
+    ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
+    ${r.errors.length > 8 ? `<div class="rv-row">还有 ${r.errors.length - 8} 件判错，完整记录见「决策日志」。</div>` : ""}
+    <div class="rv-h" style="margin-top:12px">下次策略</div>
+    ${r.tips.map(t => `<div class="rv-row">· ${esc(t)}</div>`).join("")}
+  </div>`;
+}
+/* v2.7：结局页的「判断路径」放进总结卡正常文档流；此前它挂在 body 上，DOM 位于结算屏之后、
+   层级又低于结算屏，看起来像掉到页面最下面。 */
+function pathHTML(log){
+  return `<details class="path-fold" id="pathFold">
+    <summary><b>🧾 判断路径</b><span>${log.length} 次判断 · 每一单怎么走的</span></summary>
+    <div class="path-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
+      <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
+      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
+      <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
+      <div class="log-know">知识点：${esc(x.agent || "—")}</div>
+    </div>`).join("")}</div>
+    <div class="path-actions">
+      <button class="btn ghost" id="pathJson">⬇ 导出 JSON</button>
+      <button class="btn ghost" id="pathTxt">⬇ 导出文本</button>
+    </div>
+  </details>`;
+}
+
+export { renderEnding, reviewHTML, pathHTML };

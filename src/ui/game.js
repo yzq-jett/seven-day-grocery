@@ -1,0 +1,276 @@
+import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/copy.js";
+import { TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
+import { DEPTH, SOURCES } from "../data/sources.js";
+import { calcSellPrice } from "../game/pricing.js";
+import { pick } from "../game/random.js";
+import { testMethod } from "../game/rules.js";
+import { curSeason } from "../game/season.js";
+import { buyInfo, cur, curItem, getIntel, nextDay, nextGoods, resolve } from "../game/session.js";
+import { S } from "../game/state.js";
+import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
+import { save } from "../game/session.js";
+import { app, esc } from "./dom.js";
+import { openAchievements, openDrawer } from "./drawers.js";
+import { renderEnding } from "./ending.js";
+import { hud, maybeGuide, playDelta } from "./hud.js";
+import { icon } from "./icons.js";
+import { openMarket, openNotice } from "./modules.js";
+import { route } from "./router.js";
+import { sceneSVG } from "./scenes.js";
+import { sourceStrip } from "./source-meta.js";
+
+function renderGame(){
+  if(S.phase === "morning") return renderMorning();
+  if(S.phase === "night") return renderNight();
+
+  const c = cur(), it = curItem(), st = getIntel();
+  const foldOpen = !(window.matchMedia && window.matchMedia("(max-width:1023px)").matches);
+  const outcome = S.outcome;
+
+  app.innerHTML = `
+  ${hud()}
+  <div class="board">
+    <section class="evidence ${outcome ? "has-out" : ""}">
+      <div class="plate-head">
+        <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
+        <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+      </div>
+      <details class="scene-fold" ${foldOpen ? "open" : ""}>
+        <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
+        <figure class="scene-card specimen">
+          <div class="specimen-art">${sceneSVG(it.scene)}</div>
+          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? "过夜" : "今晨到货"}</span></figcaption>
+        </figure>
+      </details>
+      <div class="goods-progress">${S.queue.map((_, i) =>
+        `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
+      <h2 class="prompt">${esc(it.prompt)}</h2>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
+    </section>
+    <aside class="decide ${outcome ? "has-out" : "has-act"}">
+      ${outcome ? renderOutcome(outcome) : `
+      <div class="panel">
+        <h3>买情报 · 想查几个查几个</h3>
+        <div class="intel-btns">
+          <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
+            <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
+          </button>
+          <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
+            <span class="ic">${icon("phone")}</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
+          </button>
+          <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
+            <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
+          </button>
+        </div>
+        ${intelListHTML(st)}
+      </div>
+      <div class="panel act-panel">
+        <h3>处置这份货</h3>
+        <div class="act-bar">
+          <div class="act-grid" ${st.testing ? 'style="opacity:.42;pointer-events:none"' : ""}>
+            <button class="act sell" data-a="sell">直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
+            <button class="act" data-a="process">加工出售<small>利润 +6 · 能灭微生物</small></button>
+            <button class="act danger" data-a="discard">扔掉<small>利润 −8</small></button>
+            <button class="act" data-a="ret" ${S.day > 4 ? "disabled" : ""}>退货<small>利润 −3${S.day > 4 ? " · 已不可退" : " · 仅前四天"}</small></button>
+            <button class="act" data-a="keep" ${S.day >= 7 ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
+          </div>
+        </div>
+        <div class="ledger">
+          <div>今日卖出<b>${S.ledger.sold}</b></div>
+          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
+          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
+        </div>
+      </div>`}
+      ${S.notice ? `<button class="notice-line" id="noticeBtn">
+        <span class="nl-k">今日便条</span>
+        <span class="nl-t">${esc(S.notice.text)}</span>
+        ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
+      </button>` : ``}
+      <details class="decide-more" id="decideMore">
+        <summary>这几天的账 · 店签<span>长记录默认收起</span></summary>
+        <div class="panel journal">
+          <h3>这几天的账</h3>
+          ${S.journal.slice(-4).map(j => `<div>${esc(j)}</div>`).join("") || "<div>还没有记录。</div>"}
+        </div>
+        <div class="signoff">${pick(SIGNOFF)}</div>
+      </details>
+    </aside>
+  </div>`;
+
+  document.getElementById("ruleBtn").onclick = openDrawer;
+  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
+  bindHud();
+  if(outcome){
+    app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
+      if(app.classList.contains("fading")) return;
+      sfxTap();
+      if(S.qi + 1 >= S.queue.length){
+        app.classList.add("fading");
+        setTimeout(() => { if(!S) return; nextGoods(); route(); }, 260);
+      } else { nextGoods(); route(); }
+    });
+  }else{
+    app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
+      buyInfo(b.dataset.k); route();
+    });
+    app.querySelectorAll(".act").forEach(b => b.onclick = () => { resolve(b.dataset.a); route(); });
+  }
+  if(outcome) playDelta(); else maybeGuide();
+}
+
+/* 顶栏上的 v4.1 入口：行情 / 今日便条 */
+function bindHud(){
+  const mb = document.getElementById("marketBtn");
+  if(mb) mb.onclick = () => { sfxTap(); openMarket(); };
+  const nb = document.getElementById("noticeBtn");
+  if(nb) nb.onclick = () => { sfxTap(); openNotice(); };
+}
+
+function intelListHTML(st){  const rows = [];
+  if(st.testing) rows.push(`<div class="assay">
+    <div class="strip"><i></i></div>
+    <div class="txt"><b><span class="dotpulse"></span>试纸浸入样品，显色中…</b>约 1 秒出结果</div>
+  </div>`);
+  if(st.test){
+    const itd = curItem(), dep = DEPTH[cur().id] || {};
+    rows.push(`<div class="intel-item ${st.last === "test" ? "flash" : ""}">
+    <div class="ih">${icon("flask")} 送检回执 <span class="truth ${st.test.truth}" style="margin:0">${TRUTH_LABEL[st.test.truth]}</span></div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>
+    ${esc(st.test.text)}
+    <div class="dep"><b>检测方法</b>${esc(testMethod(itd))}</div>
+    ${dep.mech ? `<div class="dep"><b>为什么</b>${esc(dep.mech)}</div>` : ``}
+    ${sourceStrip(itd)}
+    ${dep.trace ? `<details class="trace"><summary>它怎么变成这样的</summary><div>${esc(dep.trace)}</div></details>` : ``}
+  </div>`);
+  }
+  if(st.ask) rows.push(`<div class="intel-item ${st.last === "ask" ? "flash" : ""}">
+    <div class="ih">${icon("phone")} 供货商说</div>“${esc(st.ask.text)}”</div>`);
+  if(st.manual) rows.push(`<div class="intel-item ${st.last === "manual" ? "flash" : ""}">
+    <div class="ih">${icon("book")} 手册排除到这两种</div>${st.manual.opts.map(o => "· " + esc(o)).join("<br>")}</div>`);
+  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">还没买情报。三样都能查，结果会一直留在这里。</div></div>`;
+  return `<div class="intel-list">${rows.join("")}</div>`;
+}
+
+/* ---------- v2.6 来源可见化：把货品的 source 文本对上 SOURCES 条目 ---------- */
+function lastLogEntry(){
+  return (S && Array.isArray(S.log) && S.log.length) ? S.log[S.log.length - 1] : null;
+}
+function nextLabel(){
+  return (S.qi + 1 >= S.queue.length) ? "打烊，进入夜晚" : "下一份货";
+}
+
+function renderOutcome(o){
+  const dep = DEPTH[cur().id] || {};
+  const rec = lastLogEntry();
+  const verdict = rec
+    ? (rec.waste ? { cls:"warn", t:"好货被扔" } : rec.correct ? { cls:"good", t:"判断站得住" } : { cls:"bad", t:"判断偏了" })
+    : null;
+  return `<div class="outcome">
+    <div class="oc-top">
+      <span class="oc-what">${esc(curItem().name)} · 第 ${S.qi + 1}/${S.queue.length} 份</span>
+      ${verdict ? `<span class="oc-badge ${verdict.cls}">${verdict.t}</span>` : ``}
+      ${o.fx.length ? `<div class="delta">${o.fx.map(f =>
+        `<span class="${f.v > 0 ? "up" : f.d ? "wait" : "down"}">${f.k === "H" ? "健康" : f.k === "P" ? "利润" : "信任"} ${f.v > 0 ? "+" : ""}${f.v}${f.d ? " ⏳" : ""}</span>`).join("")}</div>` : ``}
+    </div>
+    ${o.fx.some(f => f.d) ? `<p style="font-size:12px;color:var(--amber)">⏳ 带 ⏳ 的影响不会立刻发生，会在未来某天的清晨结算。</p>` : ``}
+    <p>${esc(o.text)}</p>
+    ${dep.mech ? `<div class="oc-know"><b>知识点</b><p>${esc(dep.mech)}</p></div>` : ``}
+    ${o.basis ? `<p class="basis"><b>依据</b>${esc(o.basis)}</p>` : ``}
+    ${rec && rec.note ? `<p class="oc-note">${esc(rec.note)}</p>` : ``}
+    ${sourceStrip(curItem())}
+    <button class="btn dark oc-next" data-next="1">${nextLabel()}</button>
+  </div>
+  <div class="next-bar"><button class="btn dark" data-next="1">${nextLabel()}</button></div>`;
+}
+
+/* ---------- 早晨结算 ---------- */
+function renderMorning(){
+  const fx = S.morningFx;
+  app.innerHTML = `
+  ${hud()}
+  <div class="overlay" style="position:static;flex:1">
+    <div class="sheet-card">
+      <div class="kicker">第 ${S.day} 天 · 清晨</div>
+      <h2>${S.day === 1 ? "开张第一天" : "开门之前"}</h2>
+      ${fx.length ? `
+        <p>${fx.some(e => e.seasonEv) ? curSeason().name + "有动静——" : fx.some(e => e.regularEv) ? "街坊今天也来帮忙了——" : fx.some(e => e.inspectEv) ? "监管部门来了——" : "前几天埋下的账，今天找上门了："}</p>
+        <div class="fx-list">${fx.map(e => `
+          <div>${e.seasonEv
+            ? `<span class="tag" style="background:${SEASON_COLOR[S.season] || '#D9AE4A'}20;color:${SEASON_COLOR[S.season] || '#D9AE4A'};border:1px solid ${SEASON_COLOR[S.season] || '#D9AE4A'}40">${SEASONS[S.season].name}事件</span>`
+            : e.regularEv
+              ? `<span class="tag" style="background:#E8F0EA;color:#2E6B4F;border:1px solid #2E6B4F40">熟客</span>`
+              : e.inspectEv
+                ? `<span class="tag" style="background:#FAE9E5;color:#C4482F;border:1px solid #C4482F40">监管</span>`
+                : e.supplierEv
+                  ? `<span class="tag" style="background:#FBF1DE;color:#B9822C;border:1px solid #B9822C40">今日供货商</span>`
+                  : e.shareEv
+                    ? `<span class="tag" style="background:#E8EFF5;color:#4A7BA6;border:1px solid #4A7BA640">分享</span>`
+                  : e.priceEv
+                    ? `<span class="tag" style="background:#E8EFF5;color:#4A7BA6;border:1px solid #4A7BA640">菜价</span>`
+                    : `<span class="tag bad">${[
+                      e.h ? `健康 ${e.h}` : "",
+                      e.t ? `信任 ${e.t}` : "",
+                      e.p ? `利润 ${e.p}` : ""
+                    ].filter(Boolean).join(" · ")}</span>`}<span>${esc(e.text)}</span></div>`).join("")}
+        </div>`
+      : `<p>${["货已经在门口了。今天也是三份。","夜里没什么事。你开门、开灯、把菜摆上摊。","早市的老人已经等在门口了。","今天到货的时候，你多看了一眼来路。"][(S.day - 1) % 4]}</p>`}
+      ${S.day in RULES_DAILY ? `<p style="background:var(--amber-soft);border-radius:12px;padding:11px 13px;font-size:13px">📖 手册新增一条：<b>${esc(RULES_DAILY[S.day])}</b></p>` : ``}
+      <button class="btn" id="openShopBtn">开门迎客</button>
+    </div>
+  </div>`;
+  document.getElementById("ruleBtn").onclick = openDrawer;
+  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
+  bindHud();
+  document.getElementById("openShopBtn").onclick = () => { sfxDoor(); S.phase = "day"; save(); route(); };
+}
+
+/* ---------- 夜晚 ---------- */
+function renderNight(){
+  const n = S.night;
+  app.innerHTML = `
+  <div class="overlay">
+    <div class="sheet-card dark">
+      <div class="kicker">第 ${S.day} 天 · 夜</div>
+      <div class="moon"></div>
+      <h2>${esc(n.title)}</h2>
+      ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
+      ${n.fx.length ? `<div class="fx-list">${n.fx.map(f =>
+        `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span style="opacity:.85">${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+      <div class="ledger" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#B9C7BE">
+        <div>卖出<b style="color:#F3EFE4">${S.ledger.sold}</b></div>
+        <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
+        <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
+      </div>
+      <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
+    </div>
+  </div>`;
+  sfxNight();
+  document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
+}
+
+/* ---------- 手册抽屉 ---------- */
+function renderReplay(i){
+  const st = REPLAY.steps[i];
+  app.innerHTML = `
+  <div class="overlay">
+    <div class="sheet-card">
+      <div class="kicker">${esc(REPLAY.title)}</div>
+      <h2 style="font-size:18px">${esc(REPLAY.sub)}</h2>
+      <div class="rep-art">${sceneSVG(st.art)}</div>
+      <div class="rep-dots">${REPLAY.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+      <p>${esc(st.text)}</p>
+      <button class="btn ${i >= REPLAY.steps.length - 1 ? "dark" : ""}" id="repNext">
+        ${i >= REPLAY.steps.length - 1 ? "看完了" : "然后 →"}</button>
+    </div>
+  </div>`;
+  document.getElementById("repNext").onclick = () => {
+    sfxTap();
+    if(i >= REPLAY.steps.length - 1) renderEnding();
+    else renderReplay(i + 1);
+  };
+}
+
+/* ---------- 路由 ---------- */
+
+export { renderGame, intelListHTML, renderOutcome, renderMorning, renderNight, renderReplay };

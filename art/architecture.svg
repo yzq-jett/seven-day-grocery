@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="七日菜店 v2.4 架构图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8CC0A0"/>
+    </marker>
+    <style>
+      .bg{fill:#16201A}.card{fill:#1F2B24;stroke:#E4DCCB;stroke-opacity:.28;stroke-width:2}
+      .card2{fill:#24332A;stroke:#8CC0A0;stroke-opacity:.45;stroke-width:2}
+      .t{fill:#F3EFE4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .m{fill:#A9B5AB;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .a{fill:#8CC0A0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .y{fill:#E3B45F;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .line{stroke:#8CC0A0;stroke-opacity:.55;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .dash{stroke:#E3B45F;stroke-opacity:.55;stroke-width:2;stroke-dasharray:8 7;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="1400" height="900"/>
+  <text class="t" x="64" y="66" font-size="30" font-weight="800">《七日菜店》v2.4 架构图</text>
+  <text class="m" x="64" y="98" font-size="16">单文件原生 HTML · 零依赖 · PWA 多文件 + dist 单文件双交付</text>
+
+  <!-- runtime -->
+  <rect class="card2" x="64" y="140" width="430" height="330" rx="18"/>
+  <text class="a" x="92" y="178" font-size="14" font-weight="800" letter-spacing="2">RUNTIME / 运行时</text>
+  <text class="t" x="92" y="214" font-size="26" font-weight="800">index.html</text>
+  <text class="m" x="92" y="246" font-size="15">单文件主体：内联 CSS / JS / SVG</text>
+  <text class="t" x="92" y="284" font-size="16" font-weight="700">状态机</text>
+  <text class="m" x="92" y="308" font-size="14">首页 → 清晨 → 对局 23 次 → 夜晚 → 结局</text>
+  <text class="t" x="92" y="342" font-size="16" font-weight="700">核心模块</text>
+  <text class="m" x="92" y="366" font-size="14">resolve / 情报 / 季节 / 供货商 / 抽检 / 熟客</text>
+  <text class="t" x="92" y="400" font-size="16" font-weight="700">v2.4 新增</text>
+  <text class="m" x="92" y="424" font-size="14">决策日志 · 结局复盘 · 复盘 Canvas · 导出</text>
+  <text class="m" x="92" y="450" font-size="13">无 UI 库 · 无构建依赖（构建脚本仅 Node 内置模块）</text>
+
+  <!-- data -->
+  <rect class="card" x="64" y="520" width="300" height="130" rx="16"/>
+  <text class="a" x="88" y="552" font-size="13" font-weight="800" letter-spacing="2">DATA / 数据</text>
+  <text class="t" x="88" y="584" font-size="21" font-weight="800">sources.js</text>
+  <text class="m" x="88" y="610" font-size="13">16 条出处 + 证据等级</text>
+  <text class="m" x="88" y="632" font-size="13">SPEECH / DEPTH / ENDINGS / ACHIEVEMENTS</text>
+
+  <rect class="card" x="392" y="520" width="250" height="130" rx="16"/>
+  <text class="a" x="416" y="552" font-size="13" font-weight="800" letter-spacing="2">DATA / 数据</text>
+  <text class="t" x="416" y="584" font-size="21" font-weight="800">changelog.js</text>
+  <text class="m" x="416" y="610" font-size="13">v2.0–v2.4 更新日志</text>
+  <text class="m" x="416" y="632" font-size="13">游戏内可查</text>
+
+  <!-- PWA -->
+  <rect class="card" x="940" y="140" width="390" height="170" rx="16"/>
+  <text class="a" x="964" y="174" font-size="13" font-weight="800" letter-spacing="2">PWA / 多文件版</text>
+  <text class="t" x="964" y="208" font-size="21" font-weight="800">manifest.webmanifest + sw.js</text>
+  <text class="m" x="964" y="236" font-size="14">缓存名随 index.html ETag / Last-Modified 自动更新</text>
+  <text class="m" x="964" y="260" font-size="14">导航 network-first · 静态资源 cache-first</text>
+  <text class="m" x="964" y="284" font-size="14">icons/ 192 · 512 · maskable · Apple Touch</text>
+
+  <!-- storage -->
+  <rect class="card" x="940" y="350" width="390" height="200" rx="16"/>
+  <text class="a" x="964" y="384" font-size="13" font-weight="800" letter-spacing="2">STORAGE / 本机</text>
+  <text class="t" x="964" y="418" font-size="21" font-weight="800">localStorage</text>
+  <text class="m" x="964" y="448" font-size="14">qcr_save_v3 · qcr_ach · qcr_ach_per</text>
+  <text class="m" x="964" y="472" font-size="14">qcr_endings · qcr_dossier · qcr_history</text>
+  <text class="m" x="964" y="496" font-size="14">S.log：本局 23 条决策日志（随存档）</text>
+  <text class="m" x="964" y="520" font-size="13">history[*].log：已结束局的日志，可导出</text>
+
+  <!-- build -->
+  <rect class="card2" x="940" y="590" width="390" height="150" rx="16"/>
+  <text class="y" x="964" y="624" font-size="13" font-weight="800" letter-spacing="2">BUILD / 单文件交付</text>
+  <text class="t" x="964" y="656" font-size="20" font-weight="800">tools/build_single.js</text>
+  <text class="m" x="964" y="684" font-size="14">内联 sources.js / changelog.js，去掉 manifest / 图标外链</text>
+  <text class="m" x="964" y="708" font-size="14">→ dist/七日菜店-单文件版.html（约 226 KB）</text>
+  <text class="m" x="964" y="730" font-size="13">只内联不压缩：保护模板字符串 / 正则 / 中文文案</text>
+
+  <!-- quality -->
+  <rect class="card" x="64" y="700" width="580" height="130" rx="16"/>
+  <text class="a" x="88" y="734" font-size="13" font-weight="800" letter-spacing="2">QUALITY / 质量门禁</text>
+  <text class="t" x="88" y="768" font-size="19" font-weight="800">tools/validate.js · tools/simulate.js · GitHub Actions</text>
+  <text class="m" x="88" y="796" font-size="14">40 货 / 7 天 / 13 结局 / 13 成就 / 38 档案 / 16 出处 / 200 KB</text>
+  <text class="m" x="88" y="818" font-size="14">数据一致性 · 平衡模拟 · PWA 资源 · 移动端回归</text>
+
+  <!-- arrows -->
+  <path class="line" d="M494 305 L940 225"/>
+  <text class="m" x="660" y="250" font-size="13">register / cache</text>
+
+  <path class="line" d="M494 380 L940 440"/>
+  <text class="m" x="664" y="400" font-size="13">save / load</text>
+
+  <path class="line" d="M364 520 L364 470"/>
+  <text class="m" x="376" y="500" font-size="13">加载数据</text>
+
+  <path class="line" d="M640 520 L640 470"/>
+  <text class="m" x="652" y="500" font-size="13">更新日志</text>
+
+  <path class="dash" d="M874 665 L940 665"/>
+  <text class="m" x="884" y="652" font-size="12">构建</text>
+
+  <path class="dash" d="M874 800 L940 740"/>
+  <text class="m" x="890" y="790" font-size="12">校验</text>
+
+  <text class="m" x="64" y="872" font-size="13">单文件版不含 PWA / 外部数据依赖；多文件版保留完整 PWA 与离线缓存。两版共用同一套玩法、数值与日志数据。</text>
+</svg>

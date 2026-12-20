@@ -1,0 +1,194 @@
+/* 七日菜店 v3.3 · 动效与细节收尾
+   原则：
+   1) 节奏统一：时长 120 / 200 / 320ms 三档，缓动只有两种（出场 ease-out、数值 ease-in-out）
+   2) 幅度克制：位移 ≤ 12px，缩放 ≥ .975，不弹跳、不旋转、不做视差
+   3) 只动 transform 与 opacity，不动 width/height/top/left，避免布局抖动
+   4) prefers-reduced-motion 下全部动效归零且不影响任何功能
+   5) 若某个动效与稳定性冲突（例如抽屉退场需要延迟移除节点），一律降级为即时切换，并在 UPDATE 里写明 */
+
+:root{
+  --dur-1:120ms;
+  --dur-2:200ms;
+  --dur-3:320ms;
+  --ease-out:cubic-bezier(.2,.7,.3,1);
+  --ease-in-out:cubic-bezier(.4,0,.2,1);
+
+  /* 纸签统一阴影：一层压光 + 一层柔和投影，所有纸片共用 */
+  --sh-slip:inset 0 1px 0 rgba(255,255,255,.72),0 1px 2px rgba(0,0,0,.28),0 10px 22px -16px rgba(0,0,0,.7);
+  --sh-slip-hover:inset 0 1px 0 rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.26),0 16px 30px -18px rgba(0,0,0,.8);
+}
+
+/* ================================================================
+   1. 页面切换：淡出 → 换屏 → 内容入场
+================================================================ */
+#app{transition:opacity var(--dur-2) var(--ease-out)}
+#app.fading{opacity:0}
+
+/* 纸面内容统一入场：轻微上移 + 淡入，不用缩放跳动 */
+.home-card,.overlay .sheet-card,.outcome,.scene-card{
+  animation:paperIn var(--dur-3) var(--ease-out) both;
+}
+@keyframes paperIn{
+  from{opacity:0;transform:translate3d(0,10px,0)}
+  to{opacity:1;transform:none}
+}
+.overlay .sheet-card{animation-delay:40ms}
+/* 抽屉：入场只做 12px 的位移，退场直接消失（见文件头说明与 UPDATE） */
+.drawer{animation:drawerIn var(--dur-2) var(--ease-out) both}
+.drawer.left{animation-name:drawerInLeft}
+@keyframes drawerIn{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+@keyframes drawerInLeft{from{opacity:0;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
+.drawer-mask{animation:fadeIn var(--dur-2) var(--ease-out) both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* 场景图：解码完成前先显示纸底色，完成后淡入（真实的加载态，无骨架屏闪烁） */
+.scene-card{background-color:var(--c-paper-300)}
+.scene-card .scene-img{animation:imgIn var(--dur-3) var(--ease-out) both}
+@keyframes imgIn{from{opacity:0}to{opacity:1}}
+
+/* ================================================================
+   2. 数值变化：只做一次短促的高亮，不位移
+================================================================ */
+.stat .row b,.tc-fact b,.ledger b,.end-stats .n{transition:color var(--dur-2) var(--ease-in-out)}
+.float-delta{
+  font-variant-numeric:tabular-nums;
+  animation:floatUp 900ms var(--ease-out) both;
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translate3d(0,4px,0)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate3d(0,-14px,0)}
+}
+.bar i,.ebar i{transition:width var(--dur-3) var(--ease-in-out)}
+.delta span{animation:tagIn var(--dur-2) var(--ease-out) both}
+@keyframes tagIn{from{opacity:0;transform:translate3d(0,3px,0)}to{opacity:1;transform:none}}
+.delta span:nth-child(2){animation-delay:40ms}
+.delta span:nth-child(3){animation-delay:80ms}
+.intel-item,.assay{animation:tagIn var(--dur-2) var(--ease-out) both}
+
+/* ================================================================
+   3. 按压与悬停：按压瞬时、悬停轻微
+================================================================ */
+.btn,.act,.intel-btn,.hm-item,.sp,.icon-btn,.mute,.drawer-close button,.src-link{
+  transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-2) var(--ease-out),
+             background-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out),
+             color var(--dur-2) var(--ease-out);
+}
+.btn:active,.act:active,.intel-btn:active,.hm-item:active,.sp:active,.icon-btn:active{
+  transform:scale(.985);
+  transition-duration:60ms;
+}
+/* 触屏没有真正的 hover，别让 :hover 的位移黏在手指上 */
+@media (hover:none){
+  .act:hover:not([disabled]),.hm-item:hover,.intel-btn:hover:not([disabled]),.sp:hover,.g-item.on:hover{
+    transform:none;
+  }
+}
+
+/* 焦点态：统一一圈暖光，键盘可见、鼠标不刺眼 */
+:where(button,a,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--c-lamp-400);
+  outline-offset:2px;
+}
+:where(.act,.btn,.hm-item,.intel-btn):focus-visible{
+  box-shadow:0 0 0 2px var(--c-night-900),0 0 0 4px var(--c-lamp-400);
+  outline:0;
+}
+
+/* ================================================================
+   4. 纸签阴影统一（只改 box-shadow，不改布局）
+================================================================ */
+.intel-item,.rule,.hm-item,.dos,.ach-card,.src-card,.log-row,
+.task-card,.end-stats .stat,.review,.outcome,.panel,.scene-card{
+  box-shadow:var(--sh-slip);
+}
+.act{box-shadow:var(--sh-slip)}
+.act:hover:not([disabled]),.hm-item:hover,.intel-btn:hover:not([disabled]){box-shadow:var(--sh-slip-hover)}
+.panel,.task-card{box-shadow:var(--sh-wood)}
+
+/* ================================================================
+   5. 暗角与颗粒：只在边缘，中心留白不压字
+================================================================ */
+#app::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 94% at 50% 46%, rgba(0,0,0,0) 64%, rgba(0,0,0,.24) 100%);
+}
+/* 颗粒只叠在四边，中间 60% 不加噪点，避免文字发脏 */
+#app::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-image:var(--grain-dark);
+  -webkit-mask-image:radial-gradient(120% 100% at 50% 50%, transparent 62%, #000 100%);
+  mask-image:radial-gradient(120% 100% at 50% 50%, transparent 62%, #000 100%);
+  opacity:.7;
+}
+
+/* ================================================================
+   6. 空状态 / 加载态
+================================================================ */
+.log-empty,.empty-state{
+  font-size:12.5px;
+  line-height:1.8;
+  color:var(--c-ink-500);
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  border:1px dashed var(--c-paper-line);
+  border-radius:var(--r-md);
+  padding:var(--s-3);
+  text-align:center;
+}
+.intel-item.none{
+  text-align:center;
+  color:#A0907A;
+  font-size:11.5px;
+}
+/* 送检中的转圈：跟着「显色中」一起出现 */
+.assay .strip i{animation:soak 1.05s var(--ease-out) forwards}
+/* 结果按钮在手机上切换时不要跳动 */
+.next-bar .btn{transition:background-color var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+
+/* ================================================================
+   7. 可读性：把「说明性小字」抬到 12px 一档
+   Lighthouse 的可读字号阈值是 12px。首页与对局里原本 9.5–11.5px 的辅助小字
+   在桌面完全放得下，统一抬到 12px；仍留在 11px 以下的只有游戏内为了保住
+   「手机一屏处置」而刻意压缩的 HUD 标签，这一取舍写在 ACCEPTANCE 里。
+================================================================ */
+.home-topbar .brand,.home .brand{font-size:12px}
+.home .ver{font-size:12px}
+.home .footer-note{font-size:12px}
+.home .tc-fact span{font-size:12px}
+.home .tc-meta{font-size:12px}
+.home .sp small{font-size:12px}
+.home .sp-head{font-size:12px}
+.home .sp-note{font-size:12.5px}
+.home .save-note{font-size:12.5px}
+.home .tc-state{font-size:12px}
+.stage-tag{font-size:11px}
+.infos span{font-size:12px}
+.ledger{font-size:11px}
+
+/* ================================================================
+   8. prefers-reduced-motion：动效全部关掉，功能一个不少
+================================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    animation-delay:0ms !important;
+    transition-duration:.01ms !important;
+    transition-delay:0ms !important;
+    scroll-behavior:auto !important;
+  }
+  /* 关掉位移类动效，避免「瞬间跳一下」也被看见 */
+  .btn:active,.act:active,.intel-btn:active,.hm-item:active,.sp:active,.icon-btn:active{transform:none}
+  .act:hover:not([disabled]),.hm-item:hover,.intel-btn:hover:not([disabled]),.sp:hover,.btn:hover{transform:none}
+  .float-delta{transform:none;animation:none;opacity:0}
+  #app::before{opacity:.35}
+}

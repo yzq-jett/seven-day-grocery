@@ -1,0 +1,287 @@
+/* 七日菜店 v4.5.1 · 桌面一屏布局（只改 ≥1024 的桌面排布；手机 <1024 保持 v4.5 现状）
+   1) 对局页 ≥1024：HUD + 左证据列 + 右处置列锁在 100dvh 内；图片高度优先，按剩余高度算 max-height，
+      object-fit:contain；右栏「这几天的账 / 店签」收进默认折叠的 details，不占首屏。
+   2) 结局页 ≥1280：左右两栏（左：评级/三项数值/复盘；右：雷达、档案、判断路径、图鉴），栏内滚动；
+      1024–1279 退回单栏 + 内容栏内滚动；操作按钮固定在底部一行。
+   3) 生成图入口：一行分段按钮 + 单一预览面板，一次只开一张（互斥与清理由 posters.js 负责）。 */
+
+/* ================================================================
+   1. 对局页：桌面一屏（≥1024）
+================================================================ */
+@media (min-width:1024px){
+  .evidence{
+    padding-top:12px;
+    padding-bottom:14px;
+    overflow:hidden;
+  }
+  .evidence .plate-head{padding-bottom:6px;margin-bottom:8px;}
+  .evidence .scene-fold{
+    flex:0 1 auto;
+    min-height:0;
+    margin:0 0 8px;
+  }
+  /* 图片高度优先：max-height = 视口高 − HUD/标题/题面/标签/内边距的保守预留（330px），
+     宽度跟随 4:3 比例自动收缩并受栏宽限制；画布内再用 object-fit:contain 兜底，绝不压字、不重叠 */
+  .evidence .scene-fold > .scene-card{
+    display:flex;
+    flex-direction:column;
+    flex:0 1 auto;
+    width:auto;
+    max-width:100%;
+    height:clamp(230px, calc(100dvh - 330px), 500px);
+    max-height:calc(100dvh - 330px);
+    aspect-ratio:4 / 3;
+    min-height:0;
+    margin:0 auto;
+    overflow:hidden;
+  }
+  .evidence .scene-fold > .scene-card .specimen-art{
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+    padding:10px;
+  }
+  .evidence .scene-fold > .scene-card .specimen-art svg,
+  .evidence .scene-fold > .scene-card .specimen-art img{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+  }
+  .evidence .goods-progress{margin:0 0 8px;}
+  .evidence .prompt{
+    font-size:clamp(17px,1.35vw,21px);
+    line-height:1.45;
+    margin:0 0 6px;
+  }
+  .evidence .infos{gap:12px;margin-bottom:0;flex-wrap:wrap;}
+  .evidence .infos span{font-size:11.5px;}
+  .evidence .carry-note{margin-top:6px;padding-top:6px;font-size:11px;line-height:1.5;}
+
+  .decide{
+    padding-top:12px;
+    padding-bottom:10px;
+    gap:8px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .decide .panel{padding-bottom:8px;}
+  .decide .panel h3{margin-bottom:8px;}
+  .decide .intel-btn{padding:6px 8px;}
+  .decide .intel-list{
+    margin-top:8px;
+    max-height:clamp(46px, 17vh, 160px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .decide .act-panel{padding-bottom:0;}
+  .decide .act-grid{gap:8px;}
+  .decide .act{min-height:50px;padding:7px 10px;}
+  .decide .ledger{margin-top:8px;padding-top:7px;}
+  .decide .notice-line{padding:6px 10px;}
+
+  .decide-more{
+    display:block;
+    flex:0 0 auto;
+    border-top:1px solid var(--hairline);
+    padding-top:6px;
+    color:#8B7C64;
+  }
+  .decide-more > summary{
+    display:flex;align-items:center;gap:8px;
+    list-style:none;
+    cursor:pointer;
+    min-height:28px;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:#9C8B70;
+  }
+  .decide-more > summary::-webkit-details-marker{display:none;}
+  .decide-more > summary::after{content:"展开 ▾";margin-left:auto;color:var(--c-lamp-500);font-size:10.5px;}
+  .decide-more[open] > summary::after{content:"收起 ▴";}
+  .decide-more > summary span{font-size:10.5px;color:#6E6151;}
+  .decide-more .journal{margin-top:6px;padding:0;border:0;}
+  .decide-more .journal h3{display:none;}
+  .decide-more .signoff{margin-top:6px;}
+}
+
+/* ================================================================
+   2. 生成图：一行分段按钮 + 单一预览面板（全端通用）
+================================================================ */
+.poster-dock{margin:0 0 8px;}
+.poster-seg{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:6px;
+}
+.seg-btn{
+  flex:1 1 0;
+  min-width:0;
+  min-height:38px;
+  padding:6px 8px;
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-sm);
+  background:rgba(36,29,21,.03);
+  color:var(--c-ink-700);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  cursor:pointer;
+  transition:background var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out);
+}
+.seg-btn:hover{border-color:var(--c-lamp-500);background:rgba(228,181,105,.12);}
+.seg-btn.on{
+  border-color:var(--c-lamp-500);
+  background:linear-gradient(180deg,rgba(228,181,105,.24),rgba(228,181,105,.10));
+  color:var(--c-ink-900);
+  box-shadow:inset 0 0 0 1px rgba(228,181,105,.45);
+}
+.seg-btn .ic-svg{width:14px;height:14px;vertical-align:-.18em;}
+.poster-panel[hidden]{display:none !important;}
+.poster-panel{
+  margin-top:10px;
+  padding:10px;
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.poster-wrap{display:flex;flex-direction:column;gap:8px;}
+.poster-stage{display:flex;justify-content:center;align-items:flex-start;}
+.poster-canvas{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:60dvh;
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  background:var(--c-night-900);
+  box-shadow:0 22px 44px -30px #000;
+}
+.poster-panel .share-actions{margin-top:0;}
+.poster-panel .share-actions .btn{min-height:42px;}
+.poster-panel .share-hint{margin-top:0;}
+.poster-err{
+  color:var(--c-clay-500);
+  font-size:12.5px;
+  line-height:1.7;
+  padding:10px 4px;
+  text-align:center;
+}
+
+/* ================================================================
+   3. 结局页：桌面两栏 / 底部操作行（≥1024 固定卡片高度，不整页滚）
+================================================================ */
+@media (min-width:1024px){
+  .overlay.ending-overlay{
+    padding:16px 24px;
+    overflow:hidden;
+  }
+  .overlay.ending-overlay > .ending-card{
+    margin:auto;
+    width:100%;
+    max-width:min(1320px, 100%);
+    height:calc(100dvh - 32px);
+    max-height:calc(100dvh - 32px);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    padding:18px 22px 14px;
+    transition:max-width var(--dur-2) var(--ease-out);
+    /* 入场动画 both 会留下 identity transform，使 fixed 抽屉以卡片为包含块；桌面固定高度不需要这段动画 */
+    animation:none;
+    transform:none;
+  }
+  .ending-cols{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding-right:6px;
+  }
+  .ending-col{min-height:0;}
+
+  .ending-foot{
+    flex:0 0 auto;
+    position:relative;
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px solid var(--c-paper-line);
+  }
+  .ending-foot .poster-dock{margin:0 0 8px;}
+  .ending-foot .seg-btn{min-height:36px;font-size:12.5px;}
+  .ending-foot .end-actions{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:8px;
+    margin-top:0;
+  }
+  .ending-foot .end-actions .btn{
+    flex:1 1 0;
+    width:auto;
+    min-width:0;
+    min-height:40px;
+    margin-top:0;
+    padding:8px 10px;
+    font-size:13px;
+    white-space:nowrap;
+  }
+
+  /* 生成图打开时：桌面把右侧让给固定预览抽屉，不撑高页面、不挡分段按钮与操作行 */
+  .overlay.ending-overlay.has-poster{padding-right:392px;}
+  .overlay.ending-overlay.has-poster > .ending-card{max-width:100%;}
+  .ending-overlay .poster-canvas{max-height:calc(100dvh - 200px);}
+  .overlay.ending-overlay.has-poster .poster-panel{
+    position:fixed;
+    top:18px;
+    right:18px;
+    bottom:18px;
+    width:344px;
+    margin:0;
+    padding:12px;
+    z-index:55;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    box-shadow:0 30px 70px -30px #000;
+  }
+}
+
+/* ≥1280：左右两栏；长内容在各自栏内滚动，两栏不重叠 */
+@media (min-width:1280px){
+  .ending-cols{
+    display:grid;
+    grid-template-columns:minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap:22px;
+    align-items:stretch;
+    overflow:hidden;
+    padding-right:0;
+  }
+  .ending-col{
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    min-width:0;
+    padding-right:8px;
+  }
+  .ending-main{padding-left:2px;}
+  .ending-side .radar-card{margin-top:0;}
+  .ending-side .path-fold{margin-top:10px;}
+  .ending-side .gallery{margin-top:12px;padding-top:10px;}
+}
+
+/* ================================================================
+   4. 手机 <1024：保持原有单栏与隐藏项（只追加折叠账本隐藏、结局页按钮行细节）
+================================================================ */
+@media (max-width:1023px){
+  .decide-more{display:none;}
+  .ending-foot #againBtn,
+  .ending-foot #homeBtn{flex:1 1 100%;}
+}

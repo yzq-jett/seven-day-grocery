@@ -1,0 +1,30 @@
+{
+  "name": "seven-day-grocery",
+  "private": true,
+  "version": "4.5.1",
+  "type": "module",
+  "description": "看着坏了，其实能吃 · 七日菜店 —— 植物病理与食品安全科普经营游戏",
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/check-content.js && vite build",
+    "build:single": "node tools/check-content.js && vite build --config vite.config.single.js",
+    "build:deploy": "node tools/build-deploy-node.js",
+    "check:deploy": "node tools/build-deploy-node.js --check",
+    "preview": "vite preview --port 4173",
+    "start": "node server/index.js",
+    "validate": "node tools/validate.js",
+    "check:content": "node tools/check-content.js",
+    "simulate": "node tools/simulate.js",
+    "test:smoke": "node tools/smoke.js",
+    "test:api": "node tools/test-api.js",
+    "test:degrade": "node tools/test-degrade.js",
+    "eval:coach": "node tools/eval-coach.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

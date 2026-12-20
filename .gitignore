@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+
+# 构建产物（由 npm run build / build:single / build:deploy 生成，不进 Git）
+/dist/
+/dist-single/
+/deploy-node/
+/netlify-site/
+.vite/
+
+# 发布包与补丁（统一放 GitHub Releases / 传输，不进 Git）
+*.zip
+*.bundle
+*.patch
+
+# 本地数据与密钥
+/data/
+.env
+.env.*
+
+# 历史材料与本地临时文件
+/.attachments/
+/deliverables/
+/screenshots/
+/audit/
+/coverage/
+*.log
+.DS_Store

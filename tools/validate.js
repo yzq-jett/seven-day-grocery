@@ -1,0 +1,257 @@
+// 数据一致性校验（v3.0：数据从 src/ 模块读取，不再解析 index.html）
+// 用法：node tools/validate.js
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { ITEMS, TRUTH_LABEL } from "../src/data/items.js";
+import { DAYS } from "../src/data/days.js";
+import { ENDINGS } from "../src/data/endings.js";
+import { ACHIEVEMENTS } from "../src/data/achievements.js";
+import { SOURCES, DEPTH } from "../src/data/sources.js";
+import { SCENES, SCENE_ART } from "../src/data/scenes.js";
+import { RULES_DAILY, ACH_HINT } from "../src/data/copy.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (...p) => fs.readFileSync(path.isAbsolute(p[0]) ? p[0] : path.join(ROOT, ...p), "utf8");
+const exists = (...p) => fs.existsSync(path.join(ROOT, ...p));
+
+const errors = [];
+const warn = [];
+const TRUTHS = ["safe", "borderline", "microbe", "toxin", "lethal"];
+const REQUIRED = ["name", "scene", "prompt", "info", "truth", "manual", "reason", "agent", "source"];
+
+/* ---------- 1. 天数与每日货量 ---------- */
+if (DAYS.length !== 7) errors.push(`DAYS 应为 7 天，实际 ${DAYS.length}`);
+DAYS.forEach((d, i) => {
+  if (![3, 5].includes(d.length)) errors.push(`第 ${i + 1} 天货量为 ${d.length}，应为 3 或 5`);
+  d.forEach(id => { if (!ITEMS[id]) errors.push(`第 ${i + 1} 天引用了不存在的货品：${id}`); });
+});
+
+/* ---------- 2. 货品字段与状态 ---------- */
+Object.entries(ITEMS).forEach(([id, it]) => {
+  REQUIRED.forEach(k => { if (!it[k]) errors.push(`${id} 缺少字段 ${k}`); });
+  if (!TRUTHS.includes(it.truth)) errors.push(`${id} 状态非法：${it.truth}`);
+  if (it.info && ![2, 3].includes(it.info.length)) errors.push(`${id} 的已知信息应为 2-3 条，实际 ${it.info.length}`);
+  if (it.manual && it.manual.length !== 2) errors.push(`${id} 的手册候选应为 2 条，实际 ${it.manual && it.manual.length}`);
+  if (it.truth === "safe" && !it.supplier) warn.push(`${id} 是安全货但没写供货商口径（可接受）`);
+});
+
+/* ---------- 3. 场景图是否都有对应实现 ---------- */
+const sceneKeysUsed = [...new Set(Object.values(ITEMS).map(i => i.scene))];
+sceneKeysUsed.forEach(s => {
+  if (typeof SCENES[s] !== "function") errors.push(`场景 ${s} 没有对应 SVG 实现`);
+});
+Object.keys(SCENE_ART).forEach(s => {
+  if (typeof SCENES[s] !== "function") errors.push(`场景图 ${s} 没有对应内联 SVG 兜底`);
+});
+
+/* ---------- 4. 规则手册覆盖 ---------- */
+for (let d = 2; d <= 6; d++) {
+  if (!RULES_DAILY[d]) errors.push(`规则手册缺少第 ${d} 天条目`);
+}
+
+/* ---------- 5. 数量与文案 ---------- */
+const endingN = Object.keys(ENDINGS).length;
+if (endingN !== 13) errors.push(`结局数量 ${endingN}，预期 13`);
+if (ACHIEVEMENTS.length !== 13) errors.push(`成就数量 ${ACHIEVEMENTS.length}，预期 13`);
+Object.keys(ACH_HINT).forEach(id => {
+  if (!ACHIEVEMENTS.some(a => a.id === id)) errors.push(`ACH_HINT 里的成就 ${id} 不存在`);
+});
+const threatN = Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").length;
+const uiText = [...walk(path.join(ROOT, "src"))].map(f => read(f)).join("\n");
+if (!uiText.includes(`全部 ${threatN} 种`)) warn.push(`病害档案 ${threatN} 种，成就文案未写「全部 ${threatN} 种」（请对齐）`);
+if (Object.keys(DEPTH).length < threatN) warn.push(`DEPTH ${Object.keys(DEPTH).length} 条少于病害档案 ${threatN} 种，档案会有空缺`);
+
+/* ---------- 5.1 配图映射回归守卫（v2.1 修过的错配） ---------- */
+const sceneExpect = { sugarcane: "sugarcane", sweetpotato: "sweetpotato", ginger: "ginger", almond: "almond", chocolate: "chocolate" };
+Object.entries(sceneExpect).forEach(([id, scene]) => {
+  if (!ITEMS[id]) errors.push(`配图守卫：找不到货品 ${id}`);
+  else if (ITEMS[id].scene !== scene) errors.push(`配图守卫：${id} 应使用 ${scene}，实际 ${ITEMS[id].scene}`);
+});
+
+/* ---------- 5.2 失败结局必须标 bad ---------- */
+Object.entries(ENDINGS).forEach(([id, e]) => {
+  if (e.grade === "✕" && !e.bad) errors.push(`结局 ${id} 是失败档但缺少 bad:true`);
+});
+
+/* ---------- 6. 科普来源 ---------- */
+const LEVELS = ["国家标准", "机构指南", "机构评估", "同行评议", "教材", "科普辟谣", "地方机构"];
+if (!SOURCES.length) errors.push("SOURCES 为空");
+SOURCES.forEach((s, i) => {
+  if (!LEVELS.includes(s.level)) errors.push(`第 ${i + 1} 条出处证据等级非法：${s.level}`);
+  if (!s.org) errors.push(`第 ${i + 1} 条出处缺少 org`);
+});
+Object.entries(ITEMS).forEach(([id, it]) => {
+  if (!it.source || !String(it.source).trim()) errors.push(`${id} 的 source 为空`);
+  if (/【待核/.test(String(it.source))) errors.push(`${id} 的 source 仍标注【待核】`);
+});
+const noSourceN = Object.values(ITEMS).filter(i => String(i.source).includes("暂无专项权威来源")).length;
+if (noSourceN > 0) warn.push(`${noSourceN} 份货标注「暂无专项权威来源」，已使用保守表述（可接受）`);
+
+/* ---------- 7. PWA 静态资源 ---------- */
+const pwaFiles = ["manifest.webmanifest", "sw.js",
+  "icons/icon-192.png", "icons/icon-512.webp", "icons/icon-maskable-512.webp", "icons/apple-touch-icon.png"];
+pwaFiles.forEach(f => { if (!exists("public", f)) errors.push(`缺少 PWA 文件：public/${f}`); });
+const indexHtml = read("index.html");
+if (!indexHtml.includes('rel="manifest"')) errors.push("index.html 未引用 manifest");
+if (!indexHtml.includes('src="/src/main.js"')) errors.push("index.html 未挂载 /src/main.js 入口");
+if (!indexHtml.includes("viewport-fit=cover")) errors.push("viewport 缺少 viewport-fit=cover（iOS 安全区）");
+if (!uiText.includes("env(safe-area-inset-top)")) errors.push("缺少 iOS 安全区内边距 env(safe-area-inset-*)");
+
+const swTxt = read("public", "sw.js");
+if (!swTxt.includes("./icons/icon-192.png")) errors.push("Service Worker 缓存清单缺少图标");
+if (!uiText.includes('navigator.serviceWorker.register("./sw.js")')) errors.push("入口未注册 service worker");
+
+/* ---------- 8. 架构守卫（v3.0） ---------- */
+const gameFiles = [...walk(path.join(ROOT, "src", "game"), ".js")];
+gameFiles.forEach(f => {
+  const t = read(f);
+  const rel = path.relative(ROOT, f);
+  if (/\bdocument\./.test(t)) errors.push(`${rel} 直接操作 DOM，game/ 应保持不碰 DOM`);
+  if (/\bfetch\s*\(/.test(t)) errors.push(`${rel} 直接 fetch，应走 services/api.js`);
+  if (/localStorage\./.test(t)) errors.push(`${rel} 直接访问 localStorage，应走 services/storage.js`);
+  if (/from "\.\.\/ui\//.test(t)) errors.push(`${rel} 反向依赖 ui/，请走 game/hooks.js`);
+});
+["services/storage.js", "services/api.js"].forEach(f => {
+  if (!exists("src", f)) errors.push(`缺少 src/${f}`);
+});
+const storageTxt = read("src", "services", "storage.js");
+["STORAGE_VERSION", "LocalAdapter", "migrate", "MIGRATIONS"].forEach(k => {
+  if (!storageTxt.includes(k)) errors.push(`storage.js 缺少 ${k}`);
+});
+const apiTxt = read("src", "services", "api.js");
+["isRemoteEnabled", "ApiError", "health", "dailyBoard", "submitDaily", "createClass", "joinClass", "classStats", "finishClass", "deleteClass", "leaderboard", "aiStatus", "coach", "vision"].forEach(k => {
+  if (!apiTxt.includes(k)) errors.push(`api.js 缺少接口 ${k}`);
+});
+
+/* ---------- 9. UI 回归守卫（锚点仍在源码里） ---------- */
+const uiGuards = [
+  ["hmAch", "首页菜单缺少成就入口 hmAch"],
+  ["ach-prog", "成就面板缺少进度样式 ach-prog"],
+  ["ACH_HINT", "成就面板缺少条件提示 ACH_HINT"],
+  ["dossier-drawer", "病害档案缺少 dossier-drawer 样式类"],
+  ["drawerClose", "抽屉缺少统一关闭按钮 drawerClose"],
+  ["drawer-body", "抽屉缺少独立滚动容器 .drawer-body"],
+  ["min-height:44px", "移动端缺少 44px 最小触控目标"],
+  ["overscroll-behavior:contain", "抽屉缺少滚动隔离 overscroll-behavior"],
+  ["const item = ITEMS[it.id]", "熟客线索缺少 ITEMS[it.id] 取名兜底"],
+  ["logDecision", "缺少决策日志 logDecision"],
+  ["openDecisionLog", "缺少决策日志抽屉 openDecisionLog"],
+  ["reviewHTML", "缺少复盘 reviewHTML"],
+  ["makeReviewPoster", "缺少复盘图 makeReviewPoster"],
+  ["logHudBtn", "缺少对局日志入口 logHudBtn"],
+  ["hmLog", "首页菜单缺少决策日志入口 hmLog"],
+  ["downloadData", "缺少导出函数 downloadData"],
+  ["homeMenuBtn", "缺少首页菜单按钮 homeMenuBtn"],
+  ["openHomeMenu", "缺少首页菜单 openHomeMenu"],
+  ["hmDos", "首页菜单缺少病害档案 hmDos"],
+  ["hmGal", "首页菜单缺少结局图鉴 hmGal"],
+  ["hmSrc", "首页菜单缺少科普依据 hmSrc"],
+  ["hmUpd", "首页菜单缺少更新日志 hmUpd"],
+  ["hmRestart", "首页菜单缺少重新开始 hmRestart"],
+  ["home-drawer", "缺少 home-drawer 样式类"],
+  ["scene-fold", "缺少对局折叠看货 scene-fold"],
+  ["act-bar", "缺少手机底部动作栏 act-bar"],
+  ["dc-mini", "缺少紧凑货品信息 dc-mini"],
+  ["taskCard", "缺少首页任务卡 taskCard"],
+  ["tc-goal", "任务卡缺少今日目标 tc-goal"],
+  ["tc-facts", "任务卡缺少四项数字 tc-facts"],
+  ["oc-know", "结果页缺少知识点 oc-know"],
+  ["oc-src", "结果页缺少来源条 oc-src"],
+  ["srcMeta", "缺少来源等级映射 srcMeta"],
+  ["sourceStrip", "缺少来源条 sourceStrip"],
+  ["next-bar", "缺少手机结果页底部主按钮 next-bar"],
+  ["pathFold", "结局页缺少判断路径 pathFold"],
+  ["path-list", "判断路径缺少可滚动列表 path-list"],
+  ["scene-img", "sceneSVG 未使用受约束的 .scene-img 图片节点"],
+  ["今日目标", "首页任务卡缺少「今日目标」"],
+  ["本局剩余判断", "首页任务卡缺少剩余判断次数"],
+  ["证据等级怎么读", "科普依据面板缺少证据等级说明"],
+  ["hmBoard", "首页菜单缺少每日榜入口 hmBoard"],
+  ["hmClass", "首页菜单缺少课堂模式入口 hmClass"],
+  ["openClassroom", "缺少课堂模式 openClassroom"],
+  ["本期榜单仅本机", "缺少无服务端时的「本期榜单仅本机」提示"],
+  ["cm-status", "每日榜 / 课堂模式缺少连接状态样式 cm-status"],
+  ["hmPhoto", "首页菜单缺少拍照辅助入口 hmPhoto"],
+  ["现有依据不足", "诊断教练缺少「现有依据不足」的拒答文案"],
+  ["photoAdvice", "拍照辅助缺少风险点生成函数 photoAdvice"],
+  ["coachAnswer", "诊断教练缺少带来源的回答函数 coachAnswer"]
+];
+uiGuards.forEach(([k, msg]) => { if (!uiText.includes(k)) errors.push(msg); });
+if (!read("src", "styles", "ui-v26.css").includes("object-fit:contain")) {
+  errors.push("ui-v26.css 缺少货品图 object-fit:contain 约束");
+}
+
+/* ---------- 10. 场景图与图标 ---------- */
+sceneKeysUsed.forEach(s => {
+  if (!uiText.includes(`"./art/scenes/${s}.svg"`) && !uiText.includes(`${s}:"./art/scenes/${s}.svg"`)) return;
+});
+const artKeys = ["apple-bruise", "strawberry", "banana", "potato", "flour", "peanut", "tremella", "sugarcane", "tomato", "crab"];
+artKeys.forEach(k => {
+  if (!exists("public", "art", "scenes", k + ".svg")) errors.push(`缺少增强场景图：public/art/scenes/${k}.svg`);
+  if (!swTxt.includes(`./art/scenes/${k}.svg`)) errors.push(`Service Worker 未缓存场景图：${k}.svg`);
+});
+const heavy = [];
+["icons/icon-192.png", "icons/icon-512.webp", "icons/icon-maskable-512.webp", "icons/apple-touch-icon.png"].forEach(f => {
+  const p = path.join(ROOT, "public", f);
+  if (exists("public", f) && fs.statSync(p).size > 120 * 1024) heavy.push(`public/${f} ${Math.round(fs.statSync(p).size / 1024)} KB`);
+});
+artKeys.forEach(k => {
+  const p = path.join(ROOT, "public", "art", "scenes", k + ".svg");
+  if (fs.existsSync(p) && fs.statSync(p).size > 24 * 1024) heavy.push(`art/scenes/${k}.svg ${Math.round(fs.statSync(p).size / 1024)} KB`);
+});
+if (heavy.length) warn.push("以下图片资源偏大，检查是否还能降尺寸：" + heavy.join("、"));
+
+/* ---------- 11. 构建产物约束（插件：≤99 文件、≤50 MiB） ---------- */
+const dist = path.join(ROOT, "dist");
+let distInfo = null;
+if (fs.existsSync(dist)) {
+  const files = [...walk(dist)].filter(f => fs.statSync(f).isFile());
+  const bytes = files.reduce((a, f) => a + fs.statSync(f).size, 0);
+  distInfo = { n: files.length, bytes };
+  if (files.length > 99) errors.push(`dist 文件数 ${files.length} 超过部署插件上限 99`);
+  if (bytes > 50 * 1024 * 1024) errors.push(`dist 总量 ${(bytes / 1024 / 1024).toFixed(1)} MiB 超过上限 50 MiB`);
+  ["index.html", "manifest.webmanifest", "sw.js"].forEach(f => {
+    if (!fs.existsSync(path.join(dist, f))) errors.push(`dist 根目录缺少 ${f}`);
+  });
+  ["icons", "art"].forEach(d => {
+    if (!fs.existsSync(path.join(dist, d))) errors.push(`dist 根目录缺少 ${d}/`);
+  });
+  if (files.length > 0 && files.length < 6) warn.push("dist 文件数异常偏少，确认构建是否完整");
+} else {
+  warn.push("dist 尚未构建（先跑 npm run build 再验产物约束）");
+}
+const single = path.join(ROOT, "dist-single", "index.html");
+if (fs.existsSync(single)) {
+  const t = fs.readFileSync(single, "utf8");
+  if (t.includes('src="./art/scenes/')) errors.push("单文件版仍残留外置场景图引用");
+  if (!t.includes("data:image/svg+xml;base64,")) errors.push("单文件版场景图未转 data URI");
+  if (!t.includes('name="qcr-single"')) errors.push("单文件版缺少 qcr-single 标记");
+} else {
+  warn.push("dist-single 尚未构建（npm run build:single）");
+}
+
+/* ---------- 报告 ---------- */
+const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
+console.log(`货品 ${Object.keys(ITEMS).length} 份 · ${DAYS.length} 天 · 每日 ${DAYS.map(d => d.length).join("/")}`);
+console.log(`结局 ${endingN} 个 · 成就 ${ACHIEVEMENTS.length} 条 · 病害档案 ${threatN} 种 · 出处 ${SOURCES.length} 条`);
+console.log(`场景图 ${artKeys.length} 个 · 共 ${(sceneBytes / 1024).toFixed(1)} KB · 状态 ${TRUTHS.map(t => `${TRUTH_LABEL[t]} ${Object.values(ITEMS).filter(i => i.truth === t).length}`).join(" · ")}`);
+if (distInfo) console.log(`dist：${distInfo.n} 个文件 · ${(distInfo.bytes / 1024).toFixed(0)} KB（上限 99 个 / 50 MiB）`);
+warn.forEach(w => console.log("  warn  " + w));
+if (errors.length) {
+  errors.forEach(e => console.log("  ERROR " + e));
+  console.log(`\n✕ 校验失败：${errors.length} 项`);
+  process.exit(1);
+}
+console.log("\n✓ 数据校验通过");
+
+function* walk(dir, ext) {
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name);
+    const st = fs.statSync(p);
+    if (st.isDirectory()) yield* walk(p, ext);
+    else if (!ext || name.endsWith(ext)) yield p;
+  }
+}

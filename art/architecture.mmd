@@ -1,0 +1,45 @@
+flowchart LR
+  subgraph Runtime["运行时 index.html（单文件主体，内联 CSS/JS/SVG）"]
+    UI["首页 / 清晨 / 对局 / 夜晚 / 结局"]
+    CORE["resolve · 情报 · 季节 · 供货商 · 抽检 · 熟客"]
+    V24["v2.4：决策日志 · 结局复盘 · 复盘 Canvas · 导出"]
+    UI --> CORE --> V24
+  end
+
+  subgraph Data["外置数据（PWA 缓存 / 单文件构建时内联）"]
+    SRC["sources.js<br/>16 条出处 + 证据等级<br/>SPEECH / DEPTH / ENDINGS / ACHIEVEMENTS"]
+    LOG["changelog.js<br/>v2.0–v2.4 更新日志"]
+  end
+
+  subgraph PWA["PWA 多文件版"]
+    MAN["manifest.webmanifest"]
+    SW["sw.js<br/>缓存名自动更新<br/>导航 network-first<br/>静态资源 cache-first"]
+    ICON["icons/ 192 / 512 / maskable / Apple Touch"]
+  end
+
+  subgraph Store["localStorage"]
+    SAVE["qcr_save_v3<br/>S.log：本局 23 条日志"]
+    META["qcr_ach · qcr_ach_per · qcr_endings<br/>qcr_dossier · qcr_history"]
+    HIST["qcr_history[*].log<br/>已结束局日志，可导出"]
+  end
+
+  subgraph Build["单文件构建"]
+    B["tools/build_single.js"]
+    DIST["dist/七日菜店-单文件版.html<br/>约 226 KB · file:// 可开"]
+    B --> DIST
+  end
+
+  subgraph Quality["质量门禁"]
+    VAL["tools/validate.js"]
+    SIM["tools/simulate.js"]
+    CI["GitHub Actions"]
+  end
+
+  Runtime --> Data
+  Runtime --> Store
+  PWA --> Runtime
+  Data --> B
+  Runtime --> B
+  Store --> V24
+  Quality --> Runtime
+  Quality --> Data

@@ -1,0 +1,468 @@
+/* 七日菜店 v3.2 · 视觉层第二轮
+   范围：结局页（结算 / 复盘 / 判断路径 / 结局图鉴）、病害档案抽屉、成就面板、
+        科普依据抽屉、结局分享图与复盘图的预览容器。
+   语言与 v3.1 一致：外壳暖光暗底，信息米白纸感；颜色、间距、圆角一律取自 tokens.css。
+   注意：本文件只写视觉，不改任何 DOM 结构语义、不改玩法数值、不碰首页与对局主界面的既有布局。 */
+
+/* ================================================================
+   1. 覆盖屏：结算 / 早晨 / 回放 共用一张纸
+================================================================ */
+.overlay{
+  background-color:var(--c-night-950);
+  background-image:
+    var(--grain-dark),
+    radial-gradient(70% 38% at 50% 0%, rgba(207,152,64,.14), transparent 74%),
+    radial-gradient(34% 24% at 88% 4%, rgba(228,181,105,.09), transparent 78%);
+}
+.overlay .sheet-card:not(.dark){
+  border:1px solid var(--c-paper-line);
+  color:var(--c-ink-900);
+  background-image:var(--grain),linear-gradient(180deg,var(--c-paper-50) 0%,var(--c-paper-100) 46%,var(--c-paper-200) 100%);
+  box-shadow:0 44px 90px -56px #000,inset 0 1px 0 rgba(255,255,255,.7);
+  border-radius:var(--r-xl);
+  padding:var(--s-6) var(--s-5) var(--s-5);
+  position:relative;
+  overflow:hidden;
+}
+/* 纸卡顶部一道暖光压边，与首页纸卡同款 */
+.overlay .sheet-card:not(.dark)::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--c-lamp-500),var(--c-lamp-300),var(--c-lamp-500),transparent);
+  opacity:.7;
+}
+.overlay .sheet-card:not(.dark) .kicker{
+  color:var(--c-lamp-600);
+  font-size:10.5px;
+  letter-spacing:.22em;
+  margin-bottom:var(--s-3);
+}
+.overlay .sheet-card:not(.dark) h2{
+  font-family:var(--font-serif);
+  font-size:24px;
+  font-weight:800;
+  letter-spacing:.02em;
+  color:var(--c-ink-900);
+  line-height:1.4;
+  margin:0 0 var(--s-3);
+}
+.overlay .sheet-card:not(.dark) p{color:var(--c-ink-700);font-size:13.5px;line-height:1.9}
+.overlay .sheet-card:not(.dark) .new-badge{
+  background:var(--c-lamp-500);
+  color:#1F1608;
+  letter-spacing:.1em;
+}
+
+/* 夜晚那张卡保持暗色，但换成暗木 + 暖光 */
+.sheet-card.dark{
+  border:1px solid rgba(228,181,105,.22);
+  background-image:var(--grain-dark),linear-gradient(180deg,#241E17,#14100C);
+  color:var(--c-paper-100);
+  border-radius:var(--r-xl);
+  box-shadow:0 44px 90px -56px #000;
+}
+.sheet-card.dark .kicker{color:var(--c-lamp-300);letter-spacing:.22em;font-size:10.5px}
+.sheet-card.dark h2{font-family:var(--font-serif);letter-spacing:.02em}
+.sheet-card.dark p{color:#D9CDB6}
+.sheet-card.dark .ledger{border-top-color:rgba(228,181,105,.18)}
+
+/* ================================================================
+   2. 结算页：评级 / 三条数值 / 复盘 / 判断路径 / 图鉴
+================================================================ */
+.grade{
+  font-family:var(--font-serif);
+  font-size:72px;
+  font-weight:800;
+  letter-spacing:.04em;
+  line-height:1;
+  margin:var(--s-2) 0 var(--s-3);
+  color:var(--c-leaf-600);
+  display:inline-block;
+  padding-bottom:var(--s-2);
+  border-bottom:2px solid currentColor;
+}
+.grade.fail{color:var(--c-clay-500)}
+.end-stats{gap:var(--s-2);margin:var(--s-4) 0 var(--s-2)}
+.end-stats .stat{
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-200));
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  padding:var(--s-2) var(--s-3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.end-stats .n{font-family:var(--font-serif);font-size:24px;font-weight:800;letter-spacing:0}
+.end-stats .t{font-size:10.5px;letter-spacing:.14em;color:var(--c-ink-300);margin-top:var(--s-1)}
+.ebar{height:5px;border-radius:var(--r-pill);background:rgba(36,29,21,.12);margin-top:var(--s-2)}
+.ebar i{border-radius:var(--r-pill)}
+
+/* 复盘块：纸上的分栏记录 */
+.review{
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  padding:var(--s-3);
+  margin-top:var(--s-3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+.rv-h{
+  font-size:10.5px;
+  letter-spacing:.16em;
+  font-weight:800;
+  color:var(--c-lamp-600);
+  margin-bottom:var(--s-2);
+}
+.rv-row{
+  font-size:12.5px;
+  line-height:1.75;
+  color:var(--c-ink-700);
+  border-top:1px dashed rgba(36,29,21,.14);
+  padding-top:var(--s-2);
+  margin-top:var(--s-2);
+}
+.rv-row:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.rv-row b{color:var(--c-ink-900)}
+.rv-why{color:var(--c-ink-500);font-size:11.5px}
+.log-review .rv-why{color:var(--c-ink-500)}
+.ev-line{
+  font-size:12px;
+  line-height:1.75;
+  color:var(--c-ink-700);
+  border-bottom:1px dashed rgba(36,29,21,.12);
+}
+
+/* 判断路径：总结卡里的一块可折叠纸夹 */
+.path-fold{
+  margin-top:var(--s-4);
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  background-image:linear-gradient(180deg,var(--c-paper-200),var(--c-paper-100));
+  padding:0 var(--s-3) var(--s-3);
+}
+.path-fold > summary{color:var(--c-ink-900)}
+.path-fold > summary b{font-family:var(--font-serif);color:var(--c-leaf-600);font-size:13.5px}
+.path-fold > summary span{color:var(--c-ink-300)}
+.path-fold > summary::after{color:var(--c-ink-300)}
+.path-list{
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-sm);
+  background-image:var(--grain),linear-gradient(180deg,var(--c-paper-50),var(--c-paper-50));
+  padding:var(--s-2);
+}
+.path-actions .btn{font-size:12px}
+/* 纸面上的幽灵按钮：绿色描边在白纸上要加深，否则对比不足 */
+.sheet-card:not(.dark) .btn.ghost,
+.path-fold .btn.ghost{
+  color:var(--c-leaf-600);
+  border-color:rgba(43,107,75,.42);
+  background:rgba(63,139,99,.06);
+}
+.sheet-card:not(.dark) .btn.ghost:hover,
+.path-fold .btn.ghost:hover{
+  background:rgba(63,139,99,.12);
+  border-color:var(--c-leaf-600);
+}
+.sheet-card:not(.dark) .btn.dark{color:var(--c-paper-100)}
+
+/* 路径里的每一单：纸签 + 左侧判定色条 */
+.path-list .log-row,
+.sheet-card .log-row{
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-100));
+  border:1px solid var(--c-paper-line);
+  border-left:4px solid var(--c-leaf-500);
+  border-radius:var(--r-sm);
+  box-shadow:none;
+}
+.path-list .log-row.bad,
+.sheet-card .log-row.bad{border-left-color:var(--c-clay-400)}
+.path-list .log-top,
+.sheet-card .log-top{color:var(--c-ink-900)}
+.path-list .log-top b,
+.sheet-card .log-top b{font-size:12.5px}
+.path-list .log-top span,
+.sheet-card .log-top span{
+  background:rgba(63,139,99,.12);
+  color:var(--c-leaf-600);
+  border-radius:var(--r-sm);
+  font-size:10px;
+  letter-spacing:.04em;
+}
+.path-list .log-row.bad .log-top span,
+.sheet-card .log-row.bad .log-top span{background:rgba(178,85,58,.12);color:var(--c-clay-500)}
+.path-list .log-tags em,
+.sheet-card .log-tags em{
+  background:rgba(36,29,21,.05);
+  color:var(--c-ink-500);
+  border:1px solid rgba(36,29,21,.08);
+  border-radius:var(--r-pill);
+}
+.path-list .log-tags em.truth,
+.sheet-card .log-tags em.truth{background:rgba(76,127,168,.12);color:#2F6389;border-color:rgba(76,127,168,.2)}
+.path-list .log-tags em.good,
+.sheet-card .log-tags em.good{background:rgba(63,139,99,.12);color:var(--c-leaf-600);border-color:rgba(63,139,99,.2)}
+.path-list .log-tags em.bad,
+.sheet-card .log-tags em.bad{background:rgba(178,85,58,.11);color:var(--c-clay-500);border-color:rgba(178,85,58,.2)}
+.path-list .log-res,
+.sheet-card .log-res{color:var(--c-ink-700);font-size:11.5px}
+.path-list .log-know,
+.sheet-card .log-know{color:var(--c-lamp-600);font-size:11px}
+
+/* 结局图鉴：未解锁是虚线空位，解锁是一张纸签 */
+.gallery{border-top:1px dashed rgba(36,29,21,.16);padding-top:var(--s-4);margin-top:var(--s-4)}
+.g-head{color:var(--c-ink-300);letter-spacing:.14em;font-size:10.5px}
+.g-head b{color:var(--c-ink-900)}
+.g-item{
+  background:rgba(36,29,21,.03);
+  border:1px dashed rgba(36,29,21,.2);
+  border-radius:var(--r-sm);
+  color:var(--c-ink-300);
+  font-size:10.5px;
+  line-height:1.5;
+}
+.g-item .gg{font-family:var(--font-serif);color:var(--c-ink-300);font-size:14px}
+.g-item.on{
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-200));
+  border:1px solid var(--c-paper-line);
+  border-left:3px solid var(--c-leaf-500);
+  color:var(--c-ink-700);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.g-item.on .gg{color:var(--c-leaf-600)}
+.g-item.on.secret{border-left-color:var(--c-lamp-500);background-image:linear-gradient(180deg,#FBF2DF,var(--c-paper-200))}
+.g-item.on.secret .gg{color:var(--c-lamp-600)}
+.g-item.on:hover{border-color:var(--c-lamp-500);border-left-color:var(--c-lamp-500)}
+
+/* ================================================================
+   3. 病害档案：纸白底 + 深墨字（对比度不低于 v2.2 口径）
+================================================================ */
+.dos-list{gap:var(--s-2)}
+.dos{
+  background-image:var(--grain),linear-gradient(180deg,#FFFDF7,var(--c-paper-100));
+  border:1px solid var(--c-paper-line);
+  border-left:3px solid var(--c-leaf-500);
+  border-radius:var(--r-md);
+  padding:var(--s-3);
+  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+}
+.dos b{
+  font-family:var(--font-serif);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.02em;
+  color:#1A140E;            /* 深墨：正文对比度 ≥ 7:1 */
+  padding-right:72px;
+}
+.dos span{
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--c-clay-500);  /* 病原名用陶红，和「变质」语汇一致 */
+  line-height:1.65;
+  margin-top:var(--s-1);
+}
+.dos small{
+  font-size:11.5px;
+  color:var(--c-ink-500);
+  line-height:1.7;
+  margin-top:var(--s-1);
+  border-top:1px dashed rgba(36,29,21,.12);
+  padding-top:var(--s-1);
+}
+.dos-tag{
+  position:absolute;
+  right:var(--s-3);
+  top:var(--s-3);
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.12em;
+  font-style:normal;
+  color:var(--c-leaf-600);
+  background:rgba(63,139,99,.12);
+  border:1px solid rgba(63,139,99,.24);
+  border-radius:var(--r-sm);
+  padding:2px 7px;
+}
+.dos.lock{
+  opacity:1;
+  border-style:dashed;
+  border-left:3px dashed rgba(36,29,21,.22);
+  background-image:linear-gradient(180deg,rgba(246,240,225,.06),rgba(246,240,225,.02));
+  background-color:rgba(246,240,225,.03);
+  box-shadow:none;
+}
+.dos.lock b{color:#D9CDB6;font-weight:700}
+.dos.lock span{color:#B3A48B;font-weight:400}
+.dos.lock .dos-tag{
+  color:#B3A48B;
+  background:transparent;
+  border-color:rgba(240,226,199,.22);
+}
+.dossier-drawer h2,.dossier-drawer .sub{color:inherit}
+
+/* ================================================================
+   4. 成就面板：已解锁 / 未解锁 / 隐藏 三层级 + 进度条
+================================================================ */
+.ach-card{
+  background-image:linear-gradient(180deg,#FFFDF7,var(--c-paper-100));
+  border:1px solid var(--c-paper-line);
+  border-left:3px solid var(--c-leaf-500);
+  border-radius:var(--r-md);
+  padding:var(--s-3);
+  margin-bottom:var(--s-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.ach-card b{
+  font-family:var(--font-serif);
+  font-size:15px;
+  font-weight:800;
+  color:#1A140E;
+  margin-bottom:var(--s-1);
+  padding-right:70px;
+}
+.ach-card small{font-size:11.5px;color:var(--c-ink-500);line-height:1.7;padding-right:0}
+.ach-card.lock{
+  opacity:1;
+  background-image:linear-gradient(180deg,#E6DCC8,#EFE5D2);
+  border-color:#CBBBA0;
+  border-left:3px solid #B3A48B;
+  box-shadow:none;
+}
+.ach-card.lock b{color:#4A3D2C}
+.ach-card.lock small{color:#7C6E59}
+.ach-card.secret{
+  background-image:var(--grain-dark),linear-gradient(180deg,#2A231B,#171310);
+  border:1px solid rgba(228,181,105,.26);
+  border-left:3px solid var(--c-lamp-500);
+  color:var(--c-paper-100);
+}
+.ach-card.secret b{color:#EFE3C9}
+.ach-card.secret small{color:#B3A48B}
+.ach-prog{
+  display:inline-block;
+  margin-top:var(--s-2);
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+  color:var(--c-leaf-600);
+  background:rgba(63,139,99,.12);
+  border-radius:var(--r-pill);
+  padding:2px 9px;
+}
+.ach-card.lock .ach-prog{color:#6A5B48;background:rgba(36,29,21,.07)}
+.ach-card.secret .ach-prog{color:var(--c-lamp-300);background:rgba(228,181,105,.14)}
+.ach-bar{
+  height:4px;
+  border-radius:var(--r-pill);
+  background:rgba(36,29,21,.12);
+  margin-top:var(--s-2);
+  overflow:hidden;
+}
+.ach-bar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--c-leaf-500),var(--c-leaf-400))}
+.ach-card.lock .ach-bar{background:rgba(36,29,21,.10)}
+.ach-card.lock .ach-bar i{background:linear-gradient(90deg,#8B7C64,#B3A48B)}
+.ach-card.secret .ach-bar{background:rgba(246,240,225,.12)}
+.ach-card.secret .ach-bar i{background:linear-gradient(90deg,var(--c-lamp-600),var(--c-lamp-400))}
+.ach-tier{
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.12em;
+  padding:2px 7px;
+  border-radius:var(--r-sm);
+  border:1px solid transparent;
+}
+.ach-tier.行为{background:rgba(63,139,99,.12);color:var(--c-leaf-600);border-color:rgba(63,139,99,.22)}
+.ach-tier.收集{background:rgba(207,152,64,.16);color:var(--c-lamp-600);border-color:rgba(207,152,64,.28)}
+.ach-tier.隐藏{background:rgba(36,29,21,.08);color:var(--c-ink-500);border-color:rgba(36,29,21,.14)}
+.ach-card.secret .ach-tier.隐藏{background:rgba(246,240,225,.1);color:#D9CDB6;border-color:rgba(246,240,225,.16)}
+
+/* 成就解锁提示：琥珀纸签 */
+.ach-toast{
+  background-image:linear-gradient(180deg,var(--c-lamp-300),var(--c-lamp-500));
+  color:#1F1608;
+  border-radius:var(--r-md);
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.9);
+}
+.ach-toast small{color:#4A3810}
+.ach-tag{background:#1F1608;color:var(--c-lamp-200);border-radius:var(--r-sm)}
+
+/* ================================================================
+   5. 科普依据：来源徽章与信息层同一套
+================================================================ */
+.src-card{
+  background-image:var(--grain),linear-gradient(180deg,#FFFDF7,var(--c-paper-100));
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-md);
+  padding:var(--s-3);
+  margin-bottom:var(--s-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.src-card b{
+  font-family:var(--font-serif);
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.02em;
+  color:var(--c-ink-900);
+}
+.src-card span{font-size:12.5px;color:var(--c-ink-700);line-height:1.7;margin-top:var(--s-1)}
+.src-card small{font-size:11px;color:var(--c-ink-500);line-height:1.7;margin-top:var(--s-1)}
+.src-card a{color:#2F6389;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+/* 证据等级徽章：与对局信息层（.intel-item / .outcome）保持同一套配色 */
+.src-card .src-level,
+.src-card .src-pill{
+  border:1px solid rgba(36,29,21,.10);
+  letter-spacing:.04em;
+}
+.src-card .lv-gb{background:rgba(63,139,99,.14);color:var(--c-leaf-600);border-color:rgba(63,139,99,.22)}
+.src-card .lv-org{background:rgba(76,127,168,.14);color:#2F6389;border-color:rgba(76,127,168,.22)}
+.src-card .lv-paper{background:rgba(207,152,64,.18);color:var(--c-lamp-600);border-color:rgba(207,152,64,.3)}
+.src-card .lv-muted{background:rgba(36,29,21,.07);color:var(--c-ink-500);border-color:rgba(36,29,21,.12)}
+.src-card .lv-none{background:rgba(178,85,58,.13);color:var(--c-clay-500);border-color:rgba(178,85,58,.22)}
+.src-card.focus{box-shadow:0 0 0 2px rgba(228,181,105,.7),inset 0 1px 0 rgba(255,255,255,.7);border-color:var(--c-lamp-500)}
+.src-note{
+  background-image:linear-gradient(180deg,rgba(207,152,64,.12),rgba(207,152,64,.06));
+  border:1px dashed rgba(207,152,64,.38);
+  color:#6A4A12;
+  border-radius:var(--r-md);
+  font-size:11.5px;
+  line-height:1.75;
+}
+.src-note b{color:#7A5518;letter-spacing:.06em}
+.miss-item{
+  border-top:1px dashed rgba(178,85,58,.22);
+  color:#6A4A12;
+  font-size:11px;
+}
+.miss-item b{color:#3F3428}
+.miss-item .src-level.lv-none{margin-left:2px}
+
+/* ================================================================
+   6. 分享图 / 复盘图预览：纸感相框
+================================================================ */
+.share-wrap img{
+  border:1px solid var(--c-paper-line) !important;
+  border-radius:var(--r-md) !important;
+  box-shadow:0 22px 44px -30px #000;
+  background:var(--c-night-900);
+}
+.share-actions .btn{font-size:12.5px}
+.share-hint{font-size:11px;color:var(--c-ink-300);line-height:1.6;margin-top:var(--s-2)}
+/* 预览容器落在纸卡里时要能读 */
+.sheet-card:not(.dark) .share-hint{color:var(--c-ink-500)}
+
+/* ================================================================
+   7. 手机：结局页一屏阅读节奏
+================================================================ */
+@media (max-width:1023px){
+  .overlay{padding:calc(var(--s-4) + env(safe-area-inset-top)) calc(var(--s-3) + env(safe-area-inset-right)) calc(var(--s-4) + env(safe-area-inset-bottom)) calc(var(--s-3) + env(safe-area-inset-left))}
+  .overlay .sheet-card:not(.dark){padding:var(--s-5) var(--s-4) var(--s-4);border-radius:var(--r-lg)}
+  .overlay .sheet-card:not(.dark) h2{font-size:20px}
+  .grade{font-size:56px;letter-spacing:.02em}
+  .end-stats .n{font-size:20px}
+  .review{padding:var(--s-2) var(--s-3)}
+  .dos{padding:var(--s-2) var(--s-3)}
+  .dos b{font-size:14px;padding-right:64px}
+  .ach-card{padding:var(--s-2) var(--s-3)}
+  .ach-card b{font-size:14px;padding-right:62px}
+  .src-card{padding:var(--s-2) var(--s-3)}
+  .g-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+}

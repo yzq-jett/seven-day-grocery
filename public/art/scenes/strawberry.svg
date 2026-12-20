@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img" aria-label="长毛草莓插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3A31"/><stop offset=".62" stop-color="#1A2620"/><stop offset="1" stop-color="#111A15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#E2513F" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#E2513F" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#E2513F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2E6C8" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#F2E6C8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5C4830"/><stop offset=".35" stop-color="#3E3021"/><stop offset="1" stop-color="#241C14"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFE9B8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="44%" r="72%">
+      <stop offset=".52" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="tight" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <rect width="900" height="600" fill="url(#bg)"/>
+  <g stroke="#FFFFFF" stroke-opacity=".045" stroke-width="1.5">
+    <path d="M0 126h900"/><path d="M0 300h900"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-opacity=".028" stroke-width="1">
+    <path d="M0 212h900"/><path d="M0 388h900"/>
+  </g>
+  <ellipse cx="450" cy="300" rx="330" ry="250" fill="url(#glow)"/>
+  <path d="M336 0h228l128 466H208z" fill="url(#beam)"/>
+  <path d="M0 470h900v130H0z" fill="url(#wood)"/>
+  <path d="M0 470h900v7H0z" fill="#A08052" opacity=".38"/>
+  <ellipse cx="450" cy="484" rx="250" ry="40" fill="url(#pool)"/>
+  <g stroke="#000" stroke-opacity=".13" stroke-width="2" stroke-linecap="round">
+    <path d="M40 512h280"/><path d="M210 552h360"/><path d="M556 520h300"/><path d="M120 582h260"/>
+  </g>
+  <ellipse cx="450" cy="470" rx="150" ry="20" fill="#000" opacity=".5" filter="url(#soft)"/>
+  <ellipse cx="450" cy="468" rx="93" ry="10" fill="#000" opacity=".45" filter="url(#tight)"/>
+  <g transform="translate(45.0,15.1) scale(2.7)"><path d="M150 58c-27-6-49 13-49 39 0 31 27 60 49 70 22-10 49-39 49-70 0-26-22-45-49-39z" fill="#D9483B"/>
+    <path d="M150 58c-27-6-49 13-49 39 0 5 1 10 3 15 10-21 27-32 46-32s36 11 46 32c1-5 3-10 3-15 0-26-22-45-49-39z" fill="#E8645A" opacity=".5"/>
+    <g fill="#F6D79E">
+      <circle cx="126" cy="104" r="2.4"/><circle cx="146" cy="98" r="2.4"/><circle cx="166" cy="104" r="2.4"/>
+      <circle cx="118" cy="124" r="2.4"/><circle cx="138" cy="120" r="2.4"/><circle cx="158" cy="120" r="2.4"/><circle cx="178" cy="126" r="2.4"/>
+      <circle cx="130" cy="142" r="2.4"/><circle cx="150" cy="140" r="2.4"/><circle cx="170" cy="144" r="2.4"/>
+      <circle cx="142" cy="158" r="2.2"/><circle cx="158" cy="158" r="2.2"/>
+    </g>
+    <path d="M150 56c-16-15-33-17-44-9 9 9 18 15 29 17-13 2-22 9-29 18 14 4 29 1 44-10 15 11 30 14 44 10-7-9-16-16-29-18 11-2 20-8 29-17-11-8-28-6-44 9z" fill="#3D7B4E"/>
+    <g fill="#FFFFFF" opacity=".92">
+      <circle cx="168" cy="74" r="3"/><circle cx="176" cy="80" r="2.4"/><circle cx="161" cy="83" r="2.2"/>
+      <circle cx="183" cy="72" r="2"/><circle cx="172" cy="90" r="2.2"/><circle cx="186" cy="86" r="1.8"/>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="1.2" opacity=".6" stroke-linecap="round">
+      <line x1="168" y1="74" x2="171" y2="68"/><line x1="176" y1="80" x2="181" y2="76"/>
+      <line x1="161" y1="83" x2="157" y2="78"/><line x1="186" y1="86" x2="191" y2="83"/>
+    </g></g>
+  <g fill="#EAF2E6" opacity=".4">
+      <circle cx="286" cy="222" r="3"/><circle cx="318" cy="192" r="2.2"/><circle cx="262" cy="186" r="2"/>
+      <circle cx="334" cy="234" r="2.6"/><circle cx="300" cy="158" r="1.8"/>
+    </g>
+  <rect width="900" height="600" fill="url(#vig)"/>
+</svg>

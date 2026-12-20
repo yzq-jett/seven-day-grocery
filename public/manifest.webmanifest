@@ -1,0 +1,19 @@
+{
+  "name": "看着坏了，其实能吃 · 七日菜店",
+  "short_name": "七日菜店",
+  "description": "把植物病理与食品安全知识做成七日经营决策的浏览器科普小游戏。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#14100C",
+  "theme_color": "#14100C",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.webp", "sizes": "512x512", "type": "image/webp", "purpose": "maskable" }
+  ]
+}

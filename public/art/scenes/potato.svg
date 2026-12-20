@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img" aria-label="发芽土豆插画">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3A31"/><stop offset=".62" stop-color="#1A2620"/><stop offset="1" stop-color="#111A15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#C99A5E" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#C99A5E" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#C99A5E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2E6C8" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#F2E6C8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5C4830"/><stop offset=".35" stop-color="#3E3021"/><stop offset="1" stop-color="#241C14"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFE9B8" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="44%" r="72%">
+      <stop offset=".52" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="tight" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <rect width="900" height="600" fill="url(#bg)"/>
+  <g stroke="#FFFFFF" stroke-opacity=".045" stroke-width="1.5">
+    <path d="M0 126h900"/><path d="M0 300h900"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-opacity=".028" stroke-width="1">
+    <path d="M0 212h900"/><path d="M0 388h900"/>
+  </g>
+  <ellipse cx="450" cy="300" rx="330" ry="250" fill="url(#glow)"/>
+  <path d="M336 0h228l128 466H208z" fill="url(#beam)"/>
+  <path d="M0 470h900v130H0z" fill="url(#wood)"/>
+  <path d="M0 470h900v7H0z" fill="#A08052" opacity=".38"/>
+  <ellipse cx="450" cy="484" rx="250" ry="40" fill="url(#pool)"/>
+  <g stroke="#000" stroke-opacity=".13" stroke-width="2" stroke-linecap="round">
+    <path d="M40 512h280"/><path d="M210 552h360"/><path d="M556 520h300"/><path d="M120 582h260"/>
+  </g>
+  <ellipse cx="450" cy="470" rx="175" ry="20" fill="#000" opacity=".5" filter="url(#soft)"/>
+  <ellipse cx="450" cy="468" rx="109" ry="10" fill="#000" opacity=".45" filter="url(#tight)"/>
+  <g transform="translate(45.0,12.4) scale(2.7)"><ellipse cx="150" cy="122" rx="63" ry="43" fill="#C99A5E"/>
+    <path d="M150 79c-24 0-45 12-54 30 8 6 20 10 32 10 20 0 34-10 44-10 12 0 20 6 26 12 9-18-4-42-48-42z" fill="#8FA85A" opacity=".38"/>
+    <g fill="#A87E4A" opacity=".55">
+      <ellipse cx="120" cy="112" rx="6" ry="4"/><ellipse cx="168" cy="134" rx="5" ry="3.5"/>
+      <ellipse cx="142" cy="146" rx="4" ry="3"/><ellipse cx="186" cy="112" rx="4" ry="3"/>
+    </g>
+    <g stroke="#6E9B4A" stroke-width="3.4" fill="none" stroke-linecap="round">
+      <path d="M132 84c-4-12 2-20 10-24"/><path d="M124 90c-10-6-14-14-12-22"/>
+      <path d="M176 96c6-10 14-14 22-12"/><path d="M170 88c2-10 8-16 16-18"/>
+    </g>
+    <g fill="#8BBE63">
+      <ellipse cx="142" cy="57" rx="7" ry="4" transform="rotate(-30 142 57)"/>
+      <ellipse cx="110" cy="67" rx="7" ry="4" transform="rotate(20 110 67)"/>
+      <ellipse cx="198" cy="83" rx="7" ry="4" transform="rotate(10 198 83)"/>
+      <ellipse cx="187" cy="69" rx="6" ry="3.6" transform="rotate(-20 187 69)"/>
+    </g>
+    <ellipse cx="150" cy="168" rx="72" ry="9" fill="#000" opacity=".05"/></g>
+  <g fill="#6B5533" opacity=".45">
+      <circle cx="234" cy="460" r="4"/><circle cx="252" cy="468" r="2.6"/>
+      <circle cx="690" cy="462" r="3.4"/><circle cx="664" cy="454" r="2.2"/>
+    </g>
+  <rect width="900" height="600" fill="url(#vig)"/>
+</svg>

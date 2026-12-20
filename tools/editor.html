@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七日菜店 · 货品编辑器</title>
+<style>
+  :root{ --bg:#171310; --panel:#1F1A15; --paper:#FFFDF7; --ink:#241D15; --ink2:#5C4C3A;
+    --line:#3A3027; --amber:#E4B569; --leaf:#68BD8D; --clay:#D2704F; --muted:#A29481; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font:14px/1.6 system-ui,"Noto Sans SC",sans-serif; background:var(--bg); color:#F6F0E1; }
+  header{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); background:#14100C; position:sticky; top:0; z-index:5; }
+  header h1{ font-size:16px; margin:0 14px 0 0; font-weight:700; }
+  header .meta{ color:var(--muted); font-size:12px; }
+  header .grow{ flex:1; }
+  button{ font:inherit; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:#2A231B; color:#F6F0E1; cursor:pointer; min-height:36px; }
+  button:hover{ border-color:var(--amber); }
+  button.primary{ background:var(--amber); color:var(--ink); border-color:var(--amber); font-weight:700; }
+  button.danger{ color:var(--clay); border-color:#5A3228; }
+  main{ display:grid; grid-template-columns:300px 1fr; min-height:calc(100vh - 62px); }
+  aside{ border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  aside .search{ padding:10px; border-bottom:1px solid var(--line); }
+  aside input[type=search]{ width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#120F0B; color:#F6F0E1; }
+  #list{ overflow:auto; flex:1; }
+  .row{ display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid #2A231B; cursor:pointer; }
+  .row:hover{ background:#241E18; }
+  .row.on{ background:#2E261C; box-shadow:inset 3px 0 0 var(--amber); }
+  .row b{ flex:1; font-size:13px; font-weight:600; }
+  .row small{ color:var(--muted); font-size:11px; }
+  .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .t-safe{ background:var(--leaf); } .t-borderline{ background:var(--amber); }
+  .t-microbe{ background:#7FB0D6; } .t-toxin{ background:var(--clay); } .t-lethal{ background:#B03A2E; }
+  #form{ padding:16px 20px 60px; overflow:auto; max-height:calc(100vh - 62px); }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid .full{ grid-column:1/-1; }
+  label{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  input[type=text], select, textarea{ width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#120F0B; color:#F6F0E1; font:inherit; }
+  textarea{ resize:vertical; min-height:64px; }
+  .hint{ font-size:11px; color:var(--muted); margin-top:3px; }
+  .bar{ display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+  #status{ white-space:pre-wrap; font-size:12px; border-radius:8px; padding:10px 12px; margin-top:12px; display:none; }
+  #status.ok{ display:block; background:#1D2B22; color:#A9D9BE; border:1px solid #2F5A41; }
+  #status.bad{ display:block; background:#2C1B17; color:#F0B7A8; border:1px solid #5A3228; }
+  .empty{ padding:30px; color:var(--muted); text-align:center; }
+  .foot{ position:fixed; right:18px; bottom:14px; font-size:11px; color:var(--muted); background:#14100C; padding:4px 8px; border-radius:6px; }
+  @media (max-width:760px){ main{ grid-template-columns:1fr; } aside{ max-height:38vh; border-right:0; border-bottom:1px solid var(--line); } #form{ max-height:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>七日菜店 · 货品编辑器</h1>
+  <span class="meta" id="meta">尚未载入</span>
+  <span class="grow"></span>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+  <button id="load">载入 items.json</button>
+  <button id="save" class="primary">导出 items.json</button>
+</header>
+<main>
+  <aside>
+    <div class="search"><input type="search" id="q" placeholder="搜索货名 / ID / 病原"></div>
+    <div id="list"><div class="empty">用上方按钮载入 src/data/items.json</div></div>
+  </aside>
+  <section id="form"><div class="empty">左边选一件货，右边改字段。</div></section>
+</main>
+<div class="foot">本地工具 · 不联网 · 改完导出覆盖 src/data/items.json，再跑 npm run build</div>
+
+<script>
+const TRUTHS = [["safe","安全"],["borderline","临界"],["microbe","微生物型"],["toxin","毒素型"],["lethal","致命"]];
+const SCENES = ["banana","flour","apple-bruise","strawberry","greens","tomato","potato","watermelon","apple-rot",
+  "orange-bag","rice-bag","garlic","peanut","corn","tremella","apple-good","sugarcane","sweetpotato","carton",
+  "jar","egg","almond","ginger","crab","chocolate","grape","peach","cucumber","mushroom","lotus","lychee",
+  "chicken","rice-bowl","salad","persimmon","ginkgo","sprout"];
+const SOURCE_PREFIXES = ["GB 2760","GB 2761","GB 2762","GB 2763","GB 4789","GB 5009","EFSA","USDA","UC IPM","UC Davis",
+  "WHO","IARC","《食品卫生学》","食品卫生学","食品化学","食品微生物学","食品安全","采后生理","植物病理学","科普中国",
+  "国家市场监督管理总局","国家卫生健康委员会","农业农村部","赤峰市","淄博市","Frontiers","暂无专项权威来源"];
+let DATA = null, CUR = null, DIRTY = false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function sourceLegal(s){
+  const t = String(s || "").trim();
+  if(t === "—") return true;
+  return SOURCE_PREFIXES.some(p => t.startsWith(p));
+}
+function validate(){
+  const errs = [], warns = [];
+  const names = new Map();
+  Object.entries(DATA || {}).forEach(([id, it]) => {
+    const at = id;
+    if(!/^[a-z][a-zA-Z0-9]*$/.test(id)) errs.push(at + "：ID 应为小驼峰英文");
+    ["name","scene","prompt","truth","agent","source","reason"].forEach(k => { if(!it[k]) errs.push(at + "：缺少 " + k); });
+    if(names.has(it.name)) errs.push(at + "：货名与 " + names.get(it.name) + " 重复"); else names.set(it.name, id);
+    if(!SCENES.includes(it.scene)) errs.push(at + "：场景 " + it.scene + " 不在场景表里");
+    if(!Array.isArray(it.info) || it.info.length < 2 || it.info.length > 3) errs.push(at + "：info 需要 2–3 条");
+    if(it.info.some(x => !String(x).trim())) errs.push(at + "：info 有空行");
+    if(!Array.isArray(it.manual) || it.manual.length !== 2) errs.push(at + "：manual 需要 2 条");
+    if(!TRUTHS.some(t => t[0] === it.truth)) errs.push(at + "：truth 非法");
+    if(!sourceLegal(it.source)) errs.push(at + "：来源不在白名单，也不是「暂无专项权威来源」");
+    if(String(it.source).startsWith("暂无专项权威来源")) warns.push(at + "：暂无专项来源（保守表述）");
+    if(it.truth !== "safe" && it.source === "—") errs.push(at + "：非安全货必须有来源");
+  });
+  return { errs, warns };
+}
+function showStatus(kind, text){ const s = $("#status"); if(!s) return; s.className = kind; s.textContent = text; }
+function markDirty(){ DIRTY = true; $("#meta").textContent = `${Object.keys(DATA).length} 份货 · 未导出`; }
+
+function renderList(){
+  const q = $("#q").value.trim().toLowerCase();
+  const rows = Object.entries(DATA || {}).filter(([id, it]) =>
+    !q || id.toLowerCase().includes(q) || String(it.name).toLowerCase().includes(q) || String(it.agent).toLowerCase().includes(q));
+  $("#list").innerHTML = rows.length ? rows.map(([id, it]) => `
+    <div class="row ${id === CUR ? "on" : ""}" data-id="${id}">
+      <span class="dot t-${it.truth}"></span>
+      <b>${esc(it.name)}</b><small>${esc(it.truth)}</small>
+    </div>`).join("") : `<div class="empty">没有匹配的货品</div>`;
+  $("#list").querySelectorAll(".row").forEach(r => r.onclick = () => { CUR = r.dataset.id; renderList(); renderForm(); });
+  $("#meta").textContent = `${Object.keys(DATA || {}).length} 份货${DIRTY ? " · 未导出" : ""}`;
+}
+
+function renderForm(){
+  const it = DATA[CUR];
+  if(!it){ $("#form").innerHTML = `<div class="empty">左边选一件货。</div>`; return; }
+  $("#form").innerHTML = `
+    <div class="bar">
+      <button id="add">新增货品</button>
+      <button id="dup">复制这件</button>
+      <button class="danger" id="del">删除这件</button>
+      <button id="check">校验全部</button>
+      <button class="primary" id="export">导出 items.json</button>
+    </div>
+    <div class="grid">
+      <div><label>ID（小驼峰，保存后不可改名）</label><input type="text" id="f-id" value="${esc(CUR)}" readonly></div>
+      <div><label>货名</label><input type="text" id="f-name" value="${esc(it.name)}"></div>
+      <div><label>状态</label><select id="f-truth">${TRUTHS.map(t => `<option value="${t[0]}" ${it.truth === t[0] ? "selected" : ""}>${t[1]}</option>`).join("")}</select></div>
+      <div><label>场景</label><select id="f-scene">${SCENES.map(s => `<option ${it.scene === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      <div class="full"><label>题面 prompt</label><textarea id="f-prompt">${esc(it.prompt)}</textarea></div>
+      <div class="full"><label>已知信息 info（每行一条，2–3 条）</label><textarea id="f-info">${esc((it.info || []).join("\n"))}</textarea></div>
+      <div class="full"><label>手册候选 manual（两行）</label><textarea id="f-manual">${esc((it.manual || []).join("\n"))}</textarea></div>
+      <div class="full"><label>供货商口径 supplier（没有就留空）</label><textarea id="f-supplier">${esc(it.supplier || "")}</textarea></div>
+      <div class="full"><label>谎话 lie（没有就留空）</label><textarea id="f-lie">${esc(it.lie || "")}</textarea></div>
+      <div class="full"><label>病原 / 知识点 agent</label><input type="text" id="f-agent" value="${esc(it.agent || "")}"></div>
+      <div class="full"><label>来源 source（GB / EFSA / UC IPM / 教材 / 暂无专项权威来源）</label><input type="text" id="f-source" value="${esc(it.source || "")}">
+        <div class="hint">安全货可以写「—」；非安全货必须有可核查来源，或明确写「暂无专项权威来源 · ……」。</div></div>
+      <div class="full"><label>理由 reason</label><textarea id="f-reason">${esc(it.reason || "")}</textarea></div>
+      <div class="full"><label>后果 hurt（安全货可留空）</label><textarea id="f-hurt">${esc(it.hurt || "")}</textarea></div>
+    </div>
+    <div id="status"></div>`;
+  const bind = (sel, fn) => { const el = $(sel); el.oninput = () => { fn(el.value); markDirty(); }; el.onchange = el.oninput; };
+  bind("#f-name", v => it.name = v.trim());
+  bind("#f-truth", v => it.truth = v);
+  bind("#f-scene", v => it.scene = v);
+  bind("#f-prompt", v => it.prompt = v);
+  bind("#f-info", v => it.info = v.split("\n").map(s => s.trim()).filter(Boolean));
+  bind("#f-manual", v => it.manual = v.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 2));
+  bind("#f-supplier", v => it.supplier = v.trim() || null);
+  bind("#f-lie", v => it.lie = v.trim() || null);
+  bind("#f-agent", v => it.agent = v.trim());
+  bind("#f-source", v => it.source = v.trim());
+  bind("#f-reason", v => it.reason = v);
+  bind("#f-hurt", v => it.hurt = v);
+  $("#check").onclick = () => { renderList(); runCheck(); };
+  $("#export").onclick = exportJSON;
+  $("#add").onclick = () => {
+    const id = prompt("新货品 ID（小驼峰英文，例如 grape3）");
+    if(!id) return;
+    if(DATA[id]){ alert("ID 已存在"); return; }
+    DATA[id] = { name:"新货品", scene:"greens", prompt:"", info:["特征一","特征二"], supplier:null, lie:null,
+      manual:["安全","临界"], truth:"safe", agent:"—", source:"—", reason:"", hurt:"" };
+    CUR = id; markDirty(); renderList(); renderForm();
+  };
+  $("#dup").onclick = () => {
+    let n = 1, id;
+    do { id = CUR + n++; } while(DATA[id]);
+    DATA[id] = JSON.parse(JSON.stringify(it));
+    DATA[id].name = it.name + "（副本）";
+    CUR = id; markDirty(); renderList(); renderForm();
+  };
+  $("#del").onclick = () => {
+    if(!confirm(`删除「${it.name}」？导出前还可以刷新恢复。`)) return;
+    delete DATA[CUR]; CUR = Object.keys(DATA)[0] || null; markDirty(); renderList(); renderForm();
+  };
+}
+function runCheck(){
+  const { errs, warns } = validate();
+  if(errs.length){
+    showStatus("bad", "✕ " + errs.length + " 项错误\n" + errs.slice(0, 20).join("\n") + (errs.length > 20 ? "\n……" : ""));
+  }else{
+    showStatus("ok", "✓ 校验通过：" + Object.keys(DATA).length + " 份货" + (warns.length ? "\n" + warns.slice(0, 8).join("\n") : ""));
+  }
+}
+function exportJSON(){
+  const { errs } = validate();
+  if(errs.length){ runCheck(); alert("还有 " + errs.length + " 项错误，先修完再导出。"); return; }
+  const blob = new Blob([JSON.stringify(DATA, null, 2) + "\n"], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "items.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  DIRTY = false; renderList();
+  showStatus("ok", "已导出 items.json。覆盖 src/data/items.json 后跑 npm run build。");
+}
+function loadData(txt){
+  try{
+    const d = JSON.parse(txt);
+    if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("顶层必须是对象");
+    DATA = d; CUR = Object.keys(d)[0] || null; DIRTY = false;
+    renderList(); renderForm();
+    showStatus("ok", "已载入 " + Object.keys(d).length + " 份货。");
+  }catch(e){ alert("载入失败：" + e.message); }
+}
+$("#load").onclick = () => $("#file").click();
+$("#file").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => loadData(r.result);
+  r.readAsText(f, "utf-8");
+};
+$("#q").oninput = renderList;
+$("#save").onclick = exportJSON;
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){ e.preventDefault(); exportJSON(); }
+});
+/* 同目录起静态服务时直接读 items.json；file:// 下退化为手动选择文件 */
+if(location.protocol.startsWith("http")){
+  fetch("../src/data/items.json").then(r => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)))
+    .then(loadData).catch(() => { /* 交给手动载入 */ });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+/* v4.3 课堂模式与每日榜
+   只给两个新面板加样式，复用既有纸感、圆角与间距令牌；不改动首页主视觉与对局排版。
+   动效只留颜色与下划线过渡，且遵 prefers-reduced-motion。 */
+
+.cm-drawer .mod-body{
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-3);
+}
+
+/* ---------- 连接状态 ---------- */
+.cm-status{
+  display:flex;
+  align-items:center;
+  gap:var(--s-2);
+  margin:0;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.cm-status b{ color:var(--ink); font-weight:600; }
+.cm-dot{
+  width:7px; height:7px; border-radius:50%;
+  background:var(--c-lamp-400);
+  flex:none;
+}
+.cm-status.on .cm-dot{ background:var(--c-leaf-400); box-shadow:0 0 0 3px rgba(104,189,141,.16); }
+.cm-status.off .cm-dot{ background:var(--c-clay-400); box-shadow:0 0 0 3px rgba(210,112,79,.14); }
+.cm-status.warn .cm-dot{ background:var(--c-lamp-400); box-shadow:0 0 0 3px rgba(228,181,105,.14); }
+
+/* ---------- 说明与提示 ---------- */
+.cm-note{
+  margin:0;
+  font-size:12px;
+  line-height:1.7;
+  color:var(--muted);
+}
+.cm-note.warn{ color:var(--c-lamp-300); }
+.cm-note b{ color:var(--c-lamp-300); }
+.cm-note code{
+  font-size:11px;
+  padding:1px 5px;
+  border-radius:var(--r-xs);
+  background:rgba(255,255,255,.06);
+  color:var(--c-paper-200);
+}
+.cm-loading,
+.cm-empty{
+  margin:0;
+  padding:var(--s-4) 0;
+  font-size:13px;
+  color:var(--muted);
+  text-align:center;
+}
+.cm-msg{
+  margin:0;
+  padding:8px 10px;
+  border-radius:var(--r-sm);
+  border:1px solid rgba(104,189,141,.32);
+  background:var(--green-soft);
+  color:var(--c-leaf-200);
+  font-size:12px;
+  line-height:1.6;
+}
+.cm-msg.bad{
+  border-color:rgba(210,112,79,.34);
+  background:var(--red-soft);
+  color:var(--c-clay-300);
+}
+.cm-count{
+  margin-left:6px;
+  font-size:11px;
+  font-weight:400;
+  color:var(--muted);
+}
+
+/* ---------- 表单 ---------- */
+.cm-nickrow{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:var(--s-2);
+}
+.cm-nickrow input,
+.cm-field input{
+  min-width:0;
+  width:100%;
+  min-height:44px;
+  padding:0 12px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--r-md);
+  background:var(--c-night-900);
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+  letter-spacing:.02em;
+}
+.cm-nickrow input::placeholder,
+.cm-field input::placeholder{ color:var(--c-ink-500); }
+.cm-nickrow input:focus-visible,
+.cm-field input:focus-visible{
+  outline:2px solid var(--c-lamp-400);
+  outline-offset:2px;
+  border-color:transparent;
+}
+.cm-nickrow .btn{
+  width:auto;
+  flex:none;
+  margin-top:0;
+  padding-left:18px;
+  padding-right:18px;
+  white-space:nowrap;
+}
+.cm-field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.cm-field label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.cm-tabs{
+  display:flex;
+  gap:var(--s-1);
+  padding-bottom:var(--s-2);
+  border-bottom:1px solid var(--line);
+}
+.cm-tab{
+  appearance:none;
+  border:0;
+  background:none;
+  color:var(--muted);
+  font:inherit;
+  font-size:13px;
+  padding:8px 10px;
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  transition:color .16s ease, background .16s ease;
+}
+.cm-tab.on{
+  color:var(--c-lamp-200);
+  background:var(--amber-soft);
+}
+.cm-tab:focus-visible{ outline:2px solid var(--c-lamp-400); outline-offset:2px; }
+
+/* ---------- 关键数字 ---------- */
+.cm-me{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--s-2);
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  background:rgba(255,255,255,.025);
+}
+.cm-me > div,
+.cm-stat{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.cm-k{
+  font-size:11px;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+.cm-me b{
+  font-size:16px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 榜单 ---------- */
+.cm-board{
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  overflow:hidden;
+}
+.cm-row{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) 66px 44px;
+  align-items:center;
+  gap:var(--s-2);
+  padding:9px 12px;
+  border-bottom:1px solid var(--line-soft);
+  font-size:13px;
+}
+.cm-row:last-child{ border-bottom:0; }
+.cm-row.me{ background:var(--amber-soft); }
+.cm-rank{
+  color:var(--muted);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.cm-name{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ink);
+}
+.cm-name em{
+  flex:none;
+  font-style:normal;
+  font-size:10px;
+  padding:1px 6px;
+  border-radius:var(--r-pill);
+  background:var(--c-leaf-500);
+  color:var(--c-paper-50);
+}
+.cm-score{
+  text-align:right;
+  color:var(--c-leaf-300);
+  font-variant-numeric:tabular-nums;
+}
+.cm-grade{
+  text-align:right;
+  color:var(--c-lamp-300);
+  font-family:var(--font-serif);
+}
+
+/* ---------- 操作 ---------- */
+.cm-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--s-2);
+}
+.cm-actions .btn{ margin-top:0; }
+.cm-actions .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+.btn.ghost.danger{
+  color:var(--c-clay-300);
+  border-color:rgba(210,112,79,.42);
+}
+
+/* ---------- 教师页 ---------- */
+.cm-class-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--s-3);
+}
+.cm-class-head small{
+  display:block;
+  margin-top:2px;
+  font-size:12px;
+  color:var(--muted);
+}
+.cm-code{
+  font-family:var(--font-serif);
+  font-size:24px;
+  letter-spacing:.12em;
+  color:var(--c-lamp-300);
+}
+.cm-pill{
+  font-size:11px;
+  padding:3px 9px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--line-strong);
+}
+.cm-pill.on{ color:var(--c-leaf-300); border-color:rgba(104,189,141,.42); }
+.cm-pill.off{ color:var(--muted); }
+.cm-stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--s-2);
+}
+.cm-stat{
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  background:rgba(255,255,255,.025);
+}
+.cm-stat span{ font-size:11px; color:var(--muted); letter-spacing:.04em; }
+.cm-stat b{
+  font-size:22px;
+  line-height:1.25;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.cm-stat small{ font-size:11px; color:var(--muted); }
+
+.cm-bars{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.cm-bar-row{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr) 26px;
+  align-items:center;
+  gap:var(--s-2);
+  font-size:12px;
+}
+.cm-bar-label{ color:var(--muted); }
+.cm-bar{
+  height:7px;
+  border-radius:var(--r-pill);
+  background:rgba(255,255,255,.06);
+  overflow:hidden;
+}
+.cm-bar i{
+  display:block;
+  height:100%;
+  border-radius:var(--r-pill);
+  background:linear-gradient(90deg,var(--c-lamp-500),var(--c-clay-400));
+  transition:width .24s ease-out;
+}
+.cm-bar-row b{
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+
+.cm-stuck{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.cm-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 9px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  font-size:12px;
+  color:var(--c-paper-200);
+}
+.cm-chip em{
+  font-style:normal;
+  margin-left:6px;
+  color:var(--c-lamp-300);
+  font-variant-numeric:tabular-nums;
+}
+.cm-chip.ghost{ color:var(--muted); border-style:dashed; }
+
+.cm-joined{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s-2);
+  padding:9px 11px;
+  border:1px dashed var(--line-strong);
+  border-radius:var(--r-md);
+  font-size:12px;
+  line-height:1.7;
+  color:var(--muted);
+}
+.cm-joined b{ color:var(--c-lamp-300); }
+.cm-joined .btn{ margin-left:auto; margin-top:0; }
+
+@media (max-width:520px){
+  .cm-row{
+    grid-template-columns:30px minmax(0,1fr) 58px 38px;
+    gap:6px;
+    padding:8px 10px;
+  }
+  .cm-me{ gap:6px; padding:9px 10px; }
+  .cm-me b{ font-size:15px; }
+  .cm-stat b{ font-size:20px; }
+  .cm-bar-row{ grid-template-columns:68px minmax(0,1fr) 24px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .cm-tab,
+  .cm-bar i{ transition:none; }
+}

@@ -1,0 +1,64 @@
+name: quality-gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check module syntax
+        run: |
+          for f in $(git ls-files 'src/**/*.js' 'src/*.js' 'tools/*.js' 'public/sw.js'); do node --check "$f"; done
+
+      - name: Validate game data and architecture
+        run: npm run validate
+
+      - name: Balance simulation
+        run: npm run simulate
+
+      - name: Build (multi-file, PWA)
+        run: npm run build
+
+      - name: Check deployment constraints (≤99 files / ≤50 MiB)
+        run: |
+          node -e "
+            const fs=require('fs'),path=require('path');
+            const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+            const f=walk('dist'); const bytes=f.reduce((a,x)=>a+fs.statSync(x).size,0);
+            console.log('dist files:',f.length,'bytes:',bytes);
+            if(f.length>99) throw new Error('dist 文件数超过 99');
+            if(bytes>50*1024*1024) throw new Error('dist 超过 50 MiB');
+            for(const need of ['index.html','manifest.webmanifest','sw.js','icons','art'])
+              if(!fs.existsSync(path.join('dist',need))) throw new Error('dist 缺少 '+need);
+          "
+
+      - name: Build single-file (double-click)
+        run: npm run build:single
+
+      - name: Check manifest, icons and service worker
+        run: |
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));if(!m.name||!m.start_url||!m.display)throw new Error('manifest missing fields');if(!Array.isArray(m.icons)||m.icons.length<3)throw new Error('manifest icons < 3');for(const i of m.icons){const p='public/'+i.src.replace(/^\.\//,'');if(!fs.existsSync(p))throw new Error('missing icon '+p)}console.log('manifest ok:',m.name)"
+          node --check public/sw.js
+          node -e "const fs=require('fs');const t=fs.readFileSync('dist-single/index.html','utf8');if(t.includes('src=\"./art/scenes/'))throw new Error('单文件版仍外置场景图');if(!t.includes('data:image/svg+xml;base64,'))throw new Error('单文件版未内联场景图');console.log('single-file ok',t.length,'bytes')"
