@@ -1,5 +1,12 @@
 
 const CHANGELOG = [
+  { v:"v4.6.1", date:"2026-12-20", title:"FunctionWeb 平台部署 · build.sh / run.sh · 文档技术债清理", items:[
+    "部署形态：按平台 FunctionWeb 约束采用单进程单端口（HOST=0.0.0.0，静态页与 /api 同源，不假设 80/443，不拆服务、无常驻 worker / 子进程 / WebSocket / 定时任务）；新增 build.sh（只构建到固定输出目录 deploy-node/，结尾断言入口、静态 index、服务端入口，失败非零退出；npm 走 npmmirror 镜像，不依赖本地 node_modules）与 run.sh（#!/bin/sh、LF、可执行、启动前 mkdir -p 可写目录、显式 HOST=0.0.0.0、exec node server/index.js）。",
+    "存储与健康检查：本地 JSON 仅当前实例有效，重新部署即清空，未配置外部 REST KV 时 /api/health 返回 persistent:false；持久化只走外部 REST KV（QCR_KV_REST_URL / QCR_KV_REST_TOKEN，Upstash / Vercel KV 兼容协议），配置后 storage=kv、persistent=true；/api/health 版本号只从 package.json 读取（单一来源，v4.6.1）；非 /api 路径回落 index.html，/api 未知路径返回 JSON 404。",
+    "部署文档：DEPLOY_SERVER.md 与部署包 README 重写为平台部署步骤（构建命令、输出目录 deploy-node/、run.sh、环境变量清单与每次部署重新注入、密钥只放部署配置并在部署后删除本地含密钥文件、健康检查、stdout 日志、外部 KV 备份与回滚到上一版包）；环境变量清单以代码实际变量名为准（PORT / HOST / QCR_DIST / QCR_DATA_DIR / QCR_DATA_FILE / QCR_STORE / QCR_KV_* / QCR_TRUST_PROXY / QCR_AI_*），写明 QCR_AI_BASE_URL 与 QCR_AI_API_KEY 同时存在才启用 AI，否则本地模式；标明 4173 Vite 纯静态预览没有 /api，不能用于 AI 验收；源包排除 node_modules/、.env*、密钥、截图与历史压缩包，FunctionWeb 源码 ZIP ≤250 MB。",
+    "技术债：README / DEV_GUIDE / AI_RUNBOOK / ARCHITECTURE / API 按仓库当前真实值更新版本号、体积数字与文件数；AI_RUNBOOK 把「AI 真实调用从未跑过」改为与 AI_TEST_RESULT.md 一致的表述（教练 deepseek-chat 已有一次真实调用记录，店长 / 复盘 / 视觉仅用 mock / fakeAI 桩验证）。",
+    "版本：package.json / package-lock.json 升 4.6.1，前端版本号与 /api/health 同源；validate / smoke / degrade / api / mock 全部通过。"
+  ] },
   { v:"v4.6.0", date:"2026-12-20", title:"AI 店长与日终复盘接入模型 · 可见输入裁剪 · 输出护栏与限流", items:[
     "服务端路由：新增 POST /api/manager 与 POST /api/review，复用 server/ai.js 的 OpenAI 兼容 /chat/completions；未配置时返回 503；/api/ai/status 增加 manager / review 能力字段；单次 max_tokens 400，服务端超时默认 20 秒。",
     "输入裁剪：店长与复盘只接收页面可见信息（天数、货品可见描述、三条情报状态、玩家已做处置与流水、余额）；服务端按白名单重建上下文，忽略请求里的隐藏真实状态、结局表、成就条件等字段。",

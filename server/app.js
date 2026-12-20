@@ -21,14 +21,12 @@ import { answer as localAnswer } from "../src/game/knowledge.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-/* 健康检查版本号统一从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
-   4.6.0 → v4.6.0，与前端 VERSION 同源，避免升级时再漏改这里。 */
+/* 健康检查版本号只从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
+   单一来源：不在代码里再写一份版本号；读取失败直接报错，避免悄悄返回过期版本。 */
 function readAppVersion(){
-  try{
-    const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-    if(pkg && pkg.version) return "v" + pkg.version;
-  }catch(e){ /* 读不到时退回当前版本号 */ }
-  return "v4.6.0";
+  const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  if(!pkg || !pkg.version) throw new Error("package.json 缺少 version");
+  return "v" + pkg.version;
 }
 const APP_VERSION = readAppVersion();
 const MIME = {
