@@ -1,4 +1,4 @@
-# 七日菜店 v4.5.1 · 一键部署包（Node）
+# 七日菜店 v4.5.2 · 一键部署包（Node）
 
 单进程、单端口：同一个 Node 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、课堂模式、诊断教练、拍照辅助）。
 零第三方依赖，只用 Node 内置模块，**Node 20 及以上**可直接运行。
@@ -35,11 +35,11 @@ PORT=8080 npm start           # 等价于 node server/index.js
 curl -i http://127.0.0.1:8080/                     # 200 text/html
 curl -i http://127.0.0.1:8080/manifest.webmanifest # 200 application/manifest+json
 curl -i http://127.0.0.1:8080/sw.js                # 200 text/javascript
-curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.5.1","storage":"file","persistent":true,...}
+curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.5.2","storage":"file","persistent":true,...}
 ```
 
 `/api/health` 返回当前存储形态：`storage` 为 `file` / `kv` / `memory`，`persistent` 为 `true` / `false`，
-另带 `version`（读取本目录 `package.json` 的版本号，4.5.1 → `v4.5.1`）、`dateKey`、`seed`（与前端每日一局复算一致）。
+另带 `version`（读取本目录 `package.json` 的版本号，4.5.1 → `v4.5.2`）、`dateKey`、`seed`（与前端每日一局复算一致）。
 
 ## 环境变量
 

@@ -50,7 +50,7 @@ try{
   /* ---------- 健康检查与静态托管 ---------- */
   const health = await call(app.base, "/api/health");
   check("健康检查返回 ok", health.status === 200 && health.data.ok, `store=${health.data && health.data.storage}`);
-  check("健康检查版本与 package.json 一致（v4.5.1）", health.data.version === "v4.5.1", `version=${health.data.version}`);
+  check("健康检查版本与 package.json 一致（v4.5.2）", health.data.version === "v4.5.2", `version=${health.data.version}`);
   check("存储声明为 file 且持久", health.data.storage === "file" && health.data.persistent === true);
   check("服务端日期与种子", health.data.dateKey === today && health.data.seed === seed, `${health.data.dateKey}/${health.data.seed}`);
 

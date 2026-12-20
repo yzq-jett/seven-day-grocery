@@ -2,7 +2,7 @@
 
 把植物病理与食品安全知识做成 7 天经营决策的浏览器科普小游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断——卖错货的后果会延迟 1–3 天出现。
 
-**当前版本：`v4.5.1`**（2026-12-20，见 [`UPDATE_v4.5.md`](UPDATE_v4.5.md)、[`ACCEPTANCE_v4.5.md`](ACCEPTANCE_v4.5.md)）
+**当前版本：`v4.5.2`**（2026-12-20，见 [`src/data/changelog.js`](src/data/changelog.js) 与应用内「更新日志」）
 
 - 玩法：40+ 份货品、5 档隐藏真实状态、3 种情报、5 种处置、季节与事件、13 个结局、成就与病害档案。
 - 形态：原生 HTML/CSS/JS + Vite 构建，纯静态可部署；可选 Node 单进程服务端（每日榜 / 课堂模式 / 诊断教练 / 拍照辅助）。
@@ -113,7 +113,7 @@ npm run check:deploy        # 只校验 deploy-node/ 是否与源码一致（CI 
 cd deploy-node
 npm install --omit=dev      # 可选：本包无第三方依赖
 PORT=8080 npm start         # 入口 server/index.js，默认监听 0.0.0.0:8080
-curl -s http://127.0.0.1:8080/api/health   # {"ok":true,"version":"v4.5.1","storage":"file","persistent":true,...}
+curl -s http://127.0.0.1:8080/api/health   # {"ok":true,"version":"v4.5.2","storage":"file","persistent":true,...}
 ```
 
 - `deploy-node/` 是生成物，已在 `.gitignore` 中忽略；发布时把该目录打成部署包放到 Releases。

@@ -20,13 +20,13 @@ import { answer as localAnswer } from "../src/game/knowledge.js";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 /* 健康检查版本号统一从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
-   4.5.1 → v4.5.1，与前端 VERSION 同源，避免升级时再漏改这里。 */
+   4.5.2 → v4.5.2，与前端 VERSION 同源，避免升级时再漏改这里。 */
 function readAppVersion(){
   try{
     const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
     if(pkg && pkg.version) return "v" + pkg.version;
   }catch(e){ /* 读不到时退回当前版本号 */ }
-  return "v4.5.1";
+  return "v4.5.2";
 }
 const APP_VERSION = readAppVersion();
 const MIME = {
