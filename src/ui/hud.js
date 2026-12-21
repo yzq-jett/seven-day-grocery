@@ -33,7 +33,7 @@ function maybeGuide(){
   if(!grid) return;
   const tip = document.createElement("div");
   tip.className = "guide-tip";
-  tip.textContent = "第一次来？点『直接卖』开始";
+  tip.textContent = "第一次来？先选依据，再点『直接卖』开始";
   grid.appendChild(tip);
   setRaw("qcr_guide", "1");
   setTimeout(() => tip.remove(), 3600);

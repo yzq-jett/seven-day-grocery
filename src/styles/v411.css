@@ -1,0 +1,184 @@
+/* v4.11 · 证据链 + 社会影响账单
+   1) 判断依据一行五选一 chips：横排可点、四尺寸不溢出，不把五个处置挤出首屏。
+   2) 日终 / 结局影响账单：纯本地展示，估算口径与来源名写清。 */
+
+/* ---------- 证据链：一行五个依据 ---------- */
+.basis-row{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-wrap:nowrap;
+  width:100%;
+  min-width:0;
+  margin:0 0 8px;
+}
+.basis-label{
+  flex:0 0 auto;
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.02em;
+  color:#9C8B70;
+  white-space:nowrap;
+}
+.basis-chip{
+  flex:1 1 0;
+  min-width:0;
+  min-height:32px;
+  padding:4px 2px;
+  border:1px solid var(--c-paper-line, rgba(228,181,105,.22));
+  border-radius:8px;
+  background:rgba(36,29,21,.04);
+  color:var(--c-ink-700, #4A3B2B);
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  cursor:pointer;
+  transition:border-color .16s,background .16s,color .16s,box-shadow .16s;
+}
+.basis-chip:hover{
+  border-color:var(--c-lamp-500, #CF9840);
+  background:rgba(228,181,105,.12);
+}
+.basis-chip.on,
+.basis-chip[aria-pressed="true"]{
+  border-color:var(--c-lamp-500, #CF9840);
+  background:linear-gradient(180deg,rgba(228,181,105,.30),rgba(228,181,105,.12));
+  color:var(--c-ink-900, #241D15);
+  box-shadow:inset 0 0 0 1px rgba(228,181,105,.45);
+}
+.outcome .basis-pick{border-left-color:var(--c-lamp-500, #CF9840);}
+/* 首次引导纸签只是提示，不拦截依据 chips 的点击；上移到标题行右侧，避免压住依据行 */
+.guide-tip{pointer-events:none;top:-64px;}
+.log-tags em.basis-tag{background:rgba(228,181,105,.16);color:#B9822C;border:1px solid rgba(228,181,105,.35);}
+.log-tags em.luck-tag{background:rgba(210,112,79,.16);color:#B2553A;border:1px solid rgba(210,112,79,.38);font-weight:800;}
+
+/* 日终复盘里的判断准确率行 */
+.ai-basis-review{
+  margin:0 0 7px !important;
+  padding:6px 9px;
+  border:1px solid rgba(104,189,141,.26);
+  border-radius:8px;
+  background:rgba(104,189,141,.08);
+  font-size:11.5px !important;
+  line-height:1.65 !important;
+  color:#D8E8DC !important;
+}
+.ai-basis-review b{color:#F3EFE4;font-weight:800;}
+
+/* ---------- 社会影响账单 ---------- */
+.impact-bill{
+  margin:10px 0 8px;
+  padding:10px 12px;
+  border:1px solid rgba(228,181,105,.30);
+  border-radius:10px;
+  background:rgba(228,181,105,.08);
+  color:inherit;
+  font-size:11.5px;
+  line-height:1.6;
+}
+.impact-bill .ib-head{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:6px;
+}
+.impact-bill .ib-head b{font-size:12.5px;font-weight:800;}
+.impact-bill .ib-tag{
+  display:inline-flex;
+  align-items:center;
+  padding:1px 7px;
+  border:1px solid rgba(228,181,105,.45);
+  border-radius:99px;
+  background:rgba(228,181,105,.14);
+  color:#E4B569;
+  font-size:10px;
+  font-weight:700;
+}
+.impact-bill .ib-sub{font-size:10px;opacity:.68;}
+.impact-bill .ib-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;
+}
+.impact-bill .ib-grid > div{
+  min-width:0;
+  padding:5px 2px;
+  border-radius:6px;
+  background:rgba(255,255,255,.05);
+  text-align:center;
+}
+.impact-bill .ib-grid b{
+  display:block;
+  font-size:15px;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.impact-bill .ib-grid span{display:block;font-size:10px;line-height:1.35;opacity:.86;}
+.impact-bill .ib-grid small{display:block;font-size:9px;line-height:1.35;opacity:.62;}
+.impact-bill .ib-share{
+  margin:7px 0 4px !important;
+  font-size:11px !important;
+  line-height:1.55 !important;
+  opacity:.92;
+  overflow-wrap:anywhere;
+}
+.impact-bill .ib-foot{display:flex;justify-content:flex-end;}
+.impact-bill .ib-copy{
+  min-height:32px;
+  padding:4px 10px;
+  font-size:11px;
+}
+.impact-bill .ib-note{
+  margin:5px 0 0 !important;
+  font-size:10px !important;
+  line-height:1.5 !important;
+  opacity:.7;
+  overflow-wrap:anywhere;
+}
+
+/* 结局页是浅色纸面：账单改用绿色系，避免深色底文字发灰 */
+.ending-card .impact-bill{
+  border-color:rgba(63,139,99,.28);
+  background:rgba(63,139,99,.07);
+  color:var(--c-ink-700, #413528);
+}
+.ending-card .impact-bill .ib-tag{
+  border-color:rgba(63,139,99,.4);
+  background:rgba(63,139,99,.12);
+  color:#2E6B4F;
+}
+.ending-card .impact-bill .ib-grid > div{background:rgba(36,29,21,.045);}
+
+/* ---------- 桌面 ≥1024：压缩一点间距，给依据行腾位置，保持一屏 ---------- */
+@media (min-width:1024px){
+  .decide{gap:6px;}
+  .decide .panel{padding-bottom:6px;}
+  .decide .panel h3{margin-bottom:6px;}
+  .decide .intel-btn{padding:5px 8px;}
+  .decide .intel-list{max-height:clamp(40px,14vh,140px);}
+  .decide .act{min-height:48px;padding:6px 10px;}
+  .basis-row{margin-bottom:6px;}
+  .basis-chip{min-height:28px;font-size:10.5px;}
+}
+
+/* ---------- 手机 <1024：依据行随固定处置栏一起固定在底部 ---------- */
+@media (max-width:1023px){
+  .basis-row{margin-bottom:6px;gap:3px;}
+  .basis-label{font-size:9.5px;}
+  .basis-chip{min-height:34px;padding:4px 1px;border-radius:7px;font-size:10.5px;}
+  .decide.has-act{padding-bottom:calc(150px + env(safe-area-inset-bottom));}
+  .impact-bill .ib-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  .basis-row{margin-bottom:4px;}
+  .basis-chip{min-height:28px;font-size:9.5px;}
+  .decide.has-act{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+}
+@media (max-width:360px){
+  .basis-chip{font-size:9.5px;}
+}

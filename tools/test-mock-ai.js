@@ -170,7 +170,7 @@ async function main(){
     await page.evaluate(`document.querySelector(".drawer-mask").click()`);
     await sleep(200);
     for(let i = 0; i < 3; i++){
-      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(300);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(300);
       await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
     }
     await sleep(300);

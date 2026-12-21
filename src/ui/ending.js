@@ -2,6 +2,7 @@ import { TRUTH_LABEL } from "../data/items.js";
 import { checkAchievements } from "../game/achievements.js";
 import { dailyRecord, emojiRows, resultDetail, saveDailyResult, shareText } from "../game/daily.js";
 import { ending } from "../game/ending.js";
+import { buildRunImpact } from "../game/impact.js";
 import { logLoss, logMeta, logPayload, logToText } from "../game/log.js";
 import { saveHistory, unlockEnding } from "../game/progress.js";
 import { buildReview } from "../game/review.js";
@@ -16,6 +17,7 @@ import { galleryHTML, showAchieveToast } from "./drawers.js";
 import { renderReplay } from "./game.js";
 import { renderHome } from "./home.js";
 import { icon } from "./icons.js";
+import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { copyText } from "./modules.js";
 import { openCoach } from "./coach.js";
 import { openBoard } from "./community.js";
@@ -46,6 +48,7 @@ function renderEnding(){
   sfxGrade(e.grade);
   if(S.lethalHit) setTimeout(sfxTaunt, 260);
   closePoster();
+  const runImp = buildRunImpact(S.log);
   app.innerHTML = `
   <div class="overlay ending-overlay">
     <div class="sheet-card ending-card">
@@ -61,6 +64,7 @@ function renderEnding(){
             <div class="stat"><div class="n" style="color:#2F6389">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:#4C7FA8"></i></div></div>
           </div>
           <p style="font-size:12px;color:var(--c-ink-500);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
+          ${impactBillHTML(runImp, "run")}
           ${S.late ? `<p style="font-size:12px;color:var(--c-clay-500);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
           ${(S.log && S.log.length) ? reviewHTML(S.log) : ((S.mistakes && S.mistakes.length) ? `<div class="review">
             <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
@@ -99,6 +103,7 @@ function renderEnding(){
     </div>
   </div>`;
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
+  bindImpactCopy(runImp, "run");
   document.querySelectorAll("[data-poster]").forEach(btn => {
     btn.onclick = () => {
       const kind = btn.dataset.poster;
@@ -139,8 +144,13 @@ function renderEnding(){
 
 function reviewHTML(log){
   const r = buildReview(log);
+  const bs = r.basis;
+  const basisLine = bs && bs.answered
+    ? `<div class="rv-row" id="endingBasisReview"><b>判断准确率（处置与依据都对）${bs.judgeAccuracy}%</b> · 依据正确 ${bs.basisCorrect}/${bs.answered} · 处置正确 ${bs.disposalCorrect}/${bs.total}${bs.guessedRight ? ` · 蒙对 ${bs.guessedRight} 件` : ""}</div>`
+    : `<div class="rv-row" id="endingBasisReview"><b>判断准确率</b>：本局没有记录判断依据（旧存档从下一局开始记录）。</div>`;
   return `<div class="review log-review">
     <div class="rv-h">复盘 · ${r.total} 次判断，判错 ${r.errors.length} 件${r.waste.length ? ` · 误扔 ${r.waste.length} 件` : ""}</div>
+    ${basisLine}
     ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
     ${r.errors.length > 8 ? `<div class="rv-row">还有 ${r.errors.length - 8} 件判错，完整记录见「决策日志」。</div>` : ""}
     <div class="rv-h" style="margin-top:12px">下次策略</div>
@@ -154,7 +164,7 @@ function pathHTML(log){
     <summary><b>🧾 判断路径</b><span>${log.length} 次判断 · 每一单怎么走的</span></summary>
     <div class="path-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
       <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
-      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
+      <div class="log-tags">${(x.intel || []).map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em>${x.basisLabel ? `<em class="basis-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</em>` : ""}${x.guessedRight ? `<em class="luck-tag">蒙对</em>` : ""}</div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>
     </div>`).join("")}</div>

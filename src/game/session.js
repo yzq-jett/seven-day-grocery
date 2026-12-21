@@ -22,6 +22,7 @@ import { effectiveTrust, recordSupplierAsk, recordSupplierReturn } from "./suppl
 import { S, setS } from "./state.js";
 import { seasonForSeed } from "./share.js";
 import { V410 } from "./v410.js";
+import { BASIS_IDS, basisLabel, isAcceptableBasis } from "./v411.js";
 
 function buildDays(seasonKey, seed){
   seedRng(seed == null ? null : hashStr(seed + ":goods"));
@@ -68,7 +69,8 @@ function newGame(season, opts){
     seasonEvents:[],
     lethalManualSeen:false, lethalDiscardedThisRun:false, regularCalls:0,
     supplier:null, priceMod:1, priceHistory:[], inspected:false,
-    notice:null, dailySaved:false
+    notice:null, dailySaved:false,
+    basisPick:null
   });
   S.days = buildDays(S.season, seed);
   startDay();
@@ -93,7 +95,7 @@ function startDay(){
   }
   S.queue = S.carried.map(c => ({ id:c.id, truth:c.truth, carried:true, overnightDir:c.overnightDir })).concat(today);
   S.carried = [];
-  S.qi = 0; S.outcome = null;
+  S.qi = 0; S.outcome = null; S.basisPick = null;
   S.dailyLimit = S.day === 6 ? 3 : 0;
   S.testedToday = 0;
   /* v4.1 今日小报：每天一张便条，指向当天的某一件货，但不点破状态 */
@@ -293,9 +295,13 @@ function buyInfo(kind){
   clampStats(); checkFail(); save();
 }
 
-function resolve(action){
+function resolve(action, basisArg){
   const c = cur(), it = curItem(), truth = c.truth;
   if(S.mode === "daily" && S.seed != null) seedRng(hashStr(S.seed + ":q" + S.day + ":" + S.qi));
+  /* v4.11 证据链：依据与处置分开记，依据不参与 P/H/T 与事故判定 */
+  const rawBasis = basisArg != null ? basisArg : S.basisPick;
+  const basis = BASIS_IDS.includes(rawBasis) ? rawBasis : null;
+  const basisCorrect = basis ? isAcceptableBasis(c.id, truth, basis) : null;
   const fx = []; let text = "";
   const add = (k, v, d) => fx.push({ k, v, d: !!d });
 
@@ -375,16 +381,24 @@ function resolve(action){
     if(got && got.length) hooks.toast(got);
   }
 
-  S.outcome = { fx, text, basis: it.reason };
-  logDecision(action, truth, it, fx, text);
+  const entry = logDecision(action, truth, it, fx, text, { basis, basisCorrect });
+  S.outcome = {
+    fx, text, basis: it.reason,
+    pickBasis: basis, pickBasisLabel: basis ? basisLabel(basis) : null,
+    basisCorrect, guessedRight: !!(entry && entry.guessedRight)
+  };
+  S.basisPick = null;
   S.lastDelta = {};
   fx.filter(f => !f.d).forEach(f => { S.lastDelta[f.k] = (S.lastDelta[f.k] || 0) + f.v; });
   checkFail();
   save();
 }
 
-function logDecision(action, truth, it, fx, text){
+function logDecision(action, truth, it, fx, text, basisInfo){
   if(!Array.isArray(S.log)) S.log = [];
+  const bi = basisInfo || {};
+  const basis = BASIS_IDS.includes(bi.basis) ? bi.basis : null;
+  const basisCorrect = basis ? (typeof bi.basisCorrect === "boolean" ? bi.basisCorrect : isAcceptableBasis(cur() && cur().id, truth, basis)) : null;
   const st = getIntel() || {};
   const intel = [];
   if(st.test) intel.push("送检");
@@ -412,10 +426,25 @@ function logDecision(action, truth, it, fx, text){
   if(action === "ret"){
     note = (note ? note + "；" : "") + `退货：利润 −${V410.RETURN_COST}、供货商信誉 −${V410.RETURN_TRUST_PENALTY}`;
   }
+  const guessedRight = !!(correct && basis && basisCorrect === false);
+  if(basis){
+    const basisNote = correct && basisCorrect === false
+      ? "处置对但依据不对，记为蒙对"
+      : !correct && basisCorrect
+        ? "依据对但处置不对"
+        : correct && basisCorrect
+          ? "依据与处置都对"
+          : "依据与处置都不对";
+    note = (note ? note + "；" : "") + basisNote;
+  }
   const sum = k => fx.filter(f => f.k === k && f.v < 0).reduce((a, b) => a + b.v, 0);
-  S.log.push({
+  const entry = {
     day:S.day, idx:S.qi + 1, id:it.name, truth,
     intel, action, correct, waste,
+    basis: basis || null,
+    basisLabel: basis ? basisLabel(basis) : null,
+    basisCorrect: typeof basisCorrect === "boolean" ? basisCorrect : null,
+    guessedRight,
     aiIntel: st.ai ? { cost:st.ai.cost, confidence:st.ai.confidence, wrong:!!st.ai.wrong, range:st.ai.range } : null,
     delta:{ h:sum("H"), t:sum("T"), p:sum("P") },
     delayed:fx.filter(f => f.d).length,
@@ -423,10 +452,12 @@ function logDecision(action, truth, it, fx, text){
     result:(text || "").slice(0, 160),
     carried:!!cur().carried,
     overnightDir:cur().overnightDir || null
-  });
+  };
+  S.log.push(entry);
+  return entry;
 }
 function nextGoods(){
-  S.qi++; S.outcome = null;
+  S.qi++; S.outcome = null; S.basisPick = null;
   if(S.dailyLimit && S.qi >= S.dailyLimit && S.qi < S.queue.length){
     for(let i = S.qi; i < S.queue.length; i++) S.carried.push({ id:S.queue[i].id, truth:S.queue[i].truth });
     S.qi = S.queue.length;
@@ -539,6 +570,7 @@ function load(){
     if(!Array.isArray(S.journal)) S.journal = [];
     if(!Array.isArray(S.log)) S.log = [];
     if(!S.intel || typeof S.intel !== "object") S.intel = {};
+    if(!BASIS_IDS.includes(S.basisPick)) S.basisPick = null;
     if(typeof S.day !== "number" || S.day < 1) S.day = 1;
     if(typeof S.qi !== "number" || S.qi < 0) S.qi = 0;
     if(typeof S.dailyLimit !== "number") S.dailyLimit = S.day === 6 ? 3 : 0;
