@@ -297,7 +297,10 @@ function renderNight(){
   app.innerHTML = `
   <div class="overlay">
     <div class="sheet-card dark">
-      <div class="kicker">第 ${S.day} 天 · 夜</div>
+      <div class="night-top">
+        <div class="kicker">第 ${S.day} 天 · 夜</div>
+        <button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>
+      </div>
       <div class="moon"></div>
       <h2>${esc(n.title)}</h2>
       ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
@@ -327,6 +330,9 @@ function renderNight(){
     try{ if(makeResultCard("day") === false) posterError("result", "今天还没有判断记录，先做完一份货再生成结果卡。"); }
     catch(err){ posterError("result"); }
   };
+  /* v4.13.1：首屏顶部就有一个结果卡入口，不用滚到页尾找 */
+  const rj = document.getElementById("resultJump");
+  if(rj) rj.onclick = () => { if(rc) rc.click(); };
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 

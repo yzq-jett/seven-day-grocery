@@ -156,9 +156,15 @@
   .rule,.src-card,.dos,.ach-card,.log-row{overflow-wrap:anywhere;word-break:break-word}
 }
 
-/* 窄屏（360/390/412）：隐藏「先选依据」标签，把宽度让给五个依据 chips，避免裁字 */
+/* 窄屏（360/390/412）：把「先选依据」提示单独占一行，不再整块隐藏——
+   跳过试吃关直接开张的用户也要看得到引导；chips 仍在下一行五个并排 */
 @media (max-width:420px){
-  .basis-label{display:none}
+  .basis-row{flex-wrap:wrap;row-gap:4px}
+  .basis-label{
+    display:flex;flex:1 0 100%;
+    font-size:12px !important;line-height:1.3;
+    margin-bottom:0;
+  }
   .basis-chip{padding-left:2px;padding-right:2px}
 }
 

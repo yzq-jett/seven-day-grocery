@@ -54,7 +54,10 @@ function renderEnding(){
     <div class="sheet-card ending-card">
       <div class="ending-cols">
         <section class="ending-col ending-main">
-          <div class="kicker" style="color:${e.bad ? "var(--c-clay-ink-paper)" : "var(--c-amber-ink-paper)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+          <div class="ending-top">
+            <div class="kicker" style="color:${e.bad ? "var(--c-clay-ink-paper)" : "var(--c-amber-ink-paper)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+            <button class="result-jump" id="endingResultJump" type="button">${icon("receipt")} 结果卡</button>
+          </div>
           <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:var(--c-amber-ink-paper)"' : ""}>${e.grade}</div>
           <h2>${esc(e.title)}${isNew ? `<span class="new-badge">新解锁</span>` : ``}</h2>
           <p style="white-space:pre-line">${esc(e.text)}</p>
@@ -133,6 +136,9 @@ function renderEnding(){
     try{ if(makeResultCard("ending") === false) posterError("result", "本局还没有判断记录，先经营一局再生成结果卡。"); }
     catch(err){ posterError("result"); }
   };
+  /* v4.13.1：结局页顶部也有一个结果卡入口，不必滚到页尾的分段按钮区 */
+  const erj = document.getElementById("endingResultJump");
+  if(erj) erj.onclick = () => { if(rcb) rcb.click(); };
   const bb = document.getElementById("boardBtn");
   if(bb) bb.onclick = () => { sfxTap(); openBoard(); };
   const pj = document.getElementById("pathJson"), pt = document.getElementById("pathTxt");

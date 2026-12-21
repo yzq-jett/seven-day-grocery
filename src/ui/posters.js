@@ -336,7 +336,7 @@ function makeResultCard(scope){
   const tipLines = wrapCanvas(g, "· " + (r.tips[0] || "下一局继续先看外观与已知信息。"), cw - 80);
   g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 20);
 
-  posterFoot(g, W, H, accent);
+  posterFoot(g, W, H, accent, { stacked:true });
   drawShareCode(g, W, H);
 
   const dataUrl = cv.toDataURL("image/png");
@@ -403,11 +403,25 @@ function gradeColor(e){
   if(c === "A") return "#CFC4AC";
   return PAL.leafLight;
 }
-function posterFoot(g, W, H, accent){
-  g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.38)"; g.font = "400 22px system-ui,sans-serif";
-  g.fillText("科普演示 · 不构成食品安全或医疗建议", 76, H - 96);
+/* 页脚免责声明与版本号。
+   o.stacked：结果卡（日终 / 结局）用两行版——免责声明基线 H-70、版本号基线 H-36，
+   与内容卡底边至少留 20px，两行互不重叠；两种写法都限制 maxWidth，版本号不会越出卡片。 */
+function posterFoot(g, W, H, accent, o){
+  const opt = o || {};
+  const disc = "科普演示 · 不构成食品安全或医疗建议";
+  const ver = VERSION + " · 7 天 · " + Object.keys(ITEMS).length + " 份货 · 5 档风险 · 13 结局";
+  const maxW = W - 152;
+  if(opt.stacked){
+    g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 22px system-ui,sans-serif";
+    g.fillText(disc, 76, H - 70, maxW);
+    g.textAlign = "right"; g.fillStyle = accent; g.font = "600 22px system-ui,sans-serif";
+    g.fillText(ver, W - 76, H - 36, maxW);
+    return;
+  }
+  g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 22px system-ui,sans-serif";
+  g.fillText(disc, 76, H - 96, maxW);
   g.textAlign = "right"; g.fillStyle = accent; g.font = "600 24px system-ui,sans-serif";
-  g.fillText(VERSION + " · 7 天 · " + Object.keys(ITEMS).length + " 份货 · 5 档风险 · 13 结局", W - 76, H - 96);
+  g.fillText(ver, W - 76, H - 96, maxW);
 }
 /* v4.2：分享图右下角本地生成二维码（不调外部接口），指向同一天的每日一局 */
 function shareKey(){
