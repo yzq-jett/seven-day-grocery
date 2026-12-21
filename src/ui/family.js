@@ -437,6 +437,11 @@ function renderTeacherBlock(){
   if(!el) return;
   el.innerHTML = familyTeacherInnerHTML();
   bindFamilyTeacher();
+  /* v4.18：通知结果页刷新教师报告里的家庭参与份数 */
+  try{ el.dispatchEvent(new CustomEvent("qcr:family-updated", { bubbles:true })); }catch(e){}
+}
+function familyCountsNow(){
+  return counts(loadStore());
 }
 
 function bindFamilyTeacher(){
@@ -495,5 +500,5 @@ function bindFamilyTeacher(){
 }
 
 export {
-  bootFamily, openFamilyPrint, familyTeacherInnerHTML, bindFamilyTeacher
+  bootFamily, openFamilyPrint, familyTeacherInnerHTML, bindFamilyTeacher, familyCountsNow
 };

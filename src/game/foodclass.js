@@ -457,7 +457,7 @@ function previewReceiptImport(text, existingRecords, now){
 
 /* ---------- 本地存储（只碰课堂两个键） ---------- */
 function defaultSettings(){
-  return { className: "", presentCount: null, testDate: dateKey() };
+  return { className: "", presentCount: null, deviceCount: null, testDate: dateKey() };
 }
 function loadStore(){
   let d = null;
@@ -468,6 +468,7 @@ function loadStore(){
   const settings = {
     className: typeof st.className === "string" ? st.className.slice(0, 80) : "",
     presentCount: Number.isInteger(st.presentCount) && st.presentCount >= 0 ? st.presentCount : null,
+    deviceCount: Number.isInteger(st.deviceCount) && st.deviceCount >= 0 ? st.deviceCount : null,
     testDate: typeof st.testDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.testDate) ? st.testDate : dateKey()
   };
   return { v:1, updatedAt: Number(d.updatedAt) || null, settings, records: d.records.filter(r => r && r.attemptId) };
@@ -673,11 +674,15 @@ function summarizeClassroom(records){
     const postBasis = rows.filter(r => r.post.per[qi].basisOk).length;
     const preAction = rows.filter(r => r.pre.per[qi].actionOk).length;
     const postAction = rows.filter(r => r.post.per[qi].actionOk).length;
+    const preBoth = rows.filter(r => r.pre.per[qi].basisOk && r.pre.per[qi].actionOk).length;
+    const postBoth = rows.filter(r => r.post.per[qi].basisOk && r.post.per[qi].actionOk).length;
     return {
       id: q.id, itemId: q.itemId, name: q.name,
       preBasis, postBasis, preAction, postAction,
+      preBoth, postBoth,
       preBasisRate: pct(preBasis, n), postBasisRate: pct(postBasis, n),
       preActionRate: pct(preAction, n), postActionRate: pct(postAction, n),
+      preBothRate: pct(preBoth, n), postBothRate: pct(postBoth, n),
       basisLabel: (BASIS_OPTIONS.find(b => b.id === q.basis) || {}).label || q.basis,
       actionLabel: q.actions.map(a => (ACTION_OPTIONS.find(x => x.id === a) || {}).label || a).join(" / ")
     };
@@ -787,6 +792,111 @@ function buildSummaryText(summary, settings, date){
   return BANNED_WORDS.reduce((t, w) => t.split(w).join(""), all);
 }
 
+/* ================================================================
+   v4.18 教师报告包：按样本量分档输出结构化的报告数据
+   - n=0：暂无有效配对，不给出 0% 指标
+   - n<5：只列原始记录，不计算均分 / 提升 / 正确率 / Top 3
+   - 5–9：标小样本
+   - 始终：不报告 p 值、不称因果、只存本机、匿名、不排名
+================================================================ */
+function buildTeacherReport(summary, settings, family, date){
+  const st = settings || defaultSettings();
+  const sm = summary || { n:0, flow:{}, rows:[], perQuestion:[] };
+  const n = typeof sm.n === "number" ? sm.n : 0;
+  const flow = sm.flow || {};
+  const fc = family || {};
+  const online = Number.isFinite(fc.online) ? Math.max(0, fc.online) : 0;
+  const paper = (Number.isInteger(fc.paper) && fc.paper >= 0) ? fc.paper : null;
+  const famTotal = paper == null ? null : online + paper;
+  const enough = n >= FC.smallSample;
+  const smallSample = enough && n < FC.fullSample;
+  const tiny = n > 0 && n < FC.smallSample;
+  const empty = n === 0;
+  const m = enough ? sm.metrics : null;
+  const className = (st.className && String(st.className).trim()) || "未填";
+  const testDate = st.testDate || date || dateKey();
+  const presentText = st.presentCount == null ? "未记录" : `${st.presentCount} 人`;
+  const deviceText = st.deviceCount == null ? "未记录" : `${st.deviceCount} 台`;
+
+  const means = m ? {
+    judgePre:m.judge.pre, judgePost:m.judge.post, judgeDelta:m.judge.post - m.judge.pre,
+    basisPre:m.basis.pre, basisPost:m.basis.post, basisDelta:m.basis.post - m.basis.pre,
+    actionPre:m.action.pre, actionPost:m.action.post, actionDelta:m.action.post - m.action.pre,
+    bothPre:m.both.pre, bothPost:m.both.post, bothDelta:m.both.post - m.both.pre,
+    improved:m.improved, same:m.same, worse:m.worse,
+    q1Pre:m.q1Waste.preCount, q1Post:m.q1Waste.postCount,
+    q1PreRate:m.q1Waste.preRate, q1PostRate:m.q1Waste.postRate
+  } : null;
+
+  const perQuestion = (sm.perQuestion || []).map(q => ({
+    id:q.id, name:q.name, basisLabel:q.basisLabel, actionLabel:q.actionLabel,
+    preBoth: enough ? q.preBoth : null,
+    postBoth: enough ? q.postBoth : null,
+    preRate: enough ? q.preBothRate : null,
+    postRate: enough ? q.postBothRate : null,
+    delta: (enough && q.preBothRate != null && q.postBothRate != null) ? q.postBothRate - q.preBothRate : null
+  }));
+  const topWrong = enough ? perQuestion.slice().sort((a, b) =>
+    ((n - b.postBoth) - (n - a.postBoth)) || ((a.postRate == null ? 101 : a.postRate) - (b.postRate == null ? 101 : b.postRate)) || a.id.localeCompare(b.id)
+  ).slice(0, 3).map(q => Object.assign({}, q, { errorCount:n - q.postBoth })) : [];
+
+  const rawRows = (sm.rows || []).map(r => ({
+    code: (r.record && r.record.anonCode) || "—",
+    pre: r.pre.total, post: r.post.total, delta: r.delta
+  }));
+
+  const limits = [];
+  if(n < FC.smallSample) limits.push("n<5：只列原始记录，不计算均分、提升与逐题正确率。");
+  else if(n < FC.fullSample) limits.push("小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。");
+  limits.push("不报告 p 值，不作统计检验或推断。");
+  limits.push("不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。");
+  limits.push("非随机、单组前后测、无对照；同题仅换序，可能有练习效应；家庭参与只计回收份数，不是参与率或效果指标；匿名自报未核验。");
+  limits.push("数据只保存在本机浏览器，匿名记录、不排名、不上传服务器；不构成食品安全或医疗建议。");
+
+  let advice;
+  if(empty){
+    advice = [
+      "先完成前测 5 题、七日体验与后测 5 题，或导入学生 FC1- 回执，形成有效配对后再打印报告。",
+      "核对回执是否成对：有效配对需要前测、体验、后测三部分齐全；缺一项先让学生补做或重新导入。",
+      "还没有数据时，可先用课堂说明与试吃关做约 10 分钟导入，再开始正式前后测。"
+    ];
+  }else if(tiny){
+    advice = [
+      `当前只有 n=${n} 份有效配对（n<5）：先补足到至少 5 份，再计算均分、提升与逐题正确率。`,
+      "核对未完成前测/后测或未交回执的学生，必要时让他们在本机补做并重新生成 FC1- 回执。",
+      "样本补齐前，只用原始记录逐份查看学生的依据与处置，不作班级层面的统计结论或排名。"
+    ];
+  }else{
+    advice = [];
+    const t1 = topWrong[0], t2 = topWrong[1];
+    if(t1) advice.push(`重点回讲 ${t1.id} ${t1.name}：后测正确率 ${pctTextForReport(t1.postRate)}（${t1.postBoth}/${n} 人对），仍有 ${t1.errorCount} 人错；对照正确依据「${t1.basisLabel}」与处置「${t1.actionLabel}」，带学生按「先依据、后处置」说一遍。`);
+    if(t2) advice.push(`用 ${t2.id} ${t2.name} 做一次变式练习：后测正确率 ${pctTextForReport(t2.postRate)}（${t2.postBoth}/${n}），请学生先指出依据，再选处置，并说明为什么另一种处置不合适。`);
+    if(m){
+      if(m.q1Waste.postCount > 0) advice.push(`情境题 Q1 仍有 ${m.q1Waste.postCount}/${n} 人选择「扔掉」（前测 ${m.q1Waste.preCount}/${n}）：下节课用「先核对依据，再决定卖/加工/扔」角色扮演，专门减少把安全货误扔。`);
+      else advice.push(`情境题 Q1 误扔为 0/${n}：用家庭带回家卡把「先核对依据，再决定处置」带到家庭，巩固迁移。`);
+    }
+    while(advice.length < 3) advice.push("下节课前用 2 分钟回顾「气味、外观、触感、日期、切开看」五种依据，再进入七日体验。");
+    advice = advice.slice(0, 3);
+  }
+
+  return {
+    meta: {
+      className, testDate, presentText, deviceText,
+      n, validPairs: n, records: flow.records || 0,
+      familyLine: famTotal == null
+        ? `线上有效回执 ${online} 份 ｜ 纸质卡未记录 ｜ 合计未记录`
+        : `家庭参与份数：${famTotal} 份（线上 ${online} + 纸质 ${paper}）`
+    },
+    empty, tiny, smallSample, enough,
+    means, perQuestion, topWrong, rawRows,
+    family: { online, paper, total:famTotal },
+    limits, advice
+  };
+}
+function pctTextForReport(v){
+  return v == null ? "—" : (Math.round(v * 10) / 10).toFixed(1) + "%";
+}
+
 export {
   FC, BASIS_IDS, ACTION_IDS, ENDING_IDS, QUESTION_BY_ITEM,
   newAnonCode, newAttemptId, isValidAnonCode, isValidAttemptId,
@@ -797,6 +907,6 @@ export {
   parseReceipt, recordFromPayload, validatePayload,
   hasCompleteFeedback, completenessScore, mergeRecord, mergeReceipts, parseReceiptBatch, previewReceiptImport,
   loadStore, saveStore, loadRun, saveRun, clearRun, upsertRecord, buildLocalRecord, defaultSettings,
-  summarizeClassroom, buildCsv, buildJsonExport, buildSummaryText, signedPp, round1,
+  summarizeClassroom, buildCsv, buildJsonExport, buildSummaryText, buildTeacherReport, signedPp, round1,
   PRE_ORDER, POST_ORDER, LIKERT_LABELS
 };

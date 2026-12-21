@@ -23,11 +23,11 @@ import {
   newAnonCode, newAttemptId, validPairAnswer,
   scoreAnswers, buildGameSummary, buildReceipt, previewReceiptImport,
   loadStore, saveStore, loadRun, saveRun, clearRun, upsertRecord, buildLocalRecord,
-  summarizeClassroom, buildCsv, buildJsonExport, buildSummaryText,
+  summarizeClassroom, buildCsv, buildJsonExport, buildSummaryText, buildTeacherReport,
   signedPp, defaultSettings
 } from "../game/foodclass.js";
 import { renderGame } from "./game.js";
-import { familyTeacherInnerHTML, bindFamilyTeacher } from "./family.js";
+import { familyTeacherInnerHTML, bindFamilyTeacher, familyCountsNow } from "./family.js";
 
 let clockTimer = null;
 
@@ -919,6 +919,105 @@ function gameHTML(summary){
   </div>`;
 }
 
+/* v4.18 教师报告包：A4 可打印报告区（数据来自 buildTeacherReport） */
+function teacherReportHTML(r){
+  const meta = r.meta;
+  const meansHTML = r.means
+    ? `<div class="fc-report-hero">
+        <div class="fc-report-stat"><span>前测均分</span><b>${pctText(r.means.judgePre)}</b><small>10 分制 ${(r.means.judgePre / 10).toFixed(1)} 分</small></div>
+        <div class="fc-report-arrow" aria-hidden="true">→</div>
+        <div class="fc-report-stat"><span>后测均分</span><b>${pctText(r.means.judgePost)}</b><small>10 分制 ${(r.means.judgePost / 10).toFixed(1)} 分</small></div>
+        <div class="fc-report-stat fc-report-gain"><span>提升</span><b>${signedPp(r.means.judgeDelta)}</b><small>提高 ${r.means.improved} 人 · 不变 ${r.means.same} 人 · 下降 ${r.means.worse} 人</small></div>
+      </div>
+      ${r.smallSample ? `<p class="fc-report-flag">小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。</p>` : ""}
+      <table class="fc-report-table">
+        <caption>分项得分率（%）</caption>
+        <thead><tr><th>指标</th><th>前测</th><th>后测</th><th>变化</th></tr></thead>
+        <tbody>
+          <tr><td>判断得分率（依据 + 处置，÷10）</td><td>${pctText(r.means.judgePre)}</td><td>${pctText(r.means.judgePost)}</td><td>${signedPp(r.means.judgeDelta)}</td></tr>
+          <tr><td>依据得分率（÷5）</td><td>${pctText(r.means.basisPre)}</td><td>${pctText(r.means.basisPost)}</td><td>${signedPp(r.means.basisDelta)}</td></tr>
+          <tr><td>处置得分率（÷5）</td><td>${pctText(r.means.actionPre)}</td><td>${pctText(r.means.actionPost)}</td><td>${signedPp(r.means.actionDelta)}</td></tr>
+          <tr><td>完整判断率（两问都对，÷5）</td><td>${pctText(r.means.bothPre)}</td><td>${pctText(r.means.bothPost)}</td><td>${signedPp(r.means.bothDelta)}</td></tr>
+        </tbody>
+      </table>`
+    : r.empty
+      ? `<p class="fc-report-empty"><b>暂无有效配对</b></p>
+         <p class="fc-report-note">有效配对需要：前测 5 题 + 七日体验 + 后测 5 题。请先导入学生 FC1- 回执，或让学生在本机完成课堂。</p>`
+      : `<p class="fc-report-note"><b>n<5：只列原始记录</b>，不计算均分、提升与逐题正确率。</p>
+         <p class="fc-report-note">当前有效配对 n=${meta.n} 份。先补足到至少 5 份再计算均分与提升；以下为原始记录（匿名编号）。</p>
+         <table class="fc-report-table fc-report-raw">
+           <caption>原始记录（匿名编号，原始得分）</caption>
+           <thead><tr><th>编号</th><th>前测总分（/10）</th><th>后测总分（/10）</th><th>变化</th></tr></thead>
+           <tbody>${r.rawRows.map(x => `<tr><td>${esc(x.code)}</td><td>${x.pre}</td><td>${x.post}</td><td>${x.delta > 0 ? "+" : ""}${x.delta}</td></tr>`).join("")}</tbody>
+         </table>`;
+
+  const perQHTML = r.enough
+    ? `<table class="fc-report-table">
+        <caption>正确率 = 依据与处置都答对的人数 ÷ n（n=${meta.n}）</caption>
+        <thead><tr><th>题目</th><th>前测正确率</th><th>后测正确率</th><th>变化</th></tr></thead>
+        <tbody>${r.perQuestion.map(q => `<tr>
+          <td><b>${q.id}</b> ${esc(q.name)}</td>
+          <td>${q.preBoth}/${meta.n}（${pctText(q.preRate)}）</td>
+          <td>${q.postBoth}/${meta.n}（${pctText(q.postRate)}）</td>
+          <td>${signedPp(q.delta)}</td>
+        </tr>`).join("")}</tbody>
+      </table>`
+    : `<p class="fc-report-note">${r.empty ? "暂无有效配对" : "n<5：只列原始记录"}，暂不计算逐题正确率。</p>`;
+
+  const topHTML = r.enough
+    ? `<ol class="fc-report-top">${r.topWrong.map(q => `<li>
+        <b>${q.id} ${esc(q.name)}</b>：后测错 ${q.errorCount}/${meta.n} 人（正确率 ${pctText(q.postRate)}）；前测 ${pctText(q.preRate)} → 后测 ${pctText(q.postRate)}（${signedPp(q.delta)}）。
+        <span class="fc-report-key">正确依据：${esc(q.basisLabel)}；正确处置：${esc(q.actionLabel)}。</span>
+      </li>`).join("")}</ol>`
+    : `<p class="fc-report-note">${r.empty ? "暂无有效配对" : "n<5：只列原始记录"}，暂不列出 Top 3 错题。</p>`;
+
+  return `<header class="fc-report-head">
+    <div>
+      <p class="fc-report-kicker">校园食品安全课（本机课堂版）· 教师报告</p>
+      <h2 id="fcReportTitle">食品安全课前后测课堂报告</h2>
+    </div>
+    <p class="fc-report-stamp">A4 纵向 · 仅打印本报告</p>
+  </header>
+  <p class="fc-report-declare"><b>数据声明：</b>数据只存本机、匿名、不排名。记录只保存在本机浏览器（localStorage），学生以匿名编号出现，不收集真实姓名，不上传服务器，不做个人或班级排名。</p>
+  <section class="fc-report-block">
+    <h3>课堂信息</h3>
+    <dl class="fc-report-meta">
+      <div><dt>课堂</dt><dd>${esc(meta.className)}</dd></div>
+      <div><dt>日期</dt><dd>${esc(meta.testDate)}</dd></div>
+      <div><dt>样本量</dt><dd>n = ${meta.n} 份有效配对</dd></div>
+      <div><dt>有效配对</dt><dd>${meta.validPairs} 份（收到记录 ${meta.records} 条）</dd></div>
+      <div><dt>实到人数</dt><dd>${esc(meta.presentText)}</dd></div>
+      <div><dt>设备数</dt><dd>${esc(meta.deviceText)}</dd></div>
+    </dl>
+  </section>
+  <section class="fc-report-block">
+    <h3>前后测均分与提升</h3>
+    ${meansHTML}
+  </section>
+  <section class="fc-report-block">
+    <h3>逐题正确率</h3>
+    ${perQHTML}
+  </section>
+  <section class="fc-report-block">
+    <h3>Top 3 错题（按后测错误人数排序）</h3>
+    ${topHTML}
+  </section>
+  <section class="fc-report-block">
+    <h3>家庭参与份数</h3>
+    <p class="fc-report-family">${esc(meta.familyLine)}</p>
+    <p class="fc-report-note">只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。</p>
+  </section>
+  <section class="fc-report-block fc-report-limits">
+    <h3>局限声明</h3>
+    <ul>${r.limits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  </section>
+  <section class="fc-report-block">
+    <h3>下一步教学建议（3 条）</h3>
+    <ol class="fc-report-advice">${r.advice.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+  </section>
+  <p class="fc-report-foot">数据只存本机 · 匿名 · 不排名 ｜ 不报告 p 值 · 不称因果 ｜ 校园食品安全课（本机课堂版）</p>`;
+}
+
 const LIMITS_HTML = `<section class="fc-limits" aria-label="数据说明与局限">
   <h3>数据说明与局限（必读）</h3>
   <ul>
@@ -940,6 +1039,7 @@ function renderResultPage(){
   const flash = resultFlash;
   resultFlash = "";
   const meta = `本机汇总 · n=${n} 份有效配对 · ${settings.testDate || dateKey()}`;
+  const report = buildTeacherReport(summary, settings, familyCountsNow(), dateKey());
   let body = "";
   if(n === 0){
     body = `<div class="fc-empty">
@@ -1005,16 +1105,18 @@ function renderResultPage(){
           <label>课堂名称<input id="fcSetName" type="text" maxlength="80" value="${esc(settings.className || "")}" placeholder="例如：初二（3）班食品安全课"></label>
           <label>日期<input id="fcSetDate" type="date" value="${esc(settings.testDate || dateKey())}"></label>
           <label>实到人数<input id="fcSetPresent" type="number" min="0" max="999" inputmode="numeric" value="${settings.presentCount == null ? "" : esc(String(settings.presentCount))}" placeholder="未记录"></label>
+          <label>设备数（选填）<input id="fcSetDevices" type="number" min="0" max="999" inputmode="numeric" value="${settings.deviceCount == null ? "" : esc(String(settings.deviceCount))}" placeholder="例如：20"></label>
         </div>
-        <p class="fc-flow-note">未填时摘要显示「课堂名称未填 / 实到人数未记录」，不编造。</p>
+        <p class="fc-flow-note">未填时摘要显示「课堂名称未填 / 实到人数未记录 / 设备数未记录」，不编造。</p>
       </section>
       <div class="fc-toolbar no-print">
         <button class="btn ghost" id="fcCopySummary" type="button">复制课堂摘要</button>
         <button class="btn ghost" id="fcExportCsv" type="button">导出 CSV</button>
         <button class="btn ghost" id="fcExportJson" type="button">导出 JSON</button>
-        <button class="btn ghost" id="fcPrint" type="button">打印</button>
+        <button class="btn fc-primary fc-print-report-btn" id="fcPrintReport" type="button">打印报告</button>
         <button class="btn ghost fc-danger-btn" id="fcClearData" type="button">清空课堂数据</button>
       </div>
+      <section class="fc-card fc-report" id="fcReport" aria-labelledby="fcReportTitle">${teacherReportHTML(report)}</section>
       <section class="fc-card fc-import no-print">
         <h3>导入学生回执</h3>
         <p class="fc-flow-note">批量粘贴 <code>FC1-</code> 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。</p>
@@ -1041,6 +1143,16 @@ function renderResultPage(){
 
   document.getElementById("fcResultLanding").onclick = () => { sfxTap(); location.href = lessonLandingUrl(); };
 
+  const refreshReport = () => {
+    const el = document.getElementById("fcReport");
+    if(!el) return;
+    const s = loadStore();
+    const sm = summarizeClassroom(s.records);
+    el.innerHTML = teacherReportHTML(buildTeacherReport(sm, s.settings, familyCountsNow(), dateKey()));
+  };
+  const famBlock = document.getElementById("fcFamilyBlock");
+  if(famBlock) famBlock.addEventListener("qcr:family-updated", refreshReport);
+
   /* 设置：即时保存到 qcr_foodclass_v1.settings，不读写其他键 */
   const saveSettingsFromUI = () => {
     const s = loadStore();
@@ -1048,16 +1160,20 @@ function renderResultPage(){
     const date = (document.getElementById("fcSetDate") || {}).value || "";
     const pvRaw = (document.getElementById("fcSetPresent") || {}).value || "";
     const pv = pvRaw === "" ? null : Math.max(0, Math.min(999, parseInt(pvRaw, 10) || 0));
+    const devRaw = (document.getElementById("fcSetDevices") || {}).value || "";
+    const dev = devRaw === "" ? null : Math.max(0, Math.min(999, parseInt(devRaw, 10) || 0));
     s.settings = {
       className: String(name).trim().slice(0, 80),
       testDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dateKey(),
-      presentCount: pv
+      presentCount: pv,
+      deviceCount: dev
     };
     saveStore(s);
     const metaEl = document.getElementById("fcResultMeta");
     if(metaEl) metaEl.textContent = `本机汇总 · n=${n} 份有效配对 · ${s.settings.testDate}`;
+    refreshReport();
   };
-  ["fcSetName", "fcSetDate", "fcSetPresent"].forEach(id => {
+  ["fcSetName", "fcSetDate", "fcSetPresent", "fcSetDevices"].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.addEventListener("change", saveSettingsFromUI);
   });
@@ -1085,7 +1201,11 @@ function renderResultPage(){
     resultFlash = `已导出 JSON（${s.records.length} 条记录，schema qcr_foodclass_v1）。`;
     renderResultPage();
   };
-  document.getElementById("fcPrint").onclick = () => { sfxTap(); try{ window.print(); }catch(e){} };
+  document.getElementById("fcPrintReport").onclick = () => {
+    sfxTap();
+    refreshReport();
+    try{ window.print(); }catch(e){}
+  };
   document.getElementById("fcClearData").onclick = () => {
     sfxTap();
     const s = loadStore();
