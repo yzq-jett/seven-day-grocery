@@ -89,6 +89,7 @@ curl -sS http://127.0.0.1:8080/api/ai/status
 
 ```bash
 npm run validate      # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断
+npm run check:deploy-deps # 通过：server → src 运行时依赖闭包 13 个模块
 npm run check:content # 通过：货品字段 / 场景 / 来源 / 货单引用
 npm run simulate      # 通过：9 种策略 × 每策略 400 局（共 3600 局）平衡模拟（固定种子，可 --legacy 对照）
 npm run test:api      # 137/137 通过（每日榜 / 课堂 / 挑战榜 / REST KV / AI 裁剪与护栏 / 限流 / 会话计数 / 缓存）
@@ -100,7 +101,7 @@ npm run test:smoke    # 225/225 通过（无头 Chrome，含 360×640 / 390×844
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.12.0 实测）：`dist/` 22 个文件 / 739,243 字节；`dist-single/index.html` 669,442 字节；`deploy-node/` 44 个文件 / 951,958 字节。
+构建产物（v4.12.0 实测）：`dist/` 22 个文件 / 739,243 字节；`dist-single/index.html` 669,442 字节；`deploy-node/` 46 个文件 / 956,558 字节（运行时 `src` 13 个模块由 `server/` 相对 import 递归收集）。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`validate`、`simulate`、`build`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 

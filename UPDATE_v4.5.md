@@ -55,7 +55,7 @@
 
 ## 4. 一键部署包与自动同步
 
-- `deploy-node/`：只放运行所需——`dist/`、`server/`、服务端直接 import 的 6 个 `src` 模块（`src/data/items.js|items.json|sources.js|endings.js`、`src/game/knowledge.js|photo.js`）、精简 `package.json`（`start` 启动、`engines.node >=20`、无 devDependencies）、`README.md`；共 35 个文件 / 724,375 字节（v4.5 当时；v4.12.0 当前为 11 个 `src` 模块、44 个文件 / 951,958 字节）。
+- `deploy-node/`：只放运行所需——`dist/`、`server/`、服务端直接 import 的 6 个 `src` 模块（`src/data/items.js|items.json|sources.js|endings.js`、`src/game/knowledge.js|photo.js`）、精简 `package.json`（`start` 启动、`engines.node >=20`、无 devDependencies）、`README.md`；共 35 个文件 / 724,375 字节（v4.5 当时；v4.12.0 当前为 13 个 `src` 模块、46 个文件 / 956,558 字节）。
 - 启动：`cd deploy-node && npm install --omit=dev && PORT=8080 npm start`（入口 `server/index.js`，默认监听 `0.0.0.0:8080`，默认数据目录 `./data`）；`/`、`/manifest.webmanifest`、`/sw.js`、`/api/health` 均实测 200，健康检查返回 `"version":"v4.5"`。
 - **新增 `npm run build:deploy`**（`tools/build-deploy-node.js`）：把 `dist/`、`server/`、6 个运行时 `src` 模块与精简 `package.json` 同步进 `deploy-node/`，并清理多余旧产物；`npm run check:deploy` 只校验不改文件，不一致时退出码 1。部署包内 `deploy-node/README.md`（模板为 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)）与根 [`README.md`](README.md) 已写明命令。
 - `.gitignore`：`data/` 收窄为 `/data/` 与 `/deploy-node/data/`，避免误伤 `src/data/`；新增 `!deploy-node/dist/` 让部署包带上构建产物。
@@ -119,6 +119,6 @@ npm run build:deploy        # 同步 deploy-node/；npm run check:deploy 只校�
 3. **窄桌面 1024–1199**：功能正常、无重叠，但快捷入口副标题会折行（rail 高 62→96px），未单独收紧。
 4. **1440×900 主视觉层次**：案板/竹筐右半被任务卡纸卡部分遮挡（设计取舍）；如需完全露出需再调画布焦点。
 5. **桌面首页一屏放满不滚动**：1920/1440/1280 文档高等于视口高；后续若加长文案需重新量测。
-6. **`deploy-node` 仍依赖 11 个 `src` 模块而非单文件 bundle**（v4.5 当时为 6 个，v4.6 起增至 11 个）；改主仓库后需 `npm run build && npm run build:deploy`（`npm run check:deploy` 可发现漂移）。
+6. **`deploy-node` 仍依赖 13 个 `src` 模块而非单文件 bundle**（v4.5 当时为 6 个，v4.6 起为 11 个，修复部署缺陷后按相对 import 递归收集为 13 个）；改主仓库后需 `npm run build && npm run build:deploy`（`npm run check:deploy` 可发现漂移，`npm run check:deploy-deps` 校验依赖闭包）。
 7. **云平台持久化**：v4.6.1 起按 FunctionWeb 约束，本地 JSON 无持久磁盘、重新部署即清空；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`），v4.8 起每日挑战榜 / 班级异步榜与 AI 缓存也依赖该 KV，详见 `DEPLOY_SERVER.md`。
 8. **`package-lock.json` 版本号**已随本轮统一为 4.5.0（devDependencies 未变）。

@@ -10,13 +10,13 @@ deploy-node/
 ├─ package.json        精简清单：只有 start，engines >= 20，无 devDependencies，版本跟随根目录
 ├─ dist/               前端构建产物（index.html / assets / icons / art / manifest.webmanifest / sw.js）
 ├─ server/             服务端源码（入口 server/index.js）
-├─ src/                服务端运行时引用到的 11 个前端数据与本地规则模块（见下「为什么有 src/」）
+├─ src/                服务端运行时引用到的 13 个前端数据与本地规则模块（构建时按依赖递归收集，见下「为什么有 src/」）
 ├─ README.md           本文件（由主仓库 tools/deploy-node-README.md 同步）
 └─ .env.example        环境变量示例（只含变量名与说明，无真实值；源码 ZIP 不包含 .env*）
 ```
 
 **为什么有 `src/`**：`server/ai-prompts.js` 为了复用同一份货品数据、来源、本地检索与店长本地先拒答，直接 / 间接 import 了
-`src/data/items.js|items.json|sources.js|endings.js|copy.js` 与 `src/game/knowledge.js|coach.js|rules.js|state.js|manager.js|photo.js`（共 11 个）。
+`src/data/items.js|items.json|sources.js|endings.js|copy.js` 与 `src/game/knowledge.js|coach.js|rules.js|state.js|manager.js|photo.js|review.js|v410.js`（共 13 个）。清单由 `tools/build-deploy-node.js` 从 `server/` 的相对 import 递归收集，并校验依赖闭包，不再手写固定列表。
 这些文件是服务端运行时所必需，必须和 `server/` 一起部署；其余 `src/`（界面、样式、构建配置）不需要。
 
 ## 平台构建与启动
@@ -110,7 +110,8 @@ curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error
 ```bash
 # 在主仓库根目录执行（或直接 sh build.sh）
 npm run build            # 先产出 dist/
-npm run build:deploy     # 生成 deploy-node/：dist、server、src 运行时 11 模块、精简 package.json、README、.env.example
+npm run check:deploy-deps # 只校验 server → src 运行时依赖闭包并列出模块
+npm run build:deploy     # 生成 deploy-node/：dist、server、src 运行时 13 模块、精简 package.json、README、.env.example
 npm run check:deploy     # 只校验不改文件；与主仓库不一致时退出码 1
 ```
 

@@ -24,7 +24,7 @@ sh run.sh          # 或 ./run.sh：启动单进程服务
 - **固定输出目录**：`deploy-node/`（`build.sh` 每次清空重建）。目录内包含：
   - `dist/`：前端静态产物（`index.html`、`assets/`、`icons/`、`art/`、`manifest.webmanifest`、`sw.js`）
   - `server/`：服务端源码（入口 `server/index.js`）
-  - `src/`：服务端运行时引用的 11 个前端数据 / 本地规则模块
+  - `src/`：服务端运行时引用的 13 个前端数据 / 本地规则模块（由 `build-deploy-node.js` 从 `server/` 相对 import 递归收集，并做依赖闭包守卫）
   - `package.json`：精简清单（只有 `start`、`engines.node >= 20`、无 devDependencies，版本跟随根目录）
   - `README.md`、`.env.example`（仅变量名与说明，无真实值）
 - **`build.sh` 行为**：不依赖本地 `node_modules`，自行执行 `npm ci --registry=https://registry.npmmirror.com`；只构建到固定输出目录 `deploy-node/`；结尾断言三件产物，缺任一即非零退出：

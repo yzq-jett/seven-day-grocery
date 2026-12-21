@@ -10,6 +10,7 @@
     "build:single": "node tools/check-content.js && vite build --config vite.config.single.js",
     "build:deploy": "node tools/build-deploy-node.js",
     "check:deploy": "node tools/build-deploy-node.js --check",
+    "check:deploy-deps": "node tools/build-deploy-node.js --deps",
     "preview": "vite preview --port 4173",
     "start": "node server/index.js",
     "validate": "node tools/validate.js",

@@ -16,6 +16,7 @@
 | ✅ v4.10 退货成本与过夜方向 | 退货固定利润 −6、供货商信誉 −1、仅前 4 天可退；留夜货次日只显示「比昨天更差 / 和昨天一样」；数值集中于 `src/game/v410.js` | `test:v410` 19/19 · `simulate` ✅ |
 | ✅ v4.11 证据链与社会影响账单 | 处置前五选一判断依据，未选则按钮禁用；处置与依据分开记分，处置对依据错记为「蒙对」；日终与结局新增浪费 / 退货 / 事故 / 重量 / 碳排估算账单与分享文案 | `test:v411` 27/27 · `test:smoke` ✅ |
 | ✅ v4.12 移动端排版专项 | 100vh 降级 + 100dvh、底部安全区、容器查询与长文本换行；360×640 / 390×844 / 412×915 / 768×1024 / 844×390 五档处置与依据 chips ≥44px 可点、无横向滚动、抽屉无溢出 | `test:smoke` 225/225 ✅ |
+| ✅ 部署依赖守卫 | `tools/build-deploy-node.js` 改为从 `server/` 出发按相对 import 递归收集 `src/` 运行时模块（含 `review.js` / `v410.js`，共 13 个），并断言依赖闭包；新增 `npm run check:deploy-deps` 接入 CI | `build.sh` → `run.sh` 干净目录实测 · `check:deploy-deps` ✅ |
 
 ### 已完成（v4.6.1 基线）
 | 模块 | 内容 | 质量门禁 |
@@ -132,7 +133,7 @@
 - **结局**：13 个（5 失败 + 8 评级/隐藏，其中 4 个隐藏）
 - **成就**：13 条（5 隐藏；行为 4 / 收集 4 / 隐藏 5）
 - **货品**：59 份 + 57 种病害档案
-- **体积**：`dist/` 22 个文件 / 739,243 字节；单文件 `dist-single/index.html` 669,442 字节；`deploy-node/` 44 个文件 / 951,958 字节
+- **体积**：`dist/` 22 个文件 / 739,243 字节；单文件 `dist-single/index.html` 669,442 字节；`deploy-node/` 46 个文件 / 956,558 字节
 - **服务端与部署**：Node 20+ 单进程单端口，静态与 `/api` 同源；`build.sh` 构建到固定 `deploy-node/`，`run.sh` 启动；本地 JSON 重新部署即清空（`persistent:false`），外部 REST KV 才持久化（`persistent:true`）
 - **决策日志**：每局 23 条，随存档保存；支持 JSON / 文本导出；旧存档自动补空数组
 - **结局复盘**：判错货 + 知识点 + 下次策略；1080×1440 复盘图可分享/保存
@@ -142,7 +143,7 @@
 - **PWA**：manifest + service worker（缓存名自动更新，缓存 `ui-v25.css`）+ 4 个图标，可离线打开
 - **分享图**：1080×1440 + 四季边框模板 + 复盘图
 - **单文件版**：`npm run build:single` → `dist-single/index.html`（JS/CSS/场景图全内联），file:// 可开，但不支持 PWA / SW
-- **CI**：GitHub Actions 质量门禁
+- **CI**：GitHub Actions 质量门禁（含部署运行时依赖闭包校验 `npm run check:deploy-deps`）
 - **工具链**：`tools/` 15 个文件（validate / simulate / check-content / smoke / test-api / test-degrade / test-mock-ai / test-v410 / test-v411 / eval-coach / build-deploy-node / gen_scenes / render_assets / editor.html / deploy-node-README.md）+ 根目录 `build.sh` / `run.sh` + Vite 两套构建配置
 
 ### v2.5 改动凭证（2026-12-18）
