@@ -531,7 +531,7 @@
    5. 手机：主视觉仍占七成，一屏五个处置不变
 ================================================================ */
 @media (max-width:1023px){
-  .hero{min-height:100svh}
+  .hero{min-height:100vh;min-height:100svh;min-height:100dvh}
   .hero-art .art-wide{display:none}
   .hero-art .art-tall{display:block}
   .hero-bar{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-left)) 0 calc(12px + env(safe-area-inset-right))}
@@ -635,6 +635,7 @@
     grid-area:1 / 1;
     min-height:100vh;
     min-height:100svh;
+    min-height:100dvh;
   }
   .hero-stage{
     position:absolute;

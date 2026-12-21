@@ -1,0 +1,190 @@
+/* 七日菜店 v4.12 · 移动端排版专项
+   范围：只改布局与样式，不改玩法规则 / 数值 / 结局 / 成就 / 存档键。
+   1) 视口与安全区：100vh 降级 + 100dvh；底部操作区 fixed + env(safe-area-inset-bottom)
+   2) 抽屉 / 榜单 / 卡片：容器查询按自身宽度适配，长昵称与长文案 min-width:0 + 换行
+   3) 点击区 ≥44px、字号最小 12px；横屏 844×390 两栏 + 固定操作区
+   4) 去掉移动端会裁切内容的固定高度；图片尺寸逻辑保持原样，不放大 */
+
+/* ================================================================
+   1. 视口与安全区
+================================================================ */
+#app{height:100vh;height:100dvh}
+.hero{min-height:100vh;min-height:100dvh}
+.drawer{height:100vh;height:100dvh;max-height:100dvh}
+
+/* ================================================================
+   2. 手机 / 平板竖屏（≤1023）：底部操作区固定、安全区、点击区、字号
+================================================================ */
+@media (max-width:1023px){
+  /* 抽屉：用动态视口高度 + 顶部安全区，避免地址栏吃掉底部按钮 */
+  .drawer{
+    padding-top:calc(var(--s-4) + env(safe-area-inset-top));
+    padding-bottom:calc(var(--s-5) + env(safe-area-inset-bottom));
+  }
+  .drawer-close button{min-width:44px;min-height:44px}
+
+  /* 对局：底部处置栏固定在视口底部，始终可点、不被遮挡 */
+  .act-bar{
+    position:fixed;left:0;right:0;bottom:0;
+    z-index:30;
+    width:100%;max-width:100vw;
+    box-sizing:border-box;
+    padding:var(--s-2) calc(var(--s-3) + env(safe-area-inset-right)) calc(var(--s-2) + env(safe-area-inset-bottom)) calc(var(--s-3) + env(safe-area-inset-left));
+    background-color:#14100C;
+  }
+  .act-bar::before{display:none}
+  .basis-row{
+    display:flex;align-items:stretch;gap:4px;flex-wrap:nowrap;
+    width:100%;min-width:0;margin:0 0 6px;
+  }
+  .basis-label{
+    flex:0 0 auto;display:flex;align-items:center;
+    font-size:12px !important;line-height:1.2;letter-spacing:0;
+    white-space:nowrap;
+  }
+  .basis-chip{
+    flex:1 1 0;min-width:0;min-height:44px;
+    padding:4px 1px;border-radius:8px;
+    font-size:12px !important;line-height:1.25;letter-spacing:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .act-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+    width:100%;min-width:0;
+  }
+  .act{
+    min-width:0;min-height:48px;
+    padding:8px 6px;
+    font-size:13px;line-height:1.35;
+    overflow-wrap:anywhere;word-break:break-word;
+  }
+  .act small{
+    display:block;
+    font-size:12px !important;line-height:1.35;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;word-break:break-word;
+  }
+  .act[data-a="keep"]{grid-column:span 2;min-width:0}
+  /* 底部栏实际高度约 236px（依据行 44 + 两行处置 + 间距/安全区），给页面留足滚动空间 */
+  .decide.has-act{padding-bottom:calc(252px + env(safe-area-inset-bottom))}
+  .decide.has-out{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .next-bar{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .next-bar .btn{min-height:48px}
+
+  /* 点击区 ≥44px */
+  .btn,
+  .home-menu-btn,.ai-home-btn,.ask-manager-btn,
+  .intel-btn,.basis-chip,.act,.sp,.rail-item,.hm-item,
+  .scene-sum,.g-item.on,.cm-chip,.m-chip,.cb-day,.cm-tab,
+  .seg-btn,.poster-panel .share-actions .btn,
+  .ai-review-skip,.impact-bill .ib-copy,.manager-drawer .mgr-hide-btn,
+  .ph-file,.ph-sym,.ph-clear,.coach-cite,.src-link,.src-card a,
+  .path-fold > summary,.trace summary,.drawer-close button,
+  .log-actions .btn,.path-actions .btn,.share-actions .btn,
+  .cm-actions .btn,.end-actions .btn,.coach-ask .btn,.m-actions .btn,
+  .m-cat,.m-opt,.ch-opt{min-height:44px}
+  .cm-chip,.m-chip,.ph-sym{display:inline-flex;align-items:center;justify-content:center}
+  .ai-review-skip{display:inline-flex;align-items:center}
+
+  /* 字号下限 12px */
+  .hud .stat .row,.hud .stat .row b,.hud .stat .row span,.hud .day-chip,
+  .stage-tag,.plate-no,.scene-card .tag,.panel h3,
+  .infos span,.specimen-cap span,.carry-note,.scene-sum,.scene-sum::after,
+  .basis-label,.basis-chip,.act small,.intel-btn small,
+  .intel-item,.intel-item .ih,.intel-item.none,.dep,.dep b,
+  .ledger,.notice-line,.notice-line .nl-k,.nl-sig,.guide-tip,
+  .ask-manager-btn,.ai-home-btn,.home-menu-btn,
+  .hero .brand,.hero .ver,.hero-kicker,.hero .sp-head,.hero .sp-head span,
+  .hero .sp b,.hero .sp small,.hero .sp-note,.wood-sign small,
+  .home .brand,.home .ver,.home .footer-note,.home .tc-fact span,
+  .home .tc-meta,.home .sp small,.home .sp-head,.home .sp-note,
+  .home-task .tc-day,.home-task .tc-fact span,.home-task .tc-meta,
+  .home-task .tc-goal b,.home-body .footer-note,
+  .rail-item small,.scene-sum,.tc-state,.tc-goal b,
+  .drawer .sub,.drawer .disclaimer,.home-drawer .disclaimer,
+  .m-k,.m-tip,.m-h,.m-tag,.m-note-foot,.m-news-head span,.m-note-ask,
+  .m-news-foot,.m-change,.m-spark-x,.m-row,.m-list-row em,.m-win,.m-flag,
+  .m-lv,.m-sup-meta,.m-sup-stats span,.m-sup-goods span,.m-sup-goods em,
+  .m-dos-row span,.m-src,.m-ach-on,.m-ach-off,.m-cat small,.m-cat em,
+  .m-quiz-head,.m-quiz-info,.m-quiz-know,.m-coach-head em,
+  .m-daily-head span,.m-daily-sub,.m-daily-meta,.m-share-pre,
+  .hm-h,.hm-tx small,.hm-badge,.hm-item .hm-badge,
+  .rule b,.ai-badge,.mgr-chips span,.mgr-note,.mgr-hide-tip,
+  .coach-ans-top em,.coach-cite-tx b,.coach-cite-tx em,.coach-cite-id,
+  .coach-ev em,.coach-follow span,.coach-note,.coach-mode,
+  .ai-usage,.ai-usage-mode,.ai-usage.detail .ai-usage-mode,.ai-usage-note,
+  .ph-file-note,.ph-cand-main em,.ph-cand-main small,.ph-disclaimer,
+  .ph-privacy,.ph-manual-hint,
+  .cm-k,.cm-name em,.cm-count,.cm-note code,.cm-pill,.cm-stat span,.cm-stat small,
+  .cm-status,.cm-note,.cb-day,.ch-head span,.ch-info span,.ch-note code,
+  .kicker,.overlay .sheet-card:not(.dark) .kicker,.sheet-card.dark .kicker,
+  .sheet-card .kicker,
+  .impact-bill,.impact-bill .ib-tag,.impact-bill .ib-sub,
+  .impact-bill .ib-grid span,.impact-bill .ib-grid small,
+  .impact-bill .ib-share,.impact-bill .ib-note,.impact-bill .ib-copy,
+  .end-stats .t,.new-badge,.fx-list .tag,.rv-h,.rv-why,
+  .ai-basis-review,.ai-review-head em,.ai-review-skip,
+  .ai-review-sum,.ai-rv-grid > div > b,.ai-rv-list li,.ai-rv-list li em,
+  .ai-rv-empty,.ai-rv-grid p,.ai-intel-review,.ai-review-note,
+  .ai-review .coach-cite-id,.ai-review .coach-cite-tx b,.ai-review .coach-cite-tx em,
+  .ai-intel .ai-foot,.ai-intel .ai-range,.ai-intel .ai-risk,
+  .ai-intel .ai-range b,.ai-intel .ai-risk b,.ai-intel .ih .ai-conf,
+  .oc-what,.oc-badge,.oc-note,.oc-src,.oc-src .src-pill,
+  .outcome .basis b,.src-link,
+  .src-card span,.src-card small,.src-card a,.src-card .src-level,
+  .src-note,.miss-item,.src-level,.log-top span,.log-tags em,
+  .log-res,.log-know,.log-v,.log-item b,.share-hint,.share-actions .btn,
+  .path-fold > summary span,.path-list .log-know,.sheet-card .log-know,
+  .path-list .log-res,.sheet-card .log-res,.path-list .log-top span,.sheet-card .log-top span,
+  .g-head,.g-item,.dos small,.dos-tag,.dos span,.ach-card small,
+  .ach-prog,.ach-tier,.ach-tag,.ach-toast small,.trace div,.trace summary,
+  .radar-row small,.radar-row .radar-score.na,.m-share-url,.m-sup-name small,
+  .seg-btn,.ending-foot .end-actions .btn{font-size:12px !important;line-height:1.45}
+
+  /* 小屏宽度下压缩首页/对局里会被撑破的横向容器 */
+  .evidence,.decide,.panel,.act-panel,.outcome,.sheet-card,.drawer,.home-body,
+  .hero-sp,.home-rail,.rail-item,.hm-item,.hm-tx{min-width:0}
+  .rail-item small,.hm-tx b,.hm-tx small,.outcome p,.intel-item,.notice-line,
+  .rule,.src-card,.dos,.ach-card,.log-row{overflow-wrap:anywhere;word-break:break-word}
+}
+
+/* 宽一些的竖屏（如 iPad 768）：五个处置排一行，底部栏更矮 */
+@media (min-width:600px) and (max-width:1023px){
+  .act-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .act[data-a="keep"]{grid-column:auto}
+  .decide.has-act{padding-bottom:calc(152px + env(safe-area-inset-bottom))}
+}
+
+/* ================================================================
+   3. 手机横屏（844×390）：两栏 + 固定操作区
+================================================================ */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  #app{height:100vh;height:100dvh;overflow:hidden}
+  .hud{flex-wrap:nowrap;padding:calc(5px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 5px calc(10px + env(safe-area-inset-left))}
+  .hud .stats{flex:1 1 auto;min-width:0;gap:8px}
+  .hud .hud-tools{flex:1 1 auto;display:flex;gap:5px;justify-content:flex-end}
+  .hud .icon-btn{width:44px;height:44px;min-width:44px}
+  .hud .mute{width:44px;height:44px;min-width:44px}
+  .board{
+    flex-direction:row;overflow:hidden;min-height:0;
+    padding-bottom:calc(132px + env(safe-area-inset-bottom));
+  }
+  .evidence{
+    flex:0 0 44%;overflow-y:auto;border-right:1px solid var(--hairline);border-bottom:0;
+    padding-bottom:10px;
+  }
+  .decide{flex:1;min-width:0;overflow-y:auto;padding-bottom:10px}
+  .decide.has-act{padding-bottom:10px}
+  .act-bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .basis-row{margin-bottom:4px}
+  .basis-chip{min-height:44px;padding:3px 1px;font-size:12px !important}
+  .act-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .act[data-a="keep"]{grid-column:auto}
+  .act{min-height:44px;padding:6px 4px;font-size:12px;line-height:1.3}
+  .act small{font-size:12px !important;line-height:1.3}
+  .scene-fold[open] > .scene-card{height:auto;min-height:0;max-height:none}
+  .next-bar{padding:6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .next-bar .btn{min-height:44px;padding:9px;font-size:13.5px}
+}
