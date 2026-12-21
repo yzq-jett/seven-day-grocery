@@ -4,6 +4,7 @@ import { SEASONS, SEASON_COLOR } from "../data/copy.js";
 import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { achCount } from "../game/achievements.js";
 import { ending } from "../game/ending.js";
+import { buildDayImpact, buildRunImpact } from "../game/impact.js";
 import { dossier, threatTotal } from "../game/progress.js";
 import { buildReview, basisStats } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
@@ -272,6 +273,9 @@ function makeResultCard(scope){
   g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 176);
   g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
   g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 214);
+  /* v4.14：Canvas 不直接写 CO₂e 字符串，按「CO + 小号 2 下移 + e」分段绘制 */
+  const imp = isDay ? buildDayImpact(day, S.log, S.ledger) : buildRunImpact(S.log);
+  drawCarbonStat(g, ax + aw - 44, ay + 214, 21, imp.carbonKg);
 
   g.textAlign = "left";
   if(bs.answered){
@@ -354,6 +358,42 @@ function makeResultCard(scope){
     savedHint: "结果卡已保存。"
   });
   return true;
+}
+
+/* v4.14：Canvas 内 CO₂e 统一分段绘制——CO 正常字号，2 小号并下沉，e 回到正常字号 */
+function drawCarbonUnit(g, x, y, size, color){
+  g.save();
+  g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = color;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const wCO = g.measureText("CO").width;
+  g.fillText("CO", x, y);
+  g.font = `700 ${Math.round(size * 0.68)}px system-ui,sans-serif`;
+  g.fillText("2", x + wCO + 1, y + Math.round(size * 0.2));
+  const w2 = g.measureText("2").width;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  g.fillText("e", x + wCO + 1 + w2 + 1, y);
+  const we = g.measureText("e").width;
+  g.restore();
+  return wCO + 1 + w2 + 1 + we;
+}
+function drawCarbonStat(g, rightX, y, size, carbonKg){
+  g.save();
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const wCO = g.measureText("CO").width;
+  const wSuffix = g.measureText(" kg ").width;
+  g.font = `700 ${Math.round(size * 0.68)}px system-ui,sans-serif`;
+  const w2 = g.measureText("2").width;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const we = g.measureText("e").width;
+  const unitW = wCO + 1 + w2 + 1 + we;
+  const xUnit = rightX - unitW;
+  drawCarbonUnit(g, xUnit, y, size, PAL.inkMid);
+  g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = `600 ${size}px system-ui,sans-serif`;
+  g.fillText(" kg ", xUnit, y);
+  g.fillStyle = PAL.inkSoft;
+  g.fillText(`碳排 ${carbonKg}`, xUnit - wSuffix, y);
+  g.restore();
 }
 
 function roundRectPath(g, x, y, w, h, r){

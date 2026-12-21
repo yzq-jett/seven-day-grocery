@@ -67,7 +67,7 @@ function renderGame(){
     </section>
     <aside class="decide ${outcome ? "has-out" : "has-act"}">
       ${outcome ? renderOutcome(outcome) : `
-      <div class="panel">
+      <div class="panel intel-panel">
         <h3>买情报 · 想查几个查几个</h3>
         <div class="intel-btns${aiOn ? " has-ai" : ""}">
           <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
@@ -100,6 +100,9 @@ function renderGame(){
             <button class="act" data-a="keep" ${S.day >= 7 || !S.basisPick ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
           </div>
         </div>
+      </div>
+      <div class="panel ledger-panel">
+        <h3>今日流水</h3>
         <div class="ledger">
           <div>今日卖出<b>${S.ledger.sold}</b></div>
           <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
@@ -366,32 +369,42 @@ function renderNight(){
   const n = S.night;
   const lesson = S.mode === "lesson";
   const dayImp = buildDayImpact(S.day, S.log, S.ledger);
+  const quote = SIGNOFF[(Math.max(1, S.day) - 1) % SIGNOFF.length];
   closePoster();
   app.innerHTML = `
-  <div class="overlay">
-    <div class="sheet-card dark">
-      <div class="night-top">
-        <div class="kicker">第 ${S.day} 天 · 夜</div>
-        ${lesson ? "" : `<button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>`}
+  <div class="overlay night-overlay">
+    <div class="sheet-card dark night-sheet">
+      <div class="night-cols">
+        <section class="night-main">
+          <div class="night-top">
+            <div class="kicker">第 ${S.day} 天 · 夜</div>
+            ${lesson ? "" : `<button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>`}
+          </div>
+          <div class="moon"></div>
+          <h2>${esc(n.title)}</h2>
+          ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
+          ${n.fx.length ? `<div class="fx-list">${n.fx.map(f =>
+            `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span style="opacity:.85">${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+          <div class="ledger" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#B9C7BE">
+            <div>卖出<b style="color:#F3EFE4">${S.ledger.sold}</b></div>
+            <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
+            <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
+          </div>
+          ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger), null, lesson)}
+        </section>
+        <aside class="night-side">
+          ${impactBillHTML(dayImp, "day")}
+          ${lesson ? "" : `<div class="result-dock" id="resultDock">
+            <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
+            <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
+            <div class="poster-panel" id="posterPreview" hidden></div>
+          </div>`}
+          <div class="night-quote"><span>今日一句</span><p>${esc(quote)}</p></div>
+          <div class="night-cta">
+            <button class="btn" id="nightBtn">${lesson ? (S.day >= 7 ? "看看这七天的结局" : "继续下一天") : (S.day >= 7 ? "看看这七天的结局" : "睡到明天")}</button>
+          </div>
+        </aside>
       </div>
-      <div class="moon"></div>
-      <h2>${esc(n.title)}</h2>
-      ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
-      ${n.fx.length ? `<div class="fx-list">${n.fx.map(f =>
-        `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span style="opacity:.85">${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
-      <div class="ledger" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#B9C7BE">
-        <div>卖出<b style="color:#F3EFE4">${S.ledger.sold}</b></div>
-        <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
-        <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
-      </div>
-      ${impactBillHTML(dayImp, "day")}
-      ${lesson ? "" : `<div class="result-dock" id="resultDock">
-        <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
-        <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
-        <div class="poster-panel" id="posterPreview" hidden></div>
-      </div>`}
-      ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger), null, lesson)}
-      <button class="btn" id="nightBtn">${lesson ? (S.day >= 7 ? "看看这七天的结局" : "继续下一天") : (S.day >= 7 ? "看看这七天的结局" : "睡到明天")}</button>
     </div>
   </div>`;
   sfxNight();
