@@ -1,0 +1,185 @@
+{
+  "receipts": [
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfbWJzZF82OTZhYzgiLCJpZCI6IkstTUJTRCIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfZnRoNV82YzJmNzMiLCJpZCI6IkstRlRINSIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfeThlbF8xNDY0NmEiLCJpZCI6IkstWThFTCIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfd2Fibl9kMTJhMjUiLCJpZCI6IkstV0FCTiIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfY2RqZl8xZTUyY2IiLCJpZCI6IkstQ0RKRiIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+    "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfN2hnbl9kNjM5MWQiLCJpZCI6IkstN0hHTiIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OCwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ"
+  ],
+  "runs": [
+    {
+      "i": 1,
+      "ending": true,
+      "judged": 23,
+      "nrec": 1,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14536
+    },
+    {
+      "i": 2,
+      "ending": true,
+      "judged": 23,
+      "nrec": 2,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14481
+    },
+    {
+      "i": 3,
+      "ending": true,
+      "judged": 23,
+      "nrec": 3,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14514
+    },
+    {
+      "i": 4,
+      "ending": true,
+      "judged": 23,
+      "nrec": 4,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14463
+    },
+    {
+      "i": 5,
+      "ending": true,
+      "judged": 23,
+      "nrec": 5,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14507
+    },
+    {
+      "i": 6,
+      "ending": true,
+      "judged": 23,
+      "nrec": 6,
+      "receiptLen": 710,
+      "head": "FC1-eyJ2Ijox",
+      "ms": 14472
+    }
+  ],
+  "teacher": {
+    "n0": {
+      "meta": "本机汇总 · n=0 份有效配对 · 2026-12-22",
+      "reportText": "校园食品安全课（本机课堂版）· 教师报告 食品安全课前后测课堂报告 A4 纵向 · 仅打印本报告 数据声明：数据只存本机、匿名、不排名。记录只保存在本机浏览器（localStorage），学生以匿名编号出现，不收集真实姓名，不上传服务器，不做个人或班级排名。 课堂信息 课堂 未填 日期 2026-12-22 样本量 n = 0 份有效配对 有效配对 0 份（收到记录 0 条） 实到人数 未记录 设备数 未记录 前后测均分与提升 暂无有效配对 有效配对需要：前测 5 题 + 七日体验 + 后测 5 题。请先导入学生 FC1- 回执，或让学生在本机完成课堂。 逐题正确率 暂无有效配对，暂不计算逐题正确率。 Top 3 错题（按后测错误人数排序） 暂无有效配对，暂不列出 Top 3 错题。 家庭参与份数 线上有效回执 0 份 ｜ 纸质卡未记录 ｜ 合计未记录 只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。 局限声明 n<5：只列原始记录，不计算均分、提升与逐题正确率。 不报告 p 值，不作统计检验或推断。 不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。 非随机、单组前后测、无对照；同题仅换序，可能有练习效应；家庭参与只计回收份数，不是参与率或效果指标；匿名自报未核验。 数据只保存在本机浏览器，匿名记录、不排名、不上传服务器；不构成食品安全或医疗建议。 下一步教学建议（3 条） 先完成前测 5 题、七日体验与后测 5 题，或导入学生 FC1- 回执，形成有效配对后再打印报告。 核对回执是否成对：有效配对需要前测、体验、后测三部分齐全；缺一项先让学生补做或重新导入。 还没有数据时，可先用课堂说明与试吃关做约 10 分钟导入，再开始正式前后测。 数据只存本机 · 匿名 · 不排名 ｜ 不报告 p 值 · 不称因果 ｜ 校园食品安全课（本机课堂版）",
+      "hasEmpty": true,
+      "hasSmallFlag": false,
+      "printBtn": true,
+      "printCalls": 1,
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "n6": {
+      "previewMsg": "识别 6 条：有效 6 条（新增 6、更新 0、重复 0）、无效 0 条",
+      "preview": "新增 6 · 更新 0 · 重复 0 · 无效 0 确认导入（6 条有效）",
+      "meta": "本机汇总 · n=6 份有效配对 · 2026-12-22",
+      "reportText": "校园食品安全课（本机课堂版）· 教师报告 食品安全课前后测课堂报告 A4 纵向 · 仅打印本报告 数据声明：数据只存本机、匿名、不排名。记录只保存在本机浏览器（localStorage），学生以匿名编号出现，不收集真实姓名，不上传服务器，不做个人或班级排名。 课堂信息 课堂 未填 日期 2026-12-22 样本量 n = 6 份有效配对 有效配对 6 份（收到记录 6 条） 实到人数 未记录 设备数 未记录 前后测均分与提升 前测均分 20.0% 10 分制 2.0 分 → 后测均分 20.0% 10 分制 2.0 分 提升 0.0 pp 提高 0 人 · 不变 6 人 · 下降 0 人 小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。 分项得分率（%） 指标 前测 后测 变化 判断得分率（依据 + 处置，÷10） 20.0% 20.0% 0.0 pp 依据得分率（÷5） 20.0% 20.0% 0.0 pp 处置得分率（÷5） 20.0% 20.0% 0.0 pp 完整判断率（两问都对，÷5） 0.0% 0.0% 0.0 pp 逐题正确率 正确率 = 依据与处置都答对的人数 ÷ n（n=6） 题目 前测正确率 后测正确率 变化 Q1 白霜巧克力 0/6（0.0%） 0/6（0.0%） 0.0 pp Q2 溏心蛋 0/6（0.0%） 0/6（0.0%） 0.0 pp Q3 颜色很白的莲藕 0/6（0.0%） 0/6（0.0%） 0.0 pp Q4 泡了一夜的黑木耳 0/6（0.0%） 0/6（0.0%） 0.0 pp Q5 结块面粉 0/6（0.0%） 0/6（0.0%） 0.0 pp Top 3 错题（按后测错误人数排序） Q1 白霜巧克力：后测错 6/6 人（正确率 0.0%）；前测 0.0% → 后测 0.0%（0.0 pp）。 正确依据：外观霉斑；正确处置：直接卖。 Q2 溏心蛋：后测错 6/6 人（正确率 0.0%）；前测 0.0% → 后测 0.0%（0.0 pp）。 正确依据：切开看；正确处置：加工出售。 Q3 颜色很白的莲藕：后测错 6/6 人（正确率 0.0%）；前测 0.0% → 后测 0.0%（0.0 pp）。 正确依据：气味；正确处置：扔掉。 家庭参与份数 线上有效回执 0 份 ｜ 纸质卡未记录 ｜ 合计未记录 只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。 局限声明 小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。 不报告 p 值，不作统计检验或推断。 不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。 非随机、单组前后测、无对照；同题仅换序，可能有练习效应；家庭参与只计回收份数，不是参与率或效果指标；匿名自报未核验。 数据只保存在本机浏览器，匿名记录、不排名、不上传服务器；不构成食品安全或医疗建议。 下一步教学建议（3 条） 重点回讲 Q1 白霜巧克力：后测正确率 0.0%（0/6 人对），仍有 6 人错；对照正确依据「外观霉斑」与处置「直接卖」，带学生按「先依据、后处置」说一遍。 用 Q2 溏心蛋 做一次变式练习：后测正确率 0.0%（0/6），请学生先指出依据，再选处置，并说明为什么另一种处置不合适。 情境题 Q1 误扔为 0/6：用家庭带回家卡把「先核对依据，再决定处置」带到家庭，巩固迁移。 数据只存本机 · 匿名 · 不排名 ｜ 不报告 p 值 · 不称因果 ｜ 校园食品安全课（本机课堂版）",
+      "reportLen": 1491,
+      "hasSmallFlag": true,
+      "hasRawOnly": false,
+      "hasMetrics": true,
+      "hasPerQuestion": true,
+      "hasClassInfo": true,
+      "hasFamily": true,
+      "printBtn": true,
+      "printCalls": 1,
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "mobileOverflow": {
+        "iw": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "hOverflow": false,
+        "docH": 9095,
+        "offenderCount": 120,
+        "offenders": [
+          {
+            "tag": "TABLE",
+            "id": "",
+            "cls": "fc-table fc-raw-table",
+            "left": 30,
+            "right": 890
+          },
+          {
+            "tag": "CAPTION",
+            "id": "",
+            "cls": "",
+            "left": 30,
+            "right": 890
+          },
+          {
+            "tag": "THEAD",
+            "id": "",
+            "cls": "",
+            "left": 30,
+            "right": 890
+          },
+          {
+            "tag": "TR",
+            "id": "",
+            "cls": "",
+            "left": 30,
+            "right": 890
+          },
+          {
+            "tag": "TH",
+            "id": "",
+            "cls": "",
+            "left": 371,
+            "right": 435
+          },
+          {
+            "tag": "TH",
+            "id": "",
+            "cls": "",
+            "left": 435,
+            "right": 499
+          }
+        ]
+      }
+    }
+  },
+  "generateErr": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  },
+  "n0Err": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  },
+  "n6Err": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  },
+  "finalKeys": [
+    "qcr_foodclass_v1"
+  ]
+}

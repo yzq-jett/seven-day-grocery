@@ -1,0 +1,593 @@
+{
+  "steps": [
+    {
+      "name": "skipLink",
+      "skipInit": {
+        "exists": true,
+        "href": "#app",
+        "text": "跳到主要内容",
+        "transform": "matrix(1, 0, 0, 1, 0, -87.1875)",
+        "top": -75,
+        "bottom": -32,
+        "appTabindex": "-1",
+        "activeAtStart": "BODY"
+      },
+      "skipFocus": {
+        "tag": "A",
+        "id": "",
+        "cls": "skip-link",
+        "text": "跳到主要内容",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(20, 16, 12)",
+        "outlineOffset": "2px",
+        "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 120,
+          "h": 44
+        },
+        "inDrawer": false,
+        "transform": "matrix(1, 0, 0, 1, 0, -1.78812e-05)"
+      },
+      "skipFocusStyles": {
+        "transform": "matrix(1, 0, 0, 1, 0, -1.78812e-05)",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(20, 16, 12)",
+        "top": 12,
+        "left": 12,
+        "w": 120,
+        "h": 44,
+        "opacity": "1",
+        "visibleInViewport": true
+      },
+      "afterSkipEnter": {
+        "activeTag": "DIV",
+        "activeId": "app",
+        "hash": "#app",
+        "scrollY": 0,
+        "skipTransformAfter": "matrix(1, 0, 0, 1, 0, -87.1875)",
+        "skipTopAfter": -75
+      }
+    },
+    {
+      "name": "focusRing",
+      "tabOrder": [
+        {
+          "i": 1,
+          "tag": "A",
+          "id": "",
+          "cls": "skip-link",
+          "text": "跳到主要内容",
+          "focusVisible": true,
+          "outline": "2px solid rgb(20, 16, 12)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 12,
+            "y": 12,
+            "w": 120,
+            "h": 44
+          }
+        },
+        {
+          "i": 2,
+          "tag": "BUTTON",
+          "id": "homeMenuBtn",
+          "cls": "home-menu-btn",
+          "text": "菜单",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 32,
+            "y": 12,
+            "w": 90,
+            "h": 44
+          }
+        },
+        {
+          "i": 3,
+          "tag": "BUTTON",
+          "id": "aiManagerBtn",
+          "cls": "ai-home-btn",
+          "text": "AI 店长\n本机模式",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 970,
+            "y": 14,
+            "w": 159,
+            "h": 40
+          }
+        },
+        {
+          "i": 4,
+          "tag": "BUTTON",
+          "id": "trialBtn",
+          "cls": "trial-cta",
+          "text": "第一次来？先走这里\n先拿一袋菜试试 · 30 秒\n固定一份教学货 · 不写存档 ",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 73,
+            "y": 420,
+            "w": 395,
+            "h": 79
+          }
+        },
+        {
+          "i": 5,
+          "tag": "BUTTON",
+          "id": "lessonEntry",
+          "cls": "lesson-entry",
+          "text": "教师入口 · 校园食品安全课（本机课堂版）45 分钟 →",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 73,
+            "y": 500,
+            "w": 395,
+            "h": 31
+          }
+        },
+        {
+          "i": 6,
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "sp ",
+          "text": "梅雨春\n18–24℃ · 阴雨连绵",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 74,
+            "y": 570,
+            "w": 194,
+            "h": 60
+          }
+        },
+        {
+          "i": 7,
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "sp ",
+          "text": "盛夏\n32–38℃ · 闷热",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "ringVisible": true,
+          "rect": {
+            "x": 275,
+            "y": 568,
+            "w": 194,
+            "h": 60
+          }
+        },
+        {
+          "i": 8,
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "sp on",
+          "text": "秋收\n20–26℃ · 干燥",
+          "focusVisible": true,
+          "outline": "2px solid rgb(255, 224, 155)",
+          "boxShadow": "rgba(228, 181, 105, 0.45) 0px 0px 0px 1px inset",
+          "ringVisible": true,
+          "rect": {
+            "x": 75,
+            "y": 636,
+            "w": 194,
+            "h": 60
+          }
+        }
+      ],
+      "allRingVisible": true,
+      "allFocusVisible": true
+    },
+    {
+      "name": "ringSamples",
+      "ringSamples": [
+        {
+          "sel": "#startBtn",
+          "tag": "BUTTON",
+          "id": "startBtn",
+          "cls": "wood-sign secondary",
+          "text": "开张\n第 1 天 · 3 份货 · 老手直接进",
+          "focusVisible": true,
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(255, 224, 155)",
+          "outlineOffset": "2px",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "rect": {
+            "x": 39,
+            "y": 773,
+            "w": 247,
+            "h": 90
+          },
+          "inDrawer": false,
+          "transform": "matrix(0.999701, -0.0244322, 0.0244322, 0.999701, 0, 0)",
+          "ringVisible": true
+        },
+        {
+          "sel": "#trialBtn",
+          "tag": "BUTTON",
+          "id": "trialBtn",
+          "cls": "trial-cta",
+          "text": "第一次来？先走这里\n先拿一袋菜试试 · 30 秒\n固定一份教学货 · 不写存档 ",
+          "focusVisible": true,
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(255, 224, 155)",
+          "outlineOffset": "2px",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "rect": {
+            "x": 73,
+            "y": 420,
+            "w": 395,
+            "h": 79
+          },
+          "inDrawer": false,
+          "transform": "none",
+          "ringVisible": true
+        },
+        {
+          "sel": "#homeMenuBtn",
+          "tag": "BUTTON",
+          "id": "homeMenuBtn",
+          "cls": "home-menu-btn",
+          "text": "菜单",
+          "focusVisible": true,
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(255, 224, 155)",
+          "outlineOffset": "2px",
+          "boxShadow": "rgb(20, 16, 12) 0px 0px 0px 2px",
+          "rect": {
+            "x": 32,
+            "y": 12,
+            "w": 90,
+            "h": 44
+          },
+          "inDrawer": false,
+          "transform": "none",
+          "ringVisible": true
+        }
+      ]
+    },
+    {
+      "name": "drawerHome",
+      "beforeOpen": {
+        "id": "homeMenuBtn",
+        "text": "菜单"
+      },
+      "drawerOpen": {
+        "exists": true,
+        "role": "dialog",
+        "ariaModal": "true",
+        "ariaLabel": "菜单",
+        "bodyClass": "drawer-open",
+        "closeBtn": true,
+        "closeAria": "关闭",
+        "maskAriaHidden": "true",
+        "activeTag": "BUTTON",
+        "activeId": "drawerClose",
+        "closeOutline": {
+          "w": "2px",
+          "s": "solid",
+          "c": "rgb(255, 224, 155)",
+          "shadow": "rgb(20, 16, 12) 0px 0px 0px 2px"
+        },
+        "closeRect": {
+          "x": 319,
+          "y": 24,
+          "w": 44,
+          "h": 44
+        },
+        "focusables": 26
+      },
+      "trapShiftTab": {
+        "id": "hmInstall",
+        "inDrawer": true,
+        "cls": "hm-item"
+      },
+      "trapTabBack": {
+        "id": "drawerClose",
+        "inDrawer": true
+      },
+      "trapStayed": true,
+      "focusAfterLoop": {
+        "id": "hmMute",
+        "inDrawer": true
+      },
+      "drawerClosed": {
+        "drawerExists": false,
+        "maskExists": false,
+        "bodyClass": "",
+        "activeTag": "BUTTON",
+        "activeId": "homeMenuBtn",
+        "activeText": "菜单"
+      },
+      "afterEscActive": {
+        "id": "homeMenuBtn",
+        "tag": "BUTTON",
+        "focusVisible": true,
+        "ringVisible": true
+      }
+    },
+    {
+      "name": "drawerRule",
+      "ruleOpen": {
+        "drawerExists": true,
+        "title": "规则手册",
+        "activeId": "drawerClose",
+        "activeInDrawer": true
+      },
+      "ruleClosed": {
+        "drawerExists": false,
+        "activeId": "homeMenuBtn",
+        "activeTag": "BUTTON",
+        "bodyClass": ""
+      }
+    },
+    {
+      "name": "drawerLessonGuide",
+      "guideBtnInfo": {
+        "exists": true,
+        "text": "课堂说明",
+        "rect": [
+          1293,
+          8,
+          87,
+          36
+        ]
+      },
+      "guideOpen": {
+        "drawerExists": true,
+        "title": "课堂说明",
+        "activeId": "drawerClose",
+        "activeInDrawer": true
+      },
+      "guideClosed": {
+        "drawerExists": false,
+        "activeId": "lessonGuideBtn",
+        "activeTag": "BUTTON",
+        "activeText": "课堂说明"
+      }
+    },
+    {
+      "name": "reducedMotion",
+      "reducedBefore": {
+        "mm": true,
+        "html": {
+          "sel": "html",
+          "transitionDuration": "1e-05s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "none"
+        },
+        "body": {
+          "sel": "body",
+          "transitionDuration": "1e-05s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "none"
+        },
+        "skip": {
+          "sel": ".skip-link",
+          "transitionDuration": "0s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "matrix(1, 0, 0, 1, 0, -87.1875)"
+        },
+        "startBtn": {
+          "sel": "#startBtn",
+          "transitionDuration": "0.2s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "matrix(0.999701, -0.0244322, 0.0244322, 0.999701, 0, 0)"
+        },
+        "heroSheet": {
+          "sel": ".hero-sheet",
+          "transitionDuration": "1e-05s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "matrix(0.999962, -0.00872654, 0.00872654, 0.999962, 0, 0)"
+        },
+        "aiBtn": {
+          "sel": "#aiManagerBtn",
+          "transitionDuration": "1e-05s",
+          "transitionDelay": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "scrollBehavior": "auto",
+          "transform": "none"
+        }
+      },
+      "reducedProps": [
+        {
+          "sel": "#startBtn",
+          "transitionProperty": "opacity, background-color, border-color, color, box-shadow",
+          "transitionDuration": "0.2s",
+          "animationName": "none",
+          "animationDuration": "1e-05s"
+        },
+        {
+          "sel": "#trialBtn",
+          "transitionProperty": "opacity, background-color, border-color, color, box-shadow",
+          "transitionDuration": "0.2s",
+          "animationName": "none",
+          "animationDuration": "1e-05s"
+        },
+        {
+          "sel": ".sp",
+          "transitionProperty": "opacity, background-color, border-color, color, box-shadow",
+          "transitionDuration": "0.2s",
+          "animationName": "none",
+          "animationDuration": "1e-05s"
+        },
+        {
+          "sel": ".hero-sheet",
+          "transitionProperty": "all",
+          "transitionDuration": "1e-05s",
+          "animationName": "none",
+          "animationDuration": "1e-05s"
+        }
+      ],
+      "reducedDrawer": {
+        "drawer": {
+          "sel": ".drawer",
+          "transitionProperty": "all",
+          "transitionDuration": "1e-05s",
+          "animationDuration": "0.2s",
+          "animationName": "v419Fade",
+          "transform": "none",
+          "opacity": "1"
+        },
+        "mask": {
+          "sel": ".drawer-mask",
+          "transitionProperty": "all",
+          "transitionDuration": "1e-05s",
+          "animationDuration": "0.2s",
+          "animationName": "v419Fade",
+          "transform": "none",
+          "opacity": "1"
+        },
+        "hmItem": {
+          "sel": ".hm-item",
+          "transitionProperty": "opacity, background-color, border-color, color, box-shadow",
+          "transitionDuration": "0.2s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "transform": "none",
+          "opacity": "1"
+        },
+        "skip": {
+          "sel": ".skip-link",
+          "transitionProperty": "none",
+          "transitionDuration": "0s",
+          "animationDuration": "1e-05s",
+          "animationName": "none",
+          "transform": "matrix(1, 0, 0, 1, 0, -87.1875)",
+          "opacity": "1"
+        },
+        "activeId": "drawerClose"
+      },
+      "reducedAfter": {
+        "count": 443,
+        "maxTransitionSec": 0.2,
+        "maxAnimationSec": 0.2,
+        "over": [
+          {
+            "tag": "H1",
+            "cls": "",
+            "t": 0.00001,
+            "a": 0.2
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "trial-cta",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "sp ",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "sp ",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "sp on",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "sp ",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "wood-sign secondary",
+            "t": 0.2,
+            "a": 0.00001
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "rail-item",
+            "t": 0.2,
+            "a": 0.00001
+          }
+        ]
+      },
+      "reducedOff": false
+    },
+    {
+      "name": "skipLinkMobile",
+      "skipMobile": {
+        "id": "",
+        "cls": "skip-link",
+        "text": "跳到主要内容",
+        "focusVisible": true,
+        "ringVisible": true
+      },
+      "skipMobileStyles": {
+        "transform": "none",
+        "outline": "2px solid",
+        "top": 12,
+        "left": 12,
+        "w": 120,
+        "h": 44,
+        "visible": true
+      },
+      "skipMobileAfter": {
+        "activeId": "app",
+        "hash": "#app"
+      }
+    }
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  },
+  "errSummary": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  }
+}

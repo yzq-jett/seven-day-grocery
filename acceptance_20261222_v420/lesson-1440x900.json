@@ -1,0 +1,339 @@
+{
+  "tag": "1440x900",
+  "stages": {
+    "landing": {
+      "url": "https://37r3hb2iavj1n44uijd.traesite.cn/?lesson=1",
+      "overflowX": false
+    },
+    "preTop": {
+      "pageSH": 900,
+      "innerH": 900,
+      "docH": 900,
+      "appOY": "hidden",
+      "pageOY": "auto",
+      "overflowX": false
+    },
+    "preScroll": {
+      "found": true,
+      "steps": 0,
+      "last": {
+        "step": 0,
+        "top": 549,
+        "bottom": 597,
+        "inView": true,
+        "winY": 0
+      }
+    },
+    "preQuiz": [
+      {
+        "q": 1,
+        "name": "白霜巧克力",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 549,
+          "bottom": 597,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 2,
+        "name": "溏心蛋",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 3,
+        "name": "颜色很白的莲藕",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 4,
+        "name": "泡了一夜的黑木耳",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 5,
+        "name": "结块面粉",
+        "next": "提交前测",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      }
+    ],
+    "gameHud": {
+      "hasLessonHud": true,
+      "intel": [
+        "test",
+        "ask",
+        "manual"
+      ]
+    },
+    "play": {
+      "ending": true,
+      "steps": 72,
+      "judged": 23,
+      "fallbacks": 0,
+      "nights": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "ending": {
+      "hasEnding": true,
+      "toastShow": false,
+      "buttons": [
+        "lessonPostBtn",
+        "lessonReviewBtn",
+        "runImpactCopy"
+      ],
+      "overflowX": false
+    },
+    "postScroll": {
+      "found": true,
+      "steps": 0,
+      "last": {
+        "step": 0,
+        "top": 549,
+        "bottom": 597,
+        "inView": true,
+        "winY": 0
+      }
+    },
+    "postQuiz": [
+      {
+        "q": 1,
+        "name": "颜色很白的莲藕",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 549,
+          "bottom": 597,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 2,
+        "name": "结块面粉",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 3,
+        "name": "溏心蛋",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 4,
+        "name": "白霜巧克力",
+        "next": "下一题 →",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      },
+      {
+        "q": 5,
+        "name": "泡了一夜的黑木耳",
+        "next": "提交后测",
+        "scrollFound": true,
+        "scrollSteps": 0,
+        "click": true,
+        "last": {
+          "step": 0,
+          "top": 547,
+          "bottom": 595,
+          "inView": true,
+          "winY": 0
+        }
+      }
+    ],
+    "feedbackScroll": {
+      "found": true,
+      "steps": 0,
+      "last": {
+        "step": 0,
+        "top": 745,
+        "bottom": 793,
+        "inView": true,
+        "winY": 0
+      },
+      "click": true,
+      "emptyMsg": "还有 5 题未作答；不想答可以点「跳过反馈」。",
+      "second": {
+        "found": true,
+        "steps": 0,
+        "click": true
+      }
+    },
+    "summary": {
+      "receipt": "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfdzdmal9hMGI3YmEiLCJpZCI6IkstVzdGSiIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1siZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdXSwiZmIiOlsxLDIsMyw0LDVdLCJnYW1lIjp7InN0YXR1cyI6ImVuZGVkIiwiZGF5cyI6NywiaiI6MjMsImJhIjoyMywiYmMiOjIzLCJkYyI6MjIsImJvdGgiOjIyLCJndWVzcyI6MCwic2FmZSI6NSwid2FzdGUiOjAsImFjYyI6MSwiSCI6NjIsIlAiOjUwLCJUIjo3MywiaW50ZWwiOjAsImVuZGluZyI6InMiLCJncmFkZSI6IlMiLCJlYXJseSI6MCwic2VjIjoxMSwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+      "hasViewResult": true,
+      "copyMsg": "已复制。把它发给老师，用于汇总课堂结果。",
+      "downloaded": [
+        {
+          "name": "foodclass_receipt_K-W7FJ.txt",
+          "bytes": 734
+        }
+      ]
+    },
+    "resultTop": {
+      "pageSH": 3313,
+      "innerH": 900,
+      "overflowX": false,
+      "meta": "本机汇总 · n=1 份有效配对 · 2026-12-22"
+    },
+    "import": {
+      "scrollFound": true,
+      "scrollSteps": 3,
+      "last": {
+        "step": 3,
+        "top": 750,
+        "bottom": 798,
+        "inView": true,
+        "winY": 0
+      },
+      "click": true,
+      "previewMsg": "识别 1 条：有效 1 条（新增 1、更新 0、重复 0）、无效 0 条",
+      "metaBefore": "本机汇总 · n=1 份有效配对 · 2026-12-22",
+      "confirm": {
+        "found": true,
+        "steps": 1,
+        "click": true,
+        "meta": "本机汇总 · n=1 份有效配对 · 2026-12-22",
+        "text": "跳到主要内容 校园食品安全课（本机课堂版）· 课堂结果 返回课堂首页 这堂课，发生了什么变化？ 本机汇总 · n=1 份有效配对 · 2026-12-22 已导入：新增 1、更新 0、重复 0、无效 0。 课堂信息（选填，仅存本机） 课堂名称 日期 实到人数 设备数（选填） 未填时摘要显示「课堂名称未填 / 实到人数未记录 / 设备数未记录」，不编造。 复制课堂摘要 导出 CSV 导出 JSON 打印报告 清空课堂数据 校园食品安全课（本机课堂版）· 教师报告 食品安全课前后测课堂报告 A4 纵向 · 仅打印本报告"
+      }
+    }
+  },
+  "errors": {
+    "pre-top": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "pre-quiz": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-game": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "post-feedback-summary": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-result-import": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "apiRequests": []
+}
