@@ -1,20 +1,30 @@
 # 《看着坏了，其实能吃》开发指南
 > 目标：从单文件 demo 迭代为适配多类大赛、可持续更新的科普模拟游戏
 > 适用者：独立开发者（农学研一，懂 vibecoding，无专职工程团队）
-> 版本：v4.6.1（2026-12-20，v4.0 画册 / 标本风 + v4.1 八模块 + v4.2 声音 / 分享 / 雷达 / 内容管线 + v4.3 课堂模式与云端每日榜 + v4.4 带来源的教练与拍照辅助 + v4.5 一键部署包与桌面构图 + v4.5.1 一屏布局与结局两栏 + v4.5.2 AI 店长与日终复盘 + v4.6 模型接入 / 护栏 / 限流 + v4.6.1 FunctionWeb 部署与文档技术债清理；v3.0 骨架与玩法数值不变，存档 schema 仍为 v4）
+> 版本：v4.12.0（2026-12-21，v4.0 画册 / 标本风 + v4.1 八模块 + v4.2 声音 / 分享 / 雷达 / 内容管线 + v4.3 课堂模式与云端每日榜 + v4.4 带来源的教练与拍照辅助 + v4.5 一键部署包与桌面构图 + v4.5.1 一屏布局与结局两栏 + v4.5.2 AI 店长与日终复盘 + v4.6 模型接入 / 护栏 / 限流 + v4.6.1 FunctionWeb 部署与文档技术债清理 + v4.7 AI 情报第 4 渠道 + v4.8 每日挑战 / 班级异步榜 / 外部 REST KV / AI 缓存 + v4.9 拍照辅助与 AI 使用可见 + v4.10 退货成本与过夜方向揭示 + v4.11 证据链 / 社会影响账单 + v4.12 移动端排版与设备矩阵；v3.0 骨架与核心玩法数值不变，存档 schema 仍为 v4）
 
 ---
 
-## 〇、开发进度（2026-12-20 更新）
+## 〇、开发进度（2026-12-21 更新）
 
-### 已完成（v4.6.1 本轮）
+### 已完成（v4.7–v4.12 本轮）
+| 模块 | 内容 | 质量门禁 |
+|---|---|---|
+| ✅ v4.7 AI 情报第 4 渠道 | 设置中默认关闭；开启后每份货可买一次，给出状态区间 + 风险提示 + 可信度，误判率常量 `AI_INTEL_WRONG_RATE = 0.2`，每局上限 2 次，费用 = 当日货品均价 × 1；日终复盘联动统计 | `test:smoke` / `test:api` ✅ |
+| ✅ v4.8 每日挑战与班级异步榜 | 按日期确定性出 5 题独立短局（`qcr_challenge_v48`）；6 位班级码、提交与按日期分键的榜单（保留 14 天）全部走外部 REST KV；无 KV 时明确「数据不持久 · 榜单不可用」；AI 缓存按当天 + 局面 + 归一化问题缓存（KV TTL 24 小时 / 内存） | `test:api` 137/137 · `test:mock` 30/30 ✅ |
+| ✅ v4.9 拍照辅助与 AI 使用可见 | 视觉失败按超时 / 429 / 5xx 分类提示并回退手动选择；纪要新增「AI 使用情况」，显示模式、模型名、本次会话已用 / 上限（默认 40）与缓存命中，失败请求计入、不显示费用与密钥 | `test:api` / `test:mock` / `test:smoke` ✅ |
+| ✅ v4.10 退货成本与过夜方向 | 退货固定利润 −6、供货商信誉 −1、仅前 4 天可退；留夜货次日只显示「比昨天更差 / 和昨天一样」；数值集中于 `src/game/v410.js` | `test:v410` 19/19 · `simulate` ✅ |
+| ✅ v4.11 证据链与社会影响账单 | 处置前五选一判断依据，未选则按钮禁用；处置与依据分开记分，处置对依据错记为「蒙对」；日终与结局新增浪费 / 退货 / 事故 / 重量 / 碳排估算账单与分享文案 | `test:v411` 27/27 · `test:smoke` ✅ |
+| ✅ v4.12 移动端排版专项 | 100vh 降级 + 100dvh、底部安全区、容器查询与长文本换行；360×640 / 390×844 / 412×915 / 768×1024 / 844×390 五档处置与依据 chips ≥44px 可点、无横向滚动、抽屉无溢出 | `test:smoke` 225/225 ✅ |
+
+### 已完成（v4.6.1 基线）
 | 模块 | 内容 | 质量门禁 |
 |---|---|---|
 | ✅ FunctionWeb 部署 | 单进程单端口（`HOST=0.0.0.0`，静态与 `/api` 同源，不假设 80/443）；新增 `build.sh`（固定输出 `deploy-node/`、结尾断言入口 / 静态 index / 服务端入口、npmmirror 镜像、不依赖本地 `node_modules`）与 `run.sh`（`#!/bin/sh`、LF、可执行、`mkdir -p`、`exec node`） | `sh build.sh` / `sh run.sh` 实测 ✅ |
-| ✅ 存储与健康检查 | 本地 JSON 重新部署即清空、`/api/health` 返回 `persistent:false`；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`，配置后 `kv` + `true`）；`/api/health` 版本只读 `package.json`（单一来源）；非 `/api` 回落 `index.html`，`/api` 404 返回 JSON | `test:api` 99/99 ✅ |
+| ✅ 存储与健康检查 | 本地 JSON 重新部署即清空、`/api/health` 返回 `persistent:false`；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`，配置后 `kv` + `true`）；`/api/health` 版本只读 `package.json`（单一来源）；非 `/api` 回落 `index.html`，`/api` 404 返回 JSON | `test:api` 137/137 ✅ |
 | ✅ 部署文档 | `DEPLOY_SERVER.md` 与部署包 README 改写为平台部署步骤（构建命令、输出目录 `deploy-node/`、`run.sh`、变量每次部署重新注入、密钥只放部署配置、健康检查、stdout 日志、外部 KV 备份与回滚、4173 预览无 `/api` 不能用于 AI 验收） | 文档核对 ✅ |
 | ✅ 文档技术债 | README / DEV_GUIDE / AI_RUNBOOK / ARCHITECTURE / API 更新版本号、体积与文件数；AI_RUNBOOK 与 AI_TEST_RESULT.md 实测记录说法统一 | 文档核对 ✅ |
-| ✅ 回归 | `validate`、`test:smoke`（102）、`test:degrade`（25）、`test:api`（99）、`test:mock`（10）全部通过 | 全部通过 ✅ |
+| ✅ 回归 | `validate`、`test:smoke`（225）、`test:degrade`（44）、`test:api`（137）、`test:mock`（30）、`test:v410`（19）、`test:v411`（27）全部通过 | 全部通过 ✅ |
 
 ### 已完成（v4.4 本轮）
 | 模块 | 内容 | 质量门禁 |
@@ -22,7 +32,7 @@
 | ✅ 教练升级 | `knowledge.js` 对 sources / items / dossiers / endings 建索引；回答必须带 S# 与原文；依据不足直接拒答；诊断 + 一个追问 | `eval:coach` 31 题 ✅ |
 | ✅ 可选大模型 | `server/ai.js` 读 OpenAI 兼容环境变量；服务端检索 + 引用清洗；绝对结论拦截；无 key 本地模式 | `test:api` 61/61 ✅ |
 | ✅ 教练评测 | 31 题覆盖应答 / 无来源 / 边界 / 注入 / 绝对结论；引用 100%、拒答 100%、编造 0 | `EVAL_v4.4.md` ✅ |
-| ✅ 拍照辅助 | 图片内存处理；无视觉模型手动兜底；只给风险点与依据；有模型也要用户确认货品 | 离线降级 25/25 + CDP 实测 ✅ |
+| ✅ 拍照辅助 | 图片内存处理；无视觉模型手动兜底；只给风险点与依据；有模型也要用户确认货品 | 离线降级 44/44 + CDP 实测 ✅ |
 | ✅ 隐私 | 新增 `PRIVACY_v4.4.md`：本地 / AI 两条路径、保留策略、不收集字段 | 文档核对 ✅ |
 | ✅ 回归 | 23 项冒烟、六尺寸、7 天、分享、声音、单文件、API、降级、validate / simulate | 全部通过 ✅ |
 
@@ -64,7 +74,7 @@
 | ✅ 决策日志 | 每局 23 条：货品、情报、选择、真实状态、结果、正确/损失；随存档保存 | 7 天流程实测 ✅ |
 | ✅ 日志导出 | JSON + 可读文本；首页 / 顶栏 / 结局三个入口；旧存档自动补空数组 | 浏览器下载实测 ✅ |
 | ✅ 结局复盘 | 判错货品、知识点、下次策略；复盘图 1080×1440，可分享/保存 | CDP 实测 ✅ |
-| ✅ 单文件版 | `npm run build:single`（vite-plugin-singlefile）→ `dist-single/index.html`（v4.6.1：592,677 字节） | 构建 + file:// 实测 ✅（不支持 PWA/SW） |
+| ✅ 单文件版 | `npm run build:single`（vite-plugin-singlefile）→ `dist-single/index.html`（v4.12.0：669,442 字节） | 构建 + file:// 实测 ✅（不支持 PWA/SW） |
 | ✅ 体积 | ENDINGS / ACHIEVEMENTS / SPEECH / DEPTH 外置；index 196,638 字节；单文件版 226,354 字节 | validate ✅ |
 | ✅ 提交素材 | 4 张截图 + 架构图 SVG/Mermaid + `SUBMISSION_KIT.md` | 人工核对 ✅ |
 
@@ -117,12 +127,12 @@
 | ✅ 动态价格 | 每天价格浮动 0.85~1.15 倍，按钮实时显示，晨间页面有价格提示 | 同上 |
 | ✅ 抽检机制 | 信任 < 50 时每天 5% 概率被查；抓到现行直接封店（新结局 inspect_close），没抓到罚款+信任-8 | 同上 |
 
-### 当前基线（v4.6.1）
-- **机制总数**：三数值 + 五档风险 + 三种情报 + 五种处置 + 延迟结算 + 季节系数 + 8 个季节事件 + 3 个供货商动态信誉 + 动态价格 + 信任门控抽检 + 熟客系统 + 致命档伏笔
+### 当前基线（v4.12.0）
+- **机制总数**：三数值 + 五档风险 + 四条情报（含默认关闭的 AI 情报第 4 渠道）+ 五种处置 + 五项判断依据与「蒙对」 + 延迟结算 + 季节系数 + 8 个季节事件 + 3 个供货商动态信誉 + 动态价格 + 信任门控抽检 + 熟客系统 + 致命档伏笔 + 退货成本（−6 / 信誉 −1）+ 过夜方向揭示 + 社会影响账单
 - **结局**：13 个（5 失败 + 8 评级/隐藏，其中 4 个隐藏）
 - **成就**：13 条（5 隐藏；行为 4 / 收集 4 / 隐藏 5）
 - **货品**：59 份 + 57 种病害档案
-- **体积**：`dist/` 22 个文件 / 662,195 字节；单文件 `dist-single/index.html` 592,677 字节；`deploy-node/` 42 个文件 / 851,120 字节
+- **体积**：`dist/` 22 个文件 / 739,243 字节；单文件 `dist-single/index.html` 669,442 字节；`deploy-node/` 44 个文件 / 951,958 字节
 - **服务端与部署**：Node 20+ 单进程单端口，静态与 `/api` 同源；`build.sh` 构建到固定 `deploy-node/`，`run.sh` 启动；本地 JSON 重新部署即清空（`persistent:false`），外部 REST KV 才持久化（`persistent:true`）
 - **决策日志**：每局 23 条，随存档保存；支持 JSON / 文本导出；旧存档自动补空数组
 - **结局复盘**：判错货 + 知识点 + 下次策略；1080×1440 复盘图可分享/保存
@@ -133,7 +143,7 @@
 - **分享图**：1080×1440 + 四季边框模板 + 复盘图
 - **单文件版**：`npm run build:single` → `dist-single/index.html`（JS/CSS/场景图全内联），file:// 可开，但不支持 PWA / SW
 - **CI**：GitHub Actions 质量门禁
-- **工具链**：`tools/` 13 个文件（validate / simulate / check-content / smoke / test-api / test-degrade / test-mock-ai / eval-coach / build-deploy-node / gen_scenes / render_assets / editor.html / deploy-node-README.md）+ 根目录 `build.sh` / `run.sh` + Vite 两套构建配置
+- **工具链**：`tools/` 15 个文件（validate / simulate / check-content / smoke / test-api / test-degrade / test-mock-ai / test-v410 / test-v411 / eval-coach / build-deploy-node / gen_scenes / render_assets / editor.html / deploy-node-README.md）+ 根目录 `build.sh` / `run.sh` + Vite 两套构建配置
 
 ### v2.5 改动凭证（2026-12-18）
 - 首页：`renderHome()` 改为 topbar（`homeMenuBtn`）+ 标题/数据 + 季节或存档卡 + `startBtn` + 免责声明；移除首屏次要按钮。
@@ -274,36 +284,44 @@ seven-day-grocery/
 ├── index.html              # 挂载点 + /src/main.js 入口（真正的代码在 src/）
 ├── vite.config.js          # 多文件构建（manualChunks：data / core / ui）
 ├── vite.config.single.js   # 单文件构建（vite-plugin-singlefile）
-├── server/                 # v4.3 可选服务端：index / app / store / validate
+├── server/                 # 可选服务端：index / app / store / validate / ai / ai-prompts / ai-cache / challenge-board
 │   ├── index.js            #   入口：环境变量、监听、优雅退出
 │   ├── app.js              #   /api 路由 + dist 静态托管
-│   ├── store.js            #   FileStore / KvStore / MemoryStore
-│   ├── validate.js         #   日期、种子、昵称、成绩、班级码校验
+│   ├── store.js            #   FileStore / KvStore / MemoryStore（含 v4.8 多键 KV）
+│   ├── validate.js         #   日期、种子、昵称、成绩、班级码 / 挑战成绩校验
 │   ├── ai.js               #   v4.4 OpenAI 兼容适配（密钥只在服务端）
-│   └── ai-prompts.js       #   v4.4 检索片段提示词、引用清洗、视觉结果清洗
+│   ├── ai-prompts.js       #   v4.4 检索片段提示词、引用清洗、视觉结果清洗
+│   ├── ai-cache.js         #   v4.8 店长 / 复盘缓存（KV TTL 24h 或进程内存）
+│   └── challenge-board.js  #   v4.8 每日挑战 / 班级异步榜多键存储（保留 14 天）
 ├── src/                    # data / game / services / ui / styles
 │   ├── game/knowledge.js   #   v4.4 来源 / 货品 / 档案 / 结局检索与引用
 │   ├── game/photo.js       #   v4.4 症状 → 风险点（不判断能不能吃）
+│   ├── game/manager.js     #   v4.5.2/v4.6 AI 店长与日终复盘上下文
+│   ├── game/ai-intel.js    #   v4.7 AI 情报第 4 渠道（本地概率模拟）
+│   ├── game/challenge.js   #   v4.8 每日挑战（日期确定性 5 题短局）
+│   ├── game/v410.js / v411.js # v4.10 退货与过夜常量 / v4.11 依据映射表
+│   ├── game/impact.js      #   v4.11 社会影响账单推导
 │   └── ui/coach.js         #   v4.4 诊断教练 + 拍照辅助面板
 ├── public/                 # manifest、sw.js、icons、art/scenes
 ├── tools/
 │   ├── validate.js         # 数据校验 + 架构守卫 + 体积门禁
 │   ├── simulate.js         # 平衡模拟
 │   ├── check-content.js    # 货品内容门禁（构建前自动跑）
-│   ├── smoke.js            # 102 项冒烟（无头 Chrome）
-│   ├── test-api.js         # API 测试（99 项，含 AI 清洗与外部 REST KV 声明）
-│   ├── test-degrade.js     # 断 API 降级测试（25 项，含离线教练 / 拍照）
-│   ├── test-mock-ai.js     # 本地 mock OpenAI 兼容服务 + 浏览器 AI 四路径（10 项）
+│   ├── smoke.js            # 225 项冒烟（无头 Chrome，含 v4.12 设备矩阵）
+│   ├── test-api.js         # API 测试（137 项，含 AI 清洗、会话计数、缓存与外部 REST KV）
+│   ├── test-degrade.js     # 断 API 降级测试（44 项，含离线教练 / 拍照 / 无 KV）
+│   ├── test-mock-ai.js     # 本地 mock OpenAI 兼容服务 + 浏览器 AI 路径（30 项）
+│   ├── test-v410.js        # v4.10 退货成本与过夜方向回归（19 项）
+│   ├── test-v411.js        # v4.11 证据链与社会影响账单回归（27 项）
 │   ├── eval-coach.js       # 教练评测（31 题，生成 EVAL_v4.4.md）
 │   ├── build-deploy-node.js # 生成 / 校验 deploy-node/（FunctionWeb 固定输出目录）
 │   └── editor.html         # 货品本地编辑器
 ├── dist/                   # 多文件构建产物（PWA / 部署用，不入库）
 ├── dist-single/            # 单文件构建产物（双击即玩，不入库）
 ├── build.sh / run.sh       # FunctionWeb 构建与启动脚本（单进程单端口）
-├── API.md                  # 接口文档（每日榜 / 课堂模式 / AI）
+├── API.md                  # 接口文档（每日榜 / 挑战榜 / 课堂模式 / AI 店长与复盘）
 ├── DEPLOY_SERVER.md        # 服务端部署说明
-├── UPDATE_v4.3.md / ACCEPTANCE_v4.3.md
-└── README.md / ARCHITECTURE.md / DEV_GUIDE.md / PROMPT.md
+└── README.md / ARCHITECTURE.md / DEV_GUIDE.md / AI_RUNBOOK.md / PRIVACY_v4.4.md
 ```
 
 ### 3.2 迭代步骤（严格执行，避免改崩）
@@ -364,7 +382,7 @@ H --> I[部署/发布]
 ---
 
 ## 五、风险与注意事项
-1. **体积约束**：StaticWeb 限制 `dist/` ≤99 个文件、≤50 MiB（v4.6.1 当前 22 个 / 662,195 字节）；FunctionWeb 源码 ZIP ≤250 MB。新增图片、图标、数据一律独立成文件；货品数据在 `src/data/items.json`，场景图放 `public/art/scenes/`，单文件版由 `vite.config.single.js` 内联为 data URI（v4.6.1 当前 592,677 字节；200 KB 口径只针对旧的单文件版，且自 v2.6 起只是提示项）。
+1. **体积约束**：StaticWeb 限制 `dist/` ≤99 个文件、≤50 MiB（v4.12.0 当前 22 个 / 739,243 字节）；FunctionWeb 源码 ZIP ≤250 MB。新增图片、图标、数据一律独立成文件；货品数据在 `src/data/items.json`，场景图放 `public/art/scenes/`，单文件版由 `vite.config.single.js` 内联为 data URI（v4.12.0 当前 669,442 字节；200 KB 口径只针对旧的单文件版，且自 v2.6 起只是提示项）。
 2. **科普准确性**：所有病害描述必须基于公开文献/国标，加新内容前查「GB 2761-2017 食品中真菌毒素限量」等标准
 3. **内容合规**：避免误导性描述（比如不说「XX一定不能吃」，要说「XX加热后可灭活」），免责声明必须常驻
 4. **无后端依赖**：所有功能尽量用localStorage/本地JSON实现，保持零依赖的核心优势（除非上P2的社区系统）

@@ -1,4 +1,4 @@
-# 七日菜店 · 接口文档（v4.6.1）
+# 七日菜店 · 接口文档（v4.12.0）
 
 > 基地址：与静态站点同源（默认 `/api`）。
 > 内容类型：请求与响应均为 `application/json;charset=utf-8`。
@@ -15,7 +15,8 @@
 | 错误码 | HTTP | 含义 |
 |---|---|---|
 | `bad_json` | 400 | 请求体不是合法 JSON |
-| `body_too_large` | 413 | 超过 16 KB |
+| `body_invalid` | 400 | 请求体不是对象 |
+| `body_too_large` | 413 | 超过 16 KB（视觉接口约 5.6 MB） |
 | `date_invalid` / `date_not_today` | 400 | 日期格式不对 / 不是今天 |
 | `seed_invalid` / `seed_mismatch` | 400 | 缺少种子 / 种子与日期对不上 |
 | `nickname_invalid` | 400 | 昵称不在 1–16 字，或含 `< > &` |
@@ -28,12 +29,16 @@
 | `class_closed` | 409 | 班级已结束 |
 | `teacher_key_invalid` | 401 | 教师密钥不对 |
 | `rate_limited` | 429 | 请求太频繁 |
+| `session_limit` | 429 | 本次会话 AI 调用达到上限（默认 40 次），已回退本地 |
+| `storage_unavailable` | 503 | 未配置外部 REST KV，挑战榜 / 班级榜不可用 |
 | `ai_not_configured` | 503 | 服务端没配大模型（前端回退本地） |
 | `ai_failed` | 502 | 模型调用失败，或返回了越界内容被拦截 |
 | `ai_rate_limited` | 429 | 上游模型服务返回 429，已回退本地 |
 | `review_invalid` | 400 | 复盘请求缺少当日数据 |
 | `vision_not_configured` | 503 | 服务端没配视觉模型（前端切手动） |
 | `vision_failed` | 502 | 视觉调用失败 |
+| `vision_timeout` | 504 | 视觉模型请求超时（前端回退手动） |
+| `vision_rate_limited` | 429 | 上游视觉模型返回 429（前端回退手动） |
 | `image_invalid` / `image_too_large` | 400 / 413 | 图片格式不对 / 超过 4 MB |
 | `question_invalid` | 400 | 问题为空或超过 200 字 |
 | `not_found` / `method_not_allowed` | 404 / 405 | 路径或方法不支持 |
@@ -47,16 +52,18 @@
 ```json
 {
   "ok": true,
-  "version": "v4.6.1",
+  "version": "v4.12.0",
   "storage": "file",
   "persistent": false,
-  "dateKey": "2026-12-20",
+  "aiCache": "memory",
+  "aiCachePersistent": false,
+  "dateKey": "2026-12-21",
   "seed": 3603247202,
-  "time": "2026-12-20T15:00:00.000Z"
+  "time": "2026-12-21T15:00:00.000Z"
 }
 ```
 
-`storage` 为 `file` / `kv` / `memory`；只有外部 REST KV 配置时 `persistent` 才为 `true`，本地 `file`（重新部署即清空）与 `memory` 均为 `false`。`version` 只从 `package.json` 读取（单一来源）。
+`storage` 为 `file` / `kv` / `memory`；只有外部 REST KV 配置时 `persistent` 才为 `true`，本地 `file`（重新部署即清空）与 `memory` 均为 `false`。`aiCache` 为 `kv` / `memory`，`aiCachePersistent` 表示 AI 缓存是否写入外部 KV（v4.8 起）。`version` 只从 `package.json` 读取（单一来源）。
 
 ---
 
@@ -123,6 +130,63 @@
   "persistent": false
 }
 ```
+
+---
+
+## v4.8 每日挑战与班级异步榜
+
+以下接口是 v4.8 新增的独立短局面（5 题），**全部要求服务端配置外部 REST KV**；未配置时返回 `503 storage_unavailable`（`数据不持久 · 榜单不可用`），前端禁用创建 / 加入 / 提交。键名分别为 `qcr:v48:challenge:{YYYY-MM-DD}`、`qcr:v48:class:{CODE}`、`qcr:v48:class:{CODE}:score:{YYYY-MM-DD}`，按日期分键保留 14 天。
+
+### GET /api/challenge/board?date=YYYY-MM-DD&nickname=昵称&code=班级码
+
+全服或指定班级的当日挑战榜。`date` 省略取今天，不能是未来日期；`code` 可选。榜单只返回名次、昵称与分数。
+
+```json
+{
+  "ok": true,
+  "date": "2026-12-21",
+  "code": null,
+  "className": "",
+  "expired": false,
+  "top": [{ "rank": 1, "nickname": "小满", "score": 100 }],
+  "me": null,
+  "total": 1,
+  "retentionDays": 14,
+  "dates": ["2026-12-21", "2026-12-20"],
+  "storage": "kv",
+  "persistent": true,
+  "now": "2026-12-21"
+}
+```
+
+### POST /api/challenge/submit
+
+提交当日挑战成绩；`dateKey` 必须是今天，`seed` 必须等于 `challengeSeed(dateKey)`，`total` 固定为 5，`correct` 为 0–5，`classCode` 可选（班级需存在且未结束）。同昵称同日只保留更好成绩。
+
+```json
+{
+  "dateKey": "2026-12-21",
+  "seed": 1234567890,
+  "nickname": "小满",
+  "total": 5,
+  "correct": 4,
+  "classCode": "K7MA2Q"
+}
+```
+
+响应：`{ ok, date, nickname, score, classCode, best:{ nickname, score }, kept, rank, total, classRank, retentionDays, ttlSeconds, storage, persistent }`。
+
+### POST /api/challenge/class
+
+创建挑战班级（也接受 `/api/challenge/class/create`）。请求 `{ "name": "高一一班 · 食品科学" }`（≤24 字，可省略）。响应 `201`：`{ ok, code, teacherKey, name, createdAt, joinUrl, retentionDays, storage, persistent }`。
+
+### POST /api/challenge/class/join
+
+请求 `{ "code": "K7MA2Q", "nickname": "小满" }`。响应 `{ ok, code, nickname, members, name, retentionDays, storage, persistent }`。
+
+### GET /api/challenge/class/board?code=K7MA2Q&date=YYYY-MM-DD&nickname=昵称
+
+要求 `code`；返回格式同 `/api/challenge/board`，并带班级名 `className`。
 
 ---
 
@@ -227,17 +291,24 @@
 {
   "ok": true,
   "mode": "local",
+  "configured": false,
   "chat": false,
   "vision": false,
   "manager": false,
   "review": false,
   "model": "",
   "visionModel": "",
-  "provider": ""
+  "provider": "",
+  "cacheMode": "memory",
+  "cachePersistent": false,
+  "cacheTtlSeconds": 86400,
+  "cacheNote": "未配置外部 REST KV：AI 缓存只在当前进程内存中，服务重启即失效。",
+  "usage": { "used": 0, "cached": 0, "limit": 40, "remaining": 40 },
+  "sessionLimit": 40
 }
 ```
 
-配置后示例：`mode:"ai"`、`chat:true`、`manager:true`、`review:true`、`model:"gpt-4o-mini"`。`manager` / `review` 与 `chat` 同源，均为 `baseUrl` 与 `apiKey` 同时存在才为 `true`；不返回任何密钥字段。
+配置后示例：`mode:"ai"`、`chat:true`、`manager:true`、`review:true`、`model:"gpt-4o-mini"`、`cacheMode:"kv"`、`cachePersistent:true`。`manager` / `review` 与 `chat` 同源，均为 `baseUrl` 与 `apiKey` 同时存在才为 `true`；不返回任何密钥字段。`usage` / `sessionLimit` 为 v4.9 会话计数（默认 40，可用 `QCR_AI_SESSION_LIMIT` 调整），`cacheMode` 为 v4.8 缓存位置（`kv` / `memory`）。
 
 ---
 
@@ -259,6 +330,7 @@
 - 模型输出必须是 JSON：`diagnosis`、`citations[{id,quote}]`、`followUp`、`insufficient`。
 - 引用逐条校验：`id` 必须在 S1–S16，`quote` 必须是该来源原文子串；不可信引用丢弃并计入 `rejected`。
 - 出现「能吃 / 不能吃 / 绝对安全」等结论时，整段作废并返回 `502 ai_failed`。
+- v4.9：实际发起模型请求前检查本次会话上限，超过返回 `429 session_limit`（前端回退本地）；响应带 `usage:{used,cached,limit,remaining}`，失败请求同样计入已用次数。
 
 成功响应：
 
@@ -273,7 +345,8 @@
   "followUp": "你看到的是哪一处裂口？",
   "refused": false,
   "rejected": 0,
-  "insufficient": false
+  "insufficient": false,
+  "usage": { "used": 1, "cached": 0, "limit": 40, "remaining": 39 }
 }
 ```
 
@@ -317,6 +390,8 @@ v4.6 新增：AI 店长问答。需要服务端配置模型；未配置返回 `5
 - 模型请求 `max_tokens:400`，服务端超时默认 20 秒；模型输出复用 `sanitizeModel` 清洗引用，并额外拦截处置建议、能不能吃结论、隐藏状态泄露与编造引用；越界返回 `502 ai_failed`，违规文本不会返回给前端。
 - 次数限制：同一 `runId` 每局最多 20 次、每个游戏日最多 5 次；超出返回 `429 rate_limited`（`x-ratelimit-scope: manager_run` / `manager_day`），前端提示并回退本地。
 - 按 IP 限流：店长 20 次/分钟（`x-ratelimit-scope: manager`）。
+- v4.8 缓存：按「当天 + 局面摘要 + 归一化问题」缓存；配置外部 REST KV 时写入 KV（TTL 24 小时），否则只在进程内存。命中返回 `cached:true`，不重复调用模型，也不增加 `usage.used`（只增加 `usage.cached`）。
+- v4.9 会话上限：超过返回 `429 session_limit`。
 
 成功响应（模型模式）：
 
@@ -329,7 +404,11 @@ v4.6 新增：AI 店长问答。需要服务端配置模型；未配置返回 `5
   "followUp": "还想核对哪一项？",
   "refused": false,
   "rejected": 0,
-  "insufficient": false
+  "insufficient": false,
+  "cached": false,
+  "cacheMode": "memory",
+  "cachePersistent": false,
+  "usage": { "used": 1, "cached": 0, "limit": 40, "remaining": 39 }
 }
 ```
 
@@ -365,6 +444,7 @@ v4.6 新增：日终复盘。未配置模型返回 `503 ai_not_configured`。
 - 输入同样按白名单裁剪，不接收隐藏真实状态、结局表、成就条件。
 - 模型输出必须为 JSON：`diagnosis`（复盘，≤160 字）、`followUp`（明天注意点）、`citations`（可为空，若引用必须是 S1–S16 原文子串）、`insufficient`；越界（处置建议 / 能不能吃 / 隐藏状态 / 编造引用）返回 `502 ai_failed`。
 - 按 IP 限流：复盘 5 次/分钟（`x-ratelimit-scope: review`）。前端每天只请求 1 次并按「当天 + 局面」缓存，同局面重绘不再请求。
+- v4.8 服务端缓存：同样按「当天 + 局面」写入 AI 缓存（配置外部 REST KV 时 TTL 24 小时，否则仅进程内存）；命中返回 `cached:true` 且不计入 `usage.used`。v4.9 会话上限超限返回 `429 session_limit`。
 
 成功响应：
 
@@ -377,7 +457,11 @@ v4.6 新增：日终复盘。未配置模型返回 `503 ai_not_configured`。
   "tomorrow": "明天先核对题面信息再决定。",
   "citations": [],
   "rejected": 0,
-  "insufficient": false
+  "insufficient": false,
+  "cached": false,
+  "cacheMode": "memory",
+  "cachePersistent": false,
+  "usage": { "used": 1, "cached": 0, "limit": 40, "remaining": 39 }
 }
 ```
 
@@ -409,9 +493,11 @@ v4.6 新增：日终复盘。未配置模型返回 `503 ai_not_configured`。
   "candidates": [
     { "itemId":"tomato1", "name":"裂口番茄", "confidence":0.84, "reasons":["裂口边缘发暗"], "truth":"borderline", "truthLabel":"临界" }
   ],
-  "note": "识别结果只是候选：需要你确认是哪一件货，才生成风险点。"
+  "note": "识别结果只是候选：需要你确认是哪一件货，才生成风险点。",
+  "usage": { "used": 1, "cached": 0, "limit": 40, "remaining": 39 }
 }
 ```
 
 - 不存在的货品名会被丢弃；`reasons` 中出现绝对结论也会被过滤。
 - 前端必须由用户选中并确认一件货后，才生成风险点与依据。
+- v4.9 失败分类：超时返回 `504 vision_timeout`，上游 429 返回 `429 vision_rate_limited`，上游其他错误返回 `502 vision_failed`（带 HTTP 状态）；前端分别提示并统一回退手动选择，失败请求同样计入会话 `usage.used`。会话上限超限返回 `429 session_limit`。

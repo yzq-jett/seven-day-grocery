@@ -1,6 +1,6 @@
-# 七日菜店 v4.6.1 · FunctionWeb 部署包（Node）
+# 七日菜店 v4.12.0 · FunctionWeb 部署包（Node）
 
-单进程、单端口：同一个 Node.js 20 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、课堂模式、诊断教练、拍照辅助、AI 店长、日终复盘）。
+单进程、单端口：同一个 Node.js 20 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、每日挑战榜、班级异步榜、课堂模式、诊断教练、拍照辅助、AI 店长、日终复盘）。
 零第三方运行时依赖，只用 Node 内置模块，**Node 20 及以上**可直接运行；静态页与 `/api` 同源，不假设 80/443，不拆多服务。
 
 ## 目录
@@ -46,13 +46,13 @@ PORT=8080 node server/index.js
 curl -i http://127.0.0.1:8080/                     # 200 text/html
 curl -i http://127.0.0.1:8080/manifest.webmanifest # 200 application/manifest+json
 curl -i http://127.0.0.1:8080/sw.js                # 200 text/javascript
-curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.6.1","storage":"file","persistent":false,...}
+curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.12.0","storage":"file","persistent":false,"aiCache":"memory","aiCachePersistent":false,...}
 curl -s  http://127.0.0.1:8080/api/ai/status       # 无 Key 时 mode:"local", chat/vision/manager/review 均为 false
 curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error":"not_found",...}
 ```
 
-`/api/health` 返回当前存储形态：`storage` 为 `file` / `kv` / `memory`；**只有外部 REST KV 配置时 `persistent` 才为 `true`**，本地 JSON 与内存均为 `false`（重新部署即清空）。
-`version` 只从本目录 `package.json` 的版本号读取（单一来源，当前 `v4.6.1`），另带 `dateKey`、`seed`（与前端每日一局复算一致）。
+`/api/health` 返回当前存储形态：`storage` 为 `file` / `kv` / `memory`；**只有外部 REST KV 配置时 `persistent` 才为 `true`**，本地 JSON 与内存均为 `false`（重新部署即清空）。`aiCache` 为 `kv` / `memory`，`aiCachePersistent` 表示 AI 缓存是否写入外部 KV（v4.8）。
+`version` 只从本目录 `package.json` 的版本号读取（单一来源，当前 `v4.12.0`），另带 `dateKey`、`seed`（与前端每日一局复算一致）。
 非 `/api` 路径回落到 `dist/index.html`；`/api` 未知路径返回 JSON 404，不会返回 HTML。
 
 ## 环境变量
@@ -77,6 +77,7 @@ curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error
 | `QCR_AI_VISION_MODEL` | 同 `QCR_AI_MODEL` | 可选：视觉模型名 |
 | `QCR_AI_VISION` | 空 | 设为 `0` 单独关闭视觉识别 |
 | `QCR_AI_TIMEOUT_MS` | `20000` | 模型请求超时（毫秒，代码取 `max(3000, 值)`） |
+| `QCR_AI_SESSION_LIMIT` | `40` | v4.9 本次会话实际发起模型请求的次数上限（失败请求也计入，缓存命中不计入）；超过返回 `429 session_limit` 并回退本地 |
 
 补充：`server/store.js` 还接受 `QCR_KV_URL` / `QCR_KV_TOKEN` 作为别名；`server/ai.js` 接受 `OPENAI_BASE_URL` / `OPENAI_API_KEY` 作为别名；建议统一只用 `QCR_*`。
 
@@ -87,8 +88,8 @@ curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error
 ## 数据与持久化
 
 - **本地 JSON 仅当前实例有效，重新部署即清空**：默认 `./data/store.json`（可用 `QCR_DATA_DIR` / `QCR_DATA_FILE` 改位置），写入走临时文件 + fsync + rename；`/api/health` 返回 `persistent:false`，界面显示「本期榜单仅本机」，不声称已持久化。
-- **持久化只走外部 REST KV**：配置 `QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN`（兼容 Upstash Redis REST / Vercel KV 协议）后 `storage:"kv", persistent:true`；Supabase / Neon 需提供兼容 REST 端点或另行适配专有协议。整份数据存在一个键（`QCR_KV_KEY`），单进程串行写；多实例并发写会互相覆盖。
-- **备份与回滚**：外部 KV 可在控制台导出键 `QCR_KV_KEY`（或调用兼容 REST 的 `GET {url}/get/{key}`）备份；回滚时换回上一版部署包、重新注入全部环境变量并重启，验证 `/api/health` 的 `version`；本地 JSON 不跨部署保留，不作为备份对象。v4.6.1 未改存档结构，回滚无迁移。
+- **持久化只走外部 REST KV**：配置 `QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN`（兼容 Upstash Redis REST / Vercel KV 协议）后 `storage:"kv", persistent:true`；Supabase / Neon 需提供兼容 REST 端点或另行适配专用协议。每日榜与课堂模式整份数据存在一个键（`QCR_KV_KEY`），单进程串行写；v4.8 的每日挑战榜、班级异步榜与 AI 缓存使用独立多键（`qcr:v48:challenge:{日期}`、`qcr:v48:class:{班级码}`、`qcr:v48:class:{班级码}:score:{日期}`、`qcr:v48:aicache:*`），榜单 / 班级键保留 14 天，缓存键 24 小时；未配置 KV 时挑战榜 / 班级榜返回 `503 storage_unavailable`，AI 缓存退回进程内存。多实例并发写会互相覆盖。
+- **备份与回滚**：外部 KV 可在控制台导出键 `QCR_KV_KEY` 与 `qcr:v48:*` 前缀键（或调用兼容 REST 的 `GET {url}/get/{key}`）备份；回滚时换回上一版部署包、重新注入全部环境变量并重启，验证 `/api/health` 的 `version`；本地 JSON 不跨部署保留，不作为备份对象。v4.7–v4.12 未改正式存档键 `qcr_save_v3`，回滚无数据迁移。
 - 存档只含昵称、成绩与班级码，不含 IP、真实姓名与联系方式。`data/` 已在主仓库 `.gitignore` 里，不要提交。
 
 ## 日志
@@ -98,8 +99,8 @@ curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error
 
 ## 纯静态部署会退化什么
 
-只托管 `dist/`（Netlify / Pages / 对象存储）时游戏仍可完整游玩：每日一局按日期种子本地生成，存档在 `localStorage`。
-退化项：每日榜显示「未连接服务端 · 本期榜单仅本机」且不出现提交按钮；课堂模式不可用；诊断教练只用本地检索；
+只托管 `dist/`（Netlify / Pages / 对象存储）时游戏仍可完整游玩：每日一局按日期种子本地生成，每日挑战可离线完成 5 题短局（不提交分数），存档在 `localStorage`。
+退化项：每日榜显示「未连接服务端 · 本期榜单仅本机」且不出现提交按钮；每日挑战榜与班级异步榜显示「数据不持久 · 榜单不可用」并禁用提交；课堂模式不可用；诊断教练只用本地检索；
 拍照辅助只用手动选择；AI 店长与复盘保持本地规则。纯静态与 4173 预览都没有 `/api`，不能用于 AI 验收。
 
 ## 与主仓库同步

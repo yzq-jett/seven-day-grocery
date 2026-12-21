@@ -1,6 +1,6 @@
-# 服务端部署说明（v4.6.1 · FunctionWeb 单进程单端口）
+# 服务端部署说明（v4.12.0 · FunctionWeb 单进程单端口）
 
-> 目标：按平台 **FunctionWeb** 规范部署——**1 个 Node.js 20 进程、1 个端口**，同一个进程同时托管 `dist/` 静态页与 `/api/*`（每日榜 / 课堂 / 教练 / 拍照辅助 / AI 店长 / 日终复盘）。
+> 目标：按平台 **FunctionWeb** 规范部署——**1 个 Node.js 20 进程、1 个端口**，同一个进程同时托管 `dist/` 静态页与 `/api/*`（每日榜 / 每日挑战榜 / 班级异步榜 / 课堂 / 教练 / 拍照辅助 / AI 店长 / 日终复盘）。
 > 不部署服务端也能玩：`dist/` 直接放静态托管即可，只是没有云端每日榜、课堂统计与模型能力。
 
 ## 1. 平台约束与形态
@@ -74,6 +74,7 @@ sh run.sh
 | `QCR_AI_VISION_MODEL` | 同 `QCR_AI_MODEL` | 拍照辅助使用的视觉模型名 |
 | `QCR_AI_VISION` | 空（开启） | 设为精确的 `0` 可单独关闭视觉识别 |
 | `QCR_AI_TIMEOUT_MS` | `20000` | 单次模型请求超时（毫秒，代码取 `max(3000, 值)`） |
+| `QCR_AI_SESSION_LIMIT` | `40` | v4.9 本次会话实际发起模型请求的次数上限（失败请求也计入，缓存命中不计入）；超过返回 `429 session_limit` 并回退本地 |
 
 - **启用条件**：`QCR_AI_BASE_URL` 与 `QCR_AI_API_KEY` **同时存在**才启用 AI；只配一个或都不配时自动进入**本地模式**（`/api/ai/status` 返回 `mode:"local"`，`chat/vision/manager/review` 均为 `false`），界面明确显示「接口已接好，当前未配置模型」，不会假装调用模型。
 - 代码里另有 `OPENAI_BASE_URL` / `OPENAI_API_KEY` 兼容别名（`QCR_AI_*` 为空时读取）；建议只用 `QCR_AI_*`。
@@ -91,10 +92,10 @@ curl -sS "http://127.0.0.1:${PORT:-8080}/api/ai/status"
 curl -sS "https://<your-domain>/api/health"
 ```
 
-- `GET /api/health` 返回 `{ ok, version, storage, persistent, dateKey, seed, time }`：
-  - `version` **只从 `package.json` 读取**（单一来源，当前为 `v4.6.1`），代码里不再写第二份版本号。
-  - `storage` 为 `file` / `kv` / `memory`；`persistent` 仅外部 REST KV 为 `true`；本地 JSON 与内存均为 `false`。
-- `GET /api/ai/status` 返回 `{ ok, mode, chat, vision, manager, review, model, visionModel, provider }`；无 Key 时 `mode:"local"` 且四项能力均为 `false`。
+- `GET /api/health` 返回 `{ ok, version, storage, persistent, aiCache, aiCachePersistent, dateKey, seed, time }`：
+  - `version` **只从 `package.json` 读取**（单一来源，当前为 `v4.12.0`），代码里不再写第二份版本号。
+  - `storage` 为 `file` / `kv` / `memory`；`persistent` 仅外部 REST KV 为 `true`；本地 JSON 与内存均为 `false`。`aiCache` 为 `kv` / `memory`，`aiCachePersistent` 表示 AI 缓存是否写入外部 KV（v4.8）。
+- `GET /api/ai/status` 返回 `{ ok, mode, configured, chat, vision, manager, review, model, visionModel, provider, cacheMode, cachePersistent, cacheTtlSeconds, cacheNote, usage, sessionLimit }`；无 Key 时 `mode:"local"` 且四项能力均为 `false`。
 - 非 `/api` 路径（前端路由）回落到 `dist/index.html`；未知 `/api` 路径返回 JSON 404 `{ ok:false, error:"not_found", message:"没有这个接口" }`，不会返回 HTML。
 - 错误响应统一为 `{ ok:false, error:"<code>", message:"<人话>" }`。
 
@@ -116,7 +117,7 @@ sh run.sh
 ```
 
 - 当前实现兼容 **Upstash Redis REST / Vercel KV** 的命令式 REST 协议（`GET {url}/get/{key}` 与 `POST {url}` `["SET", key, value]`）；Supabase / Neon 需要提供兼容的 REST 端点或另行适配其专有协议（代码未内置专有 SDK）。
-- 配置后 `/api/health` 返回 `storage:"kv", persistent:true`；整份数据存在一个键里，单进程串行写。
+- 配置后 `/api/health` 返回 `storage:"kv", persistent:true`。每日榜与课堂模式的整份数据存在 `QCR_KV_KEY`（默认 `qcr:v43:data`）一个键里；v4.8 的每日挑战榜、班级榜与 AI 缓存使用独立多键（`qcr:v48:challenge:{日期}`、`qcr:v48:class:{班级码}`、`qcr:v48:class:{班级码}:score:{日期}`、`qcr:v48:aicache:*`），其中榜单 / 班级键带 14 天 TTL，AI 缓存键带 24 小时 TTL。未配置外部 REST KV 时，挑战榜 / 班级榜接口返回 `503 storage_unavailable`，AI 缓存退回进程内存。
 - 接口不可达时服务仍能启动，但读写会失败并返回 500；建议给 KV 配监控。多实例并发写会互相覆盖，FunctionWeb 保持单实例即可。
 
 ### 内存
@@ -125,9 +126,9 @@ sh run.sh
 
 ### 备份与回滚到上一版包
 
-- **备份（仅外部 KV）**：在 KV 控制台导出键 `QCR_KV_KEY`（默认 `qcr:v43:data`），或用兼容 REST 的 `GET {url}/get/{key}` 保存返回的 JSON 字符串；本地 JSON 数据不保证跨部署保留，不作为备份对象。
-- **回滚到上一版包**：保留上一版源码包 / 部署包（如 v4.6.0 的 `deploy-node/` 或源码 ZIP）→ 用上一版内容替换当前部署包 → **重新注入全部环境变量**（平台不会记住上次的变量）→ 重新构建/启动 → 验证 `/api/health` 的 `version` 回到上一版且 `persistent` 与存储配置一致。
-- v4.6.1 未改动 `data/store.json` 结构与 localStorage 存档键；回滚不会引入数据迁移。若使用外部 KV，回滚前后共用同一个键即可继续读取。
+- **备份（仅外部 KV）**：在 KV 控制台导出键 `QCR_KV_KEY`（默认 `qcr:v43:data`）以及 `qcr:v48:*` 前缀的榜单 / 班级 / AI 缓存键，或用兼容 REST 的 `GET {url}/get/{key}` 保存返回的 JSON 字符串；本地 JSON 数据不保证跨部署保留，不作为备份对象。
+- **回滚到上一版包**：保留上一版源码包 / 部署包（如 v4.11.0 的 `deploy-node/` 或源码 ZIP）→ 用上一版内容替换当前部署包 → **重新注入全部环境变量**（平台不会记住上次的变量）→ 重新构建/启动 → 验证 `/api/health` 的 `version` 回到上一版且 `persistent` 与存储配置一致。
+- v4.7–v4.12 未改动正式存档键 `qcr_save_v3` 与服务端 `data/store.json` 基本结构，只新增向后兼容字段与本地键（如 `qcr_challenge_v48`、`qcr_ai_intel_on`）；回滚不会引入数据迁移，v4.8 挑战榜 / 班级榜数据在回滚到 v4.7 及更早版本时不会被读取。若使用外部 KV，回滚前后共用同一个键即可继续读取既有每日榜 / 课堂数据。
 
 ## 6. 日志位置
 
@@ -162,7 +163,7 @@ sh run.sh
 
 - 校验：`curl -sS https://<your-domain>/api/ai/status`，应返回 `chat:true`、`manager:true`、`review:true` 与模型名（不含密钥）；未配置时返回 `mode:"local"` 且全部为 `false`。
 - 教练：先本地检索，再把来源片段交给模型；引用必须能在 S1–S16 原文里找到，否则丢弃；出现「能不能吃」类结论整段回退本地。
-- 店长 / 复盘（v4.6）：`POST /api/manager` 与 `POST /api/review` 复用同一 OpenAI 兼容接口；单次 `max_tokens` 400，服务端超时默认 20 秒，前端 30 秒。输入只接收页面可见信息（天数、货品可见描述、三条情报状态、已做处置与流水、余额），服务端按白名单裁剪，不发送隐藏真实状态、结局表与成就条件。输出命中处置建议、能不能吃结论、隐藏状态泄露或编造引用时回退本地，违规文本不显示。
+- 店长 / 复盘（v4.6）：`POST /api/manager` 与 `POST /api/review` 复用同一 OpenAI 兼容接口；单次 `max_tokens` 400，服务端超时默认 20 秒，前端 30 秒。输入只接收页面可见信息（天数、货品可见描述、情报状态（含最多四条，AI 情报仅在已开启并购买后出现）、已做处置与流水、余额），服务端按白名单裁剪，不发送隐藏真实状态、结局表与成就条件。输出命中处置建议、能不能吃结论、隐藏状态泄露或编造引用时回退本地，违规文本不显示。v4.8 起店长 / 复盘按「当天 + 局面 + 归一化问题」缓存（配置 KV 时 TTL 24 小时，否则进程内存）；v4.9 起会话上限默认 40 次真实模型请求（`QCR_AI_SESSION_LIMIT` 可调），失败请求计入、缓存命中不计入。
 - 视觉：只返回候选货品，前端要求用户确认后才生成风险点；图片在请求内存中转发，不落盘、不写日志。
 - 限流：教练 20 次/分/IP，店长 20 次/分/IP（另每局最多 20 次、每游戏日最多 5 次），复盘 5 次/分/IP（前端每天 1 次并按局面缓存），视觉 8 次/分/IP；问题 ≤200 字，图片 ≤4 MB。
 - 费用与合规：模型调用由部署方承担；请使用合规地区的模型服务，并按机构要求告知学生「图片与页面可见局面会发给模型服务商」。
@@ -170,8 +171,8 @@ sh run.sh
 
 ## 9. 隐私边界（部署方需知）
 
-- 服务端只存：昵称、成绩、错判统计、班级码、教师密钥哈希。
-- 不存：真实姓名、手机号、学校、设备标识、IP（限流计数只在内存）。
+- 服务端只存：昵称、每日榜 / 挑战榜成绩、错判统计、班级码、教师密钥哈希；v4.8 挑战榜与班级榜只存昵称、分数与提交时间，按日期 / 班级分键保留 14 天；AI 缓存键只含规范化问题与上下文摘要，不保存原文日志或密钥（TTL 24 小时）。AI 会话计数只在服务进程内存，不落盘。
+- 不存：真实姓名、手机号、学校、设备标识、IP（限流计数只在内存）、图片、问题与回答原文。
 - 昵称由学生自填，请在课堂上提醒不要填真实姓名。
 - 班级删除会一并删除该班的成员与成绩；学期结束后建议主动删除。
 - 本地 JSON 会随重新部署清空；使用外部 KV 时请按机构要求设置数据保留与删除策略。
