@@ -10,7 +10,7 @@
 
 ## 1. 环境变量表
 
-### 1.1 AI 相关（`server/ai.js` 读取；`deploy-node/README.md` 有同名条目）
+### 1.1 AI 相关（`server/ai.js` 读取；[`tools/deploy-node-README.md`](tools/deploy-node-README.md) 有同名条目，部署包内为 `deploy-node/README.md`）
 
 | 变量 | 必填 | 默认值 | 含义 | 示例占位 |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@
 - `status()` 返回 `{ chat, vision, manager, review, model, visionModel, provider }`；未启用时 `model` / `visionModel` / `provider` 均为空串，启用时 `provider` 固定为 `"openai-compatible"`。
 - 单次模型请求 `max_tokens` 固定 400；服务端超时默认 20000 ms（`max(3000, 值)`），前端店长 / 复盘超时 30 秒。
 
-### 1.2 服务与存储（`server/index.js`、`server/store.js`、`server/app.js`、`deploy-node/README.md`）
+### 1.2 服务与存储（`server/index.js`、`server/store.js`、`server/app.js`、[`tools/deploy-node-README.md`](tools/deploy-node-README.md)）
 
 | 变量 | 必填 | 默认值 | 含义 | 示例占位 |
 |---|---|---|---|---|

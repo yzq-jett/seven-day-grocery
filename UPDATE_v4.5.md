@@ -1,6 +1,6 @@
 # v4.5 更新说明 · 可上线收口（桌面首页 / 部署包 / 版本与回退修正）
 
-> 日期：2026-12-19（历史文档；当前版本为 v4.12.0，当前数字与接口以 `README.md`、`ARCHITECTURE.md`、`API.md` 为准）
+> 日期：2026-12-19（历史文档；当前版本为 v4.12.0，当前数字与接口以 [`README.md`](README.md)、[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`API.md`](API.md) 为准）
 > 基线：v4.4（诊断教练升级 · 拍照辅助 · 可选大模型）
 > 范围：**只做收口与修正，不改玩法、不改数据与存档结构、不新增功能**。
 > 分支：`v4.5`（基于 v4.4 内容）；发布包：`seven-day-grocery-v4.5.zip`、`seven-day-grocery-v4.5-deploy-node.zip`。
@@ -46,7 +46,7 @@
 - 未配置模型时，诊断教练与拍照辅助明确显示 **「接口已接好，当前未配置模型」**，并说明不会假装调用模型；仅配对话模型未配视觉模型时才显示「当前未配置视觉模型 · 手动兜底」，离线显示「未连接服务端 · 手动兜底」。涉及 `src/ui/coach.js`、`src/game/online.js`、`src/styles/v44.css`。
 - 另做了一次真实模型调用（`deepseek-chat`，Key 仅进程环境变量、测试后已停进程并清理，不写入仓库）：`/api/ai/status` → `mode:"ai", chat:true, vision:false`；`/api/coach` 真实返回 `mode:"ai"`、引用 `S9` 经清洗校验通过（`rejected:1`）；「能不能吃」问题在调用模型前被护栏拦截（`mode:"guard", refused:true`，4.85ms）；连续第二问返回 `mode:"local-fallback"`（模型输出未被采纳，回退本地）。
 - 截至 v4.12.0，真实 Key 记录仍只有上述教练一次；店长 `/api/manager`、日终复盘 `/api/review` 与视觉 `/api/vision` 仍以本地 mock OpenAI 兼容服务 / `fakeAI` 桩验证（`test:mock` / `test:api`），尚未用真实 Key 跑过。AI 情报（v4.7）为本地概率模拟，不调用模型。
-- 说明文档：`AI_RUNBOOK.md`（环境变量、启动、真实调用 curl、拍照辅助现状、上线验收、风险与成本）、`AI_TEST_RESULT.md`（本次实测记录）。
+- 说明文档：[`AI_RUNBOOK.md`](AI_RUNBOOK.md)（环境变量、启动、真实调用 curl、拍照辅助现状、上线验收、风险与成本）、[`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)（本次实测记录）。
 
 ## 3. 服务端修正
 
@@ -57,7 +57,7 @@
 
 - `deploy-node/`：只放运行所需——`dist/`、`server/`、服务端直接 import 的 6 个 `src` 模块（`src/data/items.js|items.json|sources.js|endings.js`、`src/game/knowledge.js|photo.js`）、精简 `package.json`（`start` 启动、`engines.node >=20`、无 devDependencies）、`README.md`；共 35 个文件 / 724,375 字节（v4.5 当时；v4.12.0 当前为 11 个 `src` 模块、44 个文件 / 951,958 字节）。
 - 启动：`cd deploy-node && npm install --omit=dev && PORT=8080 npm start`（入口 `server/index.js`，默认监听 `0.0.0.0:8080`，默认数据目录 `./data`）；`/`、`/manifest.webmanifest`、`/sw.js`、`/api/health` 均实测 200，健康检查返回 `"version":"v4.5"`。
-- **新增 `npm run build:deploy`**（`tools/build-deploy-node.js`）：把 `dist/`、`server/`、6 个运行时 `src` 模块与精简 `package.json` 同步进 `deploy-node/`，并清理多余旧产物；`npm run check:deploy` 只校验不改文件，不一致时退出码 1。`deploy-node/README.md` 与根 `README.md` 已写明命令。
+- **新增 `npm run build:deploy`**（`tools/build-deploy-node.js`）：把 `dist/`、`server/`、6 个运行时 `src` 模块与精简 `package.json` 同步进 `deploy-node/`，并清理多余旧产物；`npm run check:deploy` 只校验不改文件，不一致时退出码 1。部署包内 `deploy-node/README.md`（模板为 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)）与根 [`README.md`](README.md) 已写明命令。
 - `.gitignore`：`data/` 收窄为 `/data/` 与 `/deploy-node/data/`，避免误伤 `src/data/`；新增 `!deploy-node/dist/` 让部署包带上构建产物。
 
 ## 5. 回归结果
@@ -93,7 +93,7 @@
 1. 停掉正在运行的 v4.4 进程（Ctrl-C / 停止服务）。
 2. 备份 `deploy-node/data/`（榜单与班级数据都在 `store.json`）。
 3. 解压 `seven-day-grocery-v4.5-deploy-node.zip` 到部署目录覆盖：`dist/`、`server/`、`src/`、`package.json`、`README.md` 全部替换；**保留原 `data/` 目录不要删**（压缩包本身不含 `data/`）。
-4. `PORT=8080 npm start`（环境变量与 v4.4 相同，清单见 `deploy-node/README.md`；未配 `QCR_AI_*` 即本地模式）。
+4. `PORT=8080 npm start`（环境变量与 v4.4 相同，清单见 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)；未配 `QCR_AI_*` 即本地模式）。
 5. 验证：`curl -s http://127.0.0.1:8080/api/health` 应出现 `"version":"v4.5"`；`/`、`/manifest.webmanifest`、`/sw.js` 均 200；原榜单/班级数据仍在。
 
 ### C. 从源码构建
