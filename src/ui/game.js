@@ -8,6 +8,7 @@ import { buildDayReview } from "../game/manager.js";
 import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
+import { V410 } from "../game/v410.js";
 import { buyInfo, cur, curItem, getIntel, nextDay, nextGoods, resolve } from "../game/session.js";
 import { S } from "../game/state.js";
 import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
@@ -85,7 +86,7 @@ function renderGame(){
             <button class="act sell" data-a="sell">直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
             <button class="act" data-a="process">加工出售<small>利润 +6 · 能灭微生物</small></button>
             <button class="act danger" data-a="discard">扔掉<small>利润 −8</small></button>
-            <button class="act" data-a="ret" ${S.day > 4 ? "disabled" : ""}>退货<small>利润 −3${S.day > 4 ? " · 已不可退" : " · 仅前四天"}</small></button>
+            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
             <button class="act" data-a="keep" ${S.day >= 7 ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
           </div>
         </div>

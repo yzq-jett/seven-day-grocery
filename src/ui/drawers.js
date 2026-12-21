@@ -10,6 +10,7 @@ import { currentLog, logLoss, logMeta, logPayload, logToText } from "../game/log
 import { dossier, gallery, hist } from "../game/progress.js";
 import { actionLabel } from "../game/rules.js";
 import { S } from "../game/state.js";
+import { V410 } from "../game/v410.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { downloadData, esc } from "./dom.js";
 import { allRules } from "./hud.js";
@@ -286,6 +287,7 @@ function openDrawer(){
       <span style="color:var(--c-clay-500);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了；充分加热能灭活。<br>
       <span style="color:var(--c-clay-500);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热不能去除。
     </div>
+    <div class="rule"><b>退货规则</b>仅前 ${V410.RETURN_LAST_DAY} 天可退：利润 −${V410.RETURN_COST}、当前供货商信誉 −${V410.RETURN_TRUST_PENALTY}；健康与信任不变，不计误扔好货。</div>
     ${allRules().map((r, i) => `<div class="rule"><b>第 ${i + 1} 条</b>${esc(r)}</div>`).join("")}
     <button class="btn ghost" id="drawerSrc" style="margin-top:10px">📚 科普依据</button>
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>

@@ -2,9 +2,16 @@ import { SUPPLIERS } from "../data/copy.js";
 import { curSeason } from "./season.js";
 import { rnd } from "./random.js";
 import { S } from "./state.js";
+import { effectiveTrust } from "./suppliers.js";
 
-function pickSupplier(){ return SUPPLIERS[Math.floor(rnd() * SUPPLIERS.length)]; }
-function supplierLieProb(s){ return (10 - (s && s.trust != null ? s.trust : 5)) / 20; }
+function pickSupplier(){
+  const s = SUPPLIERS[Math.floor(rnd() * SUPPLIERS.length)];
+  return Object.assign({}, s, { trust:effectiveTrust(s) });
+}
+function supplierLieProb(s){
+  const t = (s && s.id) ? effectiveTrust(s) : (s && s.trust != null ? s.trust : 5);
+  return (10 - t) / 20;
+}
 
 /* ================================================================
    动态价格：每天卖价浮动 0.85 ~ 1.15 倍

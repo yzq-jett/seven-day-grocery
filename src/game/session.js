@@ -18,9 +18,10 @@ import { rnd, say, seedRng, shuffle } from "./random.js";
 import { dateKey, dailySeed, hashStr } from "./seed.js";
 import { actionLabel, clampStats, degrade } from "./rules.js";
 import { triggerSeasonEvent } from "./season.js";
-import { recordSupplierAsk } from "./suppliers.js";
+import { effectiveTrust, recordSupplierAsk, recordSupplierReturn } from "./suppliers.js";
 import { S, setS } from "./state.js";
 import { seasonForSeed } from "./share.js";
+import { V410 } from "./v410.js";
 
 function buildDays(seasonKey, seed){
   seedRng(seed == null ? null : hashStr(seed + ":goods"));
@@ -334,8 +335,15 @@ function resolve(action){
     else { text = say(SPEECH.discardRight, it); sfxTrash(); }
   }
   else if(action === "ret"){
-    S.P -= 3; add("P", -3); S.ledger.dumped++;
-    text = say(SPEECH.ret, it);
+    S.P -= V410.RETURN_COST; add("P", -V410.RETURN_COST); S.ledger.dumped++;
+    let trustNote = "";
+    if(S.supplier && S.supplier.id){
+      const before = S.supplier.trust;
+      recordSupplierReturn(S.supplier.id);
+      S.supplier = Object.assign({}, S.supplier, { trust:effectiveTrust(S.supplier) });
+      trustNote = `供货商信誉 ${before} → ${S.supplier.trust}`;
+    }
+    text = say(SPEECH.ret, it) + (trustNote ? `（${trustNote}）` : "");
     sfxTap();
   }
   else if(action === "keep"){
@@ -396,6 +404,9 @@ function logDecision(action, truth, it, fx, text){
   }else{
     correct = action === "discard";
     note = correct ? "致命货被拦下" : "致命货进入餐桌，直接终局";
+  }
+  if(action === "ret"){
+    note = (note ? note + "；" : "") + `退货：利润 −${V410.RETURN_COST}、供货商信誉 −${V410.RETURN_TRUST_PENALTY}`;
   }
   const sum = k => fx.filter(f => f.k === k && f.v < 0).reduce((a, b) => a + b.v, 0);
   S.log.push({

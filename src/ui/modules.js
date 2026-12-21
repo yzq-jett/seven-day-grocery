@@ -22,6 +22,7 @@ import { icon } from "./icons.js";
 import { supplierAvatar } from "./avatars.js";
 import { openBoard } from "./community.js";
 import { route } from "./router.js";
+import { V410 } from "../game/v410.js";
 
 /* ---------- 通用 ---------- */
 function copyText(text){
@@ -176,7 +177,7 @@ function openSuppliers(){
       </div>
       <div class="m-sup-goods"><span>专属货源</span>${p.goods.map(g => `<em>${esc(g)}</em>`).join("")}</div>
     </div>`).join("")}</div>
-    <p class="m-tip">履约率只统计你「问供货商」的次数：他说的话里有几次是假的。问得越多，这个数越准。</p>`;
+    <p class="m-tip">履约率只统计你「问供货商」的次数：他说的话里有几次是假的。问得越多，这个数越准。退货每次扣当前供货商信誉 ${V410.RETURN_TRUST_PENALTY} 点（利润 −${V410.RETURN_COST}，仅前 ${V410.RETURN_LAST_DAY} 天可退）。</p>`;
   panel("供货商档案", "三位供货商的信誉、履约历史与专属货源。", body, "mod-drawer");
 }
 
