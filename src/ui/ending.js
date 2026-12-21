@@ -54,18 +54,18 @@ function renderEnding(){
     <div class="sheet-card ending-card">
       <div class="ending-cols">
         <section class="ending-col ending-main">
-          <div class="kicker" style="color:${e.bad ? "var(--c-clay-500)" : "var(--c-lamp-600)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
-          <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:var(--c-lamp-600)"' : ""}>${e.grade}</div>
+          <div class="kicker" style="color:${e.bad ? "var(--c-clay-ink-paper)" : "var(--c-amber-ink-paper)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+          <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:var(--c-amber-ink-paper)"' : ""}>${e.grade}</div>
           <h2>${esc(e.title)}${isNew ? `<span class="new-badge">新解锁</span>` : ``}</h2>
           <p style="white-space:pre-line">${esc(e.text)}</p>
           <div class="end-stats">
-            <div class="stat"><div class="n" style="color:var(--c-leaf-600)">${S.H}</div><div class="t">健康</div><div class="ebar"><i style="width:${S.H}%;background:var(--c-leaf-500)"></i></div></div>
-            <div class="stat"><div class="n" style="color:var(--c-lamp-600)">${S.P}</div><div class="t">利润</div><div class="ebar"><i style="width:${S.P}%;background:var(--c-lamp-500)"></i></div></div>
-            <div class="stat"><div class="n" style="color:#2F6389">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:#4C7FA8"></i></div></div>
+            <div class="stat"><div class="n" style="color:var(--c-leaf-ink-paper)">${S.H}</div><div class="t">健康</div><div class="ebar"><i style="width:${S.H}%;background:var(--c-leaf-500)"></i></div></div>
+            <div class="stat"><div class="n" style="color:var(--c-amber-ink-paper)">${S.P}</div><div class="t">利润</div><div class="ebar"><i style="width:${S.P}%;background:var(--c-lamp-500)"></i></div></div>
+            <div class="stat"><div class="n" style="color:#1E4B6B">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:#4C7FA8"></i></div></div>
           </div>
-          <p style="font-size:12px;color:var(--c-ink-500);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
+          <p style="font-size:12px;color:var(--c-ink-muted-paper);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
           ${impactBillHTML(runImp, "run")}
-          ${S.late ? `<p style="font-size:12px;color:var(--c-clay-500);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
+          ${S.late ? `<p style="font-size:12px;color:var(--c-clay-ink-paper);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
           ${(S.log && S.log.length) ? reviewHTML(S.log) : ((S.mistakes && S.mistakes.length) ? `<div class="review">
             <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
             ${S.mistakes.map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
