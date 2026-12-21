@@ -2,6 +2,7 @@ import { TRUTH_LABEL } from "../data/items.js";
 import { checkAchievements } from "../game/achievements.js";
 import { dailyRecord, emojiRows, resultDetail, saveDailyResult, shareText } from "../game/daily.js";
 import { ending } from "../game/ending.js";
+import { buildRunImpact } from "../game/impact.js";
 import { logLoss, logMeta, logPayload, logToText } from "../game/log.js";
 import { saveHistory, unlockEnding } from "../game/progress.js";
 import { buildReview } from "../game/review.js";
@@ -16,6 +17,7 @@ import { galleryHTML, showAchieveToast } from "./drawers.js";
 import { renderReplay } from "./game.js";
 import { renderHome } from "./home.js";
 import { icon } from "./icons.js";
+import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { copyText } from "./modules.js";
 import { openCoach } from "./coach.js";
 import { openBoard } from "./community.js";
@@ -46,6 +48,7 @@ function renderEnding(){
   sfxGrade(e.grade);
   if(S.lethalHit) setTimeout(sfxTaunt, 260);
   closePoster();
+  const runImp = buildRunImpact(S.log);
   app.innerHTML = `
   <div class="overlay ending-overlay">
     <div class="sheet-card ending-card">
@@ -61,6 +64,7 @@ function renderEnding(){
             <div class="stat"><div class="n" style="color:#2F6389">${S.T}</div><div class="t">信任</div><div class="ebar"><i style="width:${S.T}%;background:#4C7FA8"></i></div></div>
           </div>
           <p style="font-size:12px;color:var(--c-ink-500);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
+          ${impactBillHTML(runImp, "run")}
           ${S.late ? `<p style="font-size:12px;color:var(--c-clay-500);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
           ${(S.log && S.log.length) ? reviewHTML(S.log) : ((S.mistakes && S.mistakes.length) ? `<div class="review">
             <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
@@ -99,6 +103,7 @@ function renderEnding(){
     </div>
   </div>`;
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
+  bindImpactCopy(runImp, "run");
   document.querySelectorAll("[data-poster]").forEach(btn => {
     btn.onclick = () => {
       const kind = btn.dataset.poster;

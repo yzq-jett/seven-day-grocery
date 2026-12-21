@@ -5,6 +5,7 @@ import { calcIntelCost, calcSellPrice } from "../game/pricing.js";
 import { AI_INTEL_MAX_PER_RUN } from "../game/ai-intel.js";
 import { aiIntelEnabled } from "../game/ai-intel-settings.js";
 import { buildDayReview } from "../game/manager.js";
+import { buildDayImpact } from "../game/impact.js";
 import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
@@ -19,6 +20,7 @@ import { openAchievements, openDrawer } from "./drawers.js";
 import { renderEnding } from "./ending.js";
 import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
+import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
 import { openMarket, openNotice } from "./modules.js";
 import { route } from "./router.js";
@@ -287,6 +289,7 @@ function renderMorning(){
 /* ---------- 夜晚 ---------- */
 function renderNight(){
   const n = S.night;
+  const dayImp = buildDayImpact(S.day, S.log, S.ledger);
   app.innerHTML = `
   <div class="overlay">
     <div class="sheet-card dark">
@@ -301,11 +304,13 @@ function renderNight(){
         <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
         <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
       </div>
+      ${impactBillHTML(dayImp, "day")}
       ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger))}
       <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
     </div>
   </div>`;
   sfxNight();
+  bindImpactCopy(dayImp, "day");
   bindDayReview();
   hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
