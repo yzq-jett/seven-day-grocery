@@ -1307,6 +1307,53 @@ async function main(){
       longNick.ok && !longNick.hScroll && !longNick.drawOver && !longNick.bodyOver && !longNick.nameClip && !longNick.rowOver,
       `drawOver=${longNick.drawOver} bodyOver=${longNick.bodyOver} nameClip=${longNick.nameClip} rowOver=${longNick.rowOver} nameH=${longNick.nameH}`);
 
+    /* ================================================================
+       v4.12.1 对比度热修 + 桌面右栏收纳：
+       三档桌面尺寸断言右栏无溢出、chips 与五处置首屏可点、无横向滚动；
+       情报回执带标题可滚动，今日便条默认折叠。
+    ================================================================ */
+    const RIGHT_MEASURE = `(() => {
+      const R = el => el.getBoundingClientRect();
+      const inV = el => { const r = R(el); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
+      const hit = el => { const r = R(el); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === el || el.contains(e))); };
+      const dec = document.querySelector(".decide"), ev = document.querySelector(".evidence");
+      const chips = [...document.querySelectorAll(".basis-chip")], acts = [...document.querySelectorAll(".act")];
+      const de = document.documentElement;
+      return {
+        decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
+        evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+        hScroll: de.scrollWidth > innerWidth + 1,
+        docOvf: de.scrollHeight > innerHeight + 1,
+        nChips: chips.length, chipsIn: chips.every(inV), chipsHit: chips.every(hit),
+        nActs: acts.length, actsIn: acts.every(inV), actsHit: acts.every(hit),
+        noticeOpen: (() => { const n = document.querySelector(".notice-fold"); return n ? n.open : null; })(),
+        intelHead: !!document.querySelector(".intel-head"),
+        intelList: (() => { const l = document.querySelector(".intel-list"); return l ? { ovfY: getComputedStyle(l).overflowY, maxH: getComputedStyle(l).maxHeight } : null; })()
+      };
+    })()`;
+    for(const [w, h] of [[1536, 864], [1440, 900], [1366, 768]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:false });
+      await page.send("Page.navigate", { url: base }); await sleep(500);
+      await page.evaluate(`localStorage.clear(); true`);
+      await page.send("Page.navigate", { url: base }); await sleep(750);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(650);
+      const baseM = await page.evaluate(RIGHT_MEASURE);
+      await page.evaluate(`document.querySelectorAll(".basis-chip")[0].click()`); await sleep(120);
+      await page.evaluate(`document.querySelector('.intel-btn[data-k="ask"]').click()`); await sleep(450);
+      const intelM = await page.evaluate(RIGHT_MEASURE);
+      const okLay = m => !m.decOvf && !m.evOvf && !m.hScroll && !m.docOvf
+        && m.nChips === 5 && m.chipsIn && m.chipsHit
+        && m.nActs === 5 && m.actsIn && m.actsHit;
+      check(`${tag} v4.12.1 右栏无溢出且 chips/五处置首屏可点（默认+情报回执）`,
+        okLay(baseM) && okLay(intelM),
+        `base(dec=${baseM.decOvf},chips=${baseM.chipsIn}/${baseM.chipsHit},acts=${baseM.actsIn}/${baseM.actsHit}) intel(dec=${intelM.decOvf},chips=${intelM.chipsIn}/${intelM.chipsHit},acts=${intelM.actsIn}/${intelM.actsHit})`);
+      check(`${tag} v4.12.1 右栏次要信息收纳（情报回执带标题可滚动、今日便条默认折叠）`,
+        baseM.noticeOpen === false && intelM.noticeOpen === false && intelM.intelHead
+        && !!intelM.intelList && intelM.intelList.ovfY === "auto",
+        `noticeOpen=${baseM.noticeOpen} intelHead=${intelM.intelHead} ovfY=${intelM.intelList && intelM.intelList.ovfY} maxH=${intelM.intelList && intelM.intelList.maxH}`);
+    }
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
