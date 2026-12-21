@@ -256,7 +256,7 @@ function openDecisionLog(){
     <p class="sub">${log.length} 条判断 · ${esc(SEASONS[meta.season] ? SEASONS[meta.season].name : meta.season)} · ${esc(meta.ending)}</p>
     ${log.length ? `<div class="log-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
       <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
-      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
+      <div class="log-tags">${(x.intel || []).map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em>${x.basisLabel ? `<em class="basis-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</em>` : ""}${x.guessedRight ? `<em class="luck-tag">蒙对</em>` : ""}</div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>
     </div>`).join("")}</div>` : `<div class="log-empty">还没有判断记录。开一局后，每一次卖/加工/扔/退/留都会记在这里；旧存档从本局开始记录。</div>`}

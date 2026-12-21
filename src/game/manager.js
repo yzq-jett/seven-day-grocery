@@ -6,6 +6,7 @@
 import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { SEASONS } from "../data/copy.js";
 import { coachAnswer, diagnose } from "./coach.js";
+import { basisStats } from "./review.js";
 import { actionLabel } from "./rules.js";
 
 function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
@@ -64,6 +65,10 @@ function buildDayReview(day, log, ledger){
       truth: x.truth || "",
       truthLabel: TRUTH_LABEL[x.truth] || x.truth || "未记录",
       waste: !!x.waste,
+      basis: x.basis || null,
+      basisLabel: x.basisLabel || null,
+      basisCorrect: typeof x.basisCorrect === "boolean" ? x.basisCorrect : null,
+      guessedRight: !!x.guessedRight,
       note: x.note || "",
       overnightDir: x.overnightDir || "",
       delta: d,
@@ -108,12 +113,15 @@ function buildDayReview(day, log, ledger){
   const summary = total
     ? `第 ${day} 天共判断 ${total} 次：对 ${correct} 次，错 ${wrong} 次${waste ? `（其中误扔好货 ${waste} 次）` : ""}。`
     : `第 ${day} 天没有判断记录。`;
+  /* v4.11 证据链：处置对错与依据对错分开统计，判断准确率 = 两者都对的比例 */
+  const basis = basisStats(logs);
   return {
     day, total, correct, wrong, waste,
     mistakes, lossItems, overnight,
     losses: lossesOf(logs),
     ledgerText: ledgerText(logs, ledger),
     aiIntel,
+    basis,
     summary,
     tomorrow: "明天：" + advice.join(" "),
     hasData: total > 0

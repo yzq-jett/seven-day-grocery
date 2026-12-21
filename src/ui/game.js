@@ -9,6 +9,7 @@ import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
 import { V410 } from "../game/v410.js";
+import { BASES } from "../game/v411.js";
 import { buyInfo, cur, curItem, getIntel, nextDay, nextGoods, resolve } from "../game/session.js";
 import { S } from "../game/state.js";
 import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
@@ -82,12 +83,16 @@ function renderGame(){
       <div class="panel act-panel">
         <h3>处置这份货</h3>
         <div class="act-bar">
+          <div class="basis-row" id="basisRow" role="group" aria-label="选择判断依据（五选一）">
+            <span class="basis-label" id="basisLabel">${S.basisPick ? "已选依据" : "先选依据"}</span>
+            ${BASES.map(b => `<button class="basis-chip${S.basisPick === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${S.basisPick === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
+          </div>
           <div class="act-grid" ${st.testing ? 'style="opacity:.42;pointer-events:none"' : ""}>
-            <button class="act sell" data-a="sell">直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
-            <button class="act" data-a="process">加工出售<small>利润 +6 · 能灭微生物</small></button>
-            <button class="act danger" data-a="discard">扔掉<small>利润 −8</small></button>
-            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
-            <button class="act" data-a="keep" ${S.day >= 7 ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
+            <button class="act sell" data-a="sell" ${!S.basisPick ? "disabled" : ""}>直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
+            <button class="act" data-a="process" ${!S.basisPick ? "disabled" : ""}>加工出售<small>利润 +6 · 能灭微生物</small></button>
+            <button class="act danger" data-a="discard" ${!S.basisPick ? "disabled" : ""}>扔掉<small>利润 −8</small></button>
+            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY || !S.basisPick ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
+            <button class="act" data-a="keep" ${S.day >= 7 || !S.basisPick ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
           </div>
         </div>
         <div class="ledger">
@@ -130,7 +135,31 @@ function renderGame(){
     app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
       buyInfo(b.dataset.k); route();
     });
-    app.querySelectorAll(".act").forEach(b => b.onclick = () => { resolve(b.dataset.a); route(); });
+    /* v4.11 证据链：先点一行里的五选一依据，再点处置；选择依据不重绘页面 */
+    app.querySelectorAll(".basis-chip").forEach(chip => chip.onclick = () => {
+      if(S.phase !== "day" || S.outcome) return;
+      sfxTap();
+      S.basisPick = chip.dataset.b;
+      save();
+      app.querySelectorAll(".basis-chip").forEach(c => {
+        const on = c.dataset.b === S.basisPick;
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const label = document.getElementById("basisLabel");
+      if(label) label.textContent = "已选依据";
+      app.querySelectorAll(".act").forEach(btn => {
+        const a = btn.dataset.a;
+        if(a === "ret" && S.day > V410.RETURN_LAST_DAY) return;
+        if(a === "keep" && S.day >= 7) return;
+        btn.disabled = false;
+      });
+    });
+    app.querySelectorAll(".act").forEach(b => b.onclick = () => {
+      if(b.disabled) return;
+      if(!S.basisPick) return;
+      resolve(b.dataset.a); route();
+    });
   }
   if(outcome) playDelta(); else maybeGuide();
 }
@@ -189,8 +218,12 @@ function renderOutcome(o){
   const dep = DEPTH[cur().id] || {};
   const rec = lastLogEntry();
   const verdict = rec
-    ? (rec.waste ? { cls:"warn", t:"好货被扔" } : rec.correct ? { cls:"good", t:"判断站得住" } : { cls:"bad", t:"判断偏了" })
+    ? (rec.guessedRight ? { cls:"warn", t:"蒙对" } : rec.waste ? { cls:"warn", t:"好货被扔" } : rec.correct && rec.basisCorrect !== false ? { cls:"good", t:"判断站得住" } : rec.correct && rec.basisCorrect === false ? { cls:"warn", t:"蒙对" } : !rec.correct && rec.basisCorrect ? { cls:"bad", t:"依据对 · 处置偏了" } : { cls:"bad", t:"判断偏了" })
     : null;
+  const pickLabel = (rec && rec.basisLabel) || o.pickBasisLabel || "";
+  const pickNote = rec && typeof rec.basisCorrect === "boolean"
+    ? (rec.basisCorrect ? "依据对得上" : "依据不对")
+    : "";
   return `<div class="outcome">
     <div class="oc-top">
       <span class="oc-what">${esc(curItem().name)} · 第 ${S.qi + 1}/${S.queue.length} 份</span>
@@ -200,6 +233,7 @@ function renderOutcome(o){
     </div>
     ${o.fx.some(f => f.d) ? `<p style="font-size:12px;color:var(--amber)">⏳ 带 ⏳ 的影响不会立刻发生，会在未来某天的清晨结算。</p>` : ``}
     <p>${esc(o.text)}</p>
+    ${pickLabel ? `<p class="basis basis-pick"><b>判断依据</b>${esc(pickLabel)}${pickNote ? ` · ${pickNote}` : ""}${rec && rec.guessedRight ? " · 处置对但依据不对（蒙对）" : rec && !rec.correct && rec.basisCorrect ? " · 依据对但处置不对" : ""}</p>` : ``}
     ${dep.mech ? `<div class="oc-know"><b>知识点</b><p>${esc(dep.mech)}</p></div>` : ``}
     ${o.basis ? `<p class="basis"><b>依据</b>${esc(o.basis)}</p>` : ``}
     ${rec && rec.note ? `<p class="oc-note">${esc(rec.note)}</p>` : ``}
