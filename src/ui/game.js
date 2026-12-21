@@ -89,7 +89,7 @@ function renderGame(){
             <span class="basis-label" id="basisLabel">${S.basisPick ? "已选依据" : "先选依据"}</span>
             ${BASES.map(b => `<button class="basis-chip${S.basisPick === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${S.basisPick === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
           </div>
-          <div class="act-grid" ${st.testing ? 'style="opacity:.42;pointer-events:none"' : ""}>
+          <div class="act-grid${st.testing ? " is-testing" : ""}" ${st.testing ? 'style="pointer-events:none"' : ""}>
             <button class="act sell" data-a="sell" ${!S.basisPick ? "disabled" : ""}>直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
             <button class="act" data-a="process" ${!S.basisPick ? "disabled" : ""}>加工出售<small>利润 +6 · 能灭微生物</small></button>
             <button class="act danger" data-a="discard" ${!S.basisPick ? "disabled" : ""}>扔掉<small>利润 −8</small></button>
@@ -103,11 +103,13 @@ function renderGame(){
           <div>情报支出<b>${S.ledger.intelSpent}</b></div>
         </div>
       </div>`}
-      ${S.notice ? `<button class="notice-line" id="noticeBtn">
-        <span class="nl-k">今日便条</span>
-        <span class="nl-t">${esc(S.notice.text)}</span>
-        ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
-      </button>` : ``}
+      ${S.notice ? `<details class="notice-fold" id="noticeFold">
+        <summary><span class="nl-k">今日便条</span></summary>
+        <button class="notice-line" id="noticeBtn">
+          <span class="nl-t">${esc(S.notice.text)}</span>
+          ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
+        </button>
+      </details>` : ``}
       <details class="decide-more" id="decideMore">
         <summary>这几天的账 · 店签<span>长记录默认收起</span></summary>
         <div class="panel journal">
@@ -183,7 +185,7 @@ function intelListHTML(st){  const rows = [];
     const itd = curItem(), dep = DEPTH[cur().id] || {};
     rows.push(`<div class="intel-item ${st.last === "test" ? "flash" : ""}">
     <div class="ih">${icon("flask")} 送检回执 <span class="truth ${st.test.truth}" style="margin:0">${TRUTH_LABEL[st.test.truth]}</span></div>
-    <div style="color:var(--muted);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>
+    <div style="color:var(--c-ink-muted-paper);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>
     ${esc(st.test.text)}
     <div class="dep"><b>检测方法</b>${esc(testMethod(itd))}</div>
     ${dep.mech ? `<div class="dep"><b>为什么</b>${esc(dep.mech)}</div>` : ``}
@@ -205,7 +207,7 @@ function intelListHTML(st){  const rows = [];
   </div>`);
   }
   if(!rows.length) return `<div class="intel-list"><div class="intel-item none">${aiIntelEnabled() ? "还没买情报。四样都能查" : "还没买情报。三样都能查"}，结果会一直留在这里。</div></div>`;
-  return `<div class="intel-list">${rows.join("")}</div>`;
+  return `<div class="intel-head"><span>情报回执</span><em>可滚动查看</em></div><div class="intel-list">${rows.join("")}</div>`;
 }
 
 /* ---------- v2.6 来源可见化：把货品的 source 文本对上 SOURCES 条目 ---------- */

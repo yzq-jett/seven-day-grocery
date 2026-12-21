@@ -1,0 +1,397 @@
+/* 七日菜店 v4.12.1 · 对比度热修 + 桌面右栏收纳
+   范围：只改颜色、右栏分组/间距/折叠；不改玩法、数值、结局、成就、存档键，不改左栏结构与货品图尺寸。 */
+
+:root{
+  /* 纸面文字：保证在纸纹与浅色底上 ≥7:1 */
+  --c-ink-muted-paper:#4A3C2C;
+  --c-ink-soft-paper:#3A2E22;
+  --c-amber-ink-paper:#5E3C0C;
+  --c-leaf-ink-paper:#18422D;
+  --c-clay-ink-paper:#7A301B;
+  /* 暗底次要文字：在暖光渐变上 ≥7:1 */
+  --c-paper-muted:#D9CBB2;
+  --c-paper-note:#E4D5B8;
+}
+
+/* ================================================================
+   1. 对局右栏：依据 chips / 标题 / 说明 / 已选状态
+================================================================ */
+.basis-label{color:var(--c-lamp-400);}
+.basis-chip{
+  border-color:rgba(228,181,105,.4);
+  background:rgba(246,240,225,.07);
+  color:var(--c-paper-100);
+}
+.basis-chip:hover{
+  border-color:var(--c-lamp-400);
+  background:rgba(228,181,105,.18);
+  color:var(--c-paper-50);
+}
+.basis-chip.on,
+.basis-chip[aria-pressed="true"]{
+  border-color:var(--c-lamp-400);
+  background:linear-gradient(180deg,var(--c-lamp-300),var(--c-lamp-400));
+  color:var(--c-ink-900);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);
+}
+
+.decide .panel h3{color:var(--c-lamp-400);}
+.decide .intel-btn small{color:var(--c-paper-note);}
+.intel-btn[disabled]{opacity:1;color:#B3A48B;background:rgba(246,240,225,.02);}
+.intel-btn[disabled] small{color:#B3A48B;}
+.intel-item.none{color:var(--c-paper-muted);background:rgba(246,240,225,.04);}
+.decide .ledger,
+.decide .ledger div{color:var(--c-paper-muted);}
+.plate-no{color:#C9B99C;}
+.ask-manager-btn{
+  border-color:rgba(228,181,105,.4);
+  background:rgba(246,240,225,.06);
+  color:var(--c-paper-100);
+}
+.ask-manager-btn .ic-svg{color:var(--c-lamp-400);}
+.ask-manager-btn:hover{background:rgba(228,181,105,.16);color:var(--c-paper-50);}
+
+/* ================================================================
+   2. 处置按钮：正文 / 说明 / 禁用态
+================================================================ */
+.act small{color:var(--c-ink-muted-paper);}
+.act.sell{
+  background-image:linear-gradient(180deg,#235A3F,#1E4F37);
+  border-color:#1B4632;
+  color:var(--c-paper-50);
+}
+.act.sell small{color:var(--c-paper-50);}
+.act.sell:hover:not([disabled]){
+  background-image:linear-gradient(180deg,var(--c-leaf-600),#235A3F);
+  border-color:#1E4F37;
+}
+.act.danger{color:var(--c-clay-ink-paper);border-color:rgba(122,48,27,.38);}
+.act.danger small{color:var(--c-clay-ink-paper);}
+.act[disabled],
+.act.sell[disabled],
+.act.danger[disabled]{
+  opacity:1;
+  background-image:linear-gradient(180deg,#D8CEBA,#CFC4AE);
+  border-color:#B8AB92;
+  color:#3A3024;
+  box-shadow:none;
+}
+.act[disabled] small,
+.act.sell[disabled] small,
+.act.danger[disabled] small{color:#4A3F30;}
+.act-grid.is-testing .act{
+  opacity:1;
+  background-image:linear-gradient(180deg,#D8CEBA,#CFC4AE);
+  border-color:#B8AB92;
+  color:#3A3024;
+  box-shadow:none;
+}
+.act-grid.is-testing .act small{color:#4A3F30;}
+
+.btn{
+  background-image:linear-gradient(180deg,var(--c-leaf-600),#235A3F);
+  border-color:#1B4632;
+  color:var(--c-paper-50);
+}
+.btn:hover{filter:brightness(1.08);}
+.btn[disabled],
+.cm-actions .btn[disabled]{
+  opacity:1;
+  background-image:linear-gradient(180deg,#3A332A,#2A241D);
+  border-color:#4A4034;
+  color:#C9B99C;
+  box-shadow:none;
+  cursor:not-allowed;
+}
+
+/* ================================================================
+   3. 结果卡 / 标本说明 / 情报回执（纸面文字）
+================================================================ */
+.specimen-cap span,
+.scene-card .tag{color:var(--c-ink-muted-paper);}
+.outcome .oc-what,
+.outcome .oc-note,
+.outcome .oc-src,
+.outcome .oc-src em,
+.outcome .basis{color:var(--c-ink-muted-paper);}
+.outcome .basis b,
+.outcome .oc-know b,
+.outcome .oc-src .src-link{color:var(--c-leaf-ink-paper);}
+.outcome .delta .up,
+.outcome .oc-badge.good{color:var(--c-leaf-ink-paper);}
+.outcome .delta .down,
+.outcome .oc-badge.bad{color:var(--c-clay-ink-paper);}
+.outcome .src-level.lv-muted,
+.outcome .lv-muted{color:var(--c-ink-muted-paper);}
+.outcome .lv-gb{color:var(--c-leaf-ink-paper);}
+.outcome .lv-org{color:#1E4B6B;}
+.outcome .lv-paper{color:var(--c-amber-ink-paper);}
+.outcome .lv-none{color:var(--c-clay-ink-paper);}
+
+.intel-item{color:var(--c-ink-700);}
+.intel-item .ih{color:var(--c-ink-muted-paper);}
+.intel-item .dep,
+.intel-item .trace div{color:var(--c-ink-muted-paper);}
+.intel-item .dep b,
+.intel-item .trace summary::after{color:var(--c-ink-muted-paper);}
+.intel-item .trace summary{color:var(--c-leaf-ink-paper);}
+.intel-item .truth.safe{color:var(--c-leaf-ink-paper);}
+.intel-item .truth.borderline{color:var(--c-amber-ink-paper);}
+.intel-item .truth.microbe{color:#6B3A0C;}
+.intel-item .truth.toxin{color:var(--c-clay-ink-paper);}
+.intel-item .truth.lethal{color:#6E2414;}
+.intel-item .lv-gb{color:var(--c-leaf-ink-paper);}
+.intel-item .lv-org{color:#1E4B6B;}
+.intel-item .lv-paper{color:var(--c-amber-ink-paper);}
+.intel-item .lv-muted{color:var(--c-ink-muted-paper);}
+.intel-item .lv-none{color:var(--c-clay-ink-paper);}
+.ai-intel .ai-range,
+.ai-intel .ai-risk{color:var(--c-ink-soft-paper);}
+.ai-intel .ai-range b,
+.ai-intel .ai-risk b{color:var(--c-amber-ink-paper);}
+.ai-intel .ai-foot{color:var(--c-ink-muted-paper);border-top-color:var(--c-paper-line);}
+.ai-intel .ih .ai-conf{color:var(--c-amber-ink-paper);background:rgba(207,152,64,.18);border-color:rgba(207,152,64,.4);}
+
+/* ================================================================
+   4. 日终复盘 / 影响账单
+================================================================ */
+.sheet-card.dark .ledger div{color:var(--c-paper-muted);}
+.impact-bill .ib-sub,
+.impact-bill .ib-grid span,
+.impact-bill .ib-grid small,
+.impact-bill .ib-share,
+.impact-bill .ib-note{opacity:1;}
+.sheet-card.dark .impact-bill .ib-sub,
+.sheet-card.dark .impact-bill .ib-grid span,
+.sheet-card.dark .impact-bill .ib-grid small,
+.sheet-card.dark .impact-bill .ib-share,
+.sheet-card.dark .impact-bill .ib-note{color:#F0E7D4;}
+.sheet-card.dark .impact-bill .ib-tag{
+  color:var(--c-lamp-300);
+  background:rgba(228,181,105,.18);
+  border-color:rgba(228,181,105,.5);
+}
+.ai-review-note{color:var(--c-paper-note);}
+.hud .stat .row span{color:#C9B99C;}
+.infos span{color:var(--c-paper-muted);}
+.nl-sig{opacity:1;color:var(--c-paper-muted);}
+.intel-head em{color:#C9B99C;}
+
+/* ================================================================
+   5. 结局账单 / 结局卡（纸面）
+================================================================ */
+.ending-card .kicker,
+.ending-card .grade{color:var(--c-amber-ink-paper) !important;}
+.ending-card .grade.fail{color:var(--c-clay-ink-paper) !important;}
+.ending-card .end-stats .t,
+.ending-card .path-fold > summary b{color:var(--c-leaf-ink-paper);}
+.ending-card .new-badge{color:#1A1206;}
+.ending-card .path-fold > summary span,
+.ending-card .path-fold > summary::after,
+.ending-card .g-head,
+.ending-card .g-head span,
+.ending-card .gallery .g-head span,
+.ending-card .share-hint,
+.ending-card .rv-why,
+.ending-card .log-review .rv-why{color:var(--c-ink-muted-paper);}
+.ending-card .rv-h,
+.ending-card .log-know{color:var(--c-amber-ink-paper);}
+.ending-card .log-tags em,
+.ending-card .log-tags em.bad{color:var(--c-clay-ink-paper);}
+.ending-card .log-tags em.good{color:var(--c-leaf-ink-paper);}
+.ending-card .log-tags em.basis-tag{color:var(--c-amber-ink-paper);}
+.ending-card .log-tags em.luck-tag{color:var(--c-clay-ink-paper);}
+.ending-card .log-tags em.truth{color:#1E4B6B;}
+.ending-card .log-tags em.truth.safe{color:var(--c-leaf-ink-paper);}
+.ending-card .log-tags em.truth.toxin,
+.ending-card .log-tags em.truth.lethal{color:var(--c-clay-ink-paper);}
+
+.ending-card .impact-bill .ib-tag{color:var(--c-leaf-ink-paper);border-color:rgba(24,66,45,.4);}
+.ending-card .impact-bill .ib-sub,
+.ending-card .impact-bill .ib-grid span,
+.ending-card .impact-bill .ib-grid small,
+.ending-card .impact-bill .ib-share,
+.ending-card .impact-bill .ib-note{color:var(--c-ink-soft-paper);opacity:1;}
+
+.ending-card .g-item{color:var(--c-ink-muted-paper);}
+.ending-card .g-item .gg{color:var(--c-ink-muted-paper);}
+.ending-card .g-item.on.secret,
+.ending-card .g-item.on.secret .gg{color:var(--c-amber-ink-paper);}
+
+.ending-card .radar-head span,
+.ending-card .radar-sum,
+.ending-card .radar-how,
+.ending-card .radar-how p,
+.ending-card .radar-row small,
+.ending-card .radar-row .radar-score.na{color:var(--c-ink-muted-paper);}
+.ending-card .radar-head em,
+.ending-card .radar-row .radar-score,
+.ending-card .radar-how summary{color:var(--c-amber-ink-paper);}
+.ending-card .radar-row b,
+.ending-card .radar-head b,
+.ending-card .radar-how b{color:var(--c-ink-soft-paper);}
+
+.sheet-card:not(.dark) .btn.ghost,
+.path-fold .btn.ghost{
+  color:var(--c-leaf-ink-paper);
+  border-color:rgba(24,66,45,.5);
+}
+.ending-card .btn.ghost,
+.ending-card .ib-copy{color:var(--c-leaf-ink-paper);}
+
+/* ================================================================
+   6. 抽屉：风险提示 / 说明 / 菜单 / 规则 / 成就
+================================================================ */
+.drawer .disclaimer,
+.home-drawer .disclaimer{color:var(--c-paper-muted);}
+.drawer .sub{color:var(--c-paper-muted);}
+.m-h{color:var(--c-lamp-400);}
+.m-tag{color:var(--c-lamp-300);}
+.mgr-note,
+.mgr-hide-tip,
+.coach-note,
+.coach-mode,
+.manager-drawer .mgr-note,
+.manager-drawer .mgr-hide-tip{color:var(--c-paper-muted);}
+.ai-usage,
+.ai-usage-note,
+.ai-usage-row span{color:var(--c-paper-muted);}
+.ph-file-note,
+.ph-manual-hint,
+.ph-privacy,
+.ph-disclaimer,
+.ph-arc,
+.ph-arc em,
+.ph-cand-main em,
+.ph-cand-main small,
+.ph-field label,
+.ph-field .ph-sym{color:var(--c-paper-muted);}
+.ph-field .ph-sym{color:var(--c-paper-200);}
+.home-drawer .hm-h{color:#C9B99C;}
+.home-drawer .hm-tx small{color:var(--c-ink-muted-paper);}
+.home-drawer .hm-badge.d-badge{color:var(--c-amber-ink-paper);}
+.home-drawer .hm-tx b{color:var(--c-ink-900);}
+.home-drawer .hm-item{color:var(--c-ink-900);}
+.home-drawer .hm-item .hm-tx small{color:var(--c-ink-muted-paper);}
+.home-drawer .hm-item .hm-badge.d-badge{color:var(--c-amber-ink-paper);}
+
+.rule b{color:var(--c-amber-ink-paper);}
+.rule span[style*="leaf-600"]{color:var(--c-leaf-ink-paper) !important;}
+.rule span[style*="lamp-600"],
+.rule b[style*="lamp-600"]{color:var(--c-amber-ink-paper) !important;}
+.rule span[style*="clay-500"]{color:var(--c-clay-ink-paper) !important;}
+.rule .st-toxin,
+.rule .st-microbe{color:var(--c-clay-ink-paper);}
+.rule .st-lethal{color:#6E2414;}
+.m-paper .m-k,
+.m-paper .m-tip,
+.m-paper .m-note-foot{color:var(--c-ink-muted-paper);}
+.m-tip{color:#C9B99C;}
+.m-news-head span,
+.m-news-foot span,
+.m-note-sig,
+.m-note-foot{color:var(--c-ink-muted-paper);}
+.m-note-ask{color:var(--c-leaf-ink-paper);}
+.m-sup-name small,
+.m-sup-meta,
+.m-sup-stats span,
+.m-sup-goods span{color:var(--c-ink-muted-paper);}
+.m-sup-lines p{color:var(--c-ink-700);}
+.m-dos-row span{color:#C9B99C;}
+.m-dos-row.lock b,
+.m-dos-row.lock span{color:#C9B99C;}
+.log-item{color:var(--c-ink-700);}
+.src-card small{color:var(--c-ink-muted-paper);}
+.src-card a{color:#1E4B6B;}
+.src-level.lv-gb{color:var(--c-leaf-ink-paper);}
+.src-level.lv-org{color:#1E4B6B;}
+.src-level.lv-paper{color:var(--c-amber-ink-paper);}
+.src-level.lv-muted{color:var(--c-ink-muted-paper);}
+.src-level.lv-none{color:var(--c-clay-ink-paper);}
+.m-lv.good{color:var(--c-leaf-ink-paper);}
+.m-lv.warn{color:var(--c-amber-ink-paper);}
+.m-lv.bad{color:var(--c-clay-ink-paper);}
+.log-item b{color:var(--c-leaf-ink-paper);}
+.log-v{background:var(--c-leaf-ink-paper);color:#FFFFFF;}
+
+.path-list .log-top span,
+.sheet-card .log-top span{color:var(--c-leaf-ink-paper);}
+.path-list .log-row.bad .log-top span,
+.sheet-card .log-row.bad .log-top span{color:var(--c-clay-ink-paper);}
+.path-list .log-tags em,
+.sheet-card .log-tags em{color:var(--c-ink-muted-paper);}
+.path-list .log-tags em.truth,
+.sheet-card .log-tags em.truth{color:#1E4B6B;}
+.path-list .log-tags em.good,
+.sheet-card .log-tags em.good{color:var(--c-leaf-ink-paper);}
+.path-list .log-tags em.bad,
+.sheet-card .log-tags em.bad{color:var(--c-clay-ink-paper);}
+.path-list .log-tags em.basis-tag,
+.sheet-card .log-tags em.basis-tag{color:var(--c-amber-ink-paper);}
+.path-list .log-tags em.luck-tag,
+.sheet-card .log-tags em.luck-tag{color:var(--c-clay-ink-paper);}
+
+.ach-card:not(.secret) small{color:var(--c-ink-muted-paper);}
+.ach-card.lock small{color:var(--c-ink-muted-paper);}
+.ach-card:not(.secret) .ach-prog{color:var(--c-ink-soft-paper);}
+.ach-tier.行为{color:var(--c-leaf-ink-paper);}
+.ach-tier.收集{color:var(--c-amber-ink-paper);}
+.ach-tier.隐藏{color:var(--c-ink-muted-paper);}
+
+.ai-review-skip:disabled{color:#C9B99C;}
+.m-opt[disabled]{opacity:1;color:#B3A48B;}
+.ch-opt:disabled{opacity:1;color:#C9B99C;}
+
+/* ================================================================
+   7. 右栏收纳（仅桌面 ≥1024）：情报回执带标题可滚动、便条折叠
+================================================================ */
+.intel-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-top:8px;
+  font-size:10.5px;font-weight:700;letter-spacing:.1em;
+  color:var(--c-paper-muted);
+}
+.intel-head em{font-style:normal;font-weight:400;letter-spacing:.02em;font-size:10px;color:#B3A48B;}
+.intel-head + .intel-list{margin-top:4px;}
+
+.notice-fold{
+  flex:0 0 auto;
+  border:1px solid rgba(228,181,105,.22);
+  border-radius:var(--r-md);
+  background:rgba(228,181,105,.04);
+  overflow:hidden;
+}
+.notice-fold > summary{
+  display:flex;align-items:center;gap:8px;
+  min-height:28px;padding:6px 10px;
+  list-style:none;cursor:pointer;
+  font-size:11px;letter-spacing:.08em;
+  color:var(--c-lamp-300);
+}
+.notice-fold > summary::-webkit-details-marker{display:none;}
+.notice-fold > summary .nl-k{
+  display:inline;margin:0;
+  font-size:9.5px;letter-spacing:.2em;color:var(--c-lamp-400);
+}
+.notice-fold > summary::after{content:"展开 ▾";margin-left:auto;color:var(--c-lamp-500);font-size:10.5px;}
+.notice-fold[open] > summary::after{content:"收起 ▴";}
+.notice-fold .notice-line{
+  border-left:0;border-top:1px solid rgba(228,181,105,.16);
+  border-radius:0;background:transparent;
+  padding:6px 10px;
+  color:var(--c-paper-note);
+}
+.notice-fold .notice-line:hover{background:rgba(228,181,105,.08);color:var(--c-paper-50);}
+
+.decide .decide-more{color:var(--c-paper-muted);}
+.decide-more > summary{color:var(--c-lamp-400);}
+.decide-more > summary span{color:#C9B99C;}
+.decide-more .signoff{color:#C9B99C;}
+.decide-more .journal,
+.decide-more .journal div{color:var(--c-paper-muted);}
+
+@media (min-width:1024px){
+  .decide{gap:6px;}
+  .decide .intel-list{max-height:clamp(44px,7.5vh,72px);}
+  .decide .notice-fold .notice-line{padding:6px 10px;}
+}
