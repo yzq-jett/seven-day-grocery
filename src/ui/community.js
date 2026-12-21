@@ -80,7 +80,7 @@ function openBoard(opts){
   sfxPage();
   const key = (opts && opts.key) || dateKey();
   const rec = dailyRecord(key);
-  const wrap = panel("每日榜", "按日期种子提交成绩：同一天所有人同一批货，比谁判得准。", `<div id="cmBody"></div>`, "mod-drawer cm-drawer");
+  const wrap = panel("每日榜（需服务端）", "需服务端：按日期种子提交成绩，同一天所有人同一批货，比谁判得准。", `<div id="cmBody"></div>`, "mod-drawer cm-drawer");
   const body = wrap.querySelector("#cmBody");
   let nick = getNickname();
   let flash = "";
@@ -217,7 +217,7 @@ function openBoard(opts){
 function openClassroom(prefill){
   sfxPage();
   const urlCode = String(prefill || new URLSearchParams(location.search).get("class") || "").toUpperCase();
-  const wrap = panel("课堂模式", "教师开一个班级码，学生用昵称加入；不需要账号密码。", `<div id="cmClassBody"></div>`, "mod-drawer cm-drawer");
+  const wrap = panel("联网班级（需服务端）", "需服务端：需服务器与外部存储；教师开一个班级码，学生用昵称加入，不需要账号密码。", `<div id="cmClassBody"></div>`, "mod-drawer cm-drawer");
   const body = wrap.querySelector("#cmClassBody");
   let state = null;
   let mode = "join";

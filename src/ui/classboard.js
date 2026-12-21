@@ -77,8 +77,8 @@ function boardRowsHTML(board, nick){
 ================================================================ */
 function openClassBoard(opts){
   sfxPage();
-  const wrap = panel("班级异步榜",
-    "班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。",
+  const wrap = panel("联网班级榜（需服务端）",
+    "需服务端：班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。",
     `<div id="cbBody"></div>`);
   const body = wrap.querySelector("#cbBody");
   let state = null;

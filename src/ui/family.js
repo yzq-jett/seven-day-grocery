@@ -228,7 +228,7 @@ function renderFamilyResult(run){
     const refAction = actionLabel(q.action);
     let note = "";
     if(p[0] !== q.basis){
-      if(q.acceptableBases.includes(p[0])){
+      if(q.altBases.includes(p[0])){
         note = `你选的「${selBasis}」也是可接受线索；本题参考的是最直接的「${refBasis}」。`;
       }else{
         note = `本题参考的是最直接的「${refBasis}」，可以一起看看下面的解释。`;

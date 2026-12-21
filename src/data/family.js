@@ -42,7 +42,7 @@ export const FAMILY_QUESTIONS = [
     basis: "mold",
     refBasisLabel: "外观霉斑",
     action: "discard",
-    acceptableBases: ["smell", "mold"],
+    altBases: ["smell", "mold"],
     why: "灰绿斑提示霉变，可能已有黄曲霉毒素；挑出霉粒不能保证去净，炒制也破坏不了，整袋丢掉。",
     source: "GB 2761-2017《食品安全国家标准 食品中真菌毒素限量》· 花生及其制品黄曲霉毒素 B1 限量 20 μg/kg",
     level: "国家标准"
@@ -58,7 +58,7 @@ export const FAMILY_QUESTIONS = [
     basis: "date",
     refBasisLabel: "日期（放了多久、是否常温）",
     action: "discard",
-    acceptableBases: ["smell", "touch", "date"],
+    altBases: ["smell", "touch", "date"],
     why: "米饭在室温放一夜，蜡样芽孢杆菌可能繁殖并产生耐热的毒素，回锅加热也去不掉，闻着没味不代表安全。",
     source: "《食品卫生学》· 蜡样芽孢杆菌",
     level: "教材"
@@ -74,7 +74,7 @@ export const FAMILY_QUESTIONS = [
     basis: "touch",
     refBasisLabel: "触感",
     action: "sell",
-    acceptableBases: ["smell", "mold", "touch", "date"],
+    altBases: ["smell", "mold", "touch", "date"],
     why: "蜂蜜结晶是葡萄糖析出的物理现象，不是发霉，也不等于掺糖；没有霉毛、没有酸味时可以直接吃。",
     source: "食品化学·蜂蜜",
     level: "通识（不在 16 条出处内）"

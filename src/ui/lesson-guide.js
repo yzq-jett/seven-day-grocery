@@ -12,7 +12,7 @@ function openLessonGuide(opts){
   wrap.innerHTML = `<div class="drawer-mask"></div>
     <div class="drawer left home-drawer lesson-guide-drawer" role="dialog" aria-modal="true" aria-label="课堂说明">
       <h2>课堂说明</h2>
-      <p class="sub">校园食品安全课 · 七日体验。约 30 分钟，固定货单，不调用 AI，不写正式存档。</p>
+      <p class="sub">校园食品安全课（本机课堂版）· 七日体验。约 45 分钟课堂中的 30 分钟体验，固定货单，不调用 AI，不写正式存档。</p>
       <div class="fc-guide-rules">
         ${RULES_CARDS.map((r, i) => `<p><b>${i + 1}</b><span>${r}</span></p>`).join("")}
       </div>

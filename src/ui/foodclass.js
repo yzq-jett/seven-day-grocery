@@ -108,7 +108,7 @@ function goHome(){ setS(null); location.href = location.pathname; }
 function bootLesson(){
   const q = new URLSearchParams(location.search);
   const v = q.get("lesson");
-  if(v === "1"){ setPageTitle("校园食品安全课"); openLessonLanding(); return true; }
+  if(v === "1"){ setPageTitle("校园食品安全课（本机课堂版）"); openLessonLanding(); return true; }
   if(v === "result"){ setPageTitle("课堂结果"); openLessonResult(); return true; }
   return false;
 }
@@ -159,7 +159,7 @@ function continueRun(run){
 function openLessonLanding(){
   stopClock();
   setS(null);
-  setPageTitle("校园食品安全课");
+  setPageTitle("校园食品安全课（本机课堂版）");
   const run = loadRun();
   const store = loadStore();
   const count = store.records.length;
@@ -177,7 +177,7 @@ function openLessonLanding(){
   })();
   app.innerHTML = `<div class="fc-page fc-landing">
     <div class="fc-topbar">
-      <span class="fc-kicker">校园食品安全课 · 公益课堂</span>
+      <span class="fc-kicker">校园食品安全课（本机课堂版）· 公益课堂</span>
       <button class="fc-linkbtn" id="fcBackHome" type="button">返回首页</button>
     </div>
     <main class="fc-card fc-landing-card">
@@ -508,7 +508,7 @@ function drawLessonEnding(run, e, summary, state){
   const runImp = state && Array.isArray(state.log) ? buildRunImpact(state.log) : null;
   app.innerHTML = `<div class="fc-page fc-ending-page">
     <div class="fc-topbar">
-      <span class="fc-kicker">校园食品安全课 · 七日体验结束</span>
+      <span class="fc-kicker">校园食品安全课（本机课堂版）· 七日体验结束</span>
       <span class="fc-code">课堂编号 <b>${esc(run.anonCode)}</b></span>
     </div>
     <main class="fc-card fc-ending-card">
@@ -988,7 +988,7 @@ function renderResultPage(){
   }
   app.innerHTML = `<div class="fc-page fc-result-page">
     <div class="fc-topbar">
-      <span class="fc-kicker">校园食品安全课 · 课堂结果</span>
+      <span class="fc-kicker">校园食品安全课（本机课堂版）· 课堂结果</span>
       <button class="fc-linkbtn" id="fcResultLanding" type="button">返回课堂首页</button>
     </div>
     <main class="fc-result-main">

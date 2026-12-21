@@ -87,7 +87,7 @@ function openCoach(){
   const d = diagnose(log);
   const presets = ["裂口番茄主要怕什么？", "花生发霉后黄曲霉毒素耐热吗？", "腌菜里的亚硝酸盐限量是多少？", "蜂蜜结晶是坏了吗？"];
   const wrap = panel("诊断教练",
-    "先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。",
+    "本机模式：先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。",
     `<div id="coachBody">
       <div class="coach-head">
         <div class="coach-head-top"><span class="m-tag">诊断</span><b>本局决策日志</b>${modeBadge(null)}</div>
@@ -211,8 +211,8 @@ function openPhotoAssist(){
   const state = { image:null, candidates:null, confirmed:null, advice:null, note:"", busy:false,
     itemId:opts[0] ? opts[0].id : "", symptoms:[] };
 
-  const wrap = panel("拍照辅助",
-    "上传只在内存里处理；没有视觉模型时用手动选择。只给风险点与依据，不判断能不能吃。",
+  const wrap = panel("拍照辅助（手动兜底）",
+    "未配视觉模型时手动兜底：手动选货与症状；上传只在内存里处理。只给风险点与依据，不判断能不能吃。",
     `<div id="photoBody"></div>`, "mod-drawer coach-drawer photo-drawer");
   const body = wrap.querySelector("#photoBody");
   let mode = null;

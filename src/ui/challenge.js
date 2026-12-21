@@ -33,7 +33,7 @@ function openChallenge(opts){
   const key = (opts && opts.key) || dateKey();
   const challenge = buildChallenge(key);
   const wrap = panel("每日挑战 · " + dateLabel(key),
-    "同一天所有人同一题面：5 题独立短局，不计入 7 天正式营业，也不写正式存档键。",
+    "同一天所有人同一题面：5 题独立短局，不计入 7 天正式营业，也不写正式存档键。提交分数需服务端。",
     `<div id="chBody"></div>`, "mod-drawer ch-drawer");
   const body = wrap.querySelector("#chBody");
   const state = { idx:0, picked:null, correct:0, finished:false };

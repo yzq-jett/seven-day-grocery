@@ -44,7 +44,8 @@ function renderGame(){
   app.innerHTML = `
   ${hud()}
   <div class="board">
-    <section class="evidence ${outcome ? "has-out" : ""}">
+    <div class="game-left${outcome ? " has-out" : ""}">
+      <section class="evidence ${outcome ? "has-out" : ""}">
       <div class="plate-head">
         <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <div class="plate-tools">
@@ -53,7 +54,6 @@ function renderGame(){
         </div>
       </div>
       <h2 class="prompt">${esc(it.prompt)}</h2>
-      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <details class="scene-fold" ${foldOpen ? "open" : ""}>
         <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
         <figure class="scene-card specimen">
@@ -61,13 +61,31 @@ function renderGame(){
           <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? `过夜 · ${c.overnightDir || "已放一夜"}` : "今晨到货"}</span></figcaption>
         </figure>
       </details>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <div class="goods-progress">${S.queue.map((_, i) =>
         `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
       ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
-    </section>
+      </section>
+      ${outcome ? "" : `      <div class="panel act-panel">
+        <h3>处置这份货</h3>
+        <div class="act-bar">
+          <div class="basis-row" id="basisRow" role="group" aria-label="选择判断依据（五选一）">
+            <span class="basis-label" id="basisLabel">${S.basisPick ? "已选依据" : "先选依据"}</span>
+            ${BASES.map(b => `<button class="basis-chip${S.basisPick === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${S.basisPick === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
+          </div>
+          <div class="act-grid${st.testing ? " is-testing" : ""}" ${st.testing ? 'style="pointer-events:none"' : ""}>
+            <button class="act sell" data-a="sell" ${!S.basisPick ? "disabled" : ""}>直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
+            <button class="act" data-a="process" ${!S.basisPick ? "disabled" : ""}>加工出售<small>利润 +6 · 能灭微生物</small></button>
+            <button class="act danger" data-a="discard" ${!S.basisPick ? "disabled" : ""}>扔掉<small>利润 −8</small></button>
+            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY || !S.basisPick ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
+            <button class="act" data-a="keep" ${S.day >= 7 || !S.basisPick ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
+          </div>
+        </div>
+      </div>
+`}
+    </div>
     <aside class="decide ${outcome ? "has-out" : "has-act"}">
-      ${outcome ? renderOutcome(outcome) : `
-      <div class="panel intel-panel">
+      ${outcome ? renderOutcome(outcome) : `      <div class="panel intel-panel">
         <h3>买情报 · 想查几个查几个</h3>
         <div class="intel-btns${aiOn ? " has-ai" : ""}">
           <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
@@ -84,22 +102,6 @@ function renderGame(){
           </button>` : ``}
         </div>
         ${intelListHTML(st)}
-      </div>
-      <div class="panel act-panel">
-        <h3>处置这份货</h3>
-        <div class="act-bar">
-          <div class="basis-row" id="basisRow" role="group" aria-label="选择判断依据（五选一）">
-            <span class="basis-label" id="basisLabel">${S.basisPick ? "已选依据" : "先选依据"}</span>
-            ${BASES.map(b => `<button class="basis-chip${S.basisPick === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${S.basisPick === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
-          </div>
-          <div class="act-grid${st.testing ? " is-testing" : ""}" ${st.testing ? 'style="pointer-events:none"' : ""}>
-            <button class="act sell" data-a="sell" ${!S.basisPick ? "disabled" : ""}>直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
-            <button class="act" data-a="process" ${!S.basisPick ? "disabled" : ""}>加工出售<small>利润 +6 · 能灭微生物</small></button>
-            <button class="act danger" data-a="discard" ${!S.basisPick ? "disabled" : ""}>扔掉<small>利润 −8</small></button>
-            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY || !S.basisPick ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
-            <button class="act" data-a="keep" ${S.day >= 7 || !S.basisPick ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
-          </div>
-        </div>
       </div>
       <div class="panel ledger-panel">
         <h3>今日流水</h3>
