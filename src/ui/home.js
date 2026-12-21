@@ -29,7 +29,6 @@ import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
-import { warmScenes } from "./scenes.js";
 import { openTrial, trialDone } from "./trial.js";
 
 function renderHome(){
@@ -128,7 +127,6 @@ function renderHome(){
       <p class="footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。</p>
     </section>
   </div>`;
-  warmScenes();
   let picked = savedSeason;
   document.querySelectorAll(".sp").forEach(b => {
     b.onclick = () => {

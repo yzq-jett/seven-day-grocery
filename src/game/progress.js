@@ -62,4 +62,15 @@ function saveHistory(e){
   }catch(err){}
 }
 
-export { GAL_KEY, gallery, unlockEnding, DOS_KEY, dossier, dossierCount, threatTotal, unlockDossier, HIST_KEY, hist, saveHistory };
+/* v4.17：放出去的坏货只统计错误售出；兼容旧存档里把微生物型「加工出售」误记为坏货的条目 */
+function filterSoldMistakes(list){
+  return (Array.isArray(list) ? list : []).filter(m => {
+    if(!m) return false;
+    if(m.truth === "safe") return false;
+    if(m.truth === "microbe" && m.action === "process") return false;
+    if(m.truth === "borderline" && m.action === "process") return false;
+    return m.action === "sell" || m.action === "process";
+  });
+}
+
+export { GAL_KEY, gallery, unlockEnding, DOS_KEY, dossier, dossierCount, threatTotal, unlockDossier, HIST_KEY, hist, saveHistory, filterSoldMistakes };

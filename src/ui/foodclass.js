@@ -513,7 +513,7 @@ function drawLessonEnding(run, e, summary, state){
     </div>
     <main class="fc-card fc-ending-card">
       <div class="fc-ending-top">
-        <div class="fc-grade">${esc(e.grade || "—")}</div>
+        <div class="fc-grade">${esc((summary && summary.grade) || e.grade || "—")}</div>
         <div>
           <h1 class="fc-h1">${esc(e.title || "经营结束")}</h1>
           <p class="fc-ending-meta">第 ${summary.daysCompleted} / 7 天 · ${summary.judgments} 次判断 · 已用 ${durationText(summary.durationSec)}${summary.status === "stopped" ? " · 提前停止" : summary.endedEarly ? " · 提前结束" : ""}</p>

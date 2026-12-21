@@ -162,7 +162,8 @@ function buildGameSummary(S, e, opts){
     judgments: log.length,
     endedEarly: o.endedEarly != null ? !!o.endedEarly : (daysCompleted < 7),
     endingId, endingTitle,
-    grade: (e && e.grade) || "—",
+    /* v4.17：0 次判断就提前结束不给评级，记为「未完成」 */
+    grade: log.length === 0 ? "未完成" : ((e && e.grade) || "—"),
     basisAnswered: answered.length,
     basisCorrect, disposalCorrect, bothCorrect, guessedRight,
     safeSeen, wasteSafe, discarded, returned,

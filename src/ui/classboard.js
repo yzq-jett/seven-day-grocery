@@ -116,8 +116,8 @@ function openClassBoard(opts){
       ${statusHTML(state)}
       ${flash ? `<p class="cm-msg ${flashBad ? "bad" : ""}">${esc(flash)}</p>` : ``}
       <div class="cm-nickrow">
-        <input id="cbNick" maxlength="16" placeholder="昵称（1–16 字）" value="${esc(nick)}" aria-label="昵称">
-        <button class="btn cm-save" id="cbSaveNick">保存</button>
+        <input id="cbNick" maxlength="16" placeholder="昵称（1–16 字）" value="${esc(nick)}" aria-label="昵称" ${!available() ? "disabled" : ""}>
+        <button class="btn cm-save" id="cbSaveNick" ${!available() ? "disabled" : ""}>保存</button>
       </div>
       ${!available()
         ? `<div class="cb-section">
@@ -159,6 +159,7 @@ function openClassBoard(opts){
   function bind(){
     const on = (id, fn) => { const b = body.querySelector(id); if(b) b.onclick = fn; };
     const saveNick = () => {
+      if(!available()){ flash = "未连接服务端：昵称保存已禁用。"; flashBad = true; render(); return; }
       const input = body.querySelector("#cbNick");
       const v = (input ? input.value : "").trim();
       if(!v || [...v].length > 16){ flash = "昵称需为 1–16 个字符。"; flashBad = true; render(); return; }
@@ -168,7 +169,7 @@ function openClassBoard(opts){
     on("#cbSaveNick", saveNick);
     const nickInput = body.querySelector("#cbNick");
     if(nickInput) nickInput.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); saveNick(); } });
-    on("#cbRetry", () => boot(true));
+    on("#cbRetry", () => { sfxTap(); boot(true, { manual:true }); });
     on("#cbRefresh", () => refresh(true));
     on("#cbGlobal", () => { closeAllDrawers(); openChallengeBoard({ date }); });
     on("#cbLeave", () => {
@@ -241,10 +242,15 @@ function openClassBoard(opts){
     await loadBoard();
     render();
   }
-  async function boot(force){
-    body.innerHTML = `<p class="cm-loading">正在检查服务端与 KV…</p>`;
+  async function boot(force, opts){
+    const manual = !!(opts && opts.manual);
+    body.innerHTML = `<p class="cm-loading">${manual ? "正在重试连接…" : "正在检查服务端与 KV…"}</p>`;
     state = await health(!!force);
     if(state.online && state.persistent) await loadBoard();
+    if(manual && !(state.online && state.persistent)){
+      flash = `已重试：仍未连接服务端（${new Date().toLocaleTimeString("zh-CN", { hour12:false })}）`;
+      flashBad = true;
+    }
     render();
   }
   boot(true);
@@ -285,7 +291,7 @@ function openChallengeBoard(opts){
       b.onclick = async () => { date = b.dataset.d; sfxTap(); await load(); render(); };
     });
     const r = body.querySelector("#gbRetry");
-    if(r) r.onclick = () => boot(true);
+    if(r) r.onclick = () => { sfxTap(); boot(true, { manual:true }); };
   };
 
   async function load(){
@@ -298,10 +304,15 @@ function openChallengeBoard(opts){
       if(e.code === "network" || e.code === "storage_unavailable") state = await health(true);
     }
   }
-  async function boot(force){
-    body.innerHTML = `<p class="cm-loading">正在检查服务端与 KV…</p>`;
+  async function boot(force, opts){
+    const manual = !!(opts && opts.manual);
+    body.innerHTML = `<p class="cm-loading">${manual ? "正在重试连接…" : "正在检查服务端与 KV…"}</p>`;
     state = await health(!!force);
     await load();
+    if(manual && !(state.online && state.persistent)){
+      flash = `已重试：仍未连接服务端（${new Date().toLocaleTimeString("zh-CN", { hour12:false })}）`;
+      flashBad = true;
+    }
     render();
   }
   boot(true);

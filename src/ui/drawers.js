@@ -7,7 +7,7 @@ import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { SOURCES } from "../data/sources.js";
 import { achProgress, achState } from "../game/achievements.js";
 import { currentLog, logLoss, logMeta, logPayload, logToText } from "../game/log.js";
-import { dossier, gallery, hist } from "../game/progress.js";
+import { dossier, filterSoldMistakes, gallery, hist } from "../game/progress.js";
 import { actionLabel } from "../game/rules.js";
 import { S } from "../game/state.js";
 import { V410 } from "../game/v410.js";
@@ -167,15 +167,15 @@ function openEndingDetail(id){
     <p class="sub">${e.grade}${rec && rec.season ? " · " + (SEASONS[rec.season] ? SEASONS[rec.season].name : "") : ""}${rec ? " · " + new Date(rec.ts).toLocaleString("zh-CN") : " · 还没有记录"}</p>
     ${rec ? `
       <div class="end-stats" style="margin-bottom:14px">
-        <div class="stat"><div class="n">${rec.H}</div><div class="t">健康</div></div>
-        <div class="stat"><div class="n">${rec.P}</div><div class="t">利润</div></div>
-        <div class="stat"><div class="n">${rec.T}</div><div class="t">信任</div></div>
+        <div class="stat"><div class="n" style="color:var(--c-leaf-ink-paper)">${rec.H}</div><div class="t">健康</div></div>
+        <div class="stat"><div class="n" style="color:var(--c-amber-ink-paper)">${rec.P}</div><div class="t">利润</div></div>
+        <div class="stat"><div class="n" style="color:#1E4B6B">${rec.T}</div><div class="t">信任</div></div>
       </div>
       <div class="review" style="margin-top:0"><div class="rv-h">你当时做的每一单</div>
         ${(rec.journal || []).map(j => `<div class="ev-line">${esc(j)}</div>`).join("") || `<div class="ev-line">没有留下记录</div>`}
       </div>
-      ${(rec.mistakes && rec.mistakes.length) ? `<div class="review"><div class="rv-h">放出去的坏货 ${rec.mistakes.length} 份</div>
-        ${rec.mistakes.map(m => `<div class="ev-line">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"}</div>`).join("")}
+      ${filterSoldMistakes(rec.mistakes).length ? `<div class="review"><div class="rv-h">放出去的坏货 ${filterSoldMistakes(rec.mistakes).length} 份</div>
+        ${filterSoldMistakes(rec.mistakes).map(m => `<div class="ev-line">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"}</div>`).join("")}
       </div>` : ""}
       ${rec.stats ? `<div class="review"><div class="rv-h">这局的判断质量</div>
         <div class="ev-line">买情报 ${rec.stats.intel || 0} 次 · 误扔好货 ${rec.stats.wasteSafe || 0} 次 · 健康事故 ${rec.stats.accidents || 0} 次</div>

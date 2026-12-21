@@ -84,6 +84,8 @@ function openBoard(opts){
   const body = wrap.querySelector("#cmBody");
   let nick = getNickname();
   let flash = "";
+  let retryNote = "";
+  let manualRetry = false;
 
   const localRow = rec => `<div class="cm-row me">
     <span class="cm-rank">1</span>
@@ -95,9 +97,10 @@ function openBoard(opts){
   const renderOffline = state => {
     body.innerHTML = `
       ${statusHTML(state)}
-      ${state.online === false && state.error === "network"
+      ${!state.online
         ? `<p class="cm-note">没有连上 <code>/api</code>：静态站点可以完整游玩，成绩与档案都在本机。部署 <code>server/</code> 之后，这个面板才会出现全服前 20 与你的名次。</p>`
         : `<p class="cm-note warn"><b>数据不持久 · 榜单不可用</b>：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。</p>`}
+      ${retryNote ? `<p class="cm-msg" id="cmRetryNote" role="status">${esc(retryNote)}</p>` : ""}
       <div class="cm-me">
         <div><span class="cm-k">我的今日</span><b>${rec ? `${rec.correct}/${rec.total}` : "未完成"}</b></div>
         <div><span class="cm-k">评级</span><b>${rec ? esc(gradeText(rec.grade)) : "—"}</b></div>
@@ -111,7 +114,7 @@ function openBoard(opts){
       </div>
       <p class="cm-note">昵称只存在这台设备；没有服务端就不会上传任何内容。</p>`;
     const retry = body.querySelector("#cmRetry");
-    if(retry) retry.onclick = () => { sfxTap(); load(true); };
+    if(retry) retry.onclick = () => { sfxTap(); manualRetry = true; retryNote = "正在重试连接…"; renderOffline(state); load(true); };
     const cp = body.querySelector("#cmCopyLocal");
     if(cp && rec) cp.onclick = () => {
       copyText(shareText(rec)).then(ok => {
@@ -192,9 +195,15 @@ function openBoard(opts){
   };
 
   async function load(force){
-    body.innerHTML = `<p class="cm-loading">正在读取榜单…</p>`;
+    body.innerHTML = manualRetry ? `<p class="cm-loading">正在重试连接…</p>` : `<p class="cm-loading">正在读取榜单…</p>`;
     const state = await health(!!force);
-    if(!state.online || !state.persistent){ renderOffline(state); return; }
+    if(!state.online || !state.persistent){
+      if(manualRetry) retryNote = `已重试：仍未连接服务端（${new Date().toLocaleTimeString("zh-CN", { hour12:false })}）`;
+      manualRetry = false;
+      renderOffline(state);
+      return;
+    }
+    manualRetry = false; retryNote = "";
     try{
       const board = await api.dailyBoard(key, nick || undefined);
       renderOnline(state, board);
@@ -205,7 +214,7 @@ function openBoard(opts){
         <p class="cm-msg bad">${esc(errorText(e))}</p>
         <div class="cm-actions"><button class="btn ghost" id="cmRetry">重试</button></div>`;
       const b = body.querySelector("#cmRetry");
-      if(b) b.onclick = () => load(true);
+      if(b) b.onclick = () => { sfxTap(); manualRetry = true; load(true); };
     }
   }
   load(true);
@@ -222,6 +231,7 @@ function openClassroom(prefill){
   let state = null;
   let mode = "join";
   let msg = "";
+  let manualRetry = false;
 
   const entryHTML = () => `
     ${statusHTML(state)}
@@ -257,7 +267,7 @@ function openClassroom(prefill){
       mode = b.dataset.tab; msg = ""; sfxTap(); renderEntry();
     });
     const retry = body.querySelector("#cmRetry");
-    if(retry) retry.onclick = () => boot(true);
+    if(retry) retry.onclick = () => { sfxTap(); manualRetry = true; msg = ""; boot(true); };
     const join = body.querySelector("#cmJoin");
     if(join) join.onclick = async () => {
       const codeEl = body.querySelector("#cmCode");
@@ -401,11 +411,14 @@ function openClassroom(prefill){
       if(e.code === "network"){
         state = await health(true);
         if(!state.online){
+          const retryLine = manualRetry ? `<p class="cm-msg" role="status">已重试：仍未连接服务端（${new Date().toLocaleTimeString("zh-CN", { hour12:false })}）</p>` : "";
+          manualRetry = false;
           body.innerHTML = `${statusHTML(state)}
+            ${retryLine}
             <p class="cm-note">暂时连不上服务端：教师统计需要服务端。<b>本期榜单仅本机</b>，班级数据不会丢。</p>
             <div class="cm-actions"><button class="btn ghost" id="cmRetry">重试</button></div>`;
           const b = body.querySelector("#cmRetry");
-          if(b) b.onclick = () => renderTeacherLoad(true);
+          if(b) b.onclick = () => { sfxTap(); manualRetry = true; renderTeacherLoad(true); };
           return;
         }
       }
@@ -419,20 +432,24 @@ function openClassroom(prefill){
         const f = body.querySelector("#cmForget");
         if(f) f.onclick = () => { clearClass(); msg = ""; renderEntry(); };
         const r = body.querySelector("#cmRetry");
-        if(r) r.onclick = () => renderTeacherLoad(true);
+        if(r) r.onclick = () => { sfxTap(); manualRetry = true; renderTeacherLoad(true); };
         return;
       }
       body.innerHTML = `${statusHTML(state)}
         <p class="cm-msg bad">${esc(errorText(e))}</p>
         <div class="cm-actions"><button class="btn ghost" id="cmRetry">重试</button></div>`;
       const r = body.querySelector("#cmRetry");
-      if(r) r.onclick = () => renderTeacherLoad(true);
+      if(r) r.onclick = () => { sfxTap(); manualRetry = true; renderTeacherLoad(true); };
     }
   }
 
   async function boot(force){
-    body.innerHTML = `<p class="cm-loading">正在连接服务端…</p>`;
+    body.innerHTML = manualRetry ? `<p class="cm-loading">正在重试连接…</p>` : `<p class="cm-loading">正在连接服务端…</p>`;
     state = await health(!!force);
+    if(manualRetry){
+      if(!state.online || !state.persistent) msg = `已重试：仍未连接服务端（${new Date().toLocaleTimeString("zh-CN", { hour12:false })}）`;
+      manualRetry = false;
+    }
     const c = getClass();
     if(c && c.role === "teacher") renderTeacherLoad();
     else renderEntry();

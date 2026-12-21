@@ -170,17 +170,21 @@ function renderGame(){
     const actBar = app.querySelector(".act-bar");
     if(actBar){
       const hintIfLocked = e => {
-        if(S.basisPick) return;
+        /* v4.17：成功处置后 S.basisPick 已清空、S.outcome 已生成，冒泡到 .act-bar 时不再误提示 */
+        if(S.basisPick || S.outcome || S.phase !== "day") return;
         const btn = e.target && e.target.closest ? e.target.closest(".act") : null;
+        if(btn && !btn.disabled) return;
         if(btn) showBasisHint();
       };
       actBar.addEventListener("pointerdown", hintIfLocked, { passive: true });
       actBar.addEventListener("touchstart", hintIfLocked, { passive: true });
       actBar.addEventListener("click", hintIfLocked);
     }
-    app.querySelectorAll(".act").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".act").forEach(b => b.onclick = e => {
+      if(e && e.stopPropagation) e.stopPropagation();
       if(b.disabled) return;
       if(!S.basisPick){ showBasisHint(); return; }
+      hideBasisHint();
       resolve(b.dataset.a); route();
     });
   }

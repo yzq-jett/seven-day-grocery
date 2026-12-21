@@ -13,7 +13,7 @@ import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, esc } from "./dom.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
-import { sceneSVG, warmScenes } from "./scenes.js";
+import { sceneSVG } from "./scenes.js";
 
 const TRIAL_KEY = "qcr_trial_done";
 let T = null;
@@ -35,7 +35,6 @@ function openTrial(opts){
     result: null,
     season: o.season || "autumn"
   };
-  warmScenes();
   paint();
 }
 

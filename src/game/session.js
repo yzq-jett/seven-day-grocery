@@ -379,7 +379,13 @@ function resolve(action, basisArg){
     S.flourAction = action;
     if(action === "discard" || action === "ret") S.flourIdentified = true;
   }
-  if((action === "sell" || action === "process") && (truth === "microbe" || truth === "toxin" || truth === "lethal")){
+  /* v4.17：只记错误售出——微生物型「加工出售」是正确处理，不算放出去的坏货；临界货卖出同样算错售 */
+  const soldMistake = (action === "sell" || action === "process") && (
+    (truth === "microbe" && action === "sell") ||
+    ((truth === "toxin" || truth === "lethal") && (action === "sell" || action === "process")) ||
+    (truth === "borderline" && action === "sell")
+  );
+  if(soldMistake){
     S.mistakes.push({ day:S.day, name:it.name, truth:truth, action:action });
   }
   S.journal.push("第" + S.day + "天 · " + it.name + "：" + actionLabel(action));
