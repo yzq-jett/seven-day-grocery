@@ -1,0 +1,106 @@
+{
+  "tag": "390x844",
+  "steps": {
+    "challenge": {
+      "text": "✕ 每日挑战 · 12.22 同一天所有人同一题面：5 题独立短局，不计入 7 天正式营业，也不写正式存档键。提交分数需服务端。 今日挑战完成 12.22 2/5 40 分 · 明天再来一局 今日本机最佳：2/5 · 40 分 成绩只记录在本机 qcr_challenge_v48；没有写入 7 天正式存档。离线游玩不提交分数。 数据不持久 · 榜单不可用 · 未连接服务端，已禁用提交；本机成绩仍保留。 同日再挑战 班级榜 今日挑战榜 关闭 本作品为科普演示，不构成食品安全建议。每日挑战不写入 7 天正式存档。",
+      "keys": [
+        "qcr_challenge_v48"
+      ]
+    },
+    "challengeErr": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "dailyStart": {
+      "url": "https://37r4ze0fwquip3bndqj.traesite.cn/",
+      "save": {
+        "mode": "daily",
+        "screen": "game",
+        "phase": "day",
+        "day": 1,
+        "qi": 0,
+        "H": 70,
+        "P": 50,
+        "T": 60,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe"
+        },
+        "queueLen": 3,
+        "logLen": 0
+      },
+      "name": "磕碰苹果",
+      "dayText": "1/7",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasLessonEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true,
+      "hasResultBtn": false,
+      "text": "七日菜店 1/7 健康 70 利润 50 信任 60 今日到货 问店长 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 看货：磕碰苹果 只有磕碰处褐变 果肉紧实 无霉无酒味 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +11 · 今日低价 加工出售 利润 +6 · 能灭微生物 扔掉 利润 −8 退货 利润 −6 · 供货商信誉 −1 · 仅前四天 先放着 留到明天 · 状态会变化 买情报 · 想查几个查几个 送检 利润 −10 · 拿到真相 问供货商 免费 · 老张今"
+    },
+    "daily": {
+      "ending": true,
+      "steps": 66,
+      "judged": 23,
+      "fallbacks": 0
+    },
+    "dailyCard": {
+      "btn": true,
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 310,
+          "cssH": 387
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-daily-390x844.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-daily-390x844-saved.png",
+        "name": "七日菜店_结果卡_S_梅雨春.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 804414
+      }
+    },
+    "dailyErr": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "dailyCardInfo": {
+      "canvas": {
+        "width": 1080,
+        "height": 1350,
+        "cssW": 310,
+        "cssH": 387
+      },
+      "downloaded": {
+        "w": 1080,
+        "h": 1350,
+        "bytes": 804414
+      }
+    }
+  }
+}

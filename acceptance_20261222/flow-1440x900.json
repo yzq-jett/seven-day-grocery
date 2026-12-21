@@ -1,0 +1,365 @@
+{
+  "tag": "1440x900",
+  "stages": {
+    "home": {
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "ver": "v4.12.1",
+      "hasStart": true,
+      "hasTrial": true,
+      "hasLesson": true,
+      "hasAi": true,
+      "homeSH": 900,
+      "overflow": {
+        "label": "home",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "fcOverflow": null,
+        "offenderCount": 13,
+        "offenders": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -80,
+            "right": 1520,
+            "w": 1600
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 90,
+            "right": 1490,
+            "w": 1400
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 90,
+            "right": 1490,
+            "w": 1400
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -80,
+            "right": 1520,
+            "w": 1600
+          }
+        ]
+      }
+    },
+    "trial": {
+      "text": "← 回首页 试吃关 · 约 30 秒 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 3 / 3 第 3 步 · 揭晓 真实状态：安全 多酚氧化酶 · 酶促褐变 · 磕碰苹果 磕碰后的褐变是酶促反应，不是微生物侵染。削掉变色部分就能正常吃。 依据 · 气味 站得住：没有酒味、酸味，说明它还没进入发酵或腐败。 处置 · 直接卖 好货正常卖出去，利润和信任都拿到了。 磕碰只是细胞破裂后的酶促褐变，不是微生物侵染。摸起来还硬、没有霉斑和异味，削掉变色处就能正常流通；真正该警惕的是发软渗水、长霉或带酒",
+      "hasGo": true,
+      "overflowX": false,
+      "trialDone": "1",
+      "savedBeforeGo": false
+    },
+    "gameStart": {
+      "url": "https://37r4ze0fwquip3bndqj.traesite.cn/",
+      "save": {
+        "mode": "free",
+        "screen": "game",
+        "phase": "day",
+        "day": 1,
+        "qi": 0,
+        "H": 70,
+        "P": 50,
+        "T": 60,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe"
+        },
+        "queueLen": 3,
+        "logLen": 0
+      },
+      "name": "磕碰苹果",
+      "dayText": "秋收 · 第 1 / 7 天",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasLessonEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true,
+      "hasResultBtn": false,
+      "text": "七日菜店 秋收 · 第 1 / 7 天 健康 70 利润 50 信任 60 手册 (4) 成就 0/13 日志 行情 今日到货 问店长 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 磕碰苹果 标本 No.01 · 今晨到货 只有磕碰处褐变 果肉紧实 无霉无酒味 处置这份货 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +13 · 今日高价 加工出售 利润 +6 · 能灭微生物 扔掉 利润 −8 退货 利润 −6 · 供货商信誉 −1 · 仅前四天 先放着 留到明天 ·",
+      "overflow": {
+        "label": "game-start",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "fcOverflow": null,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "play": {
+      "ending": true,
+      "steps": 66,
+      "nights": [
+        {
+          "day": 1,
+          "title": "第一天 · 晚饭",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 2,
+          "title": "第二天 · 老主顾",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 3,
+          "title": "第三天 · 半夜",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 4,
+          "title": "第四天 · 手册",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 5,
+          "title": "第五天 · 评价",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 6,
+          "title": "第六天 · 失联",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        },
+        {
+          "day": 7,
+          "title": "第七天 · 打烊",
+          "hasNightBtn": true,
+          "hasResultBtn": true,
+          "toastShow": false,
+          "toastText": null
+        }
+      ],
+      "judged": 23,
+      "fallbacks": [],
+      "microbeProcessed": [
+        "起泡豆浆",
+        "生鸡肉",
+        "绿毛橘子",
+        "裂果葡萄",
+        "裂纹鸡蛋",
+        "开封金针菇"
+      ],
+      "overflow": {
+        "label": "ending",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "fcOverflow": null,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "day1ResultCard": {
+      "btn": true,
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 417,
+          "cssH": 521
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-day1-1440x900.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-day1-1440x900-saved.png",
+        "name": "七日菜店_结果卡_第1天_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 803820
+      }
+    },
+    "endingInfo": {
+      "hasEnding": true,
+      "grade": "S+",
+      "title": "教科书店主新解锁",
+      "hasResultBtn": true,
+      "text": "七天 · 结算 · 隐藏结局 结果卡 S+ 教科书店主新解锁 七天，零事故，零误扔，钱还越赚越多。街坊说这家店的老板“眼睛毒”。 你没说的是：你只是把手册读透了。每一条规则背后，都是一整个田间的因果。 70 健康 69 利润 78 信任 本局：情报 0 次 · 误扔好货 0 次 · 健康事故 0 次 · 存货过夜 0 次 本局影响 估算 复制分享文案 11 浪费份数 0 退货份数 0 事故次数 5.5 折合重量 kg 13.8 碳排 kg CO2e 本局社会影响账单（估算）：浪费 11 份 · 退货 0 份 · 事故 0 次 · 5.5 kg 食物 · 13.8 kg CO2e 估算口径 复盘 · 23 次判断，判错 0 件 判断准确率（处置与依据都对）100% · 依据正确 23/23 · 处置正确 23/23 没有安全判定错误。 下次策略 · 这局没有安全误判；继续用送检确认高风险货，别只凭外观。 能力雷达 总分 67 识别 100 储存 样本不足 来源 0 风险 100 识别 100 样本 23 储存 样本不足 样本 2 · 至少 3 来源 0 样本 17 风险 100 样本 8 目前最弱的一项：来源 0 · 储存 样本不足 四项怎么算的 🧾 判断路径 23 次判断 · 每一单怎么走的 结局图鉴 · 点开看当时怎么走到的 1 / 13 ? 失败结局 ? 失败结局 ? 失败结",
+      "toastShow": false,
+      "toastText": null,
+      "overflowX": false,
+      "toast": {
+        "exists": false,
+        "show": false
+      }
+    },
+    "endingResultCard": {
+      "btn": true,
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 318,
+          "cssH": 397
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-ending-1440x900.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222/shots/resultcard-ending-1440x900-saved.png",
+        "name": "七日菜店_结果卡_S+_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 799046
+      }
+    },
+    "galleryDetail": {
+      "before": {
+        "sub": "1 / 13 已解锁 · 点开任意结局，看当时怎么走到的。",
+        "on": 1,
+        "total": 13
+      },
+      "detail": {
+        "title": "教科书店主",
+        "sub": "S+ · 秋收 · 2026/12/22 00:18:42",
+        "ns": [
+          {
+            "text": "70",
+            "color": "rgb(24, 66, 45)",
+            "fontSize": "24px",
+            "parentBg": "rgb(247, 243, 233)",
+            "parentBgImg": "none"
+          },
+          {
+            "text": "69",
+            "color": "rgb(94, 60, 12)",
+            "fontSize": "24px",
+            "parentBg": "rgb(247, 243, 233)",
+            "parentBgImg": "none"
+          },
+          {
+            "text": "78",
+            "color": "rgb(30, 75, 107)",
+            "fontSize": "24px",
+            "parentBg": "rgb(247, 243, 233)",
+            "parentBgImg": "none"
+          }
+        ],
+        "text": "✕ 教科书店主 S+ · 秋收 · 2026/12/22 00:18:42 70 健康 69 利润 78 信任 你当时做的每一单 第1天 · 磕碰苹果：卖了 第1天 · 新米：卖了 第1天 · 结块面粉：扔了 第2天 · 黑斑红薯：扔了 第2天 · 涩柿子：卖了 第2天 · 结晶蜂蜜：卖了 第3天 · 陈味玉米糁：扔了 第3天 · 起泡豆浆：加工出售 第3天 · 生鸡肉：加工出售 第4天 · 一角发软的生姜：扔了 第4天 · 发蔫青菜：卖了 第4天 · 绿毛橘子：加工出售 第5天 · 裂果葡萄：加工出售 第5天 · 泡了一夜的黑木耳：扔了 第5天 · 发芽花生：扔了 第6天 · 发芽大蒜：卖了 第6天 · 一角变褐的苹果：扔了 第6天 · 受潮大米：扔了 第7天 · 裂纹鸡蛋：加工出售 第7天 · 打蜡苹果：扔了 第7天 · 开封金针菇：加工出售 第7天 · 裂口番茄：扔了 第7天 · 颜色很白的莲藕：扔了 这局的判断质量 买情报 0 次 · 误扔好货 0 次 · 健康事故 0 次 本作品为科普演示，不构成食品安全或医疗建议。",
+        "drawerColor": "rgb(246, 240, 225)"
+      },
+      "contrast": {
+        "fg": "rgb(24, 66, 45)",
+        "bg": "rgb(247, 243, 233)",
+        "ratio": 10.21
+      }
+    }
+  },
+  "errorsByStage": {
+    "home": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "trial": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-7days": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "ending-resultcard": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "gallery": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "apiRequests": [],
+  "sceneSummary": {},
+  "sceneTotal": 0,
+  "finalKeys": [
+    "qcr_ach",
+    "qcr_ach_per",
+    "qcr_endings",
+    "qcr_guide",
+    "qcr_history",
+    "qcr_trial_done"
+  ]
+}

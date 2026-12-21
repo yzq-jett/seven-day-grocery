@@ -1,0 +1,477 @@
+{
+  "tag": "390x844",
+  "entries": {
+    "archive": {
+      "sel": "#hmArchive",
+      "snap": {
+        "open": true,
+        "title": "店史",
+        "sub": "把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。",
+        "textLen": 940,
+        "text": "✕ 店史 把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。 全部季节 梅雨春 盛夏 秋收 寒冬 全部年份 战绩 0 局 这个筛选下还没有战绩。换一个季节或年份看看。 病害档案 0 / 57 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ",
+        "buttons": 8
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "train": {
+      "sel": "#hmTrain",
+      "snap": {
+        "open": true,
+        "title": "训练模式",
+        "sub": "只练一类，不做经营、不动数值；答完记正确率。",
+        "textLen": 227,
+        "text": "✕ 训练模式 只练一类，不做经营、不动数值；答完记正确率。 真菌 霉菌与产毒真菌：灰霉、青霉、曲霉、镰刀菌。 还没练过 毒素 耐热毒素与天然毒素：DON、黄曲霉毒素、龙葵素、米酵菌酸。 还没练过 农残 / 清洗 农药残留与表面处理：韭菜、豇豆、莲藕、豆芽，以及打蜡、腌渍、泡发。 还没练过 「农残 / 清洗」覆盖农药残留（韭菜、豇豆）、漂白与保鲜剂（莲藕、荔枝、豆芽）以及打蜡、腌渍、泡发。 题目来自现有货单；训练里的「正确答案」是保守解，不等于唯一解。",
+        "buttons": 4
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "coach": {
+      "sel": "#hmCoach",
+      "snap": {
+        "open": true,
+        "title": "诊断教练",
+        "sub": "本机模式：先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。",
+        "textLen": 265,
+        "text": "✕ 诊断教练 本机模式：先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。 诊断 本局决策日志 本地模式 · 离线 还没有决策记录。先打一局，诊断才有东西可读。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 没有发现反复错判的类型。可以问一个具体的货品或风险点。 问一个具体问题 查依据 裂口番茄主要怕什么？ 花生发霉后黄曲霉毒素耐热吗？ 腌菜里的亚硝酸盐限量是多少？ 蜂蜜结晶是坏了吗？ 只做风险点与依据说明，不判断能不能吃，也不构成食品",
+        "buttons": 6
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "photo": {
+      "sel": "#hmPhoto",
+      "snap": {
+        "open": true,
+        "title": "拍照辅助（手动兜底）",
+        "sub": "未配视觉模型时手动兜底：手动选货与症状；上传只在内存里处理。只给风险点与依据，不判断能不能吃。",
+        "textLen": 833,
+        "text": "✕ 拍照辅助（手动兜底） 未配视觉模型时手动兜底：手动选货与症状；上传只在内存里处理。只给风险点与依据，不判断能不能吃。 辅助 图片 → 风险点 未配置视觉模型 · 手动兜底 当前没有视觉模型可用：未配置视觉模型 · 手动兜底，不会假装识别成功，候选由你手动选择。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 视觉模型：— 选择 / 拍摄一张图片 JPEG / PNG / WebP · ≤4 MB · 只在内存里处理 手动选择（兜底，始终可用） 候选由玩家手选，不自动下结",
+        "buttons": 2
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "aiUsage": {
+      "sel": "#hmAiUsage",
+      "snap": {
+        "open": true,
+        "title": "AI 使用情况",
+        "sub": "本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。",
+        "textLen": 273,
+        "text": "✕ AI 使用情况 本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 当前模式：本地模式 模型名：— 视觉模型：— 缓存：— 未连接服务端：本地模式，入口仍可用，只给本地结果，不调用模型。 只显示模式、模型名与调用计数，不展示任何敏感配置信息。计数按实际发起模型请求统计（失败请求同样计入），缓存命中不计入调用次数。 AI 只做辅助：所有入口在本地模式下仍可用，只给本地检索 / 规则结果；视觉与模型输出都必须由你确认，不自动下结",
+        "buttons": 1
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "board": {
+      "sel": "#hmBoard",
+      "snap": {
+        "open": true,
+        "title": "每日榜（需服务端）",
+        "sub": "需服务端：按日期种子提交成绩，同一天所有人同一批货，比谁判得准。",
+        "textLen": 243,
+        "text": "✕ 每日榜（需服务端） 需服务端：按日期种子提交成绩，同一天所有人同一批货，比谁判得准。 未连接服务端 · 本期榜单仅本机 没有连上 /api：静态站点可以完整游玩，成绩与档案都在本机。部署 server/ 之后，这个面板才会出现全服前 20 与你的名次。 我的今日 未完成 评级 — 本机名次 — 本机榜单 今天还没有完成的每日一局。 重试连接 昵称只存在这台设备；没有服务端就不会上传任何内容。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+        "buttons": 2
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "class": {
+      "sel": "#hmClass",
+      "snap": {
+        "open": true,
+        "title": "联网班级（需服务端）",
+        "sub": "需服务端：需服务器与外部存储；教师开一个班级码，学生用昵称加入，不需要账号密码。",
+        "textLen": 191,
+        "text": "✕ 联网班级（需服务端） 需服务端：需服务器与外部存储；教师开一个班级码，学生用昵称加入，不需要账号密码。 未连接服务端 · 本期榜单仅本机 学生加入 教师开班级 班级码 昵称 加入班级 重试连接 加入后提交的每日榜成绩会计入班级；老师能看到完成率、平均分、错判类型与常见卡点。只存昵称与成绩。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+        "buttons": 5
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "classBoard": {
+      "sel": "#hmClassBoard",
+      "snap": {
+        "open": true,
+        "title": "联网班级榜（需服务端）",
+        "sub": "需服务端：班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。",
+        "textLen": 247,
+        "text": "✕ 联网班级榜（需服务端） 需服务端：班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。",
+        "buttons": 4
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "ach": {
+      "sel": "#hmAch",
+      "snap": {
+        "open": true,
+        "title": "成就",
+        "sub": "已解锁 0 / 13 · 跨局累计，换赛季也保留",
+        "textLen": 573,
+        "text": "✕ 成就 已解锁 0 / 13 · 跨局累计，换赛季也保留 第一次送检 🔒 未解锁 · 在情报台完成 1 次送检 进度 0/1 行为 悬崖勒马 🔒 未解锁 · 把任意一份致命档货扔掉 进度 0/1 行为 凭直觉活下来 🔒 未解锁 · 一局不买情报，健康≥40、利润≥25 进度 0/1 行为 不浪费的店主 🔒 未解锁 · 一局不误扔安全货，信任≥55 进度 0/1 行为 病原图鉴全收录 🔒 未解锁 · 累计收录全部 57 种病原 进度 0/57 收集 四季轮战 🔒 未解锁 · 春夏秋冬各通关一次 进度 0",
+        "buttons": 1
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "gal": {
+      "sel": "#hmGal",
+      "snap": {
+        "open": true,
+        "title": "结局图鉴",
+        "sub": "0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。",
+        "textLen": 171,
+        "text": "✕ 结局图鉴 0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。 结局图鉴 · 点开看当时怎么走到的 0 / 13 ? 失败结局 ? 失败结局 ? 失败结局 ? 失败结局 ? 隐藏结局 ? 未解锁 ? 隐藏结局 ? 隐藏结局 ? 隐藏结局 ? 未解锁 ? 未解锁 ? 未解锁 ? 失败结局 本作品为科普演示，不构成食品安全或医疗建议。",
+        "buttons": 1
+      },
+      "hOverflow": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    }
+  },
+  "special": {
+    "foodClass": {
+      "url": "https://37r4ze0fwquip3bndqj.traesite.cn/?lesson=1",
+      "hasLanding": true,
+      "h1": "先做 5 道题，再开 7 天店。",
+      "overflowX": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "aiManager": {
+      "open": true,
+      "preset": "现在局面怎么样？",
+      "badge": "本地规则 · 零联网",
+      "ans": "店长回答 本地规则 · 零联网 现在还没开张。点首页的「开张」选一个季节：一局 7 天，每天会到 3–5 份货，第六天只来得及处理 3 份。 每份货先看题面里的外观与已知信息，再决定要不要买情报；处置有直接卖、加工出售、扔掉、退货、先放着。 店长只说明当前局面和已知信息，不替你选处置，也不下「能不能吃」的结论。 可以接着问想核对依据，可以问具体的机理或来源，或点开引用。",
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "intel": {
+      "intelBefore": {
+        "badge": "默认关闭",
+        "keys": []
+      },
+      "intelOn": {
+        "badge": "已开启",
+        "keys": [
+          "qcr_ai_intel_on"
+        ]
+      },
+      "intelOff": {
+        "badge": "默认关闭",
+        "keys": []
+      }
+    },
+    "aiToggle": {
+      "aiBefore": true,
+      "aiAfter": {
+        "home": true,
+        "aiBtn": false
+      },
+      "restored": true
+    },
+    "mute": {
+      "muteBefore": "已开启 · 点一下切换",
+      "muteAfter": {
+        "sub": "已关闭 · 点一下切换",
+        "keys": [
+          "qcr_mute"
+        ]
+      }
+    },
+    "errs": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "default": {
+    "ids": {
+      "hmArchive": {
+        "exists": false
+      },
+      "hmTrain": {
+        "exists": false
+      },
+      "hmCoach": {
+        "exists": false
+      },
+      "hmPhoto": {
+        "exists": false
+      },
+      "hmAiUsage": {
+        "exists": false
+      },
+      "aiManagerBtn": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "AI 店长 本机模式"
+      },
+      "hmAiIntelToggle": {
+        "exists": false
+      },
+      "hmBoard": {
+        "exists": false
+      },
+      "hmClass": {
+        "exists": false
+      },
+      "hmAch": {
+        "exists": false
+      },
+      "hmGal": {
+        "exists": false
+      },
+      "hmMute": {
+        "exists": false
+      },
+      "hmInstall": {
+        "exists": false
+      },
+      "hmFoodClass": {
+        "exists": false
+      },
+      "railDaily": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "每日一局 12.22 可开"
+      },
+      "railChallenge": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "每日挑战 今日 5 题 · 同题"
+      },
+      "railTrain": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "训练模式 只练一类"
+      },
+      "lessonEntry": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "教师入口 · 校园食品安全课（本机课堂版）45 分钟 →"
+      },
+      "trialBtn": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "第一次来？先走这里 先拿一袋菜试试 · 30 秒 固定一份教学货 · 不写存档 · 不计成就 · 不"
+      },
+      "startBtn": {
+        "exists": true,
+        "inDrawer": false,
+        "vis": true,
+        "text": "开张 第 1 天 · 3 份货 · 老手直接进"
+      }
+    },
+    "keys": []
+  },
+  "menuItems": [
+    {
+      "id": "hmRule",
+      "text": "规则手册 四种状态与每天解锁的规则"
+    },
+    {
+      "id": "hmAch",
+      "text": "成就 行为、收集与隐藏 0/13"
+    },
+    {
+      "id": "hmDos",
+      "text": "病害档案 送检一次，收录一种 0/57"
+    },
+    {
+      "id": "hmGal",
+      "text": "结局图鉴 点开看当时怎么走到的 0/13"
+    },
+    {
+      "id": "hmLog",
+      "text": "决策日志 上一局每一单怎么走的"
+    },
+    {
+      "id": "hmSrc",
+      "text": "科普依据 16 条出处与证据等级"
+    },
+    {
+      "id": "hmUpd",
+      "text": "更新日志 当前版本 v4.12.1"
+    },
+    {
+      "id": "hmFoodClass",
+      "text": "校园食品安全课（本机课堂版） 45 分钟 · 5 题前测 + 30 分钟七日体验 + 后测对比 本机"
+    },
+    {
+      "id": "hmDaily",
+      "text": "每日一局 按日期播种 · 同一批货"
+    },
+    {
+      "id": "hmChallenge",
+      "text": "每日挑战 今日 5 题短局 · 不写正式存档 · 提交分数需服务端 需服务端"
+    },
+    {
+      "id": "hmNews",
+      "text": "今日小报 一张便条 · 指向一件货"
+    },
+    {
+      "id": "hmMarket",
+      "text": "市场行情 菜价走势 · 季节预告"
+    },
+    {
+      "id": "hmSup",
+      "text": "供货商档案 信誉 · 履约 · 专属货源"
+    },
+    {
+      "id": "hmBoard",
+      "text": "每日榜 前 20 与我的名次 · 需服务端 需服务端"
+    },
+    {
+      "id": "hmClass",
+      "text": "联网班级 需服务端 · 需服务器与外部存储 · 班级码 · 完成率与卡点 需服务端"
+    },
+    {
+      "id": "hmClassBoard",
+      "text": "联网班级榜 班级码 · 当日挑战分数 · 14 天 · 需服务端 需服务端"
+    },
+    {
+      "id": "hmArchive",
+      "text": "店史档案馆 病害 · 结局 · 成就 · 战绩 0"
+    },
+    {
+      "id": "hmTrain",
+      "text": "训练模式 真菌 / 毒素 / 农残，只练一类"
+    },
+    {
+      "id": "hmCoach",
+      "text": "诊断教练 本机规则诊断 + 一个追问，带来源编号 本机模式"
+    },
+    {
+      "id": "hmPhoto",
+      "text": "拍照辅助 未配视觉模型时手动兜底 · 手动选货与症状，只列风险点，不判断能不能吃 手动兜底"
+    },
+    {
+      "id": "hmAiUsage",
+      "text": "AI 使用情况 当前模式 · 模型名 · 本次会话已用次数与上限 本机模式"
+    },
+    {
+      "id": "hmAiToggle",
+      "text": "AI 店长入口 已显示 · 点一下隐藏，不影响主流程 已显示"
+    },
+    {
+      "id": "hmAiIntelToggle",
+      "text": "AI 情报（第 4 渠道） 默认关闭 · 关闭时不显示入口、不扣钱、不发起请求 默认关闭"
+    },
+    {
+      "id": "hmMute",
+      "text": "音效 已开启 · 点一下切换"
+    },
+    {
+      "id": "hmInstall",
+      "text": "添加到桌面 离线也能打开"
+    }
+  ]
+}
