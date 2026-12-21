@@ -337,7 +337,7 @@ function makeResultCard(scope){
   g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 20);
 
   posterFoot(g, W, H, accent, { stacked:true });
-  drawShareCode(g, W, H);
+  drawShareCode(g, W, H, { labelBelow:true });
 
   const dataUrl = cv.toDataURL("image/png");
   const fname = `七日菜店_结果卡_${isDay ? "第" + day + "天" : String(e.grade).replace(/[\\/:*?"<>|]/g, "")}_${season}.png`;
@@ -427,14 +427,18 @@ function posterFoot(g, W, H, accent, o){
 function shareKey(){
   return (S && S.mode === "daily" && S.dateKey) ? S.dateKey : null;
 }
-function drawShareCode(g, W, H){
+/* o.labelBelow：结果卡用——二维码说明改放在二维码下方。原先它在二维码上方、
+   右对齐，左半段会压在浅色内容卡上，浅色字落在纸面上几乎看不见；
+   挪到二维码下方后整段都在深底（内容卡底边 1238 以下）上，浅色卡与深底都清晰。 */
+function drawShareCode(g, W, H, o){
+  const opt = o || {};
   const size = 112;
   const x = W - 76 - size;
   const y = H - 96 - size - 16;
-  g.textAlign = "right"; g.fillStyle = "rgba(246,240,225,.5)"; g.font = "400 18px system-ui,sans-serif";
-  g.fillText("扫码 · 同一天的每日一局", W - 76, y - 10);
+  g.textAlign = "right"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 18px system-ui,sans-serif";
+  g.fillText("扫码 · 同一天的每日一局", W - 76, opt.labelBelow ? y + size + 34 : y - 10);
   if(!drawQR(g, shareUrl(shareKey()), x, y, size)){
-    g.fillStyle = "rgba(246,240,225,.4)"; g.font = "400 16px system-ui,sans-serif";
+    g.fillStyle = "rgba(246,240,225,.52)"; g.font = "400 16px system-ui,sans-serif";
     g.fillText("链接过长，请用分享文本", W - 76, y + size / 2);
   }
 }
