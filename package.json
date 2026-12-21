@@ -19,6 +19,7 @@
     "test:api": "node tools/test-api.js",
     "test:degrade": "node tools/test-degrade.js",
     "test:mock": "node tools/test-mock-ai.js",
+    "test:v410": "node tools/test-v410.js",
     "eval:coach": "node tools/eval-coach.js"
   },
   "devDependencies": {

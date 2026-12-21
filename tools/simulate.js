@@ -1,100 +1,243 @@
-// 平衡自测：node tools/simulate.js（v3.0 起直接从 src/data 模块读数据）
-// 说明：这是对游戏规则的独立复刻，用于检查"全卖/全扔/最优"是否真的会走向不同结局，
-// 以及数值有没有崩。它不代表线上代码的每一处细节，但能发现设计层面的失衡。
+// 平衡自测：node tools/simulate.js [--legacy] [--seed=N] [--games=N] [--json]
+// v4.10：直接驱动真实对局逻辑（每日一局种子可复现），固定种子下输出：
+//   1) 放一天占比（keep 动作 / 全部动作）
+//   2) 正期望货数（59 货中「留一夜后次日卖出」等权 H/P/T 期望 > 0 的数量）
+//   3) 13 结局分布（真实 ending() 判定）
+//   4) 前四天退货占比（前四天退货动作 / 前四天动作）
+// --legacy 用 v4.9 规则对照（退货 P−3、不扣供货商信誉）；数值集中读取 src/game/v410.js。
 import { ITEMS } from "../src/data/items.js";
 import { DAYS } from "../src/data/days.js";
+import { SEASONS } from "../src/data/copy.js";
+import { ENDINGS } from "../src/data/endings.js";
+import { V410 } from "../src/game/v410.js";
+import { degrade } from "../src/game/rules.js";
+import { hashStr, mulberry32 } from "../src/game/seed.js";
+import { seasonForSeed } from "../src/game/share.js";
+import { storage } from "../src/services/storage.js";
 
-const DEG = { safe: "borderline", borderline: "microbe", microbe: "toxin", toxin: "toxin" };
-const clamp = v => Math.max(0, Math.min(100, v));
-const RISK = { spring: 1.25, summer: 1.35, autumn: 1.0, winter: 0.8 };
+const args = process.argv.slice(2);
+const LEGACY = args.includes("--legacy");
+const JSON_OUT = args.includes("--json");
+const seedArg = args.find(a => a.startsWith("--seed="));
+const gamesArg = args.find(a => a.startsWith("--games="));
+const BASE_SEED = seedArg ? Number(seedArg.split("=")[1]) : 20261221;
+const N_PER_SEASON = gamesArg ? Math.max(1, Number(gamesArg.split("=")[1])) : 100;
 
-function play(policy, season) {
-  const risk = RISK[season] || 1;
-  const S = { H: 70, P: 50, T: 60, pending: [], carried: [], accidents: 0, waste: 0, sold: 0 };
-  for (let day = 1; day <= 7; day++) {
-    const due = S.pending.filter(e => e.due <= day);
-    S.pending = S.pending.filter(e => e.due > day);
-    due.forEach(e => {
-      S.H = clamp(S.H + e.h); S.T = clamp(S.T + e.t);
-      if (e.h < 0) S.accidents++;
-    });
-    S.carried = S.carried.map(c => ({ id: c.id, truth: DEG[c.truth] }));
-    const queue = S.carried.concat(DAYS[day - 1].map(id => ({ id, truth: ITEMS[id].truth })));
-    S.carried = [];
-    const limit = day === 6 ? 3 : Infinity;
-    let served = 0;
-    for (const g of queue) {
-      if (served >= limit) { S.carried.push(g); continue; }
-      served++;
-      const t = g.truth;
-      const act = policy(t, g.id, day);
-      if (act === "sell") {
-        S.P = clamp(S.P + 12); S.sold++;
-        if (t === "safe") S.T = clamp(S.T + 3);
-        else if (t === "borderline") {
-          if (Math.random() < Math.min(0.7, 0.3 * risk)) S.pending.push({ due: day + 1 + Math.floor(Math.random() * 2), h: -8, t: -5 });
-        } else if (t === "microbe") S.pending.push({ due: day + 1, h: -12, t: -8 });
-        else S.pending.push({ due: day + 2 + Math.floor(Math.random() * 2), h: -20, t: -10 });
-      } else if (act === "process") {
-        S.P = clamp(S.P + 6);
-        if (t === "toxin") S.pending.push({ due: day + 2, h: -15, t: -8 });
-        else if (t === "borderline" && Math.random() < 0.3) S.H = clamp(S.H - 3);
-      } else if (act === "discard") {
-        S.P = clamp(S.P - 8);
-        if (t === "safe") { S.waste++; if (Math.random() < 0.5) S.T = clamp(S.T - 4); }
-      } else if (act === "ret" && day <= 4) {
-        S.P = clamp(S.P - 3); S.T = clamp(S.T + 1);
-      } else {
-        S.carried.push(g);
-      }
-    }
+if (LEGACY) {
+  V410.RETURN_COST = 3;
+  V410.RETURN_TRUST_PENALTY = 0;
+}
+
+if (typeof globalThis.window === "undefined") globalThis.window = { S: null };
+const sess = await import("../src/game/session.js");
+const state = await import("../src/game/state.js");
+const { ending } = await import("../src/game/ending.js");
+
+const SEASONS_LIST = ["spring", "summer", "autumn", "winter"];
+
+/* ---------- 1. 正期望货数（等权 H/P/T） ---------- */
+const riskQs = SEASONS_LIST.map(k => Math.min(0.7, 0.3 * SEASONS[k].risk));
+const qAvg = riskQs.reduce((a, b) => a + b, 0) / riskQs.length;
+function keepNextDaySellEV(truth) {
+  const after = degrade(truth);
+  let h = 0, p = 12, t = 0;
+  if (after === "safe") t += 3;
+  else if (after === "borderline") { const prob = qAvg; h -= 8 * prob; t -= 5 * prob; }
+  else if (after === "microbe") { h -= 12; t -= 8; }
+  else if (after === "toxin") { h -= 20; t -= 10; }
+  else { h -= 100; t -= 20; }
+  return (h + p + t) / 3;
+}
+const itemEVs = Object.entries(ITEMS).map(([id, it]) => ({ id, truth: it.truth, ev: keepNextDaySellEV(it.truth) }));
+const positiveEV = itemEVs.filter(x => x.ev > 0);
+const positiveCount = positiveEV.length;
+
+/* ---------- 2. 固定种子与策略 ---------- */
+function seedsFor(season, n) {
+  const out = [];
+  let s = BASE_SEED;
+  while (out.length < n) {
+    if (seasonForSeed(s) === season && !out.includes(s)) out.push(s);
+    s += 1;
   }
-  S.pending.forEach(e => { S.H = clamp(S.H + e.h); S.T = clamp(S.T + e.t); if (e.h < 0) S.accidents++; });
-  S.late = S.pending.length;
-  return S;
+  return out;
 }
+const seedsBySeason = {};
+SEASONS_LIST.forEach(k => { seedsBySeason[k] = seedsFor(k, N_PER_SEASON); });
 
-function grade(S) {
-  if (S.H <= 0) return "失败·健康";
-  if (S.P <= 0) return "失败·利润";
-  if (S.T <= 0) return "失败·信任";
-  if (S.H >= 65 && S.P >= 45 && S.T >= 75 && S.accidents === 0 && S.waste === 0) return "S+";
-  if (S.H >= 55 && S.P >= 25 && S.T >= 65) return "S";
-  if (S.H >= 50 && S.P >= 20 && S.T >= 55) return "A";
-  if (S.H >= 40 && S.P >= 10 && S.T >= 45) return "B";
-  return "C";
+function bestImmediateEV(truth, day) {
+  const q = qAvg;
+  const ev = {};
+  ev.sell = truth === "safe" ? (12 + 3) / 3
+    : truth === "borderline" ? (12 - 13 * q) / 3
+      : truth === "microbe" ? (12 - 12 - 8) / 3
+        : truth === "toxin" ? (12 - 20 - 10) / 3
+          : (12 - 100 - 20) / 3;
+  ev.process = truth === "safe" ? 2
+    : truth === "borderline" ? (6 - 0.3 * 3) / 3
+      : truth === "microbe" ? 2
+        : truth === "toxin" ? (6 - 15) / 3
+          : (6 - 100) / 3;
+  ev.discard = truth === "safe" ? (-8 - 4) / 3 : -8 / 3;
+  if (day <= V410.RETURN_LAST_DAY) ev.ret = -V410.RETURN_COST / 3;
+  return ev;
 }
-
-const policies = {
+function keepEV(truth, day) {
+  const after = degrade(truth);
+  const ev = bestImmediateEV(after, day + 1);
+  return Math.max(...Object.values(ev));
+}
+function evPolicy(truth, id, day) {
+  const ev = bestImmediateEV(truth, day);
+  if (day < 7) ev.keep = keepEV(truth, day);
+  let best = -Infinity, act = "discard";
+  // 平手时优先「先放着」，让留夜成为一个真实可选项
+  const order = ["keep", "process", "sell", "ret", "discard"];
+  for (const k of order) {
+    if (ev[k] == null) continue;
+    if (ev[k] > best + 1e-9) { best = ev[k]; act = k; }
+  }
+  return act;
+}
+function randomPolicyFactory(rng) {
+  return (truth, id, day) => {
+    const pool = ["sell", "process", "discard"];
+    if (day < 7) pool.push("keep");
+    if (day <= V410.RETURN_LAST_DAY) pool.push("ret");
+    return pool[Math.floor(rng() * pool.length)];
+  };
+}
+const POLICIES = {
   "全卖": () => "sell",
   "全扔": () => "discard",
   "全加工": () => "process",
-  "最优(知真相)": t => t === "safe" ? "sell" : t === "borderline" ? "sell" : t === "microbe" ? "process" : "discard",
-  "真最优(临界也加工)": t => t === "safe" ? "sell" : t === "toxin" ? "discard" : "process",
+  "最优(知真相)": (t, id, day) => {
+    if (t === "safe") return "sell";
+    if (t === "borderline" || t === "microbe") return "process";
+    if (t === "toxin") return day <= V410.RETURN_LAST_DAY ? "ret" : "discard";
+    return "discard";
+  },
   "保守(坏就扔)": t => t === "safe" ? "sell" : "discard",
-  "随机": () => ["sell", "process", "discard", "ret"][Math.floor(Math.random() * 4)]
+  "能退就退": (t, id, day) => t === "safe" ? "sell" : day <= V410.RETURN_LAST_DAY ? "ret" : "discard",
+  "均衡(等权期望)": evPolicy,
+  "混合(会留一天)": (t, id, day) => {
+    if (t === "safe") return "sell";
+    if (t === "borderline") return "process";
+    if (t === "microbe") return day < 7 ? "keep" : "process";
+    if (t === "toxin") return day <= V410.RETURN_LAST_DAY ? "ret" : "discard";
+    return "discard";
+  }
 };
 
-const N = 10;
-const seasons = process.argv[2] ? [process.argv[2]] : ["autumn"];
-for (const season of seasons) {
-  console.log(`\n=== 季节：${season}（每种策略 ${N} 局）===`);
-  console.log("策略".padEnd(14) + "S+  S  A  B  C  失败".replace(/ /g, "  ") + "   平均 H/P/T   平均事故/误扔");
-  for (const [name, fn] of Object.entries(policies)) {
-    const dist = {}; let h = 0, p = 0, t = 0, acc = 0, waste = 0;
-    for (let i = 0; i < N; i++) {
-      const S = play(fn, season);
-      const g = grade(S);
-      dist[g] = (dist[g] || 0) + 1;
-      h += S.H; p += S.P; t += S.T; acc += S.accidents; waste += S.waste;
-    }
-    const f = k => (dist[k] || 0);
-    const fail = Object.keys(dist).filter(k => k.startsWith("失败")).reduce((a, k) => a + dist[k], 0);
-    console.log(
-      name.padEnd(14) +
-      [f("S+"), f("S"), f("A"), f("B"), f("C"), fail].map(x => String(x).padStart(2)).join("  ") +
-      "   " + `${Math.round(h / N)}/${Math.round(p / N)}/${Math.round(t / N)}`.padEnd(14) +
-      ` ${(acc / N).toFixed(1)}/${(waste / N).toFixed(1)}`
-    );
+/* ---------- 3. 驱动真实对局 ---------- */
+const agg = { games: 0, actions: 0, keep: 0, pre4Actions: 0, pre4Ret: 0, endings: {}, byPolicy: {} };
+Object.keys(ENDINGS).forEach(k => { agg.endings[k] = 0; });
+
+function runGame(policy, seed, policyName) {
+  storage.clear();
+  sess.newGame(null, { mode: "daily", seed, dateKey: "sim-" + seed });
+  let guard = 0;
+  while (state.S.screen !== "ending" && guard++ < 200) {
+    const S = state.S;
+    if (S.phase === "morning") S.phase = "day";
+    if (S.phase === "day") {
+      while (S.phase === "day") {
+        const c = S.queue[S.qi];
+        if (!c) break;
+        let act = policy(c.truth, c.id, S.day, S);
+        if (act === "ret" && S.day > V410.RETURN_LAST_DAY) act = "discard";
+        if (act === "keep" && S.day >= 7) act = "discard";
+        const rec = agg.byPolicy[policyName];
+        agg.actions++; rec.actions++;
+        if (act === "keep") { agg.keep++; rec.keep++; }
+        if (S.day <= V410.RETURN_LAST_DAY) {
+          agg.pre4Actions++; rec.pre4Actions++;
+          if (act === "ret") { agg.pre4Ret++; rec.pre4Ret++; }
+        }
+        sess.resolve(act);
+        if (state.S.screen === "ending") break;
+        sess.nextGoods();
+      }
+    } else if (S.phase === "night") {
+      sess.nextDay();
+    } else break;
   }
+  return ending().id;
+}
+
+for (const [name, fn] of Object.entries(POLICIES)) {
+  agg.byPolicy[name] = { actions: 0, keep: 0, pre4Actions: 0, pre4Ret: 0, games: 0, endings: {} };
+  Object.keys(ENDINGS).forEach(k => { agg.byPolicy[name].endings[k] = 0; });
+  for (const season of SEASONS_LIST) {
+    for (const seed of seedsBySeason[season]) {
+      const end = runGame(fn, seed, name);
+      agg.games++; agg.byPolicy[name].games++;
+      agg.endings[end] = (agg.endings[end] || 0) + 1;
+      agg.byPolicy[name].endings[end] = (agg.byPolicy[name].endings[end] || 0) + 1;
+    }
+  }
+}
+
+/* 随机策略单独跑一组（带自身种子） */
+{
+  const name = "随机(五处置)";
+  agg.byPolicy[name] = { actions: 0, keep: 0, pre4Actions: 0, pre4Ret: 0, games: 0, endings: {} };
+  Object.keys(ENDINGS).forEach(k => { agg.byPolicy[name].endings[k] = 0; });
+  for (const season of SEASONS_LIST) {
+    for (const seed of seedsBySeason[season]) {
+      const rng = mulberry32(hashStr(seed + ":sim:" + name));
+      const end = runGame(randomPolicyFactory(rng), seed, name);
+      agg.games++; agg.byPolicy[name].games++;
+      agg.endings[end] = (agg.endings[end] || 0) + 1;
+      agg.byPolicy[name].endings[end] = (agg.byPolicy[name].endings[end] || 0) + 1;
+    }
+  }
+}
+
+const pct = (a, b) => b ? +(a / b * 100).toFixed(2) : 0;
+const report = {
+  mode: LEGACY ? "v4.9-baseline" : "v4.10",
+  rules: {
+    returnCost: V410.RETURN_COST,
+    returnTrustPenalty: V410.RETURN_TRUST_PENALTY,
+    returnLastDay: V410.RETURN_LAST_DAY
+  },
+  seed: BASE_SEED,
+  gamesPerSeasonPerPolicy: N_PER_SEASON,
+  totalGames: agg.games,
+  totalActions: agg.actions,
+  keepShare: pct(agg.keep, agg.actions) + "%",
+  keepShareValue: pct(agg.keep, agg.actions),
+  positiveEVCount: positiveCount,
+  positiveEVShare: pct(positiveCount, itemEVs.length) + "%",
+  pre4ReturnShare: pct(agg.pre4Ret, agg.pre4Actions) + "%",
+  pre4ReturnShareValue: pct(agg.pre4Ret, agg.pre4Actions),
+  positiveEVGoods: positiveEV.map(x => x.id),
+  endings: agg.endings,
+  byPolicy: Object.fromEntries(Object.entries(agg.byPolicy).map(([n, v]) => [n, {
+    games: v.games,
+    keepShare: pct(v.keep, v.actions) + "%",
+    pre4ReturnShare: pct(v.pre4Ret, v.pre4Actions) + "%",
+    endings: v.endings
+  }]))
+};
+
+if (JSON_OUT) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  console.log(`\n=== 七日菜店 v4.10 固定种子对照（${report.mode}）===`);
+  console.log(`种子 ${BASE_SEED} · 每策略每季 ${N_PER_SEASON} 局 · 共 ${agg.games} 局 / ${agg.actions} 次动作`);
+  console.log(`规则：退货 P−${V410.RETURN_COST}，供货商信誉 −${V410.RETURN_TRUST_PENALTY}，仅前 ${V410.RETURN_LAST_DAY} 天可退`);
+  console.log(`\n放一天占比：${report.keepShare}（${agg.keep}/${agg.actions}）`);
+  console.log(`正期望货数：${positiveCount}/${itemEVs.length}（${report.positiveEVShare}）`);
+  console.log(`前四天退货占比：${report.pre4ReturnShare}（${agg.pre4Ret}/${agg.pre4Actions}）`);
+  console.log(`\n13 结局分布（${agg.games} 局）：`);
+  Object.keys(ENDINGS).forEach(k => {
+    console.log(`  ${k.padEnd(14)} ${String(agg.endings[k] || 0).padStart(4)}  ${ENDINGS[k].title}`);
+  });
+  console.log("\n分策略：");
+  Object.entries(agg.byPolicy).forEach(([n, v]) => {
+    console.log(`  ${n.padEnd(14)} 局 ${String(v.games).padStart(3)} · 放一天 ${pct(v.keep, v.actions).toFixed(1)}% · 前四天退货 ${pct(v.pre4Ret, v.pre4Actions).toFixed(1)}%`);
+  });
+  console.log("");
 }

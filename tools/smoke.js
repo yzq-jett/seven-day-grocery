@@ -789,6 +789,150 @@ async function main(){
       }
     }
 
+    /* ================================================================
+       v4.10 退货成本与文案 / 过夜揭示 / 四尺寸一屏
+    ================================================================ */
+    const freshV410 = async (w, h) => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear(); true`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    };
+
+    /* 1) 退货：利润 −6、供货商信誉 −1、H/T 与 wasteSafe 不变、文案一致 */
+    await freshV410(1440, 900);
+    const retPre = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const b = document.querySelector('.act[data-a="ret"]');
+      return { P:s.P, H:s.H, T:s.T, waste:s.stats && s.stats.wasteSafe, dumped:s.ledger && s.ledger.dumped,
+        supId:s.supplier && s.supplier.id, supTrust:s.supplier && s.supplier.trust,
+        label:b ? b.innerText : "", day:s.day };
+    })()`);
+    check("v4.10 退货按钮文案：利润 −6、供货商信誉 −1、仅前四天",
+      /利润 −6/.test(retPre.label) && /供货商信誉 −1/.test(retPre.label) && /仅前四天/.test(retPre.label), retPre.label.replace(/\n/g, " "));
+    await page.evaluate(`document.querySelector('.act[data-a="ret"]').click()`); await sleep(400);
+    const retPost = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const log = (s.log || [])[s.log.length - 1] || {};
+      const sup = JSON.parse(localStorage.getItem("qcr_suppliers") || "{}");
+      const st = sup[${JSON.stringify(retPre.supId)}] || {};
+      const out = document.querySelector(".outcome");
+      return { P:s.P, H:s.H, T:s.T, waste:s.stats && s.stats.wasteSafe, dumped:s.ledger && s.ledger.dumped,
+        supTrust:s.supplier && s.supplier.trust, log, out:out ? out.innerText : "", supStat:st };
+    })()`);
+    check("v4.10 退货扣 6：P 减 6，H/T 与 wasteSafe 不变，计入 dumped",
+      retPost.P === retPre.P - 6 && retPost.H === retPre.H && retPost.T === retPre.T
+      && retPost.waste === retPre.waste && retPost.dumped === retPre.dumped + 1
+      && retPost.log.delta && retPost.log.delta.p === -6,
+      `P ${retPre.P}→${retPost.P} H=${retPost.H} T=${retPost.T} waste=${retPost.waste}`);
+    check("v4.10 退货供货商信誉 −1 且落盘",
+      retPost.supTrust === retPre.supTrust - 1 && retPost.supStat.returns === 1 && retPost.supStat.trustPenalty === 1,
+      `trust ${retPre.supTrust}→${retPost.supTrust} returns=${retPost.supStat.returns} penalty=${retPost.supStat.trustPenalty}`);
+    check("v4.10 退货回执文案含 −6 与供货商信誉变化",
+      /利润 −6/.test(retPost.out) && /供货商信誉/.test(retPost.out) && /供货商信誉 −1/.test(retPost.log.result || ""),
+      retPost.out.replace(/\n/g, " ").slice(0, 70));
+    await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(450);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("hmSup").click()`); await sleep(400);
+    const supDrawer = await page.evaluate(`(() => {
+      const d = document.querySelector(".mod-drawer");
+      return { text:d ? d.innerText : "", hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    const trustText = `${retPre.supTrust - 1}/10`;
+    check("v4.10 供货商档案显示扣减后的信誉与退货规则说明",
+      supDrawer.text.includes(trustText) && /退货每次扣当前供货商信誉 1 点/.test(supDrawer.text) && !supDrawer.hScroll,
+      trustText);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+
+    /* 2) 留夜：次日只显示两种方向、不含精确状态/档位；售价不变；复盘含方向 */
+    await freshV410(1440, 900);
+    const preTruths = [];
+    for(let i = 0; i < 3; i++){
+      const t = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); const c=s.queue&&s.queue[s.qi]; return c ? c.truth : ""; })()`);
+      preTruths.push(t);
+      await page.evaluate(`document.querySelector('.act[data-a="keep"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
+    }
+    await sleep(350);
+    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(650);
+    await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(650);
+    const nightNext = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const carried = (s.queue || []).filter(x => x.carried);
+      const tag = (document.querySelector(".stage-tag") || {}).textContent || "";
+      const cap = (document.querySelector(".specimen-cap") || {}).textContent || "";
+      const prompt = (document.querySelector(".prompt") || {}).textContent || "";
+      const sellSmall = (document.querySelector('.act[data-a="sell"] small') || {}).textContent || "";
+      const labels = ["安全","临界","变质 · 微生物型","变质 · 毒素型","致命 · 无解药"];
+      return {
+        carried: carried.map(x => ({ id:x.id, truth:x.truth, dir:x.overnightDir })),
+        tag, cap, prompt, sellSmall, priceMod:s.priceMod, season:s.season,
+        leakInTag: labels.some(l => tag.includes(l) || cap.includes(l)),
+        hasTruthLabel: labels.some(l => prompt.includes(l))
+      };
+    })()`);
+    const DIRS = ["比昨天更差", "和昨天一样"];
+    const expectedDirs = preTruths.map(t => (t === "safe" || t === "borderline") ? "比昨天更差" : "和昨天一样");
+    check("v4.10 留夜次日：每份货只带两种方向之一，且与降级前状态一致",
+      nightNext.carried.length === 3
+      && nightNext.carried.every((x, i) => DIRS.includes(x.dir) && x.dir === expectedDirs[i])
+      && nightNext.carried.every(x => (x.truth === "borderline" || x.truth === "microbe" || x.truth === "toxin" || x.truth === "lethal")),
+      nightNext.carried.map(x => `${x.dir}`).join(" / "));
+    check("v4.10 留夜次日：界面显示方向、不显示精确状态/档位、不改售价",
+      DIRS.some(d => nightNext.tag.includes(d)) && DIRS.some(d => nightNext.cap.includes(d))
+      && !nightNext.leakInTag
+      && nightNext.sellSmall.includes("利润 +" + Math.round(12 * nightNext.priceMod))
+      && nightNext.priceMod >= 0.85 && nightNext.priceMod <= 1.15,
+      `tag=${nightNext.tag} price ×${Math.round(nightNext.priceMod * 100)}%`);
+    for(let i = 0; i < 6; i++){
+      await page.evaluate(`(() => { const b=document.querySelector('.act[data-a="sell"]:not([disabled])'); if(b) b.click(); return true; })()`);
+      await sleep(300);
+      await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
+      await sleep(380);
+    }
+    await sleep(400);
+    const carryReview = await page.evaluate(`(() => {
+      const rv = document.getElementById("dayReview");
+      const ov = document.getElementById("dayReviewOvernight");
+      const txt = rv ? rv.innerText : "";
+      const labels = ["安全","临界","变质 · 微生物型","变质 · 毒素型","致命 · 无解药"];
+      return { has:!!rv, ov: ov ? ov.innerText : "", txt,
+        hasDir: (txt.includes("比昨天更差") || txt.includes("和昨天一样")),
+        dirsOnlyInOv: ov ? /^(昨夜存货：.*(比昨天更差|和昨天一样).*)$/.test(ov.innerText.trim()) : false,
+        leaked: labels.some(l => (ov ? ov.innerText : "").includes(l)) };
+    })()`);
+    check("v4.10 日终复盘包含留夜方向且方向段不泄露精确状态/档位",
+      carryReview.has && carryReview.hasDir && carryReview.ov.includes("昨夜存货")
+      && DIRS.some(d => carryReview.ov.includes(d)) && !carryReview.leaked,
+      carryReview.ov.slice(0, 50));
+
+    /* 3) 四尺寸：新退货文案与留夜方向不破坏一屏、无横向滚动 */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await freshV410(w, h);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
+        const acts = [...document.querySelectorAll(".act")].map(R);
+        const de = document.documentElement;
+        const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        return {
+          n:acts.length, allIn:acts.every(inV), minH:Math.min(...acts.map(a => a.h)),
+          hScroll:de.scrollWidth > innerWidth + 1,
+          docH:de.scrollHeight, vh:innerHeight,
+          evOvf:ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf:dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
+          retLabel:(document.querySelector('.act[data-a="ret"]') || {}).innerText || ""
+        };
+      })()`);
+      check(`${tag} v4.10 五个处置首屏可见且 ≥44px（含新退货文案）`,
+        lay.n === 5 && lay.allIn && lay.minH >= 44 && /利润 −6/.test(lay.retLabel), `${lay.minH}px`);
+      check(`${tag} v4.10 新文案不破坏一屏且无横向滚动`,
+        lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
+        `docH ${lay.docH}/${lay.vh}`);
+    }
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")

@@ -10,10 +10,13 @@ import { ENDINGS } from "../src/data/endings.js";
 import { ACHIEVEMENTS } from "../src/data/achievements.js";
 import { SOURCES, DEPTH } from "../src/data/sources.js";
 import { SCENES, SCENE_ART } from "../src/data/scenes.js";
-import { RULES_DAILY, ACH_HINT } from "../src/data/copy.js";
+import { RULES_DAILY, ACH_HINT, SEASONS } from "../src/data/copy.js";
+import { V410 } from "../src/game/v410.js";
+import { degrade, overnightDirection, isOvernightDirection } from "../src/game/rules.js";
+import { effectiveTrust, recordSupplierReturn, statOf } from "../src/game/suppliers.js";
 import { AI_INTEL_MAX_PER_RUN, AI_INTEL_WRONG_RATE, CONFIDENCE_LABELS, aiIntelVerdict } from "../src/game/ai-intel.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../src/game/ai-intel-settings.js";
-import { calcIntelCost } from "../src/game/pricing.js";
+import { calcIntelCost, calcSellPrice } from "../src/game/pricing.js";
 import { setS } from "../src/game/state.js";
 import { buildChallenge, challengeSeed, CHALLENGE_KEY, CHALLENGE_COUNT } from "../src/game/challenge.js";
 import { mulberry32 } from "../src/game/seed.js";
@@ -395,6 +398,53 @@ if (/QCR_AI_API_KEY|QCR_AI_BASE_URL|apiKey|baseUrl/.test(aiUsageSrc)) errors.pus
 const v49UiAll = uiText + read("src", "ui", "ai-usage-ui.js");
 if (/QCR_AI_API_KEY|QCR_AI_BASE_URL/.test(read("src", "ui", "coach.js") + read("src", "ui", "manager.js") + read("src", "ui", "ai-usage-ui.js"))) {
   errors.push("界面源码不应显示密钥 / 接口地址环境变量名");
+}
+
+/* ---------- 15. v4.10 退货成本 / 过夜揭示守卫 ---------- */
+if (V410.RETURN_COST !== 6 || V410.RETURN_TRUST_PENALTY !== 1 || V410.RETURN_LAST_DAY !== 4) {
+  errors.push(`v4.10 退货常量应为 P−6 / 信誉−1 / 前四天，实际 ${JSON.stringify(V410)}`);
+}
+if (V410.OVERNIGHT_WORSE !== "比昨天更差" || V410.OVERNIGHT_SAME !== "和昨天一样") {
+  errors.push("v4.10 过夜方向文案应为「比昨天更差」与「和昨天一样」");
+}
+const v410Dirs = ["safe", "borderline", "microbe", "toxin", "lethal"].map(t => overnightDirection(t, degrade(t)));
+if (new Set(v410Dirs).size !== 2 || !v410Dirs.every(isOvernightDirection)
+  || v410Dirs.some(d => /安全|临界|变质|致命|微生物|毒素|无解药/.test(d))) {
+  errors.push(`v4.10 过夜方向异常：${v410Dirs.join(" / ")}`);
+}
+/* 售价与事故概率不因过夜揭示改变 */
+setS({ priceMod: 0.85, queue: [{ id: "a" }], season: "autumn" });
+const v410P1 = calcSellPrice();
+setS({ priceMod: 1.15, queue: [{ id: "a" }], season: "autumn" });
+const v410P2 = calcSellPrice();
+setS({ priceMod: 1, queue: [{ id: "a" }], season: "autumn" });
+const v410P0 = calcSellPrice();
+setS(null);
+if (v410P1 !== Math.round(12 * 0.85) || v410P0 !== 12 || v410P2 !== Math.round(12 * 1.15)) {
+  errors.push(`v4.10 售价应仍为 0.85–1.15×12，实际 ${v410P1}/${v410P0}/${v410P2}`);
+}
+const v410Risk = ["spring", "summer", "autumn", "winter"].map(k => Math.min(0.7, 0.3 * SEASONS[k].risk));
+if (Math.min(...v410Risk) !== 0.24 || Math.max(...v410Risk) !== 0.405) {
+  errors.push(`v4.10 季节风险概率应保持 0.24–0.405，实际 ${v410Risk.join("/")}`);
+}
+/* 退货扣信誉：累计落盘并保持下限 */
+recordSupplierReturn("zhang");
+if (effectiveTrust({ id: "zhang", trust: 8 }) !== 7 || statOf("zhang").trustPenalty !== 1) {
+  errors.push("v4.10 退货应扣供货商信誉 1 点并落盘");
+}
+if (effectiveTrust({ id: "li", trust: 2 }) < 0) errors.push("v4.10 供货商信誉不应低于 0");
+/* 文案一致：无旧 −3 / 旧说法，按钮/手册/档案/回执均引用集中常量 */
+["利润 −3", "P -= 3", "亏点运费", "未必还给你留好货"].forEach(t => {
+  if (uiText.includes(t)) errors.push(`v4.10 仍残留旧退货文案：${t}`);
+});
+if (!read("src", "ui", "game.js").includes("V410.RETURN_COST") || !read("src", "ui", "drawers.js").includes("退货规则")) {
+  errors.push("v4.10 退货按钮或规则手册未引用集中常量 / 退货规则");
+}
+if (!read("src", "data", "sources.js").includes("供货商信誉 −1") || !read("src", "game", "review.js").includes("V410.RETURN_COST")) {
+  errors.push("v4.10 退货回执或复盘提示文案未与实际一致");
+}
+if (!read("src", "ui", "manager.js").includes("dayReviewOvernight") || !read("src", "game", "log.js").includes("过夜方向")) {
+  errors.push("v4.10 日终复盘或决策日志缺少过夜方向");
 }
 
 /* ---------- 报告 ---------- */
