@@ -1,0 +1,442 @@
+/* 七日菜店 v4.13 · 试吃关（P0-A）与结果卡入口（P0-B）
+   范围：只加新界面与入口，不改玩法数值、结局、成就、存档键与既有布局。
+   1) 首页：主按钮「先拿一袋菜试试 · 30 秒」，原开张木牌降为次要入口
+   2) 试吃关：顶部返回 / 跳过；左货品、右三步（依据 → 处置 → 揭晓）
+   3) 结果卡：夜晚复盘与结局页的生成入口，预览沿用 posters.js 的面板
+   4) 五档尺寸：360×640 / 390×844 / 412×915 / 768×1024 / 844×390 首屏可用 */
+
+/* ================================================================
+   1. 首页：试吃关主按钮
+================================================================ */
+.trial-cta{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:1px;
+  width:100%;
+  min-height:52px;
+  margin:var(--s-4) 0 0;
+  padding:9px 14px 10px;
+  text-align:left;
+  color:#241D15;
+  border:1px solid var(--c-lamp-600);
+  border-radius:var(--r-sm);
+  background-image:linear-gradient(180deg,#EDC986 0%,#D6A24A 56%,#BC862E 100%);
+  box-shadow:0 12px 24px -18px rgba(166,114,31,.95),inset 0 1px 0 rgba(255,243,212,.75);
+  transition:transform var(--dur-1) var(--ease-out),filter var(--dur-2) var(--ease-out);
+}
+.trial-cta:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.trial-cta:active{transform:scale(.99)}
+.trial-cta .tc-flag{
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.14em;
+  color:#5A3A0E;
+}
+.trial-cta b{
+  font-family:var(--font-serif);
+  font-size:16px;
+  font-weight:800;
+  line-height:1.35;
+  letter-spacing:.01em;
+}
+.trial-cta small{font-size:11.5px;line-height:1.4;color:#4A3211;opacity:.88}
+/* 开张木牌保留为次要入口：仍在首屏、仍可点，只是不再是最亮的那一个 */
+.wood-sign.secondary{opacity:.88}
+.wood-sign.secondary:hover{opacity:1}
+@media (max-width:1023px){
+  .trial-cta{margin-top:var(--s-3);padding:8px 12px 9px}
+  .trial-cta b{font-size:15px}
+  .trial-cta small{font-size:10.5px}
+}
+
+/* ================================================================
+   2. 试吃关整屏
+================================================================ */
+.trial{
+  position:fixed;
+  inset:0;
+  z-index:70;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  height:100dvh;
+  padding:calc(8px + env(safe-area-inset-top)) clamp(10px,3vw,24px) calc(10px + env(safe-area-inset-bottom));
+  color:var(--c-paper-100);
+  background:
+    radial-gradient(120% 60% at 50% -12%,rgba(207,152,64,.18),rgba(207,152,64,0) 70%),
+    linear-gradient(180deg,#1C1712 0%,var(--c-night-900) 46%,var(--c-night-950) 100%);
+  overflow:hidden;
+}
+.trial-top{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:2px 0 8px;
+  min-width:0;
+}
+.trial-nav{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0 11px;
+  color:var(--c-lamp-200);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  border:1px solid rgba(228,181,105,.3);
+  border-radius:var(--r-pill);
+  background:rgba(13,10,7,.5);
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out);
+}
+.trial-nav:hover{border-color:rgba(228,181,105,.62);background:rgba(228,181,105,.12)}
+.trial-badge{
+  flex:1 1 auto;
+  min-width:0;
+  text-align:center;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:#B3A48B;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.trial-body{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:clamp(10px,2vw,20px);
+}
+/* 左：教学货本体 */
+.trial-left{
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:12px;
+  color:var(--c-ink-900);
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-lg);
+  background-image:var(--grain),linear-gradient(180deg,var(--c-paper-50) 0%,var(--c-paper-100) 64%,var(--c-paper-200) 100%);
+  box-shadow:0 30px 60px -44px #000,inset 0 1px 0 rgba(255,255,255,.7);
+  overflow:hidden;
+}
+.trial-scene{
+  flex:1 1 auto;
+  min-height:0;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--r-md);
+  background:#EFE6D4;
+  overflow:hidden;
+}
+.trial-scene svg,
+.trial-scene img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+.trial-item{flex:0 0 auto;min-width:0}
+.trial-tag{
+  display:inline-block;
+  padding:2px 8px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:var(--c-lamp-600);
+  border:1px solid rgba(166,114,31,.32);
+  border-radius:var(--r-pill);
+  background:rgba(207,152,64,.14);
+}
+.trial-item h2{
+  margin:6px 0 3px;
+  font-family:var(--font-serif);
+  font-size:22px;
+  font-weight:800;
+  line-height:1.25;
+}
+.trial-item p{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.7;
+  color:var(--c-ink-700);
+}
+.trial-infos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trial-infos span{
+  padding:3px 8px;
+  font-size:11px;
+  color:var(--c-leaf-600);
+  border:1px solid rgba(63,139,99,.28);
+  border-radius:var(--r-pill);
+  background:rgba(63,139,99,.10);
+}
+/* 右：三步操作 */
+.trial-right{
+  min-height:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:clamp(12px,2vw,22px);
+  border:1px solid rgba(240,226,199,.12);
+  border-radius:var(--r-lg);
+  background:linear-gradient(180deg,rgba(42,35,27,.72),rgba(20,16,12,.88));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.trial-dots{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.trial-dots i{display:block;width:22px;height:3px;border-radius:2px;background:rgba(240,226,199,.16)}
+.trial-dots i.on{background:var(--c-lamp-400)}
+.trial-dots i.done{background:var(--c-leaf-400)}
+.trial-dots em{
+  margin-left:auto;
+  font-style:normal;
+  font-size:11px;
+  letter-spacing:.08em;
+  color:#B3A48B;
+}
+.trial-kicker{
+  margin:2px 0 0;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.18em;
+  color:var(--c-lamp-300);
+}
+.trial-h{
+  margin:0;
+  font-family:var(--font-serif);
+  font-size:clamp(22px,4.2vw,30px);
+  font-weight:800;
+  line-height:1.28;
+}
+.trial-sub{margin:0;font-size:12.5px;line-height:1.7;color:#C9B99C}
+.trial-basis{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  min-width:0;
+}
+.trial-bchip{
+  min-width:0;
+  min-height:56px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:6px 2px;
+  color:var(--c-paper-100);
+  border:1px solid rgba(240,226,199,.18);
+  border-radius:var(--r-sm);
+  background:rgba(255,253,247,.05);
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out);
+}
+.trial-bchip:hover{border-color:rgba(228,181,105,.6);background:rgba(228,181,105,.10)}
+.trial-bchip b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.trial-bchip small{font-size:10.5px;line-height:1.2;color:#9C8B70;white-space:nowrap}
+.trial-bchip.on{
+  border-color:var(--c-lamp-400);
+  background:linear-gradient(180deg,rgba(228,181,105,.24),rgba(228,181,105,.10));
+  box-shadow:inset 0 0 0 1px rgba(228,181,105,.45);
+}
+.trial-bchip.on small{color:var(--c-lamp-200)}
+.trial-basis.compact .trial-bchip{min-height:44px}
+.trial-acts{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  min-width:0;
+}
+.trial-act{
+  min-width:0;
+  min-height:58px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:7px 3px;
+  color:var(--c-paper-100);
+  border:1px solid rgba(240,226,199,.2);
+  border-radius:var(--r-sm);
+  background:rgba(255,253,247,.06);
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out);
+}
+.trial-act:hover{border-color:var(--c-lamp-400);background:rgba(228,181,105,.14);transform:translateY(-1px)}
+.trial-act:active{transform:scale(.98)}
+.trial-act b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.trial-act small{font-size:10.5px;line-height:1.25;color:#9C8B70;text-align:center}
+.trial-tip{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  margin:0;
+  font-size:11.5px;
+  line-height:1.65;
+  color:#B3A48B;
+}
+.trial-tip .ic-svg{margin-top:2px}
+.trial-reason{
+  margin:0;
+  padding:9px 12px;
+  font-size:12.5px;
+  line-height:1.7;
+  color:var(--c-ink-700);
+  border:1px solid var(--c-paper-line);
+  border-left:3px solid var(--c-leaf-400);
+  border-radius:var(--r-sm);
+  background-image:linear-gradient(180deg,var(--c-paper-50),var(--c-paper-200));
+}
+.trial-checks{display:grid;gap:8px}
+.trial-check{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:8px 10px;
+  border:1px solid rgba(240,226,199,.14);
+  border-radius:var(--r-sm);
+  background:rgba(255,253,247,.05);
+}
+.trial-check b{font-size:12px;color:var(--c-paper-100)}
+.trial-check span{font-size:11.5px;line-height:1.6}
+.trial-check .good{color:var(--c-leaf-300)}
+.trial-check .bad{color:var(--c-clay-300)}
+.trial-check .warn{color:var(--c-lamp-300)}
+.trial-h .trial-truth{border-bottom:2px solid currentColor}
+.trial-truth.safe{color:var(--c-leaf-400)}
+.trial-truth.borderline{color:var(--c-lamp-400)}
+.trial-truth.microbe{color:#E08A3C}
+.trial-truth.toxin{color:var(--c-clay-400)}
+.trial-truth.lethal{color:#E05A45}
+.trial-actions{display:flex;gap:8px;flex:0 0 auto}
+.trial-actions .btn{flex:1 1 0;min-width:0;min-height:46px}
+.trial-fine{margin:0;font-size:10.5px;line-height:1.55;color:#8B7C64}
+
+/* 竖屏 / 窄屏：左货品压成一行，右三步仍完整在首屏 */
+@media (max-width:1023px){
+  .trial{padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+  .trial-body{grid-template-columns:1fr;gap:8px;overflow-y:auto;align-content:start}
+  .trial-left{flex:0 0 auto;flex-direction:row;gap:10px;padding:8px;overflow:visible;align-self:start}
+  .trial-scene{flex:0 0 38%;max-width:150px;height:clamp(96px,18vh,140px)}
+  .trial-item{flex:1 1 auto}
+  .trial-item h2{margin:4px 0 2px;font-size:17px}
+  .trial-item p{
+    font-size:11.5px;
+    line-height:1.55;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .trial-infos{margin-top:6px}
+  .trial-infos span{font-size:10.5px;padding:2px 7px}
+  .trial-right{padding:12px;gap:7px;overflow:visible}
+  .trial-h{font-size:22px}
+  .trial-sub{font-size:12px}
+  .trial-bchip{min-height:50px}
+  .trial-bchip small{display:none}
+  .trial-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .trial-act{min-height:50px}
+  .trial-act small{display:none}
+  .trial-actions .btn{min-height:48px}
+}
+@media (max-width:420px){
+  .trial-badge{display:none}
+  .trial-nav{padding:0 9px;font-size:11.5px}
+  .trial-item p{-webkit-line-clamp:2}
+  .trial-tip{font-size:11px}
+}
+/* 小屏揭晓页：再收紧一档，保证「去开店 / 再走一遍」也在首屏 */
+@media (max-width:480px){
+  .trial[data-step="3"] .trial-scene{height:92px}
+  .trial[data-step="3"] .trial-right{gap:6px;padding:10px}
+  .trial[data-step="3"] .trial-h{font-size:20px}
+  .trial[data-step="3"] .trial-reason{padding:7px 10px;font-size:11.5px;line-height:1.55}
+  .trial[data-step="3"] .trial-check{padding:6px 8px}
+  .trial[data-step="3"] .trial-check span{font-size:10.5px;line-height:1.45}
+}
+/* 矮屏手机（360×640 一类）：说明只留两行，把按钮留在首屏 */
+@media (max-width:480px) and (max-height:720px){
+  .trial-lesson{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    font-size:10.5px;
+    line-height:1.5;
+  }
+  .trial-fine{display:none}
+}
+@media (max-width:380px){
+  .trial-item h2{font-size:16px}
+  .trial-infos span:nth-child(3){display:none}
+  .trial-h{font-size:20px}
+}
+
+/* 手机横屏（844×390）：左右两栏，依据与处置同屏 */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  .trial{padding:calc(4px + env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom))}
+  .trial-top{padding-bottom:4px}
+  .trial-nav{min-height:34px}
+  .trial-body{grid-template-columns:minmax(0,38%) minmax(0,62%);gap:8px;overflow:hidden}
+  .trial-left{flex-direction:column;gap:6px;padding:8px;overflow:hidden}
+  .trial-scene{flex:1 1 auto;max-width:none;height:auto;min-height:0}
+  .trial-item h2{margin:2px 0 0;font-size:15px}
+  .trial-item p{
+    font-size:10.5px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .trial-infos{margin-top:4px}
+  .trial-infos span{font-size:10px;padding:2px 6px}
+  .trial-right{padding:9px 11px;gap:5px;overflow-y:auto}
+  .trial-dots i{width:16px}
+  .trial-kicker{font-size:10px}
+  .trial-h{font-size:19px}
+  .trial-sub{font-size:11px;line-height:1.5}
+  .trial-bchip{min-height:44px}
+  .trial-acts{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .trial-act{min-height:46px;padding:5px 2px}
+  .trial-act b{font-size:12px}
+  .trial-tip{font-size:10.5px;line-height:1.45}
+  .trial-reason{font-size:11px;line-height:1.55;padding:6px 9px}
+  .trial-check{padding:6px 8px}
+  .trial-check b{font-size:11px}
+  .trial-check span{font-size:10.5px;line-height:1.45}
+  .trial-actions .btn{min-height:40px}
+  .trial-fine{display:none}
+}
+
+/* ================================================================
+   3. 结果卡：夜晚复盘入口 + 结局页分段按钮
+================================================================ */
+.result-dock{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:10px 0 12px;
+  padding-top:10px;
+  border-top:1px dashed rgba(240,226,199,.2);
+}
+.result-card-btn{width:100%;min-height:44px}
+.result-card-note{font-size:11px;line-height:1.6;color:rgba(246,240,225,.58)}
+.result-dock .poster-panel{margin-top:4px}
+/* 结局页：结果卡单独一个按钮，放在分段入口下方，预览面板紧随其后 */
+.ending-result-btn{
+  width:100%;
+  min-height:38px;
+  margin-top:6px;
+  font-size:12.5px;
+}
+@media (max-width:1023px){
+  .ending-result-btn{min-height:44px}
+}

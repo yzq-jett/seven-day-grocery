@@ -21,7 +21,7 @@ import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { copyText } from "./modules.js";
 import { openCoach } from "./coach.js";
 import { openBoard } from "./community.js";
-import { closePoster, makePoster, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
+import { closePoster, makePoster, makeResultCard, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
 import { radarHTML } from "./radar.js";
 import { route } from "./router.js";
 
@@ -90,6 +90,7 @@ function renderEnding(){
             ${(S.log && S.log.length) ? `<button class="seg-btn" type="button" data-poster="review" aria-pressed="false">${icon("file")} 复盘图</button>` : ``}
             <button class="seg-btn" type="button" data-poster="week" aria-pressed="false">${icon("news")} 经营周报</button>
           </div>
+          <button class="btn ghost ending-result-btn" id="resultCardBtn" type="button">${icon("receipt")} 生成结果卡 · 1080×1350 PNG</button>
           <div class="poster-panel" id="posterPreview" hidden></div>
         </div>
         <div class="end-actions">
@@ -127,6 +128,11 @@ function renderEnding(){
     });
   };
   document.getElementById("coachBtn").onclick = () => { sfxTap(); openCoach(); };
+  const rcb = document.getElementById("resultCardBtn");
+  if(rcb) rcb.onclick = () => {
+    try{ if(makeResultCard("ending") === false) posterError("result", "本局还没有判断记录，先经营一局再生成结果卡。"); }
+    catch(err){ posterError("result"); }
+  };
   const bb = document.getElementById("boardBtn");
   if(bb) bb.onclick = () => { sfxTap(); openBoard(); };
   const pj = document.getElementById("pathJson"), pt = document.getElementById("pathTxt");
