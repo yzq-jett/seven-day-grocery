@@ -30,6 +30,7 @@ import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
 import { warmScenes } from "./scenes.js";
+import { openTrial, trialDone } from "./trial.js";
 
 function renderHome(){
   let sv = readSave();
@@ -78,6 +79,11 @@ function renderHome(){
           <p class="hero-kicker"><i></i>${hasSave ? `第 ${day} 天 · ${SEASONS[sk].name}` : `开张之前 · ${SEASONS[sk].name}`}</p>
           <h1>看着坏了，<br><em>其实能吃</em></h1>
           <p class="lede">七天，${Object.keys(ITEMS).length} 份货里随机来二十三次判断：<b>卖、加工、扔、退，还是赌一把留到明天。</b>有些后果，要过两三天才找上门。</p>
+          <button class="trial-cta" id="trialBtn" type="button">
+            <span class="tc-flag">${trialDone() ? "已完成 · 可再练一遍" : "第一次来？先走这里"}</span>
+            <b>先拿一袋菜试试 · 30 秒</b>
+            <small>固定一份教学货 · 不写存档 · 不计成就 · 不调 AI</small>
+          </button>
           ${hasSave ? `<p class="hero-note">上次停在这里：今天还有 <b>${todayN}</b> 份货${carriedN ? `，外加 <b>${carriedN}</b> 份隔夜货` : ""}。</p>` : `
           <div class="season-pick">
             <div class="sp-head">选季节<span>季节不同，货坏得不一样</span></div>
@@ -89,10 +95,10 @@ function renderHome(){
             <p class="sp-note" id="spNote">${SEASONS[savedSeason].lore}</p>
           </div>`}
         </div>
-        <button class="wood-sign" id="startBtn" ${hasSave ? "" : `data-season="${savedSeason}"`}>
+        <button class="wood-sign secondary" id="startBtn" ${hasSave ? "" : `data-season="${savedSeason}"`}>
           <span class="ws-nail" aria-hidden="true"></span>
           <b>${hasSave ? "继续营业" : "开张"}</b>
-          <small>第 ${hasSave ? day : 1} 天 · ${todayN} 份货</small>
+          <small>第 ${hasSave ? day : 1} 天 · ${todayN} 份货 · 老手直接进</small>
         </button>
       </div>
     </section>
@@ -136,6 +142,10 @@ function renderHome(){
     sfxTap();
     if(hasSave && load()) route();
     else { newGame(picked); save(); route(); }
+  };
+  document.getElementById("trialBtn").onclick = () => {
+    sfxTap();
+    openTrial({ season: picked });
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
   const aiBtn = document.getElementById("aiManagerBtn");

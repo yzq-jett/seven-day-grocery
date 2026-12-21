@@ -5,7 +5,7 @@ import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { achCount } from "../game/achievements.js";
 import { ending } from "../game/ending.js";
 import { dossier, threatTotal } from "../game/progress.js";
-import { buildReview } from "../game/review.js";
+import { buildReview, basisStats } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
 import { radar } from "../game/radar.js";
 import { S } from "../game/state.js";
@@ -93,6 +93,8 @@ function showPoster(kind, o){
   p.innerHTML = "";
   p.appendChild(wrap);
   activePoster = { kind, canvas:o.canvas, dataUrl:o.dataUrl };
+  /* 结果卡入口在页面底部时，生成后把预览带回视野，避免「点了没反应」 */
+  setTimeout(() => { try{ p.scrollIntoView({ block:"nearest" }); }catch(err){} }, 30);
   const save = () => {
     if(!activePoster || !activePoster.dataUrl) return;
     const a = document.createElement("a");
@@ -213,6 +215,143 @@ function makeReviewPoster(){
     shareTitle:"七日菜店 · 复盘", shareText,
     hint: canNativeShare ? "可直接唤起系统分享面板，也可先保存到相册。" : "当前浏览器不支持文件分享，点「分享」会直接保存图片。",
     savedHint: "图片已保存。"
+  });
+  return true;
+}
+
+/* ---------- v4.13 结果卡（P0-B）：日终复盘 / 结局页各生成一张 1080×1350 竖版 PNG ----------
+   内容只取这两个页面已有的信息：标题、第几天或结局名、判断准确率（处置与依据都对）、
+   三项数值、判断/误扔次数、判错清单与一条复盘建议。不引入新的数据来源。 */
+function makeResultCard(scope){
+  if(!S || !Array.isArray(S.log)) return false;
+  const isDay = scope === "day";
+  const day = S.day || 1;
+  const log = isDay ? S.log.filter(x => x && x.day === day) : S.log.filter(Boolean);
+  if(isDay && !log.length) return false;
+  sfxPage();
+  const W = 1080, H = 1350;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const season = (SEASONS[S.season] && SEASONS[S.season].name) || "秋收";
+  const accent = SEASON_COLOR[S.season] || "#D9AE4A";
+  const e = isDay ? null : ending();
+  const r = buildReview(log);
+  const bs = basisStats(log);
+  const frame = e ? gradeColor(e) : PAL.leafLight;
+  const acc = bs.judgeAccuracy;
+
+  posterBg(g, W, H);
+  posterFrame(g, W, H, accent);
+
+  /* 抬头 */
+  g.textAlign = "left"; g.fillStyle = PAL.sand; g.font = "600 30px system-ui,sans-serif";
+  g.fillText("七日菜店 · 结果卡", 76, 112);
+  g.textAlign = "right"; g.fillStyle = accent; g.font = "700 30px system-ui,sans-serif";
+  g.fillText(`${season} · 第 ${day} 天`, W - 76, 112);
+
+  /* 第几天 / 结局名 */
+  g.textAlign = "center";
+  if(isDay){
+    g.fillStyle = PAL.cream; g.font = "800 104px " + SERIF;
+    g.fillText(`第 ${day} 天`, W / 2, 310);
+    g.fillStyle = "rgba(246,240,225,.72)"; g.font = "600 30px system-ui,sans-serif";
+    g.fillText("日终复盘 · 今天这一摊，算清楚", W / 2, 366);
+  }else{
+    g.fillStyle = frame; g.font = "800 140px " + SERIF;
+    g.fillText(e.grade, W / 2, 306);
+    g.fillStyle = PAL.cream; g.font = "800 46px " + SERIF;
+    g.fillText(e.title, W / 2, 372);
+  }
+
+  /* 判断准确率卡：大数字 + 依据/处置拆分 + 当日或本局次数 */
+  const ax = 76, ay = 428, aw = W - 152, ah = 236;
+  posterCard(g, ax, ay, aw, ah, 28);
+  g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "700 25px system-ui,sans-serif";
+  g.fillText("判断准确率（处置与依据都对）", ax + 44, ay + 56);
+  g.fillStyle = acc == null ? PAL.inkSoft : PAL.ink; g.font = "800 118px " + SERIF;
+  g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 176);
+  g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
+  g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 214);
+
+  g.textAlign = "left";
+  if(bs.answered){
+    const lines = [
+      `依据正确 ${bs.basisCorrect} / ${bs.answered}`,
+      `处置正确 ${bs.disposalCorrect} / ${bs.total}`,
+      bs.guessedRight ? `蒙对 ${bs.guessedRight} 件` : "蒙对 0 件"
+    ];
+    lines.forEach((t, i) => {
+      g.fillStyle = i === 2 && bs.guessedRight ? PAL.clay : PAL.inkMid;
+      g.font = "600 24px system-ui,sans-serif";
+      g.fillText(t, ax + 620, ay + 80 + i * 52);
+    });
+  }else{
+    g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
+    wrapCanvas(g, "没有记录判断依据（旧存档从下一局开始记录）", W - 76 - (ax + 620)).slice(0, 3)
+      .forEach((line, i) => g.fillText(line, ax + 620, ay + 80 + i * 34));
+  }
+
+  /* 三项数值 */
+  const sx = 76, sy = 702, sw = W - 152, rowH = 76;
+  posterCard(g, sx, sy, sw, rowH * 3 + 44, 28);
+  const rows = [["健康", S.H, PAL.leaf], ["利润", S.P, PAL.lamp], ["信任", S.T, PAL.sky]];
+  let y = sy + 62;
+  rows.forEach(function(row){
+    g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "600 26px system-ui,sans-serif";
+    g.fillText(row[0], sx + 44, y);
+    g.textAlign = "right"; g.fillStyle = PAL.ink; g.font = "800 34px " + SERIF;
+    g.fillText(String(row[1]), sx + sw - 44, y);
+    g.fillStyle = "rgba(36,29,21,.12)"; roundRectPath(g, sx + 44, y + 14, sw - 88, 12, 6); g.fill();
+    g.fillStyle = row[2]; roundRectPath(g, sx + 44, y + 14, (sw - 88) * Math.max(row[1], 2) / 100, 12, 6); g.fill();
+    y += rowH;
+  });
+
+  /* 判错清单 + 一条复盘建议：宽度让出右下角二维码的位置 */
+  const cx = 76, cy = 986, cw = 770, ch = 252;
+  posterCard(g, cx, cy, cw, ch, 28);
+  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 28px " + SERIF;
+  g.fillText(isDay ? "今天判错的货" : "本局判错的货", cx + 40, cy + 44);
+  let ly = cy + 74;
+  const errs = r.errors.slice(0, 3);
+  if(errs.length){
+    errs.forEach(x => {
+      g.fillStyle = PAL.clay; g.font = "700 21px system-ui,sans-serif";
+      g.fillText(`第 ${x.day} 天 · ${x.id}`, cx + 40, ly + 14);
+      g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = "500 19px system-ui,sans-serif";
+      g.fillText(`${actionLabel(x.action)} → ${TRUTH_LABEL[x.truth] || x.truth}`, cx + cw - 40, ly + 14);
+      g.textAlign = "left";
+      ly += 36;
+    });
+    if(r.errors.length > errs.length){
+      g.fillStyle = PAL.inkSoft; g.font = "400 18px system-ui,sans-serif";
+      g.fillText(`另有 ${r.errors.length - errs.length} 件，完整记录见游戏内决策日志`, cx + 40, ly + 6);
+      ly += 22;
+    }
+  }else{
+    g.fillStyle = PAL.leaf; g.font = "600 22px system-ui,sans-serif";
+    g.fillText("没有安全判定错误。", cx + 40, ly + 10);
+    ly += 30;
+  }
+  g.fillStyle = PAL.inkSoft; g.font = "500 18px system-ui,sans-serif";
+  const tipLines = wrapCanvas(g, "· " + (r.tips[0] || "下一局继续先看外观与已知信息。"), cw - 80);
+  g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 20);
+
+  posterFoot(g, W, H, accent);
+  drawShareCode(g, W, H);
+
+  const dataUrl = cv.toDataURL("image/png");
+  const fname = `七日菜店_结果卡_${isDay ? "第" + day + "天" : String(e.grade).replace(/[\\/:*?"<>|]/g, "")}_${season}.png`;
+  const blob = dataURLtoBlob(dataUrl);
+  const file = (typeof File !== "undefined") ? new File([blob], fname, { type:"image/png" }) : null;
+  let canNativeShare = false;
+  try{ canNativeShare = !!(file && navigator.canShare && navigator.canShare({ files:[file] })); }catch(err){}
+  const accText = acc == null ? "未记录判断依据" : `判断准确率 ${acc}%`;
+  const shareText = `《七日菜店》${isDay ? `第 ${day} 天日终复盘` : `${e.grade}「${e.title}」`}：${accText}，${r.total} 次判断、判错 ${r.errors.length} 件。\n${shareUrl(shareKey())}`;
+  showPoster("result", {
+    canvas:cv, dataUrl, fname, alt:isDay ? "日终复盘结果卡" : "结局结果卡", canNativeShare, file,
+    shareTitle:"七日菜店 · 结果卡", shareText,
+    hint: canNativeShare ? "可唤起系统分享，也可先保存 PNG。" : "当前浏览器不支持文件分享，点「分享」会直接下载 PNG。",
+    savedHint: "结果卡已保存。"
   });
   return true;
 }
@@ -543,4 +682,4 @@ function makeWeekReport(){
   return true;
 }
 
-export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, closePoster, posterError, posterKind };
+export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, makeResultCard, closePoster, posterError, posterKind };

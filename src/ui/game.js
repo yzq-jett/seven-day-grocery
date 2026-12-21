@@ -23,6 +23,7 @@ import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
 import { openMarket, openNotice } from "./modules.js";
+import { closePoster, makeResultCard, posterError } from "./posters.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
@@ -292,6 +293,7 @@ function renderMorning(){
 function renderNight(){
   const n = S.night;
   const dayImp = buildDayImpact(S.day, S.log, S.ledger);
+  closePoster();
   app.innerHTML = `
   <div class="overlay">
     <div class="sheet-card dark">
@@ -307,6 +309,11 @@ function renderNight(){
         <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
       </div>
       ${impactBillHTML(dayImp, "day")}
+      <div class="result-dock" id="resultDock">
+        <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
+        <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
+        <div class="poster-panel" id="posterPreview" hidden></div>
+      </div>
       ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger))}
       <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
     </div>
@@ -315,6 +322,11 @@ function renderNight(){
   bindImpactCopy(dayImp, "day");
   bindDayReview();
   hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
+  const rc = document.getElementById("resultCardBtn");
+  if(rc) rc.onclick = () => {
+    try{ if(makeResultCard("day") === false) posterError("result", "今天还没有判断记录，先做完一份货再生成结果卡。"); }
+    catch(err){ posterError("result"); }
+  };
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 
