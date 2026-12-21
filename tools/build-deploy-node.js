@@ -2,13 +2,14 @@
    把构建产物与运行时源码同步到 deploy-node/（FunctionWeb 固定输出目录）：
      dist/    → deploy-node/dist/     （先跑 npm run build）
      server/  → deploy-node/server/   （入口 server/index.js）
-     src 运行时 11 模块 → deploy-node/src/...（server 直接 / 间接 import 的 11 个）
+     src 运行时模块 → deploy-node/src/...（从 server/ 出发按相对 import 递归收集，不再手写清单）
      package.json → 精简清单（只有 start、engines >=20、无 devDependencies，版本跟随根目录）
      README.md    ← tools/deploy-node-README.md（部署包专用说明模板，随仓库维护）
      .env.example ← 根目录 .env.example（仅变量名与说明；源码 ZIP 不包含 .env*）
    用法：
      node tools/build-deploy-node.js          写入并清理多余文件
-     node tools/build-deploy-node.js --check  只校验，不一致时退出码 1，不改任何文件 */
+     node tools/build-deploy-node.js --check  只校验，不一致时退出码 1，不改任何文件
+     node tools/build-deploy-node.js --deps   仅校验 server → src 运行时依赖闭包并列出模块（守卫用） */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,26 +17,97 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEPLOY = path.join(ROOT, "deploy-node");
 const CHECK = process.argv.includes("--check");
-
-/* server/ 运行时直接 / 间接 import 的前端模块（其余 src/ 不需要进部署包）
-   v4.6：新增 manager.js（本地先拒答与可见上下文）及其依赖 coach / rules / state / copy */
-const RUNTIME_SRC = [
-  "src/data/items.js",
-  "src/data/items.json",
-  "src/data/sources.js",
-  "src/data/endings.js",
-  "src/data/copy.js",
-  "src/game/knowledge.js",
-  "src/game/coach.js",
-  "src/game/rules.js",
-  "src/game/state.js",
-  "src/game/manager.js",
-  "src/game/photo.js"
-];
+const DEPS_ONLY = process.argv.includes("--deps");
 
 function die(msg){
   console.error("[deploy-node] " + msg);
   process.exit(1);
+}
+
+const relPosix = abs => path.relative(ROOT, abs).split(path.sep).join("/");
+
+/* 提取静态 import / export from / 动态 import 的相对路径说明符 */
+function relativeSpecifiers(code){
+  const specs = [];
+  const re = /(?:^|[\s;])(?:import|export)\s+(?:[^'";]*?\s+from\s+)?["']([^"']+)["']|(?:^|[^\w$])import\s*\(\s*["']([^"']+)["']\s*\)/g;
+  let m;
+  while((m = re.exec(code))){
+    const spec = m[1] || m[2];
+    if(spec && spec.startsWith(".")) specs.push(spec);
+  }
+  return specs;
+}
+
+function resolveImport(fromAbs, spec){
+  const base = path.resolve(path.dirname(fromAbs), spec.split("?")[0].split("#")[0]);
+  const candidates = [base, base + ".js", base + ".json", path.join(base, "index.js")];
+  for(const cand of candidates){
+    if(fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+  }
+  die("无法解析相对依赖 " + spec + "（来自 " + relPosix(fromAbs) + "）");
+}
+
+/* 从 server/ 入口出发递归收集 src/ 运行时模块；新增 import 会自动进入部署包 */
+function collectRuntimeSrc(){
+  const runtime = new Map(); // rel -> abs
+  const visited = new Set();
+  const serverDir = path.join(ROOT, "server");
+  const srcDir = path.join(ROOT, "src");
+
+  function visit(abs){
+    if(visited.has(abs)) return;
+    visited.add(abs);
+    if(!/\.(?:js|json)$/.test(abs)) return;
+    if(abs.endsWith(".json")) return;
+    const code = fs.readFileSync(abs, "utf8");
+    for(const spec of relativeSpecifiers(code)){
+      const target = resolveImport(abs, spec);
+      if(target.startsWith(srcDir + path.sep)){
+        const rel = relPosix(target);
+        runtime.set(rel, target);
+        visit(target);
+      } else if(target.startsWith(serverDir + path.sep)){
+        visit(target);
+      } else {
+        die("运行时代码引用了部署范围外的文件 " + relPosix(target) + "（来自 " + relPosix(abs) + "）");
+      }
+    }
+  }
+
+  for(const rel of walk(serverDir)){
+    if(rel.endsWith(".js")) visit(path.join(serverDir, rel));
+  }
+  return [...runtime.keys()].sort();
+}
+
+/* 守卫：server/ 与已收集 src 模块中的每条相对 import 都必须落在部署文件集合内 */
+function assertRuntimeClosure(runtimeSrc){
+  const serverDir = path.join(ROOT, "server");
+  const allowedServer = new Set(walk(serverDir).map(rel => "server/" + rel));
+  const allowedSrc = new Set(runtimeSrc);
+  const files = [
+    ...walk(serverDir).filter(rel => rel.endsWith(".js")).map(rel => path.join(serverDir, rel)),
+    ...runtimeSrc.filter(rel => rel.endsWith(".js")).map(rel => path.join(ROOT, rel))
+  ];
+  const errors = [];
+  for(const abs of files){
+    const code = fs.readFileSync(abs, "utf8");
+    for(const spec of relativeSpecifiers(code)){
+      const target = resolveImport(abs, spec);
+      const rel = relPosix(target);
+      if(target.startsWith(serverDir + path.sep)){
+        if(!allowedServer.has(rel)) errors.push(relPosix(abs) + " → " + rel + " 未随 server/ 复制");
+      } else if(target.startsWith(path.join(ROOT, "src") + path.sep)){
+        if(!allowedSrc.has(rel)) errors.push(relPosix(abs) + " → " + rel + " 未收集进运行时 src");
+      } else {
+        errors.push(relPosix(abs) + " → " + rel + " 超出部署范围");
+      }
+    }
+  }
+  if(errors.length){
+    errors.forEach(e => console.error("[deploy-node] 依赖闭包错误：" + e));
+    die("运行时依赖闭包不完整，请检查 server/ 与 src/ 的相对 import");
+  }
 }
 
 function walk(dir, base = dir, out = []){
@@ -46,6 +118,14 @@ function walk(dir, base = dir, out = []){
     else if(ent.isFile()) out.push(path.relative(base, abs).split(path.sep).join("/"));
   }
   return out;
+}
+
+const RUNTIME_SRC = collectRuntimeSrc();
+assertRuntimeClosure(RUNTIME_SRC);
+if(DEPS_ONLY){
+  console.log("[deploy-node] 运行时依赖闭包校验通过：" + RUNTIME_SRC.length + " 个 src 模块");
+  RUNTIME_SRC.forEach(rel => console.log("  " + rel));
+  process.exit(0);
 }
 
 function deployPackageJSON(){
@@ -70,6 +150,7 @@ function desiredFiles(){
   for(const rel of walk(distDir)) files.set("dist/" + rel, fs.readFileSync(path.join(distDir, rel)));
   for(const rel of walk(path.join(ROOT, "server"))) files.set("server/" + rel, fs.readFileSync(path.join(ROOT, "server", rel)));
   for(const rel of RUNTIME_SRC){
+    // 由 collectRuntimeSrc 递归收集，包含 JSON 与新增依赖。
     const abs = path.join(ROOT, rel);
     if(!fs.existsSync(abs)) die("缺少运行时模块 " + rel);
     files.set(rel, fs.readFileSync(abs));

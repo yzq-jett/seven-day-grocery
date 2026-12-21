@@ -1,6 +1,6 @@
 # v4.5 更新说明 · 可上线收口（桌面首页 / 部署包 / 版本与回退修正）
 
-> 日期：2026-12-19
+> 日期：2026-12-19（历史文档；当前版本为 v4.12.0，当前数字与接口以 [`README.md`](README.md)、[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`API.md`](API.md) 为准）
 > 基线：v4.4（诊断教练升级 · 拍照辅助 · 可选大模型）
 > 范围：**只做收口与修正，不改玩法、不改数据与存档结构、不新增功能**。
 > 分支：`v4.5`（基于 v4.4 内容）；发布包：`seven-day-grocery-v4.5.zip`、`seven-day-grocery-v4.5-deploy-node.zip`。
@@ -45,7 +45,8 @@
 
 - 未配置模型时，诊断教练与拍照辅助明确显示 **「接口已接好，当前未配置模型」**，并说明不会假装调用模型；仅配对话模型未配视觉模型时才显示「当前未配置视觉模型 · 手动兜底」，离线显示「未连接服务端 · 手动兜底」。涉及 `src/ui/coach.js`、`src/game/online.js`、`src/styles/v44.css`。
 - 另做了一次真实模型调用（`deepseek-chat`，Key 仅进程环境变量、测试后已停进程并清理，不写入仓库）：`/api/ai/status` → `mode:"ai", chat:true, vision:false`；`/api/coach` 真实返回 `mode:"ai"`、引用 `S9` 经清洗校验通过（`rejected:1`）；「能不能吃」问题在调用模型前被护栏拦截（`mode:"guard", refused:true`，4.85ms）；连续第二问返回 `mode:"local-fallback"`（模型输出未被采纳，回退本地）。
-- 说明文档：`AI_RUNBOOK.md`（环境变量、启动、真实调用 curl、拍照辅助现状、上线验收、风险与成本）、`AI_TEST_RESULT.md`（本次实测记录）。
+- 截至 v4.12.0，真实 Key 记录仍只有上述教练一次；店长 `/api/manager`、日终复盘 `/api/review` 与视觉 `/api/vision` 仍以本地 mock OpenAI 兼容服务 / `fakeAI` 桩验证（`test:mock` / `test:api`），尚未用真实 Key 跑过。AI 情报（v4.7）为本地概率模拟，不调用模型。
+- 说明文档：[`AI_RUNBOOK.md`](AI_RUNBOOK.md)（环境变量、启动、真实调用 curl、拍照辅助现状、上线验收、风险与成本）、[`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)（本次实测记录）。
 
 ## 3. 服务端修正
 
@@ -54,12 +55,14 @@
 
 ## 4. 一键部署包与自动同步
 
-- `deploy-node/`：只放运行所需——`dist/`、`server/`、服务端直接 import 的 6 个 `src` 模块（`src/data/items.js|items.json|sources.js|endings.js`、`src/game/knowledge.js|photo.js`）、精简 `package.json`（`start` 启动、`engines.node >=20`、无 devDependencies）、`README.md`；共 35 个文件 / 724,375 字节。
+- `deploy-node/`：只放运行所需——`dist/`、`server/`、服务端直接 import 的 6 个 `src` 模块（`src/data/items.js|items.json|sources.js|endings.js`、`src/game/knowledge.js|photo.js`）、精简 `package.json`（`start` 启动、`engines.node >=20`、无 devDependencies）、`README.md`；共 35 个文件 / 724,375 字节（v4.5 当时；v4.12.0 当前为 13 个 `src` 模块、46 个文件 / 956,558 字节）。
 - 启动：`cd deploy-node && npm install --omit=dev && PORT=8080 npm start`（入口 `server/index.js`，默认监听 `0.0.0.0:8080`，默认数据目录 `./data`）；`/`、`/manifest.webmanifest`、`/sw.js`、`/api/health` 均实测 200，健康检查返回 `"version":"v4.5"`。
-- **新增 `npm run build:deploy`**（`tools/build-deploy-node.js`）：把 `dist/`、`server/`、6 个运行时 `src` 模块与精简 `package.json` 同步进 `deploy-node/`，并清理多余旧产物；`npm run check:deploy` 只校验不改文件，不一致时退出码 1。`deploy-node/README.md` 与根 `README.md` 已写明命令。
+- **新增 `npm run build:deploy`**（`tools/build-deploy-node.js`）：把 `dist/`、`server/`、6 个运行时 `src` 模块与精简 `package.json` 同步进 `deploy-node/`，并清理多余旧产物；`npm run check:deploy` 只校验不改文件，不一致时退出码 1。部署包内 `deploy-node/README.md`（模板为 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)）与根 [`README.md`](README.md) 已写明命令。
 - `.gitignore`：`data/` 收窄为 `/data/` 与 `/deploy-node/data/`，避免误伤 `src/data/`；新增 `!deploy-node/dist/` 让部署包带上构建产物。
 
 ## 5. 回归结果
+
+> 说明：下表为 v4.5 当时的回归记录；v4.12.0 当前回归结果为 `validate` 通过、`test:api` 137/137、`test:degrade` 44/44、`test:mock` 30/30、`test:v410` 19/19、`test:v411` 27/27、`test:smoke` 225/225、`eval:coach` 31/31。
 
 | 项 | 命令 / 方式 | 结果 |
 |---|---|---|
@@ -90,7 +93,7 @@
 1. 停掉正在运行的 v4.4 进程（Ctrl-C / 停止服务）。
 2. 备份 `deploy-node/data/`（榜单与班级数据都在 `store.json`）。
 3. 解压 `seven-day-grocery-v4.5-deploy-node.zip` 到部署目录覆盖：`dist/`、`server/`、`src/`、`package.json`、`README.md` 全部替换；**保留原 `data/` 目录不要删**（压缩包本身不含 `data/`）。
-4. `PORT=8080 npm start`（环境变量与 v4.4 相同，清单见 `deploy-node/README.md`；未配 `QCR_AI_*` 即本地模式）。
+4. `PORT=8080 npm start`（环境变量与 v4.4 相同，清单见 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)；未配 `QCR_AI_*` 即本地模式）。
 5. 验证：`curl -s http://127.0.0.1:8080/api/health` 应出现 `"version":"v4.5"`；`/`、`/manifest.webmanifest`、`/sw.js` 均 200；原榜单/班级数据仍在。
 
 ### C. 从源码构建
@@ -112,10 +115,10 @@ npm run build:deploy        # 同步 deploy-node/；npm run check:deploy 只校�
 ## 8. 已知未解决 / 上线留意
 
 1. **AI 真实调用稳定性**：实测 `deepseek-chat` 第一问 `mode:"ai"` 正常、第二问（花生黄曲霉毒素）走 `local-fallback`（模型输出未被采纳），说明模型遵循「只输出 JSON + 原文引用」并非每次稳定；生产需监控 `mode` 分布，并另建真实模型评测集（`eval:coach` 31 题只评本地检索）。
-2. **视觉未真实调用**：`/api/vision` 只跑过 `fakeAI` 桩；`QCR_AI_VISION=0` 或未配视觉模型时按设计降级为手动选择。拍照辅助**不是疾病识别**（只给 59 个货品候选 + 置信度 + 观察点，需用户确认后走本地风险点），准确率数据代码中未定义。
+2. **视觉未真实调用**：截至 v4.12.0，`/api/vision`（以及店长 `/api/manager`、复盘 `/api/review`）仍只跑过 `fakeAI` / mock 桩；`QCR_AI_VISION=0` 或未配视觉模型时按设计降级为手动选择，超时 / 429 / 5xx 也分别提示并回退手动选择。拍照辅助**不是疾病识别**（只给 59 个货品候选 + 置信度 + 观察点，需用户确认后走本地风险点），准确率数据代码中未定义。
 3. **窄桌面 1024–1199**：功能正常、无重叠，但快捷入口副标题会折行（rail 高 62→96px），未单独收紧。
 4. **1440×900 主视觉层次**：案板/竹筐右半被任务卡纸卡部分遮挡（设计取舍）；如需完全露出需再调画布焦点。
 5. **桌面首页一屏放满不滚动**：1920/1440/1280 文档高等于视口高；后续若加长文案需重新量测。
-6. **`deploy-node` 仍依赖 6 个 `src` 模块而非单文件 bundle**；改主仓库后需 `npm run build && npm run build:deploy`（`npm run check:deploy` 可发现漂移）。
-7. **云平台持久化**：v4.6.1 起按 FunctionWeb 约束，本地 JSON 无持久磁盘、重新部署即清空；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`），详见 `DEPLOY_SERVER.md`。
+6. **`deploy-node` 仍依赖 13 个 `src` 模块而非单文件 bundle**（v4.5 当时为 6 个，v4.6 起为 11 个，修复部署缺陷后按相对 import 递归收集为 13 个）；改主仓库后需 `npm run build && npm run build:deploy`（`npm run check:deploy` 可发现漂移，`npm run check:deploy-deps` 校验依赖闭包）。
+7. **云平台持久化**：v4.6.1 起按 FunctionWeb 约束，本地 JSON 无持久磁盘、重新部署即清空；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`），v4.8 起每日挑战榜 / 班级异步榜与 AI 缓存也依赖该 KV，详见 `DEPLOY_SERVER.md`。
 8. **`package-lock.json` 版本号**已随本轮统一为 4.5.0（devDependencies 未变）。

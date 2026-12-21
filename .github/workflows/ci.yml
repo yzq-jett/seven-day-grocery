@@ -32,6 +32,9 @@ jobs:
         run: |
           for f in $(git ls-files 'src/**/*.js' 'src/*.js' 'tools/*.js' 'public/sw.js'); do node --check "$f"; done
 
+      - name: Check deployment runtime dependency closure
+        run: npm run check:deploy-deps
+
       - name: Validate game data and architecture
         run: npm run validate
 
