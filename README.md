@@ -2,8 +2,10 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前版本：`v4.12.1`**（2026-12-21，移动端排版专项 · 设备矩阵与安全区；见 [`src/data/changelog.js`](src/data/changelog.js) 与应用内「更新日志」）
+**当前发布版本：`v4.20`**（2026-12-22，最终发布；发布记录见 [`docs/releases/v4.20.md`](docs/releases/v4.20.md)）
 
+> 版本说明：应用内版本角标、`package.json` / `package-lock.json` 与更新日志首条仍为 **`v4.12.1`**——`tools/validate.js` 固定校验版本常量，按团队约束本轮不升级版本常量；`v4.13`–`v4.19` 是同一分支上的功能迭代，发布文档统一以 `v4.20` 归档。应用内「更新日志」已补至 v4.19，开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+>
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
 ## 截图
@@ -26,6 +28,17 @@
 2. **选依据 + 做处置**：先从五个判断依据里选一个（气味 / 外观霉斑 / 触感 / 日期 / 切开看），再在五种处置里选一个（直接卖 / 加工出售 / 扔掉 / 退货 / 先放着）。依据与处置分开记分，处置对但依据错会记为「蒙对」。
 3. **过夜与结算**：选「先放着」的货会在次日只显示方向（「比昨天更差」或「和昨天一样」）；七天结束按健康、利润、信任结算，并生成日终复盘、结局复盘与社会影响账单。
 
+## 课堂、家庭与教学入口
+
+| 入口 | 页面 | 用途与数据边界 |
+|---|---|---|
+| `?lesson=1` | 校园食品安全课（本机课堂版） | 约 45 分钟：前测 5 题 → 课堂七日经营（固定货单，共 23 次判断）→ 后测 5 题（同题换序）→ 匿名反馈 5 题 → 个人总结与 `FC1-` 课堂回执（复制 / 下载 `.txt`）。支持保存退出、刷新恢复与提前结束（0 次判断提前结束记为「未完成」）。只存本机 `qcr_foodclass_v1` / `qcr_foodclass_run_v1`，不读写正式存档与成就，零 `/api`、不调用 AI、不收集姓名。 |
+| `?lesson=result` | 教师端结果页（含 A4 打印报告） | 本机查看课堂结果：批量粘贴 / 导入 `FC1-` 回执并两步确认、按匿名编号去重合并、样本分档（n=0 空态、n<5 只列原始记录、5–9 小样本）、前后测均分与提升 pp、逐题正确率、Top 3 错题、家庭参与份数、局限声明与 3 条下一步教学建议。点「打印报告」按 A4 纵向只打印报告区（`#fcReport`），不打印导航、按钮、输入框与粘贴框。数据只存本机、匿名、不排名、不报告 p 值、不称因果。 |
+| `?family=1` | 家庭带回家卡 | 3 个生活场景（变色花生 / 隔夜米饭 / 结晶蜂蜜），约 3 分钟，无分数、无正确率、无排名；提交后生成 `FM1-` 回执（可复制 / 下载），背面逐景对照参考判断、解释与出处。只使用独立键 `qcr_familycard_v1` / `qcr_familycard_run_v1`，不读写正式存档、课堂记录与成就，零 `/api`。 |
+| `?family=print` | 家庭卡 A5 打印页 | A5 竖版（148 × 210 mm）正反面两页：正面 3 景选项（不设姓名栏、黑白可辨、含 18×18 mm 二维码预留位），背面参考判断、解释、出处与回收声明；用浏览器打印或「另存为 PDF」。也可从家庭卡落地页、结果页与教师端家庭参与区块进入。 |
+
+首页「先拿一袋菜试试 · 30 秒」为主入口，其下提供「教师入口 · 校园食品安全课（本机课堂版）」链接；左侧菜单「公益课堂」也保留课堂入口。课堂落地页可进入「查看课堂结果」（`?lesson=result`）与「家庭带回家卡」（`?family=1`）；家庭卡落地页、结果页与教师端家庭参与区块可进入 A5 打印页（`?family=print`），四个页面也可通过 URL 参数直达。试吃关（首页主按钮入口）为固定教学货、不写正式存档、不调 AI。
+
 ### 当前真实规模（取自代码与数据）
 
 | 项目 | 数值 |
@@ -39,7 +52,7 @@
 | 科普来源 | 16 条出处，全部带证据等级 |
 | 场景图 | 10 张外置 SVG（单文件版内联） |
 
-## v4.12 能力清单
+## 能力清单（v4.12 基线）
 
 | 能力 | 有模型 Key（同时配置 `QCR_AI_BASE_URL` 与 `QCR_AI_API_KEY`） | 无 Key / 未配置模型 |
 |---|---|---|
@@ -54,41 +67,73 @@
 
 补充：菜单 → 设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
+### v4.13–v4.20 新增能力
+
+| 版本 | 内容 |
+|---|---|
+| v4.13 | 30 秒**试吃关**（固定教学货、不写正式存档）与日终 / 结局**结果卡**（1080×1350 PNG）、复盘图与经营周报导出；静态托管零 `/api` 识别；科普依据抽屉暗底可读性与窄屏点击区修复。 |
+| v4.14 | **校园食品安全课 MVP**（`?lesson=1` / `?lesson=result`）：前测 / 七日体验 / 后测 / 匿名反馈 / `FC1-` 回执 / 教师端本机汇总；未选依据点击提示；本日影响压缩与桌面两栏。 |
+| v4.15 | **家庭带回家卡**（`?family=1`）与 **A5 打印页**（`?family=print`）；教师端家庭参与份数统计（只存去重 `rid` 与纸质卡份数）。 |
+| v4.16 | 桌面经营页两栏布局修复、首页 AI 入口「本机模式」徽标、各联网入口模式标注与帖文数字修正。 |
+| v4.17 | 移动端课堂四页可滚动修复、成功后不再误弹依据提示、训练分类显式修正、图鉴数字对比度、「放出去的坏货」口径统一、场景图按需加载、每日榜静态文案、课堂 0 次判断记「未完成」等。 |
+| v4.18 | **教师报告包**：`?lesson=result` 新增教师报告区与 A4 纵向「打印报告」（样本量 / 设备数 / 前后测均分与提升 pp / 逐题正确率 / Top 3 错题 / 家庭参与份数 / 局限声明 / 3 条教学建议），无数据显示「暂无有效配对」。 |
+| v4.19 | **可访问性收口**：「跳到主要内容」跳过链接、抽屉 / 结果卡预览 Esc 与焦点归还、Tab 循环、图标与关闭按钮 `aria-label`、深 / 浅底统一 `:focus-visible` 焦点环、`prefers-reduced-motion` 只保留透明度变化；AI 情报标注「本地规则 · 未调用模型」、空档案馆折叠引导、空图鉴改「完成一局后解锁」、训练解析按类别定制、应用内更新日志补齐。 |
+| v4.20 | 最终发布：更新 README / SUBMISSION_KIT 与发布记录，统一入口、部署形态与版本口径；不改业务代码。 |
+
 ## 快速开始
 
 环境：Node.js **20+**（推荐 22，CI 使用 22）。
 
 ```bash
-npm ci                # 安装依赖
-npm run dev           # Vite 开发服务（默认 5173，仅前端预览，没有 /api）
-npm run build         # 多文件构建 → dist/（PWA，含 manifest / sw.js）
-npm start             # 单进程托管 dist/ 与 /api（默认 0.0.0.0:8080，需先 build）
-npm run build:single  # 单文件构建 → dist-single/index.html（双击即玩）
-npm run validate      # 数据、架构与产物约束校验
+npm ci                              # 安装依赖
+npm run dev                         # Vite 开发服务（默认 5173，仅前端预览，没有 /api）
+npm run build                       # 多文件构建 → dist/（PWA，含 manifest / sw.js）
+VITE_STATIC_MODE=1 npm run build    # 静态站推荐构建：前端零 /api 请求
+npm start                           # 单进程托管 dist/ 与 /api（默认 0.0.0.0:8080，需先 build）
+npm run preview                     # Vite 纯静态预览（4173，没有 /api）
+npm run build:single                # 单文件构建 → dist-single/index.html（双击即玩）
+npm run build:deploy                # 生成单进程部署包 deploy-node/
+npm run validate                    # 数据、架构与产物约束校验
+npm run test:smoke                  # 无头 Chrome 冒烟（含移动端矩阵、课堂 / 家庭 / 试吃 / 结局布局回归）
 ```
 
-### 部署
+### 部署形态
 
-- **静态版**：`npm run build` 后把 `dist/` 放到任意静态托管；没有 `/api`，玩法、存档与 PWA 离线照常，榜单 / 课堂 / 模型增强不可用。
-- **单进程版**：`sh build.sh` 生成固定目录 `deploy-node/`，`sh run.sh` 单进程单端口启动（静态页与 `/api` 同源）。
+| 形态 | 构建 / 启动 | 能力与边界 |
+|---|---|---|
+| **静态站** | `VITE_STATIC_MODE=1 npm run build`，把 `dist/` 放到任意静态托管（如 Netlify / 对象存储 / Nginx） | 没有 `/api`：正式对局、试吃关、结果卡、课堂版 `?lesson=1`、教师端 `?lesson=result`、家庭卡 `?family=1` / `?family=print`、存档与 PWA 离线全部在本机可用；每日榜、班级榜、联网班级与云端 AI 增强如实显示本机模式并本地降级，不写假数据。**推荐带 `VITE_STATIC_MODE=1` 构建**：`src/services/api.js` 在构建期固定进入本机模式，一次 `/api` 请求都不发（控制台无 404 噪音）；不带该变量时也会在首次探测到 404 / 200-HTML 后写入 `sessionStorage` 并短路后续请求，但推荐显式声明。 |
+| **Node 服务端** | `npm run build && npm start`（同源托管 `dist/` 与 `/api`，默认 `0.0.0.0:8080`）；或 `npm run build:deploy` / `sh build.sh && sh run.sh` 启动固定目录 `deploy-node/` 单进程单端口 | 由同一个 Node 进程同时提供静态页与 `/api`。**不要**用 `VITE_STATIC_MODE=1` 构建，否则前端固定走本机模式，榜单与 AI 不会请求服务端。配置 `QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN` 后才启用云端每日榜 / 班级榜 / 课堂挑战榜持久化与 AI 缓存；同时配置 `QCR_AI_BASE_URL` + `QCR_AI_API_KEY` 后才启用模型增强。未配置 KV 或模型 Key 时仍可启动，服务端能力逐项本机降级并在界面如实标注。 |
 
 ```bash
-sh build.sh
-sh run.sh
+# 静态站
+VITE_STATIC_MODE=1 npm run build
+# Node 服务端（单进程）
+npm run build
+npm start
 curl -sS http://127.0.0.1:8080/api/health
 curl -sS http://127.0.0.1:8080/api/ai/status
+# 或使用部署包
+sh build.sh
+sh run.sh
 ```
 
-一句话区别：静态版只有前端 `dist/`、所有能力在本机完成；单进程版由同一个 Node 进程同时托管 `dist/` 与 `/api`，在配置外部 REST KV 或模型 Key 后才能启用云端榜单、班级榜与 AI 增强。
-
-服务端环境变量（只列名称，值由部署方提供）：`PORT`、`HOST`、`QCR_DIST`、`QCR_DATA_DIR`、`QCR_DATA_FILE`、`QCR_STORE`、`QCR_KV_REST_URL`、`QCR_KV_REST_TOKEN`、`QCR_KV_KEY`、`QCR_TRUST_PROXY`、`QCR_AI_BASE_URL`、`QCR_AI_API_KEY`、`QCR_AI_MODEL`、`QCR_AI_VISION_MODEL`、`QCR_AI_VISION`、`QCR_AI_TIMEOUT_MS`、`QCR_AI_SESSION_LIMIT`。前端的可选构建变量为 `VITE_API_BASE`。密钥只放部署配置，不写入源码、README 或日志；本地 JSON 无持久磁盘，重新部署即清空，持久化只走外部 REST KV。详见 [`DEPLOY_SERVER.md`](DEPLOY_SERVER.md) 与 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)。
+开发服务 `npm run dev`（5173）与 `npm run preview`（4173）都是纯前端预览，没有 `/api`，不能用于 AI / 榜单验收。服务端环境变量（只列名称，值由部署方提供）：`PORT`、`HOST`、`QCR_DIST`、`QCR_DATA_DIR`、`QCR_DATA_FILE`、`QCR_STORE`、`QCR_KV_REST_URL`、`QCR_KV_REST_TOKEN`、`QCR_KV_KEY`、`QCR_TRUST_PROXY`、`QCR_AI_BASE_URL`、`QCR_AI_API_KEY`、`QCR_AI_MODEL`、`QCR_AI_VISION_MODEL`、`QCR_AI_VISION`、`QCR_AI_TIMEOUT_MS`、`QCR_AI_SESSION_LIMIT`。前端可选构建变量：`VITE_API_BASE`（跨域 API 基址）、`VITE_STATIC_MODE=1`（静态站强制本机模式，零 `/api`）。密钥只放部署配置，不写入源码、README 或日志；本地 JSON 无持久磁盘，重新部署即清空，持久化只走外部 REST KV。详见 [`DEPLOY_SERVER.md`](DEPLOY_SERVER.md) 与 [`tools/deploy-node-README.md`](tools/deploy-node-README.md)。
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 v4.12.1 实测结果（2026-12-21）：
+无聚合 `npm test`，按需执行。以下为 **v4.20 最终发布轮实测（2026-12-22，文档发布，未改业务代码）**：
 
 ```bash
 npm run validate      # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断
+npm run build         # 通过：Vite 8，dist/ 22 个文件 / 981,050 字节（PWA 多文件版）
+npm run test:smoke    # 233/233 通过（无头 Chrome，含 360×640 / 390×844 / 412×915 / 768×1024 / 844×390 / 1440×900 / 1536×864 / 1366×768）
+```
+
+同一代码基线（v4.19 提交 `f5f3876`，v4.20 未改业务代码）的专项与回归记录：课堂 UI 138 项、课堂纯逻辑 32 项、家庭卡 UI fails=0 / 纯逻辑 40 项、v4.14 UI 139 项、v4.16 布局 111 项、v4.17 修复 45 项、v4.18 教师报告 34 项、v4.19 可访问性 58 项 + 溢出/焦点环 34 项，均通过；控制台 0 错误、`/api` 请求 0。
+
+其余质量脚本按需执行（本轮未改服务端与业务逻辑，以下为 v4.12.1 基线记录，供回归参考）：
+
+```bash
 npm run check:deploy-deps # 通过：server → src 运行时依赖闭包 13 个模块
 npm run check:content # 通过：货品字段 / 场景 / 来源 / 货单引用
 npm run simulate      # 通过：9 种策略 × 每策略 400 局（共 3600 局）平衡模拟（固定种子，可 --legacy 对照）
@@ -96,12 +141,11 @@ npm run test:api      # 137/137 通过（每日榜 / 课堂 / 挑战榜 / REST K
 npm run test:degrade  # 44/44 通过（断 API、无 KV、无模型降级与离线游玩）
 npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV + 浏览器 AI 路径）
 npm run test:v410     # 19/19 通过（退货成本、信誉扣减、过夜方向揭示与文案一致）
-npm run test:v411     # 27/27 通过（五选一依据、蒙对判定、影响账单、旧存档兼容）
-npm run test:smoke    # 231/231 通过（无头 Chrome，含 360×640 / 390×844 / 412×915 / 768×1024 / 844×390 / 1440×900 / 1536×864 / 1366×768）
+npm run test:v411     # 26/27 通过（已知旧 ASCII CO2e 断言与当前 CO₂e 文案不一致；不在 CI 门禁内，未改 tools/）
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.12.1 实测）：`dist/` 22 个文件 / 752,129 字节；`dist-single/index.html` 682,328 字节；`deploy-node/` 46 个文件 / 969,383 字节（运行时 `src` 13 个模块由 `server/` 相对 import 递归收集）。
+构建产物（v4.20 本轮实测）：`dist/` 22 个文件 / 981,050 字节（CSS 263.58 kB、data 114.19 kB、core 207.84 kB、ui 272.29 kB）；本轮未重建 `dist-single/` 与 `deploy-node/`，需要时按上方命令生成（原 `deploy-node/` 运行时 `src` 13 个模块由 `server/` 相对 import 递归收集）。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`validate`、`simulate`、`build`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
@@ -115,12 +159,14 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 │   ├── config.js              版本号（读 package.json）
 │   ├── game/                  纯逻辑：session / rules / pricing / market / seed / share / ending /
 │   │                          knowledge / photo / review / radar / manager / ai-intel / challenge /
-│   │                          impact / v410 / v411 …
-│   ├── ui/                    视图：home / hero / game / ending / posters / coach / manager /
-│   │                          challenge / classboard / impact / drawers / scenes / ai-usage-ui …
-│   ├── data/                  静态数据：items.json、sources、endings、days、notes、achievements、changelog …
+│   │                          impact / trial / foodclass / family / training / v410 / v411 …
+│   ├── ui/                    视图：home / hero / game / ending / posters / trial / foodclass /
+│   │                          lesson-guide / family / coach / manager / challenge / classboard /
+│   │                          impact / drawers / scenes / ai-usage-ui …
+│   ├── data/                  静态数据：items.json、sources、endings、days、notes、achievements、
+│   │                          trial、foodclass、family、changelog …
 │   ├── services/              storage / api / ai-usage / pwa / sound
-│   └── styles/                CSS tokens 与各版本样式（index.css 汇总，含 v44–v412）
+│   └── styles/                CSS tokens 与各版本样式（index.css 汇总，含 v44–v412 与 v413–v419）
 ├── server/                    Node 服务端（零第三方运行时依赖）：index / app / store / validate /
 │                              ai / ai-prompts / ai-cache / challenge-board
 ├── public/                    manifest.webmanifest、sw.js、icons/、art/scenes/（10 张增强场景 SVG）
@@ -131,6 +177,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 ├── art/                       素材源文件：icon.html / poster.html / pwa-icon.html、architecture.mmd/.svg
 ├── build.sh / run.sh          FunctionWeb 构建与启动脚本（固定输出 deploy-node/，单进程单端口）
 ├── docs/screenshots/          界面截图（10 张；源码 ZIP 不打包）
+├── docs/releases/             发布记录：v4.13 · v4.14 · v4.15 · v4.16 · v4.17 · v4.18 · v4.19 · v4.20
 ├── .github/workflows/ci.yml   质量门禁
 ├── netlify.toml               Netlify 静态部署配置
 ├── vite.config.js / vite.config.single.js
@@ -148,14 +195,16 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`DEV_GUIDE.md`](DEV_GUIDE.md)：开发约定、目录、测试与发布检查
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
-- [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v2.4 归档素材，按需参考）
+- [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.20：入口、素材占位、版本说明与 v4.13→v4.20 迭代简表）
+- [`docs/releases/v4.20.md`](docs/releases/v4.20.md)：v4.20 最终发布记录（含 v4.13–v4.19 历史记录同目录）
 - [`UPDATE_v4.5.md`](UPDATE_v4.5.md) / [`ACCEPTANCE_v4.5.md`](ACCEPTANCE_v4.5.md)：v4.5 历史更新与验收记录
 - [`src/data/changelog.js`](src/data/changelog.js)：应用内完整版本日志
 - [`.env.example`](.env.example)：环境变量名与说明（无真实值）
 
 ## 隐私与免责声明
 
-- 单机进度存 `localStorage`（如 `qcr_save_v3`、`qcr_daily`、`qcr_challenge_v48`、`qcr_ach`、`qcr_class`、`qcr_train`、`qcr_ai_intel_on` 等）；无账号、无登录、无第三方统计脚本。
+- 单机进度存 `localStorage`（如 `qcr_save_v3`、`qcr_daily`、`qcr_challenge_v48`、`qcr_ach`、`qcr_class`、`qcr_train`、`qcr_ai_intel_on`、`qcr_trial_done` 等）；课堂版使用 `qcr_foodclass_v1` / `qcr_foodclass_run_v1`，家庭卡使用 `qcr_familycard_v1` / `qcr_familycard_run_v1`，均与正式存档隔离；无账号、无登录、无第三方统计脚本。
+- 课堂版 `?lesson=1`、教师端 `?lesson=result` 与家庭卡 `?family=1` / `?family=print` 全程零 `/api`、不调用 AI：学生以匿名编号出现，不收集姓名、手机号或学校，教师端只汇总本机已导入的匿名回执；教师报告声明「数据只存本机、匿名、不排名」，不报告 p 值、不称因果。
 - 服务端只在启用时保存昵称、每日榜 / 挑战榜成绩、班级码与教师密钥哈希，不保存真实姓名、手机号、学校、设备标识或图片；教师密钥服务端只存 SHA-256。未配置外部 REST KV 时本地 JSON 仅当前实例有效、重新部署即清空，界面不声称已持久化。
 - 配置模型后，只有用户主动提问、点击视觉识别或进入日终复盘时才把页面可见信息 / 图片转发给所配置的 OpenAI 兼容服务商；服务端按白名单裁剪，不发送隐藏真实状态、结局表与成就条件；图片不落盘、不写日志。模型回答与复盘缓存按接口约定处理（配置 KV 时写 KV，否则仅进程内存）。
 - 拍照辅助用于外观候选匹配与风险点提示，**不是疾病诊断**；教练、店长、复盘与故事结论都**不构成食用建议**，也不给出「能不能吃」的绝对结论。详见 [`PRIVACY_v4.4.md`](PRIVACY_v4.4.md) 与 [`AI_RUNBOOK.md`](AI_RUNBOOK.md)。
