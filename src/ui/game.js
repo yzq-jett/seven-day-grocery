@@ -22,6 +22,7 @@ import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
+import { openLessonGuide } from "./lesson-guide.js";
 import { openMarket, openNotice } from "./modules.js";
 import { closePoster, makeResultCard, posterError } from "./posters.js";
 import { route } from "./router.js";
@@ -33,9 +34,10 @@ function renderGame(){
   if(S.phase === "night") return renderNight();
 
   const c = cur(), it = curItem(), st = getIntel();
+  const lesson = S.mode === "lesson";
   const foldOpen = !(window.matchMedia && window.matchMedia("(max-width:1023px)").matches);
   const outcome = S.outcome;
-  const aiOn = aiIntelEnabled();
+  const aiOn = !lesson && aiIntelEnabled();
   const aiCost = calcIntelCost();
   const aiUsed = S.aiIntelUsed || 0;
 
@@ -46,7 +48,7 @@ function renderGame(){
       <div class="plate-head">
         <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <div class="plate-tools">
-          ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
+          ${lesson || aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
           <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
         </div>
       </div>
@@ -122,9 +124,7 @@ function renderGame(){
     </aside>
   </div>`;
 
-  document.getElementById("ruleBtn").onclick = openDrawer;
-  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
-  bindHud();
+  bindGameHud();
   const askBtn = document.getElementById("askManagerBtn");
   if(askBtn) askBtn.onclick = () => { openManager({ from:"game" }); };
   if(outcome){
@@ -176,6 +176,29 @@ function bindHud(){
   const nb = document.getElementById("noticeBtn");
   if(nb) nb.onclick = () => { sfxTap(); openNotice(); };
 }
+/* 常规顶栏与课堂顶栏的按钮绑定（课堂模式不显示成就/规则/日志/行情） */
+function bindGameHud(){
+  const ruleBtn = document.getElementById("ruleBtn");
+  if(ruleBtn) ruleBtn.onclick = openDrawer;
+  const achBtn = document.getElementById("achBtn");
+  if(achBtn) achBtn.onclick = () => { sfxTap(); openAchievements(); };
+  const lg = document.getElementById("lessonGuideBtn");
+  if(lg) lg.onclick = () => openLessonGuide({
+    onExit: () => {
+      if(!S || S.mode !== "lesson") return;
+      save();
+      location.href = location.pathname + "?lesson=1";
+    },
+    onStop: () => {
+      if(!S || S.mode !== "lesson") return;
+      S.lessonStopped = true;
+      S.screen = "ending";
+      save();
+      route();
+    }
+  });
+  bindHud();
+}
 
 function intelListHTML(st){  const rows = [];
   if(st.testing) rows.push(`<div class="assay">
@@ -207,7 +230,7 @@ function intelListHTML(st){  const rows = [];
     <div class="ai-foot">仅给状态区间与风险提示，不替代送检，也不替你决定怎么处理。</div>
   </div>`);
   }
-  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">${aiIntelEnabled() ? "还没买情报。四样都能查" : "还没买情报。三样都能查"}，结果会一直留在这里。</div></div>`;
+  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">${S.mode !== "lesson" && aiIntelEnabled() ? "还没买情报。四样都能查" : "还没买情报。三样都能查"}，结果会一直留在这里。</div></div>`;
   return `<div class="intel-head"><span>情报回执</span><em>可滚动查看</em></div><div class="intel-list">${rows.join("")}</div>`;
 }
 
@@ -283,15 +306,14 @@ function renderMorning(){
       <button class="btn" id="openShopBtn">开门迎客</button>
     </div>
   </div>`;
-  document.getElementById("ruleBtn").onclick = openDrawer;
-  document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
-  bindHud();
+  bindGameHud();
   document.getElementById("openShopBtn").onclick = () => { sfxDoor(); S.phase = "day"; save(); route(); };
 }
 
 /* ---------- 夜晚 ---------- */
 function renderNight(){
   const n = S.night;
+  const lesson = S.mode === "lesson";
   const dayImp = buildDayImpact(S.day, S.log, S.ledger);
   closePoster();
   app.innerHTML = `
@@ -299,7 +321,7 @@ function renderNight(){
     <div class="sheet-card dark">
       <div class="night-top">
         <div class="kicker">第 ${S.day} 天 · 夜</div>
-        <button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>
+        ${lesson ? "" : `<button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>`}
       </div>
       <div class="moon"></div>
       <h2>${esc(n.title)}</h2>
@@ -312,19 +334,20 @@ function renderNight(){
         <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
       </div>
       ${impactBillHTML(dayImp, "day")}
-      <div class="result-dock" id="resultDock">
+      ${lesson ? "" : `<div class="result-dock" id="resultDock">
         <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
         <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
         <div class="poster-panel" id="posterPreview" hidden></div>
-      </div>
-      ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger))}
-      <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
+      </div>`}
+      ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger), null, lesson)}
+      <button class="btn" id="nightBtn">${lesson ? (S.day >= 7 ? "看看这七天的结局" : "继续下一天") : (S.day >= 7 ? "看看这七天的结局" : "睡到明天")}</button>
     </div>
   </div>`;
   sfxNight();
   bindImpactCopy(dayImp, "day");
   bindDayReview();
-  hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
+  /* 课堂模式只用本地规则复盘，不请求 /api/review、不请求 AI */
+  if(!lesson) hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
   const rc = document.getElementById("resultCardBtn");
   if(rc) rc.onclick = () => {
     try{ if(makeResultCard("day") === false) posterError("result", "今天还没有判断记录，先做完一份货再生成结果卡。"); }

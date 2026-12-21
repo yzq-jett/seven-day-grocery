@@ -77,7 +77,7 @@ export const MIGRATIONS = {
   2: data => Object.assign({}, data, { __v: 3 }),
   3: data => Object.assign({}, data, {
     __v: 4,
-    mode: data.mode === "daily" ? "daily" : "free",
+    mode: data.mode === "daily" ? "daily" : data.mode === "lesson" ? "lesson" : "free",
     seed: data.seed == null ? null : data.seed,
     dateKey: data.dateKey || null,
     priceHistory: Array.isArray(data.priceHistory)

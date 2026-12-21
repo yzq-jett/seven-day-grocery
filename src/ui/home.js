@@ -84,6 +84,7 @@ function renderHome(){
             <b>先拿一袋菜试试 · 30 秒</b>
             <small>固定一份教学货 · 不写存档 · 不计成就 · 不调 AI</small>
           </button>
+          <button class="lesson-entry" id="lessonEntry" type="button">教师入口 · 校园食品安全课（约 45 分钟）→</button>
           ${hasSave ? `<p class="hero-note">上次停在这里：今天还有 <b>${todayN}</b> 份货${carriedN ? `，外加 <b>${carriedN}</b> 份隔夜货` : ""}。</p>` : `
           <div class="season-pick">
             <div class="sp-head">选季节<span>季节不同，货坏得不一样</span></div>
@@ -147,6 +148,11 @@ function renderHome(){
     sfxTap();
     openTrial({ season: picked });
   };
+  const lessonEntry = document.getElementById("lessonEntry");
+  if(lessonEntry) lessonEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?lesson=1";
+  };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
   const aiBtn = document.getElementById("aiManagerBtn");
   if(aiBtn) aiBtn.onclick = () => { openManager({ from:"home" }); };
@@ -187,6 +193,10 @@ function openHomeMenu(picked){
       <button class="hm-item" id="hmSrc"><span class="hm-ic">${icon("sources")}</span><span class="hm-tx"><b>科普依据</b><small>16 条出处与证据等级</small></span></button>
       <button class="hm-item" id="hmUpd"><span class="hm-ic">${icon("update")}</span><span class="hm-tx"><b>更新日志</b><small>当前版本 ${VERSION}</small></span></button>
     </div>
+    <h3 class="hm-h">公益课堂</h3>
+    <div class="hm-list">
+      <button class="hm-item" id="hmFoodClass"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>校园食品安全课</b><small>5 题前测 · 30 分钟七日体验 · 后测对比（本机）</small></span><span class="hm-badge d-badge">本机</span></button>
+    </div>
     <h3 class="hm-h">今日与数据</h3>
     <div class="hm-list">
       <button class="hm-item" id="hmDaily"><span class="hm-ic">${icon("calendar")}</span><span class="hm-tx"><b>每日一局</b><small>按日期播种 · 同一批货</small></span>${drec ? `<span class="hm-badge d-badge">已完成</span>` : dRunning ? `<span class="hm-badge d-badge">进行中</span>` : ``}</button>
@@ -195,8 +205,8 @@ function openHomeMenu(picked){
       <button class="hm-item" id="hmMarket"><span class="hm-ic">${icon("chart")}</span><span class="hm-tx"><b>市场行情</b><small>菜价走势 · 季节预告</small></span></button>
       <button class="hm-item" id="hmSup"><span class="hm-ic">${icon("truck")}</span><span class="hm-tx"><b>供货商档案</b><small>信誉 · 履约 · 专属货源</small></span></button>
       <button class="hm-item" id="hmBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>每日榜</b><small>前 20 与我的名次</small></span></button>
-      <button class="hm-item" id="hmClass"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>课堂模式</b><small>班级码 · 完成率与卡点</small></span></button>
-      <button class="hm-item" id="hmClassBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>班级异步榜</b><small>班级码 · 当日挑战分数 · 14 天</small></span></button>
+      <button class="hm-item" id="hmClass"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>联网班级（原课堂模式）</b><small>需服务器与外部存储 · 班级码 · 完成率与卡点</small></span></button>
+      <button class="hm-item" id="hmClassBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>联网班级榜</b><small>班级码 · 当日挑战分数 · 14 天</small></span></button>
     </div>
     <h3 class="hm-h">档案与练习</h3>
     <div class="hm-list">
@@ -230,6 +240,7 @@ function openHomeMenu(picked){
   go("#hmSrc", openSources);
   go("#hmUpd", openChangelog);
   go("#hmInstall", installPWA);
+  go("#hmFoodClass", () => { location.href = location.pathname + "?lesson=1"; });
   go("#hmDaily", openDaily);
   go("#hmChallenge", () => openChallenge());
   go("#hmNews", openNotice);

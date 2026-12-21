@@ -242,7 +242,7 @@ function reviewKeyFor(state, day, ctx){
   return `${runIdOf(state)}|${day}|${JSON.stringify(ctx)}`;
 }
 
-function aiDayReviewHTML(rv, ai){
+function aiDayReviewHTML(rv, ai, lesson){
   if(!rv) return "";
   const isAI = !!(ai && ai.mode === "ai");
   const summary = isAI && ai.summary ? ai.summary : rv.summary;
@@ -269,7 +269,7 @@ function aiDayReviewHTML(rv, ai){
     : `<p class="ai-basis-review" id="dayBasisReview">判断准确率：本日没有记录判断依据（旧存档从下一份货开始记录）。</p>`;
   return `<section class="ai-review" id="dayReview" aria-label="AI 店长日终复盘" data-mode="${isAI ? "ai" : "local"}">
     <div class="ai-review-head">
-      <span class="m-tag">${icon("spark")} AI 店长 · 日终复盘</span>
+      <span class="m-tag">${icon(lesson ? "book" : "spark")} ${lesson ? "日终复盘 · 本地规则" : "AI 店长 · 日终复盘"}</span>
       <em>${isAI ? (ai.cached ? "AI 增强 · 缓存命中" : "AI 增强") : "本地规则 · 不联网"}</em>
       <button class="ai-review-skip" id="skipDayReview" type="button">跳过复盘</button>
     </div>
