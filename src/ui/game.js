@@ -97,8 +97,8 @@ function renderGame(){
           <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
             <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
           </button>
-          ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""}>
-            <span class="ic">${icon("spark")}</span><span>AI 情报<small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
+          ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""} aria-label="AI 情报（本地规则 · 未调用模型）">
+            <span class="ic">${icon("spark")}</span><span>AI 情报<em class="ai-local-tag">本地规则 · 未调用模型</em><small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
           </button>` : ``}
         </div>
         ${intelListHTML(st)}
@@ -284,7 +284,7 @@ function intelListHTML(st){  const rows = [];
   if(aiIntelEnabled() && st.ai){
     const confCls = st.ai.confidence === "高" ? "high" : st.ai.confidence === "中" ? "mid" : "low";
     rows.push(`<div class="intel-item ai-intel ${st.last === "ai" ? "flash" : ""}">
-    <div class="ih">${icon("spark")} AI 情报 · 可信度 <span class="ai-conf ${confCls}">${esc(st.ai.confidence)}</span></div>
+    <div class="ih">${icon("spark")} AI 情报 · 可信度 <span class="ai-conf ${confCls}">${esc(st.ai.confidence)}</span><em class="ai-local-tag">本地规则 · 未调用模型</em></div>
     <div class="ai-range"><b>状态区间</b>${esc(st.ai.range)}</div>
     <div class="ai-risk"><b>风险提示（${esc(st.ai.risk)}）</b>${esc(st.ai.hint)}</div>
     <div class="ai-foot">仅给状态区间与风险提示，不替代送检，也不替你决定怎么处理。</div>

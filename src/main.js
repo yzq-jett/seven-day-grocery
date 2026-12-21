@@ -43,6 +43,15 @@ document.addEventListener("click", function(e){
   const q = e.target && e.target.closest ? e.target.closest("#quitBtn") : null;
   if(q){ sfxPage(); save(); setS(null); renderHome(); }
 });
+/* v4.19：图鉴已解锁项支持键盘 Enter / 空格打开（与鼠标点击同一入口） */
+document.addEventListener("keydown", e => {
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const t = e.target && e.target.closest ? e.target.closest(".g-item.on") : null;
+  if(!t || !t.dataset.e) return;
+  e.preventDefault();
+  sfxPage();
+  openEndingDetail(t.dataset.e);
+});
 /* v4.5.2 AI 店长入口开关：隐藏/恢复后只重绘当前页，不打断对局与存档 */
 document.addEventListener("qcr:ai-visibility", function(){
   if(S) route(); else renderHome();
@@ -94,6 +103,8 @@ hooks.shake = (selector, key) => shakeEl(document.querySelector(selector), key);
 function shareToast(text){
   const d = document.createElement("div");
   d.className = "share-toast";
+  d.setAttribute("role", "status");
+  d.setAttribute("aria-live", "polite");
   d.textContent = text;
   document.body.appendChild(d);
   setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 420); }, 4200);

@@ -277,7 +277,7 @@ function aiDayReviewHTML(rv, ai, lesson){
       <p class="ai-review-sum">${esc(summary)}</p>
       ${basisLine}
       ${overnight}
-      ${rv.aiIntel && rv.aiIntel.count ? `<p class="ai-intel-review" id="aiIntelReview">AI 情报：当天买了 <b>${rv.aiIntel.count}</b> 次，花了 <b>${rv.aiIntel.spent}</b> 利润，事后看对 <b>${rv.aiIntel.correct}</b> 次${rv.aiIntel.wrong ? `（错 ${rv.aiIntel.wrong} 次）` : ""}。</p>` : ``}
+      ${rv.aiIntel && rv.aiIntel.count ? `<p class="ai-intel-review" id="aiIntelReview">AI 情报（本地规则 · 未调用模型）：当天买了 <b>${rv.aiIntel.count}</b> 次，花了 <b>${rv.aiIntel.spent}</b> 利润，事后看对 <b>${rv.aiIntel.correct}</b> 次${rv.aiIntel.wrong ? `（错 ${rv.aiIntel.wrong} 次）` : ""}。</p>` : ``}
       ${note}
       ${cites}
       ${rejected}

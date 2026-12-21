@@ -15,8 +15,10 @@
 <title>看着坏了，其实能吃 · 七日菜店</title>
 </head>
 <body>
+<!-- v4.19：跳到主要内容（键盘 / 读屏），挂在应用壳层之前 -->
+<a class="skip-link" href="#app">跳到主要内容</a>
 <!-- v3.0：根目录只保留挂载点与入口。渲染、状态、数据全在 src/ -->
-<div id="app"></div>
+<div id="app" tabindex="-1"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

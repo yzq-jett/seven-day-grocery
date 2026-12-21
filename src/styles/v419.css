@@ -1,0 +1,237 @@
+/* 七日菜店 v4.19 · 可访问性收口
+   1) 跳过链接与统一焦点环（深底亮环 + 深色内圈；浅色纸面换深琥珀环）
+   2) prefers-reduced-motion：关掉位移类动效，只保留必要的透明度变化
+   不改既有布局、配色令牌与打印样式。 */
+
+/* ---------- 1. 跳到主要内容 ---------- */
+.skip-link{
+  position:fixed;
+  left:12px;
+  top:12px;
+  z-index:10000;
+  transform:translateY(-200%);
+  padding:10px 16px;
+  border-radius:10px;
+  border:2px solid #14100C;
+  background:#FFE09B;
+  color:#1A1206;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.4;
+  text-decoration:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.4);
+  transition:transform .15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible{
+  transform:none;
+  outline:2px solid #14100C;
+  outline-offset:2px;
+}
+#app:focus{outline:none;}
+
+/* ---------- 2. 统一键盘焦点环 ---------- */
+/* 深底：亮暖环（#FFE09B）+ 2px 深夜内圈；浅底：深琥珀环（#6B4300）+ 纸白内圈。
+   两种底色都能看清焦点落在哪个控件上，鼠标点击不出现焦点环。 */
+:where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible{
+  outline:2px solid #FFE09B;
+  outline-offset:2px;
+  border-radius:var(--r-sm);
+  box-shadow:0 0 0 2px #14100C;
+}
+/* 明确压过 v3.3 对纸签按钮写死的焦点阴影 */
+:where(.act,.btn,.hm-item,.intel-btn,.sp,.rail-item,.wood-sign,.trial-cta,
+  .trial-bchip,.trial-act,.seg-btn,.basis-chip,.fc-opt,.fm-opt,.m-opt,.ch-opt,
+  .m-chip,.cb-day,.m-cat):focus-visible{
+  outline:2px solid #FFE09B;
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #14100C;
+}
+/* 浅色纸面容器内：改用深琥珀环 + 纸白内圈 */
+.fc-card :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible,
+.fc-page .fc-card :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible,
+.fc-report :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible,
+.overlay .sheet-card:not(.dark) :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible,
+.ending-card :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible,
+.home-card :where(button,a,summary,[tabindex],input,select,textarea,[role="button"]):focus-visible{
+  outline:2px solid #6B4300;
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #FFFDF7;
+}
+/* 图鉴卡片：可点击的已解锁项补键盘焦点样式（div 用 role=button） */
+.g-item.on:focus-visible{
+  outline:2px solid #FFE09B;
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #14100C;
+}
+.ending-card .g-item.on:focus-visible{
+  outline:2px solid #6B4300;
+  box-shadow:0 0 0 2px #FFFDF7;
+}
+
+/* 生成图预览面板：程序化聚焦时不画大框，内部按钮自带焦点环 */
+#posterPreview:focus{outline:none;}
+
+/* ---------- S-2 AI 情报：本地规则标注 ---------- */
+.ai-local-tag{
+  display:inline-block;
+  margin-left:6px;
+  padding:1px 6px;
+  border-radius:999px;
+  border:1px solid rgba(228,181,105,.42);
+  background:rgba(228,181,105,.12);
+  color:var(--c-lamp-300);
+  font-style:normal;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.5;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+.intel-btn .ai-local-tag{
+  display:block;
+  width:fit-content;
+  margin:2px 0 1px;
+  font-size:11px;
+}
+.intel-item.ai-intel .ai-local-tag{margin-left:6px}
+
+/* ---------- S-4 档案馆空状态引导与折叠 ---------- */
+.arc-empty{
+  margin:0 0 12px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid rgba(228,181,105,.4);
+  background:rgba(228,181,105,.10);
+  color:var(--c-paper-100);
+  font-size:13px;
+  line-height:1.75;
+}
+.arc-empty b{display:block;margin-bottom:4px;font-size:14px;color:var(--c-lamp-300)}
+.arc-empty p{margin:0 0 4px}
+.arc-empty-tip{margin:0;color:#C9B99C;font-size:12px}
+.arc-fold{margin:14px 0 0;border-top:1px solid var(--line-soft);padding-top:8px}
+.arc-fold > summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0;
+}
+.arc-fold > summary::-webkit-details-marker{display:none}
+.arc-fold > summary::after{
+  content:"展开 ▾";
+  margin-left:auto;
+  font-size:12px;
+  font-weight:700;
+  color:var(--c-lamp-300);
+}
+.arc-fold[open] > summary::after{content:"收起 ▴"}
+.arc-fold-tip{
+  display:inline-block;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(228,181,105,.14);
+  border:1px solid rgba(228,181,105,.34);
+  color:var(--c-lamp-200);
+  font-size:11.5px;
+  font-weight:700;
+}
+.arc-fold-body{padding-top:6px}
+.arc-hint{
+  margin:4px 0 8px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:var(--c-paper-100);
+  color:var(--c-ink-700);
+  font-size:12.5px;
+  line-height:1.65;
+}
+
+/* ---------- 3. prefers-reduced-motion ---------- */
+/* v3.3 已把全局动画压到 .01ms；这里进一步把位移动画替换为纯透明度过渡，
+   按钮按压 / 悬停不再位移，toast 与抽屉只做淡入淡出。 */
+@keyframes v419Fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    animation-delay:0ms !important;
+    transition-delay:0ms !important;
+    scroll-behavior:auto !important;
+  }
+  /* 抽屉 / 纸面卡片 / 列表条目：只保留淡入 */
+  .drawer,
+  .drawer.left,
+  .drawer-mask,
+  .home-card,
+  .overlay .sheet-card,
+  .outcome,
+  .scene-card,
+  .scene-card .scene-img,
+  .delta span,
+  .intel-item,
+  .assay,
+  .nline,
+  .fx-list div,
+  .rank,
+  .ach-toast,
+  .home h1,
+  .hm-entry-toast{
+    animation-name:v419Fade !important;
+    animation-duration:var(--dur-2) !important;
+    animation-timing-function:ease !important;
+    animation-fill-mode:both !important;
+  }
+  .nline,.fx-list div,.rank{opacity:1;}
+  /* 无限循环或带缩放的装饰动效直接关掉 */
+  .moon,
+  .scene-card svg,
+  .dotpulse,
+  .bar.danger,
+  .truth.lethal,
+  .card-shake,
+  .shake{
+    animation:none !important;
+  }
+  .float-delta{display:none !important;}
+  /* 按钮：不位移、不缩放，只保留颜色 / 边框 / 透明度变化 */
+  .btn,.act,.intel-btn,.hm-item,.sp,.icon-btn,.mute,.drawer-close button,.src-link,
+  .rail-item,.wood-sign,.trial-cta,.trial-nav,.trial-bchip,.trial-act,.seg-btn,
+  .basis-chip,.fc-opt,.fm-opt,.m-opt,.ch-opt,.m-chip,.cb-day,.m-cat,.g-item.on,
+  .result-jump,.ai-review-skip,.result-card-btn,.poster-share-btn,.poster-save-btn,
+  .poster-close-btn{
+    transition-property:opacity,background-color,border-color,color,box-shadow !important;
+    transition-duration:var(--dur-2) !important;
+    transition-timing-function:ease !important;
+  }
+  .btn:hover,.btn:active,.act:hover,.act:active,.intel-btn:hover,.intel-btn:active,
+  .hm-item:hover,.hm-item:active,.sp:hover,.sp:active,.icon-btn:active,
+  .rail-item:hover,.rail-item:active,.wood-sign:hover,.wood-sign:active,
+  .trial-cta:hover,.trial-cta:active,.trial-nav:hover,.trial-nav:active,
+  .trial-bchip:hover,.trial-bchip:active,.trial-act:hover,.trial-act:active,
+  .seg-btn:hover,.seg-btn:active,.basis-chip:hover,.basis-chip:active,
+  .fc-opt:hover,.fc-opt:active,.fm-opt:hover,.fm-opt:active,
+  .m-opt:hover,.m-opt:active,.ch-opt:hover,.ch-opt:active,
+  .m-chip:hover,.m-chip:active,.cb-day:hover,.cb-day:active,
+  .m-cat:hover,.m-cat:active,.g-item.on:hover,.g-item.on:active,
+  .result-jump:hover,.result-jump:active{
+    transform:none !important;
+  }
+  /* toast：只做透明度变化，不做上下 / 左右位移 */
+  .ach-toast-wrap{transition:opacity .25s ease !important;}
+  .share-toast{transition:opacity .25s ease !important;}
+  .share-toast.out{transform:translateX(-50%) !important;}
+  .hm-entry-toast{transform:translateX(-50%) !important;}
+  .basis-hint-toast,
+  .basis-hint-toast.show{transform:translate(-50%,0) !important;transition:opacity .18s ease !important;}
+  .fc-toast,
+  .fc-toast.show{transform:translate(-50%,0) !important;transition:opacity .2s ease !important;}
+  .skip-link{transition:none !important;}
+}
+
+@media print{
+  .skip-link{display:none !important;}
+}

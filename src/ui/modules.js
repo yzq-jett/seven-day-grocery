@@ -191,7 +191,17 @@ function openArchive(){
   const all = hist();
   const years = [...new Set(all.map(x => new Date(x.ts || 0).getFullYear()).filter(Boolean))];
   const st = { season:"all", year:"all" };
+  let firstDraw = true;
   document.body.appendChild(wrap);
+  /* v4.19 S-4：整本档案馆为空时给出引导，并把空白分区折叠起来；
+     分区标题与内容仍保留在 DOM 里，点开即可查看。 */
+  const fold = (title, countText, bodyHtml, empty, hint) => {
+    if(!empty) return `<h3 class="m-h">${icon(title.icon)} ${title.text} ${countText}</h3>${bodyHtml}`;
+    return `<details class="arc-fold" data-arc="${title.key}">
+      <summary class="m-h${title.key === "gallery" ? " arc-gal" : ""}">${icon(title.icon)} ${title.text} ${countText}<span class="arc-fold-tip">空 · 点开看引导</span></summary>
+      <div class="arc-fold-body">${hint ? `<p class="arc-hint">${hint}</p>` : ""}${bodyHtml}</div>
+    </details>`;
+  };
   const draw = () => {
     const d = dossier(), g = gallery(), ach = achState();
     const rows = all.filter(x =>
@@ -199,11 +209,33 @@ function openArchive(){
       (st.year === "all" || new Date(x.ts || 0).getFullYear() === st.year)
     );
     const achN = ACHIEVEMENTS.filter(a => ach[a.id] && ach[a.id].unlocked).length;
+    const dosItems = Object.values(ITEMS).filter(i => i.agent && i.agent !== "—");
+    const dosN = Object.keys(d).length;
+    const galN = Object.keys(g).length;
+    const filtered = st.season !== "all" || st.year !== "all";
+    const allEmpty = all.length === 0 && dosN === 0 && achN === 0 && galN === 0;
+    const histBody = rows.length ? `<div class="m-list">${rows.slice(0, 12).map(x => `<div class="m-list-row m-hist">
+          <span class="m-win">${new Date(x.ts || 0).toLocaleDateString("zh-CN")}</span>
+          <b>${esc(x.ending || "—")}</b>
+          <em>${esc((SEASONS[x.season] || {}).name || "")} · ${esc(x.grade || "")} · 第 ${x.day || 0} 天</em>
+        </div>`).join("")}</div>` : `<p class="m-tip">${filtered ? "这个筛选下还没有战绩。换一个季节或年份看看。" : "还没有战绩：完成一局经营后，这里会自动记下结局、评级与天数。"}</p>`;
+    const dosBody = `<div class="m-dos">${dosItems.map(i => d[i.name]
+          ? `<div class="m-dos-row"><b>${esc(i.name)}</b><span>${esc(i.agent)}</span><em class="m-src">${esc(i.source || "—")}</em></div>`
+          : `<div class="m-dos-row lock"><b>？？？</b><span>送检后收录</span></div>`).join("")}</div>`;
+    const achBody = `<div class="m-ach">${ACHIEVEMENTS.map(a => ach[a.id] && ach[a.id].unlocked
+          ? `<span class="m-ach-on">${esc(a.title)}</span>`
+          : `<span class="m-ach-off">${a.secret ? "？？？" : esc(a.title)}</span>`).join("")}</div>`;
+    const galBody = galleryHTML();
     wrap.innerHTML = `<div class="drawer-mask"></div>
     <div class="drawer mod-drawer">
       <h2>店史</h2>
       <p class="sub">把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。</p>
       <div class="mod-body">
+        ${allEmpty ? `<div class="arc-empty" role="status">
+          <b>档案馆还是空的</b>
+          <p>① 回首页点「开张」完成一局：结局图鉴与成就会记在这里；② 对局里买一次「送检」，病害档案会收录这一种；③ 每局战绩自动留档，可按季节与年份筛选。</p>
+          <p class="arc-empty-tip">所有记录只在本机，不上传；下面四个空分区已折叠，点开可先看说明。</p>
+        </div>` : ""}
         <div class="m-filters">
           <div class="m-filter-row">
             ${["all"].concat(SEASON_ORDER).map(k => `<button class="m-chip ${st.season === k ? "on" : ""}" data-s="${k}">${k === "all" ? "全部季节" : SEASONS[k].name}</button>`).join("")}
@@ -214,37 +246,33 @@ function openArchive(){
           </div>
         </div>
 
-        <h3 class="m-h">${icon("receipt")} 战绩 ${rows.length} 局</h3>
-        ${rows.length ? `<div class="m-list">${rows.slice(0, 12).map(x => `<div class="m-list-row m-hist">
-          <span class="m-win">${new Date(x.ts || 0).toLocaleDateString("zh-CN")}</span>
-          <b>${esc(x.ending || "—")}</b>
-          <em>${esc((SEASONS[x.season] || {}).name || "")} · ${esc(x.grade || "")} · 第 ${x.day || 0} 天</em>
-        </div>`).join("")}</div>` : `<p class="m-tip">这个筛选下还没有战绩。换一个季节或年份看看。</p>`}
+        ${fold({ key:"hist", icon:"receipt", text:"战绩" }, `${rows.length} 局`, histBody, rows.length === 0,
+          "完成一局七日经营后，这里会逐局记录结局、评级与到达天数。")}
 
-        <h3 class="m-h">${icon("petri")} 病害档案 ${Object.keys(d).length} / ${Object.keys(ITEMS).filter(k => ITEMS[k].agent && ITEMS[k].agent !== "—").length}</h3>
-        <div class="m-dos">${Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").map(i => d[i.name]
-          ? `<div class="m-dos-row"><b>${esc(i.name)}</b><span>${esc(i.agent)}</span><em class="m-src">${esc(i.source || "—")}</em></div>`
-          : `<div class="m-dos-row lock"><b>？？？</b><span>送检后收录</span></div>`).join("")}</div>
+        ${fold({ key:"dos", icon:"petri", text:"病害档案" }, `${dosN} / ${dosItems.length}`, dosBody, dosN === 0,
+          "对局里买一次「送检」，就会把这份货的病害收录进档案；未收录的保持「？？？」。")}
 
-        <h3 class="m-h">${icon("trophy")} 成就 ${achN} / ${ACHIEVEMENTS.length}</h3>
-        <div class="m-ach">${ACHIEVEMENTS.map(a => ach[a.id] && ach[a.id].unlocked
-          ? `<span class="m-ach-on">${esc(a.title)}</span>`
-          : `<span class="m-ach-off">${a.secret ? "？？？" : esc(a.title)}</span>`).join("")}</div>
+        ${fold({ key:"ach", icon:"trophy", text:"成就" }, `${achN} / ${ACHIEVEMENTS.length}`, achBody, achN === 0,
+          "成就跨局累计：完成一局、判对或学会一种判断依据都会逐步解锁。")}
 
-        <h3 class="m-h">${icon("gallery")} 结局 ${Object.keys(g).length} / ${Object.keys(ENDINGS).length}</h3>
-        ${galleryHTML()}
+        ${fold({ key:"gallery", icon:"gallery", text:"结局" }, `${galN} / ${Object.keys(ENDINGS).length}`, galBody, galN === 0,
+          "完成一局后解锁第一个结局；不同经营走向会点亮不同结局。")}
+
         <div class="m-actions"><button class="btn ghost" id="mSrc">${icon("sources")} 完整科普依据</button></div>
         <p class="disclaimer">档案里的来源徽章与对局信息层同源；战绩只保留最近 30 局。</p>
       </div>
       <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
     </div>`;
     wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
-    syncDrawerClose();
+    syncDrawerClose(firstDraw);
+    firstDraw = false;
     wrap.querySelectorAll(".m-chip").forEach(b => {
       b.onclick = () => {
         if(b.dataset.s) st.season = b.dataset.s;
         if(b.dataset.y) st.year = b.dataset.y === "all" ? "all" : Number(b.dataset.y);
         sfxTap(); draw();
+        const on = wrap.querySelector(".m-chip.on");
+        if(on) on.focus({ preventScroll:true });
       };
     });
     const src = wrap.querySelector("#mSrc");

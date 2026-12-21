@@ -167,6 +167,8 @@ function paint(){
     T.step = 1; T.basis = null; T.action = null; T.result = null;
     paint();
   };
+  /* v4.19：试吃关换步后焦点回到主要内容容器，下一次 Tab 从当前步骤控件开始 */
+  try{ app.focus({ preventScroll:true }); }catch(_e) {}
 }
 
 export { openTrial, trialDone };

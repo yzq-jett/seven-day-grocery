@@ -19,6 +19,7 @@ import { drawRadarCanvas } from "./radar.js";
    入口是分段按钮 [data-poster]；点开只生成当前这一张，切另一张先关掉上一张，
    关闭时把 canvas 宽高清零并清空面板、dataUrl 引用，避免旧图和 data URL 残留。 */
 let activePoster = null; // { kind, canvas, dataUrl }
+let posterTrigger = null; // v4.19：打开预览前的触发按钮，关闭后焦点归位
 
 function posterKind(){ return activePoster ? activePoster.kind : null; }
 
@@ -33,7 +34,8 @@ function syncPosterButtons(){
   if(ov) ov.classList.toggle("has-poster", !!activePoster);
 }
 
-function closePoster(){
+function closePoster(keepFocus){
+  const wasOpen = !!(activePoster || (document.getElementById("posterPreview") && !document.getElementById("posterPreview").hidden));
   if(activePoster){
     const cv = activePoster.canvas;
     if(cv){
@@ -44,8 +46,15 @@ function closePoster(){
     activePoster = null;
   }
   const p = document.getElementById("posterPreview");
-  if(p){ p.hidden = true; p.innerHTML = ""; p.removeAttribute("data-kind"); }
+  if(p){ p.hidden = true; p.innerHTML = ""; p.removeAttribute("data-kind"); p.removeAttribute("role"); p.removeAttribute("aria-label"); p.removeAttribute("tabindex"); }
   syncPosterButtons();
+  if(wasOpen && !keepFocus && posterTrigger){
+    const t = posterTrigger;
+    posterTrigger = null;
+    if(t.isConnected && typeof t.focus === "function"){
+      try{ t.focus({ preventScroll:true }); }catch(err){}
+    }
+  }
 }
 
 /* 生成失败：只在同一个面板里写一行错误，清掉旧图，不保留上一张 */
@@ -65,11 +74,18 @@ function posterError(kind, message){
 }
 
 function showPoster(kind, o){
-  closePoster();
+  const ae = document.activeElement;
+  if(ae && ae !== document.body && !(ae.closest && ae.closest("#posterPreview")) && typeof ae.focus === "function"){
+    posterTrigger = ae;
+  }
+  closePoster(true);
   const p = document.getElementById("posterPreview");
   if(!p) throw new Error("poster panel missing");
   p.hidden = false;
   p.dataset.kind = kind;
+  p.setAttribute("role", "region");
+  p.setAttribute("aria-label", o.alt ? o.alt + "预览" : "生成图预览");
+  p.tabIndex = -1;
   const wrap = document.createElement("div");
   wrap.className = "share-wrap poster-wrap";
   const stage = document.createElement("div");
@@ -86,7 +102,12 @@ function showPoster(kind, o){
   const saveBtn = document.createElement("button");
   saveBtn.type = "button"; saveBtn.className = "btn ghost poster-save-btn";
   saveBtn.textContent = "💾 保存图片";
-  actions.append(shareBtn, saveBtn);
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button"; closeBtn.className = "btn ghost poster-close-btn";
+  closeBtn.setAttribute("aria-label", "关闭预览");
+  closeBtn.textContent = "✕ 收起";
+  closeBtn.onclick = () => closePoster();
+  actions.append(shareBtn, saveBtn, closeBtn);
   const hint = document.createElement("div");
   hint.className = "share-hint";
   hint.textContent = o.hint || "";
@@ -94,6 +115,8 @@ function showPoster(kind, o){
   p.innerHTML = "";
   p.appendChild(wrap);
   activePoster = { kind, canvas:o.canvas, dataUrl:o.dataUrl };
+  /* v4.19：打开后焦点进入预览区；Esc 或「收起」关闭后回到触发按钮 */
+  try{ p.focus({ preventScroll:true }); }catch(err){}
   /* 结果卡入口在页面底部时，生成后把预览带回视野，避免「点了没反应」 */
   setTimeout(() => { try{ p.scrollIntoView({ block:"nearest" }); }catch(err){} }, 30);
   const save = () => {
@@ -739,5 +762,15 @@ function makeWeekReport(){
   });
   return true;
 }
+
+/* v4.19：预览浮层支持 Esc 关闭；抽屉打开时优先由抽屉处理 Esc */
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape" || e.defaultPrevented) return;
+  if(document.querySelector(".drawer")) return;
+  if(posterKind() || (document.getElementById("posterPreview") && !document.getElementById("posterPreview").hidden)){
+    e.preventDefault();
+    closePoster();
+  }
+});
 
 export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, makeResultCard, closePoster, posterError, posterKind };

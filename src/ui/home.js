@@ -199,7 +199,7 @@ function openHomeMenu(picked){
       <button class="hm-item" id="hmRule"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>规则手册</b><small>四种状态与每天解锁的规则</small></span></button>
       <button class="hm-item" id="hmAch"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>成就</b><small>行为、收集与隐藏</small></span><span class="hm-badge d-badge">${achCount()}/${ACHIEVEMENTS.length}</span></button>
       <button class="hm-item" id="hmDos"><span class="hm-ic">${icon("petri")}</span><span class="hm-tx"><b>病害档案</b><small>送检一次，收录一种</small></span><span class="hm-badge d-badge">${dossierCount()}/${threatTotal()}</span></button>
-      <button class="hm-item" id="hmGal"><span class="hm-ic">${icon("gallery")}</span><span class="hm-tx"><b>结局图鉴</b><small>点开看当时怎么走到的</small></span><span class="hm-badge d-badge">${gN}/${Object.keys(ENDINGS).length}</span></button>
+      <button class="hm-item" id="hmGal"><span class="hm-ic">${icon("gallery")}</span><span class="hm-tx"><b>结局图鉴</b><small>${gN === 0 ? "完成一局后解锁" : "点开看当时怎么走到的"}</small></span>${gN === 0 ? "" : `<span class="hm-badge d-badge">${gN}/${Object.keys(ENDINGS).length}</span>`}</button>
       <button class="hm-item" id="hmLog"><span class="hm-ic">${icon("receipt")}</span><span class="hm-tx"><b>决策日志</b><small>上一局每一单怎么走的</small></span>${runLog.length ? `<span class="hm-badge d-badge">${runLog.length} 条</span>` : ``}</button>
       <button class="hm-item" id="hmSrc"><span class="hm-ic">${icon("sources")}</span><span class="hm-tx"><b>科普依据</b><small>16 条出处与证据等级</small></span></button>
       <button class="hm-item" id="hmUpd"><span class="hm-ic">${icon("update")}</span><span class="hm-tx"><b>更新日志</b><small>当前版本 ${VERSION}</small></span></button>
@@ -230,7 +230,7 @@ function openHomeMenu(picked){
     <div class="hm-list">
       <button class="hm-item" id="hmAiUsage"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 使用情况</b><small>当前模式 · 模型名 · 本次会话已用次数与上限</small></span><span class="hm-badge d-badge">本机模式</span></button>
       <button class="hm-item" id="hmAiToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 店长入口</b><small>${aiEntryHidden() ? "已隐藏 · 首页与对局内都不显示，点一下恢复" : "已显示 · 点一下隐藏，不影响主流程"}</small></span><span class="hm-badge d-badge">${aiEntryHidden() ? "已隐藏" : "已显示"}</span></button>
-      <button class="hm-item" id="hmAiIntelToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 情报（第 4 渠道）</b><small>${aiIntelEnabled() ? "已开启 · 对局情报区显示入口，本局生效" : "默认关闭 · 关闭时不显示入口、不扣钱、不发起请求"}</small></span><span class="hm-badge d-badge">${aiIntelEnabled() ? "已开启" : "默认关闭"}</span></button>
+      <button class="hm-item" id="hmAiIntelToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 情报（第 4 渠道）</b><small>${aiIntelEnabled() ? "已开启 · 本地规则 · 未调用模型 · 本局生效" : "默认关闭 · 本地规则 · 未调用模型 · 关闭时不显示入口、不扣钱"}</small></span><span class="hm-badge d-badge">${aiIntelEnabled() ? "已开启" : "默认关闭"}</span></button>
       <button class="hm-item" id="hmMute"><span class="hm-ic">${icon(MUTED ? "mute" : "sound")}</span><span class="hm-tx"><b>音效</b><small>${MUTED ? "已关闭" : "已开启"} · 点一下切换</small></span></button>
       <button class="hm-item" id="hmInstall"><span class="hm-ic">${icon("install")}</span><span class="hm-tx"><b>添加到桌面</b><small>离线也能打开</small></span></button>
       ${saved ? `<button class="hm-item" id="hmRestart"><span class="hm-ic">${icon("restart")}</span><span class="hm-tx"><b>重新开始</b><small>放弃当前这一局，重新选季节</small></span></button>` : ``}
@@ -286,16 +286,18 @@ function openHomeMenu(picked){
 function openGallery(){
   sfxPage();
   const g = gallery();
+  const n = Object.keys(g).length;
+  const len = Object.keys(ENDINGS).length;
   const wrap = document.createElement("div");
   wrap.innerHTML = `<div class="drawer-mask"></div>
   <div class="drawer">
     <h2>结局图鉴</h2>
-    <p class="sub">${Object.keys(g).length} / ${Object.keys(ENDINGS).length} 已解锁 · 点开任意结局，看当时怎么走到的。</p>
+    <p class="sub">${n === 0 ? "完成一局后解锁" : `${n} / ${len} 已解锁`} · 点开任意结局，看当时怎么走到的。</p>
     ${galleryHTML()}
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
 }
 
 /* ---------- 互动主屏 ---------- */
