@@ -320,7 +320,7 @@ async function main(){
       await page.evaluate(`localStorage.clear()`);
       await page.send("Page.navigate", { url: base }); await sleep(800);
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(650);
-      await page.evaluate(`document.querySelector(".act").click()`); await sleep(650);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector(".act").click(); return true; })()`); await sleep(650);
       const r = await page.evaluate(END_SAVE);
       if(r !== "ok") throw new Error("进入结局失败：" + r);
       await page.send("Page.navigate", { url: base }); await sleep(800);
@@ -473,7 +473,7 @@ async function main(){
     check("v4.6 无 Key 时对局问店长不请求模型接口、无外网请求", askNetAfter.model === askNetStart.model && askNetAfter.ext === askNetStart.ext, `model=${askNetAfter.model - askNetStart.model} ext=${askNetAfter.ext - askNetStart.ext}`);
     await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
     for(let i = 0; i < 3; i++){
-      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
       await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
     }
     await sleep(450);
@@ -589,13 +589,13 @@ async function main(){
     check("v4.7 每份货只收一次情报费（回看不重复扣）", aiAgain.P === aiBought.P && aiAgain.spent === aiBought.spent && aiAgain.used === 1);
 
     /* 4) 每局 2 次上限 + 钱不够不能买 */
-    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
     await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
     const aiBeforeTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P }; })()`);
     await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
     const aiTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
     check("v4.7 第二次购买按同样成本扣费", aiTwo.used === 2 && aiTwo.P === aiBeforeTwo.P - aiCostExpected && aiTwo.spent === aiCostExpected * 2, `P ${aiBeforeTwo.P}→${aiTwo.P} used=${aiTwo.used}`);
-    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
     await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
     const aiCap = await page.evaluate(`(() => {
       const b = document.querySelector('[data-k="ai"]');
@@ -647,7 +647,7 @@ async function main(){
     const aiPreNight = await page.evaluate(`(() => { const it=document.querySelector(".intel-item.ai-intel"); return it ? it.innerText : ""; })()`);
     check("v4.7 白天情报结果不提前揭示对错", /状态区间/.test(aiPreNight) && !/看对|买了|花了|误判|正确|错误/.test(aiPreNight));
     for(let i = 0; i < 3; i++){
-      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(320);
       await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
     }
     await sleep(450);
@@ -664,7 +664,7 @@ async function main(){
     await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(600);
     await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
     for(let i = 0; i < 3; i++){
-      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(320);
       await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
     }
     await sleep(450);
@@ -811,7 +811,7 @@ async function main(){
     })()`);
     check("v4.10 退货按钮文案：利润 −6、供货商信誉 −1、仅前四天",
       /利润 −6/.test(retPre.label) && /供货商信誉 −1/.test(retPre.label) && /仅前四天/.test(retPre.label), retPre.label.replace(/\n/g, " "));
-    await page.evaluate(`document.querySelector('.act[data-a="ret"]').click()`); await sleep(400);
+    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="ret"]').click(); return true; })()`); await sleep(400);
     const retPost = await page.evaluate(`(() => {
       const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
       const log = (s.log || [])[s.log.length - 1] || {};
@@ -851,7 +851,7 @@ async function main(){
     for(let i = 0; i < 3; i++){
       const t = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); const c=s.queue&&s.queue[s.qi]; return c ? c.truth : ""; })()`);
       preTruths.push(t);
-      await page.evaluate(`document.querySelector('.act[data-a="keep"]').click()`); await sleep(320);
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="keep"]').click(); return true; })()`); await sleep(320);
       await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
     }
     await sleep(350);
@@ -886,7 +886,7 @@ async function main(){
       && nightNext.priceMod >= 0.85 && nightNext.priceMod <= 1.15,
       `tag=${nightNext.tag} price ×${Math.round(nightNext.priceMod * 100)}%`);
     for(let i = 0; i < 6; i++){
-      await page.evaluate(`(() => { const b=document.querySelector('.act[data-a="sell"]:not([disabled])'); if(b) b.click(); return true; })()`);
+      await page.evaluate(`(() => { const bs=document.querySelector('.basis-chip'); if(bs) bs.click(); const b=document.querySelector('.act[data-a="sell"]:not([disabled])'); if(b) b.click(); return true; })()`);
       await sleep(300);
       await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
       await sleep(380);
@@ -932,6 +932,248 @@ async function main(){
         lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
         `docH ${lay.docH}/${lay.vh}`);
     }
+
+    /* ================================================================
+       v4.11 证据链 + 社会影响账单：四尺寸一行依据 / 独立计分与蒙对 /
+       复盘准确率 / 账单逐项一致 / 结局账单 / 旧存档可读 / 无 Key 无 KV 照常显示
+    ================================================================ */
+    const BASIS_LABELS = ["气味", "外观霉斑", "触感", "日期", "切开看"];
+    const TRUTH_WORDS = ["安全", "临界", "变质 · 微生物型", "变质 · 毒素型", "致命 · 无解药"];
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await freshV410(w, h);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
+        const row = document.querySelector(".basis-row"), chips = [...document.querySelectorAll(".basis-chip")], acts = [...document.querySelectorAll(".act")];
+        const cr = chips.map(R), ar = acts.map(R);
+        const hit = cr.map((r, i) => { const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return !!(el && (el === chips[i] || chips[i].contains(el))); });
+        const de = document.documentElement, ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        return {
+          row: !!row, n: chips.length, labels: chips.map(c => c.textContent.trim()),
+          chipsIn: cr.every(inV), sameRow: cr.length > 0 && Math.max(...cr.map(r => r.y)) - Math.min(...cr.map(r => r.y)) < 4,
+          hit: hit.every(Boolean), rowOvf: row ? row.scrollWidth > row.clientWidth + 1 : true,
+          nActs: acts.length, actsIn: ar.every(inV), minAct: Math.min(...ar.map(r => r.h)),
+          disabledBefore: acts.every(a => a.disabled),
+          hScroll: de.scrollWidth > innerWidth + 1, docH: de.scrollHeight, vh: innerHeight,
+          evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
+          leak: chips.some(c => ${JSON.stringify(TRUTH_WORDS)}.some(t => (c.textContent || "").includes(t))),
+          htmlLeak: /ACCEPTABLE_BASES|acceptableBases/.test(document.body.innerHTML)
+        };
+      })()`);
+      check(`${tag} v4.11 五个依据一行横排可点、不溢出`,
+        lay.row && lay.n === 5 && lay.labels.join("/") === BASIS_LABELS.join("/")
+        && lay.chipsIn && lay.sameRow && lay.hit && !lay.rowOvf && !lay.hScroll,
+        `${lay.labels.join("/")} in=${lay.chipsIn} row=${lay.sameRow} hit=${lay.hit} rowOvf=${lay.rowOvf} hScroll=${lay.hScroll}`);
+      check(`${tag} v4.11 依据行不挤走五个处置（首屏 ≥44px）`,
+        lay.nActs === 5 && lay.actsIn && lay.minAct >= 44 && lay.docH <= lay.vh + 1
+        && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
+        `minAct=${lay.minAct} docH=${lay.docH}/${lay.vh}`);
+      check(`${tag} v4.11 未选依据时处置禁用；依据名不泄露精确状态/映射表`,
+        lay.disabledBefore && !lay.leak && !lay.htmlLeak);
+      const picked = await page.evaluate(`(() => {
+        const c = document.querySelectorAll(".basis-chip")[1]; c.click();
+        return { on: c.getAttribute("aria-pressed"), cls: c.classList.contains("on"),
+          actsEnabled: [...document.querySelectorAll(".act")].filter(a => a.dataset.a !== "ret" && a.dataset.a !== "keep").every(a => !a.disabled) };
+      })()`);
+      check(`${tag} v4.11 点选依据后处置可用`, picked.on === "true" && picked.cls && picked.actsEnabled);
+    }
+
+    /* 1) 处置对 + 依据错 → 蒙对；依据不改变 P/H/T */
+    await freshV410(1440, 900);
+    const preBasis = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, H:s.H, T:s.T, price:Math.round(12*s.priceMod), id:s.queue[0].id, truth:s.queue[0].truth }; })()`);
+    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip[data-b="date"]'); c.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`);
+    await sleep(450);
+    const lucky = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      const out=document.querySelector(".outcome");
+      return { P:s.P, H:s.H, T:s.T, log:l, out:out?out.innerText:"", badge:(document.querySelector(".oc-badge")||{}).textContent||"" };
+    })()`);
+    check("v4.11 处置对但依据错：界面与日志标记「蒙对」",
+      lucky.badge.includes("蒙对") && /判断依据/.test(lucky.out) && /日期/.test(lucky.out) && /依据不对/.test(lucky.out) && /蒙对/.test(lucky.out)
+      && lucky.log.correct === true && lucky.log.basis === "date" && lucky.log.basisLabel === "日期"
+      && lucky.log.basisCorrect === false && lucky.log.guessedRight === true,
+      `badge=${lucky.badge} note=${lucky.log.note}`);
+    check("v4.11 依据不改变 P/H/T：处置仍按原数值结算",
+      lucky.P === preBasis.P + preBasis.price && lucky.T === Math.min(100, preBasis.T + 3) && lucky.H === preBasis.H,
+      `P ${preBasis.P}→${lucky.P} T ${preBasis.T}→${lucky.T}`);
+
+    /* 2) 处置对 + 依据对 → 不标蒙对 */
+    await freshV410(1440, 900);
+    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip[data-b="smell"]'); c.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`);
+    await sleep(450);
+    const right = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      return { badge:(document.querySelector(".oc-badge")||{}).textContent||"", out:(document.querySelector(".outcome")||{}).innerText||"", log:l };
+    })()`);
+    check("v4.11 处置对 + 依据对：不标蒙对且显示依据对得上",
+      right.log.correct === true && right.log.basisCorrect === true && right.log.guessedRight === false
+      && right.badge.includes("判断站得住") && !right.badge.includes("蒙对") && /依据对得上/.test(right.out),
+      `badge=${right.badge}`);
+
+    /* 3) 日终复盘：判断准确率 + 本日影响账单与日志逐项一致；无 Key 无 KV 不发起请求 */
+    await freshV410(1440, 900);
+    const reqBeforeV411 = reqsOf().length;
+    const dayActions = ["discard", "ret", "sell"];
+    for(const a of dayActions){
+      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); const x=document.querySelector('.act[data-a="${a}"]'); if(x) x.click(); return true; })()`);
+      await sleep(360);
+      await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
+      await sleep(440);
+    }
+    await sleep(400);
+    const rvV411 = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+      const logs=(s.log||[]).filter(x=>x.day===1);
+      const wasted=logs.filter(x=>x.action==="discard").length;
+      const wastedSafe=logs.filter(x=>x.action==="discard"&&x.waste).length;
+      const returned=logs.filter(x=>x.action==="ret").length;
+      const incidents=logs.filter(x=>Number(x.delayed)>0).length;
+      const r1=v=>Math.round((Number(v)||0)*10)/10;
+      const weight=r1((wasted+returned)*0.5), carbon=r1(weight*2.5);
+      const answered=logs.filter(x=>typeof x.basisCorrect==="boolean");
+      const bc=answered.filter(x=>x.basisCorrect).length;
+      const both=answered.filter(x=>x.basisCorrect&&x.correct).length;
+      const guessed=logs.filter(x=>x.guessedRight).length;
+      const judge=answered.length?Math.round(both/answered.length*100):null;
+      const imp=document.getElementById("dayImpact");
+      const cells=imp?[...imp.querySelectorAll(".ib-grid > div b")].map(b=>b.textContent.trim()):[];
+      const basisEl=document.getElementById("dayBasisReview");
+      const share=document.getElementById("dayImpactShare");
+      const copy=document.getElementById("dayImpactCopy");
+      return {
+        logs:logs.length, wasted, wastedSafe, returned, incidents, weight, carbon,
+        ledgerDumped:s.ledger&&s.ledger.dumped, judge, bc, answered:answered.length, guessed,
+        disposalCorrect:logs.filter(x=>x.correct).length,
+        hasBill:!!imp, cells, share:share?share.textContent:"", copy:!!copy,
+        note:imp?imp.querySelector(".ib-note").textContent:"",
+        basisTxt:basisEl?basisEl.textContent:"",
+        hScroll:document.documentElement.scrollWidth>innerWidth+1
+      };
+    })()`);
+    const cellsOk = rvV411.cells.length === 5
+      && Number(rvV411.cells[0]) === rvV411.wasted
+      && Number(rvV411.cells[1]) === rvV411.returned
+      && Number(rvV411.cells[2]) === rvV411.incidents
+      && Number(rvV411.cells[3]) === rvV411.weight
+      && Number(rvV411.cells[4]) === rvV411.carbon;
+    check("v4.11 日终复盘「本日影响」数字与当日日志逐项一致",
+      rvV411.hasBill && rvV411.logs === 3 && cellsOk && rvV411.wasted + rvV411.returned === rvV411.ledgerDumped
+      && rvV411.weight === Math.round((rvV411.wasted + rvV411.returned) * 0.5 * 10) / 10
+      && rvV411.carbon === Math.round(rvV411.weight * 2.5 * 10) / 10,
+      `cells=${rvV411.cells.join("/")} expect=${[rvV411.wasted, rvV411.returned, rvV411.incidents, rvV411.weight, rvV411.carbon].join("/")}`);
+    check("v4.11 本日账单写明估算假设与来源名，附可复制分享文案",
+      /估算/.test(rvV411.share)
+      && rvV411.share.includes("浪费 " + rvV411.wasted + " 份")
+      && rvV411.share.includes("退货 " + rvV411.returned + " 份")
+      && rvV411.share.includes("事故 " + rvV411.incidents + " 次")
+      && rvV411.note.includes("中国食物成分表") && rvV411.note.includes("FAO") && /估算/.test(rvV411.note)
+      && rvV411.copy && !rvV411.hScroll,
+      `share=${/估算/.test(rvV411.share)} w=${rvV411.share.includes("浪费 " + rvV411.wasted + " 份")} r=${rvV411.share.includes("退货 " + rvV411.returned + " 份")} i=${rvV411.share.includes("事故 " + rvV411.incidents + " 次")} note=${rvV411.note.includes("中国食物成分表")}/${rvV411.note.includes("FAO")}/${/估算/.test(rvV411.note)} copy=${rvV411.copy} h=${rvV411.hScroll}`);
+    check("v4.11 日终复盘显示判断准确率（处置与依据都对）、依据正确数与蒙对数",
+      rvV411.basisTxt.includes(`判断准确率（处置与依据都对）${rvV411.judge}%`)
+      && rvV411.basisTxt.includes(`依据正确 ${rvV411.bc}/${rvV411.answered}`)
+      && rvV411.basisTxt.includes(`处置正确 ${rvV411.disposalCorrect}/${rvV411.logs}`)
+      && (rvV411.guessed === 0 || rvV411.basisTxt.includes(`蒙对 ${rvV411.guessed} 件`))
+      && !/NaN|undefined/.test(rvV411.basisTxt),
+      rvV411.basisTxt);
+    await page.evaluate(`document.getElementById("dayImpactCopy").click()`);
+    await sleep(220);
+    const copyState = await page.evaluate(`(() => { const b=document.getElementById("dayImpactCopy"); return b?b.textContent:""; })()`);
+    check("v4.11 分享文案复制按钮可点并有反馈", /已复制|复制失败/.test(copyState), copyState);
+    const netV411 = reqsOf().slice(reqBeforeV411).filter(e => {
+      const u = e.params.request.url;
+      if(/\/api\/ai\/status$/.test(u)) return false; /* v4.6 既有的能力探测，不依赖 Key/KV */
+      return /\/api(\/|$)/.test(u) || !u.startsWith(base);
+    });
+    check("v4.11 无 KV 无 Key 时复盘与账单照常显示且不发任何请求", netV411.length === 0,
+      `新增请求 ${netV411.length}${netV411.length ? " · " + netV411.map(e => e.params.request.url).join(" | ") : ""}`);
+
+    /* 4) 结局：本局影响账单与日志逐项一致 + 结局复盘准确率 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+      const base=(s.log&&s.log[0])||{ id:"磕碰苹果", truth:"safe", intel:[], delta:{h:0,t:0,p:0}, delayed:0, agent:"x", source:"y", result:"z" };
+      const mk=(day, action, waste, delayed, basisCorrect, guessedRight, correct) => Object.assign({}, base, {
+        day, idx:1, action, waste, delayed, basisCorrect, guessedRight, correct,
+        basis:basisCorrect?"smell":"date", basisLabel:basisCorrect?"气味":"日期", note:"测试", overnightDir:null
+      });
+      s.log = [
+        mk(1, "discard", true, 0, false, false, false),
+        mk(2, "discard", false, 0, true, false, true),
+        mk(3, "ret", false, 0, true, false, true),
+        mk(4, "sell", false, 1, false, true, true)
+      ];
+      s.day=7; s.screen="ending"; s.over=null; s.qi=0; s.outcome=null;
+      localStorage.setItem("qcr_save_v3", JSON.stringify(s));
+      return true;
+    })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(750);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(900);
+    const endV411 = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+      const logs=s.log||[];
+      const wasted=logs.filter(x=>x.action==="discard").length;
+      const returned=logs.filter(x=>x.action==="ret").length;
+      const incidents=logs.filter(x=>Number(x.delayed)>0).length;
+      const weight=Math.round((wasted+returned)*0.5*10)/10, carbon=Math.round(weight*2.5*10)/10;
+      const imp=document.getElementById("runImpact");
+      const cells=imp?[...imp.querySelectorAll(".ib-grid > div b")].map(b=>b.textContent.trim()):[];
+      const basisEl=document.getElementById("endingBasisReview");
+      const share=document.getElementById("runImpactShare");
+      return { wasted, returned, incidents, weight, carbon, cells,
+        hasBill:!!imp, share:share?share.textContent:"", copy:!!document.getElementById("runImpactCopy"),
+        note:imp?imp.querySelector(".ib-note").textContent:"",
+        basisTxt:basisEl?basisEl.textContent:"",
+        hScroll:document.documentElement.scrollWidth>innerWidth+1 };
+    })()`);
+    check("v4.11 结局「本局影响」账单与日志逐项一致（浪费/退货/事故/重量/碳排）",
+      endV411.hasBill && endV411.cells.length === 5
+      && Number(endV411.cells[0]) === endV411.wasted && Number(endV411.cells[1]) === endV411.returned
+      && Number(endV411.cells[2]) === endV411.incidents && Number(endV411.cells[3]) === endV411.weight
+      && Number(endV411.cells[4]) === endV411.carbon
+      && endV411.wasted === 2 && endV411.returned === 1 && endV411.incidents === 1
+      && endV411.weight === 1.5 && endV411.carbon === 3.8,
+      `cells=${endV411.cells.join("/")}`);
+    check("v4.11 结局账单标注估算与来源、含分享文案，复盘显示判断准确率",
+      /估算/.test(endV411.share) && endV411.share.includes("本局社会影响账单")
+      && endV411.note.includes("中国食物成分表") && endV411.note.includes("FAO")
+      && endV411.copy && !endV411.hScroll
+      && /判断准确率（处置与依据都对）50%/.test(endV411.basisTxt)
+      && endV411.basisTxt.includes("依据正确 2/4") && endV411.basisTxt.includes("蒙对 1 件"),
+      endV411.basisTxt.slice(0, 70));
+
+    /* 5) 旧存档可读：无 basisPick / 无 basis 字段的 v4.10 存档 */
+    await freshV410(1440, 900);
+    const oldLoaded = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+      delete s.basisPick;
+      s.log = [{
+        day:1, idx:1, id:"磕碰苹果", truth:"safe", intel:[], action:"sell", correct:true, waste:false,
+        delta:{h:0,t:3,p:12}, delayed:0, note:"安全货正常流通", agent:"多酚氧化酶 · 酶促褐变",
+        source:"食品化学常识", result:"卖掉了", carried:false, overnightDir:null
+      }];
+      localStorage.setItem("qcr_save_v3", JSON.stringify(s));
+      return true;
+    })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(750);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(850);
+    const oldGame = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+      return { chips:document.querySelectorAll(".basis-chip").length, hasRow:!!document.querySelector(".basis-row"),
+        basisPick:s.basisPick === null || s.basisPick === undefined, prompt:!!document.querySelector(".prompt") };
+    })()`);
+    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip'); if(c) c.click(); const a=document.querySelector('.act[data-a="sell"]'); if(a) a.click(); return true; })()`);
+    await sleep(450);
+    const oldAfter = await page.evaluate(`(() => {
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      return { logN:(s.log||[]).length, basis:l.basis, basisCorrect:l.basisCorrect, guessedRight:l.guessedRight, out:!!document.querySelector(".outcome") };
+    })()`);
+    check("v4.11 旧存档可读取继续游玩，新决策正常写入依据字段",
+      oldLoaded && oldGame.hasRow && oldGame.chips === 5 && oldGame.basisPick && oldGame.prompt
+      && oldAfter.out && oldAfter.logN === 2 && !!oldAfter.basis && typeof oldAfter.basisCorrect === "boolean",
+      `logN=${oldAfter.logN} basis=${oldAfter.basis}`);
 
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||

@@ -451,6 +451,95 @@ if (!read("src", "ui", "manager.js").includes("dayReviewOvernight") || !read("sr
   errors.push("v4.10 日终复盘或决策日志缺少过夜方向");
 }
 
+/* ---------- 16. v4.11 证据链 / 社会影响账单守卫 ---------- */
+["src/game/v411.js", "src/game/impact.js", "src/ui/impact.js", "src/styles/v411.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.11 文件：${f}`);
+});
+if (BASES.length !== 5 || BASIS_IDS.join(",") !== "smell,mold,touch,date,cut") {
+  errors.push(`v4.11 判断依据应为五选一（气味/外观霉斑/触感/日期/切开看），实际 ${BASES.map(b => b.label).join("/")}`);
+}
+if (["气味", "外观霉斑", "触感", "日期", "切开看"].some(l => !Object.values(BASIS_LABELS).includes(l))) {
+  errors.push("v4.11 判断依据名称缺失或改动");
+}
+/* 可接受依据映射表必须覆盖 59 份货，且每项非空、无重复、id 合法 */
+const itemIds = Object.keys(ITEMS);
+const mapIds = Object.keys(ACCEPTABLE_BASES);
+if (itemIds.length !== 59) errors.push(`v4.11 货品数量应为 59，实际 ${itemIds.length}`);
+itemIds.forEach(id => {
+  if (!ACCEPTABLE_BASES[id]) errors.push(`v4.11 可接受依据映射缺少货品：${id}`);
+});
+mapIds.forEach(id => {
+  if (!ITEMS[id]) errors.push(`v4.11 可接受依据映射含未知货品：${id}`);
+  const list = ACCEPTABLE_BASES[id];
+  if (!Array.isArray(list) || !list.length) errors.push(`v4.11 ${id} 的可接受依据为空`);
+  else {
+    if (new Set(list).size !== list.length) errors.push(`v4.11 ${id} 的可接受依据有重复`);
+    list.forEach(b => { if (!BASIS_IDS.includes(b)) errors.push(`v4.11 ${id} 的可接受依据非法：${b}`); });
+  }
+});
+TRUTHS.forEach(t => {
+  const any = itemIds.some(id => acceptableBases(id, t).length > 0);
+  if (!any) errors.push(`v4.11 状态 ${t} 下没有任何可接受依据`);
+});
+if (!isAcceptableBasis("apple1", "safe", "smell") || isAcceptableBasis("apple1", "safe", "date")) {
+  errors.push("v4.11 依据判定应按货品可接受映射表推导（apple1 应接受气味、拒绝日期）");
+}
+/* 界面只显示五个中性依据名，不泄露精确状态 / 档位名 */
+const basisUiTxt = read("src", "ui", "game.js");
+if (!basisUiTxt.includes("BASES.map") || !basisUiTxt.includes("basis-chip") || !basisUiTxt.includes("basis-row")) {
+  errors.push("v4.11 对局界面缺少一行五选一依据 chips");
+}
+const uiOnlyTxt = [...walk(path.join(ROOT, "src", "ui"), ".js")].map(f => read(f)).join("\n");
+if (/acceptableBases|ACCEPTABLE_BASES/.test(uiOnlyTxt)) {
+  errors.push("v4.11 界面源码不应引用可接受依据映射表（避免泄露判定）");
+}
+Object.values(TRUTH_LABEL).forEach(l => {
+  if (Object.values(BASIS_LABELS).some(b => b.includes(l) || l.includes(b))) {
+    errors.push(`v4.11 依据名称不应包含精确状态/档位名：${l}`);
+  }
+});
+/* 影响账单：常量、假设与来源名、估算口径、只读日志 */
+if (IMPACT_ASSUMPTIONS.weightKgPerPortion !== 0.5 || IMPACT_ASSUMPTIONS.carbonKgPerKg !== 2.5) {
+  errors.push(`v4.11 影响账单换算常量应为 0.5 kg/份 与 2.5 kg CO2e/kg，实际 ${JSON.stringify(IMPACT_ASSUMPTIONS)}`);
+}
+const impactSrc = read("src", "game", "impact.js");
+["估算", "FAO", "中国食物成分表"].forEach(k => {
+  if (!impactSrc.includes(k)) errors.push(`v4.11 影响账单缺少假设 / 来源名：${k}`);
+});
+if (/fetch\s*\(|localStorage|apiKey|QCR_KV|QCR_AI/.test(impactSrc)) {
+  errors.push("v4.11 影响账单不应联网 / 读 Key / 依赖 KV");
+}
+const impSample = buildDayImpact(1, [
+  { day:1, action:"discard", waste:true, delayed:0 },
+  { day:1, action:"ret", delayed:0 },
+  { day:1, action:"sell", delayed:1 }
+], { sold:1, dumped:2, intelSpent:0 });
+if (impSample.wasted !== 1 || impSample.returned !== 1 || impSample.incidents !== 1
+  || impSample.weightKg !== 1 || impSample.carbonKg !== 2.5
+  || !impSample.shareText.includes("估算") || !impSample.assumptionsText.includes("估算")) {
+  errors.push(`v4.11 影响账单样例计算异常：${JSON.stringify({ w:impSample.wasted, r:impSample.returned, i:impSample.incidents, kg:impSample.weightKg, co2:impSample.carbonKg })}`);
+}
+const impRun = buildRunImpact([{ day:1, action:"discard", waste:false }, { day:2, action:"discard", waste:true }]);
+if (impRun.wasted !== 2 || impRun.weightKg !== 1 || impRun.carbonKg !== 2.5) {
+  errors.push("v4.11 本局影响账单聚合异常");
+}
+["dayImpact", "runImpact", "dayBasisReview", "endingBasisReview", "basisCorrect", "guessedRight"].forEach(k => {
+  if (!uiText.includes(k)) errors.push(`v4.11 界面缺少锚点 ${k}`);
+});
+if (!read("src", "ui", "game.js").includes("buildDayImpact") || !read("src", "ui", "ending.js").includes("buildRunImpact")) {
+  errors.push("v4.11 日终复盘 / 结局未接入影响账单");
+}
+if (!read("src", "game", "session.js").includes("isAcceptableBasis") || !read("src", "game", "session.js").includes("guessedRight")) {
+  errors.push("v4.11 决策结算未分开记录依据正确性与「蒙对」");
+}
+if (!read("src", "game", "review.js").includes("judgeAccuracy")) {
+  errors.push("v4.11 复盘缺少判断准确率");
+}
+/* 核心不变量：五档构成、结局、成就、售价与季节风险不变 */
+const truthCounts = TRUTHS.map(t => Object.values(ITEMS).filter(i => i.truth === t).length);
+if (truthCounts.join(",") !== "13,8,14,19,5") errors.push(`v4.11 五档构成被改动：${truthCounts.join("/")}`);
+if (endingN !== 13 || ACHIEVEMENTS.length !== 13) errors.push("v4.11 结局或成就数量被改动");
+
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
 console.log(`货品 ${Object.keys(ITEMS).length} 份 · ${DAYS.length} 天 · 每日 ${DAYS.map(d => d.length).join("/")}`);
