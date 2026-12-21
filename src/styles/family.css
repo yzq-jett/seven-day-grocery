@@ -1,0 +1,199 @@
+/* ================================================================
+   家庭带回家卡（?family=1 / ?family=print） + 教师端家庭参与区块
+   复用课堂 fc- 基础样式；额外类统一 fm- / fc-family- 前缀。
+   屏幕 UI 最小字号 12px；A5 打印版面使用 mm/pt，独立 @page A5。
+================================================================ */
+.fm-page code,
+.fc-family-card code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;background:var(--c-paper-200);border-radius:5px;padding:1px 5px;
+}
+.fm-subtitle{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--c-leaf-600);letter-spacing:.01em}
+.fm-landing-card .fc-tags{margin-bottom:12px}
+
+/* 家庭答题 */
+.fm-quiz-wrap{
+  display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:14px;
+  width:100%;max-width:1120px;margin:0 auto;align-items:start;
+}
+.fm-scene-card{display:flex;flex-direction:column;gap:10px}
+.fm-scene-card .fc-qname{font-size:21px;line-height:1.35}
+.fm-story{margin:0;font-size:14.5px;line-height:1.85;color:var(--c-ink-700)}
+.fm-clues{margin:2px 0 0;font-size:12.5px;color:var(--c-ink-500)}
+.fm-answer-card .fc-group + .fc-group{margin-top:16px}
+.fm-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.fm-opt{
+  flex-direction:row;align-items:center;justify-content:center;text-align:center;
+  min-height:48px;padding:8px;
+}
+.fm-opt b{font-size:13px;line-height:1.4}
+.fm-answer-card .fc-quiz-note{margin-top:12px}
+.fm-answer-card .fc-quiz-nav{margin-top:12px}
+@media (max-width:900px){
+  .fm-quiz-wrap{grid-template-columns:1fr}
+  .fm-scene-card .fc-qname{font-size:19px}
+  .fm-story{font-size:14px;line-height:1.8}
+}
+
+/* 提交后对照 */
+.fm-result-card{max-width:900px;margin:0 auto}
+.fm-reviews{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.fm-review{
+  border:1px solid var(--c-paper-line);border-radius:14px;padding:12px 14px;
+  background:var(--c-paper-50);
+}
+.fm-review h3{margin:0 0 8px;font-size:15px;font-weight:900;color:var(--c-ink-900)}
+.fm-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fm-pick,.fm-ref{border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.fm-pick{background:var(--c-paper-100);border:1px solid var(--c-paper-line)}
+.fm-ref{background:var(--c-leaf-200);border:1px solid rgba(63,139,99,.35)}
+.fm-pick span,.fm-ref span{font-size:12px;font-weight:700;color:var(--c-ink-500)}
+.fm-ref span{color:var(--c-leaf-600)}
+.fm-pick b,.fm-ref b{font-size:14px;line-height:1.55;color:var(--c-ink-900);word-break:break-word}
+.fm-note{margin:8px 0 0;font-size:12.5px;line-height:1.65;color:var(--c-ink-500)}
+.fm-why,.fm-source{margin:6px 0 0;font-size:13px;line-height:1.75;color:var(--c-ink-700)}
+.fm-source{font-size:12px;color:var(--c-ink-500);word-break:break-word}
+.fm-receipt-box{border:1px solid var(--c-paper-line);border-radius:12px;padding:12px;background:var(--c-paper-100);margin:12px 0}
+.fm-receipt-box h3{margin:0 0 8px;font-size:14px}
+.fm-receipt-code{min-height:84px}
+.fm-receipt-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fm-receipt-tools .btn{min-height:44px;font-size:13px;padding:8px 12px}
+.fm-result-card .fc-actions .fc-linkbtn{align-self:center;min-height:44px}
+
+/* 教师端：家庭参与（只计份数） */
+.fc-family-card{padding:16px 18px}
+.fc-family-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fc-family-h2{margin:0;font-size:17px;font-weight:900;color:var(--c-ink-900)}
+.fc-family-total{margin:6px 0 0;font-size:24px;font-weight:900;color:var(--c-ink-900);font-variant-numeric:tabular-nums;line-height:1.3}
+.fc-family-eq{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--c-leaf-600)}
+.fc-family-sub{margin:4px 0 10px;font-size:13px;font-weight:700;color:var(--c-ink-700)}
+.fc-family-paper{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--c-ink-700);margin:8px 0}
+.fc-family-paper input{
+  width:120px;min-height:44px;border:1px solid var(--c-paper-line);border-radius:9px;
+  padding:6px 10px;background:var(--c-paper-50);color:var(--c-ink-900);font-size:14px;font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.fc-family-import{margin-top:12px;padding-top:12px;border-top:1px dashed var(--c-paper-line)}
+.fc-family-import h3{margin:0 0 6px;font-size:14px}
+.fc-family-import .fc-import-text{margin-top:6px}
+.fc-family-report{margin-top:8px;font-size:13px;line-height:1.65;color:var(--c-ink-700)}
+.fc-family-report p{margin:4px 0}
+.fc-family-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.fc-family-note{
+  margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--c-paper-line);
+  font-size:12px;line-height:1.7;color:var(--c-ink-500);
+}
+
+/* ================================================================
+   A5 家庭卡打印页（屏幕预览）
+================================================================ */
+.fm-print-page{
+  flex:1 1 auto;min-height:100dvh;overflow-y:auto;
+  padding:16px 16px 36px;background:#E7E1D5;color:#1B1A17;
+}
+.fm-print-toolbar{
+  max-width:1160px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;
+  background:var(--c-paper-50);border:1px solid var(--c-paper-line);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;
+}
+.fm-print-toolbar h1{margin:0 0 6px;font-size:20px;font-weight:900;color:var(--c-ink-900)}
+.fm-print-toolbar p{margin:4px 0;font-size:12.5px;line-height:1.65;color:var(--c-ink-700);max-width:720px}
+.fm-print-hint{color:var(--c-ink-500)!important}
+.fm-print-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fm-print-actions .btn{min-height:44px;font-size:13px;font-weight:800;border-radius:10px;padding:8px 14px}
+.fm-print-actions .btn.fc-primary{background:var(--c-leaf-600);border-color:var(--c-leaf-600);color:var(--c-paper-50)}
+.fm-print-actions .btn.ghost{background:transparent;border:1px solid var(--c-paper-line);color:var(--c-ink-900)}
+.fm-print-stage{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap}
+
+.a5-sheet{
+  width:148mm;height:210mm;box-sizing:border-box;padding:7mm 8mm;
+  background:#fff;color:#111;border:1px solid #B9B2A4;
+  box-shadow:0 10px 28px rgba(30,25,18,.18);
+  font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:8pt;line-height:1.45;overflow:hidden;
+  display:flex;flex-direction:column;flex:0 0 auto;
+}
+.a5-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:4mm;
+  border-bottom:.4mm solid #111;padding-bottom:1.4mm;
+  font-size:8.2pt;font-weight:700;letter-spacing:.02em;flex:0 0 auto;
+}
+.a5-title{margin:2.4mm 0 1.4mm;font-size:16pt;font-weight:900;line-height:1.25;letter-spacing:.02em;flex:0 0 auto}
+.a5-intro{margin:0 0 1.1mm;font-size:8.2pt;line-height:1.55;flex:0 0 auto}
+.a5-tip{margin:0 0 1.4mm;font-size:7.8pt;line-height:1.45;flex:0 0 auto}
+
+.a5-front .a5-scene{
+  flex:1 1 0;min-height:0;padding:1.8mm 0 1.4mm;border-top:.28mm solid #333;
+  display:flex;flex-direction:column;
+}
+.a5-scene h2{margin:0 0 1mm;font-size:10.5pt;font-weight:800;line-height:1.3}
+.a5-story{margin:0 0 .9mm;font-size:8pt;line-height:1.5}
+.a5-clues{margin:0 0 .9mm;font-size:7.6pt;line-height:1.4}
+.a5-ask{margin:.7mm 0 .4mm;font-size:7.8pt;font-weight:700;line-height:1.35}
+.a5-opts{display:flex;flex-wrap:wrap;gap:.5mm 3mm;font-size:7.7pt;line-height:1.4}
+.a5-opts span{white-space:nowrap}
+
+.a5-foot{
+  flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:5mm;
+  border-top:.35mm solid #111;padding-top:1.4mm;font-size:7.4pt;line-height:1.45;
+}
+.a5-foot p{margin:0}
+.a5-turn{margin-top:.6mm!important;font-weight:700}
+.a5-qr{
+  flex:0 0 18mm;width:18mm;height:18mm;border:.3mm dashed #555;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:5.8pt;line-height:1.3;text-align:center;
+}
+
+.a5-back .a5-answer{
+  flex:1 1 0;min-height:0;padding:2.4mm 0;border-top:.28mm solid #333;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.a5-answer h2{margin:0 0 1mm;font-size:11pt;font-weight:900;line-height:1.3}
+.a5-ans{margin:0 0 1mm;font-size:9.2pt;font-weight:700;line-height:1.45}
+.a5-why{margin:0 0 .8mm;font-size:8pt;line-height:1.55}
+.a5-src{margin:0;font-size:7.4pt;line-height:1.5;word-break:break-word}
+.a5-back-foot{
+  flex:0 0 auto;border-top:.4mm solid #111;padding-top:1.4mm;font-size:7.4pt;line-height:1.55;
+}
+.a5-back-foot p{margin:0 0 .7mm}
+.a5-back-foot p:last-child{margin-bottom:0}
+.a5-return{font-weight:700}
+
+@page{size:A5 portrait;margin:0}
+
+@media screen and (max-width:640px){
+  .fm-print-page{padding:10px 10px 24px}
+  .fm-print-toolbar{padding:12px}
+  .fm-print-stage{gap:12px}
+  .a5-sheet{width:100%;height:auto;min-height:0;padding:16px 14px;font-size:13px;line-height:1.65}
+  .a5-head{font-size:12px;padding-bottom:8px;border-bottom-width:2px}
+  .a5-title{font-size:24px;margin:10px 0 6px}
+  .a5-intro,.a5-story{font-size:13px;line-height:1.7}
+  .a5-tip,.a5-clues,.a5-opts,.a5-foot,.a5-src,.a5-back-foot{font-size:12px;line-height:1.6}
+  .a5-front .a5-scene,.a5-back .a5-answer{flex:none;padding:10px 0}
+  .a5-answer h2{font-size:16px}
+  .a5-ans{font-size:14px}
+  .a5-why{font-size:13px;line-height:1.7}
+  .a5-scene h2{font-size:15px}
+  .a5-ask{font-size:12px}
+  .a5-opts{gap:4px 10px;flex-wrap:wrap}
+  .a5-qr{display:none}
+  .a5-foot{border-top-width:2px}
+}
+
+@media print{
+  html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+  body,#app,.app{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+  #app{display:block!important}
+  .no-print{display:none!important}
+  .fm-print-page{display:block!important;min-height:0!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important}
+  .fm-print-stage{display:block!important;margin:0!important;padding:0!important}
+  .a5-sheet{
+    width:148mm!important;height:210mm!important;min-height:0!important;max-height:210mm!important;
+    margin:0!important;border:0!important;box-shadow:none!important;
+    overflow:hidden!important;break-inside:avoid;page-break-inside:avoid;
+    break-after:page;page-break-after:always;
+  }
+  .a5-sheet:last-child{break-after:auto;page-break-after:auto}
+}

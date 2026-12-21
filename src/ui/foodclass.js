@@ -27,6 +27,7 @@ import {
   signedPp, defaultSettings
 } from "../game/foodclass.js";
 import { renderGame } from "./game.js";
+import { familyTeacherInnerHTML, bindFamilyTeacher } from "./family.js";
 
 let clockTimer = null;
 
@@ -194,6 +195,7 @@ function openLessonLanding(){
         ${active ? `<button class="btn ghost" id="fcRestartBtn" type="button">重新开始（将清除上次未完成进度）</button>` : ""}
         ${lastSummary ? `<button class="btn ghost" id="fcLastReceiptBtn" type="button">查看上一次回执</button>` : ""}
         <button class="btn ghost" id="fcResultBtn" type="button">查看课堂结果</button>
+        <button class="btn ghost" id="fcFamilyEntryBtn" type="button">家庭带回家卡（3 题，约 3 分钟）</button>
       </div>
       <p class="fc-meta-line">${count > 0 ? `本机已有 ${count} 份课堂记录 · 查看结果` : "本机已有 0 份课堂记录"}</p>
       <p class="fc-privacy">匿名课堂：不收集姓名、手机号、学校；不会向服务器发送任何内容。课堂编号只用于前后测配对和领取回执。</p>
@@ -202,6 +204,8 @@ function openLessonLanding(){
   </div>`;
   document.getElementById("fcBackHome").onclick = () => { sfxTap(); goHome(); };
   document.getElementById("fcResultBtn").onclick = () => { sfxTap(); openLessonResult(); };
+  const familyEntry = document.getElementById("fcFamilyEntryBtn");
+  if(familyEntry) familyEntry.onclick = () => { sfxTap(); setS(null); location.href = location.pathname + "?family=1"; };
   document.getElementById("fcStartBtn").onclick = () => {
     sfxTap();
     if(active){ continueRun(run); return; }
@@ -1030,6 +1034,7 @@ function renderResultPage(){
         ${n >= 5 ? `<details class="fc-data-details"><summary>全部原始记录（逐人数据）</summary>${rawTableHTML(summary)}</details>` : ""}
         ${LIMITS_HTML}
       </section>
+      <section class="fc-card fc-family-card" id="fcFamilyBlock">${familyTeacherInnerHTML()}</section>
       <p class="fc-disclaimer">本作品为科普演示，不构成食品安全或医疗建议。游戏内结论只对应题目给定条件，不替代专业机构、监管标准与检测。</p>
     </main>
   </div>`;
@@ -1130,6 +1135,8 @@ function renderResultPage(){
       renderResultPage();
     };
   };
+
+  bindFamilyTeacher();
 }
 
 export { bootLesson, openLessonLanding, openLessonResult, renderLessonGame };

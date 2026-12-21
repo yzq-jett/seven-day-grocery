@@ -13,6 +13,7 @@ import { route } from "./ui/router.js";
 import { renderHome } from "./ui/home.js";
 import { openDaily } from "./ui/modules.js";
 import { bootLesson } from "./ui/foodclass.js";
+import { bootFamily } from "./ui/family.js";
 
 /* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
 app.addEventListener("click", e => {
@@ -98,6 +99,8 @@ function shareToast(text){
   setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 420); }, 4200);
 }
 (function bootShare(){
+  /* 家庭带回家卡：?family=1 / ?family=print 直达；不读取、不清除正式对局与分享参数 */
+  if(bootFamily()) return;
   /* 校园食品安全课：?lesson=1 / ?lesson=result 直达；不读取、不清除正式对局与分享参数 */
   if(bootLesson()) return;
   const shared = readShare();
