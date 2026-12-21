@@ -137,6 +137,34 @@ async function main(){
       check(`${tag} 处置按钮 ≥44px`, game.minH >= 44, `${game.minH}px`);
       check(`${tag} 货品题面在首屏`, game.prompt && game.hasBar);
 
+      /* v4.13 交互反馈：未选依据时点禁用的处置按钮，出现明确提示；
+         按钮保持禁用、不写存档、提示不遮挡处置按钮且不拦截点击 */
+      const beforeHint = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { logN:(s.log||[]).length, out:!!document.querySelector(".outcome") }; })()`);
+      const hintPt = await page.evaluate(`(() => { const b=document.querySelector('.act[data-a="sell"]'); if(!b) return null; const r=b.getBoundingClientRect(); return { x:r.left+r.width/2, y:r.top+r.height/2 }; })()`);
+      if(hintPt){
+        await page.send("Input.dispatchMouseEvent", { type:"mousePressed", x:hintPt.x, y:hintPt.y, button:"left", clickCount:1 });
+        await page.send("Input.dispatchMouseEvent", { type:"mouseReleased", x:hintPt.x, y:hintPt.y, button:"left", clickCount:1 });
+      }
+      await sleep(260);
+      const hint = await page.evaluate(`(() => {
+        const t=document.getElementById("basisHintToast"), row=document.getElementById("basisRow");
+        const acts=[...document.querySelectorAll(".act")], vh=innerHeight, vw=innerWidth;
+        const tr=t?t.getBoundingClientRect():null, cs=t?getComputedStyle(t):null;
+        const overlaps=tr?acts.some(a=>{const r=a.getBoundingClientRect(); return !(tr.right<=r.left||tr.left>=r.right||tr.bottom<=r.top||tr.top>=r.bottom);}):true;
+        const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
+        return {
+          shown:!!t && t.classList.contains("show") && /先选一个判断依据/.test(t.textContent||""),
+          readable:!!t && parseFloat(cs.fontSize)>=12 && parseFloat(cs.opacity)>=0.9 && tr.left>=-1 && tr.right<=vw+1 && tr.top>=-1 && tr.bottom<=vh+1,
+          noCover:!!t && !overlaps && cs.pointerEvents==="none",
+          rowHot:!!row && row.classList.contains("need-basis"),
+          stillDisabled:acts.length===5 && acts.every(a=>a.disabled),
+          untouched:!!s && (s.log||[]).length===${beforeHint.logN} && !${beforeHint.out} && !document.querySelector(".outcome") && !!document.querySelector(".act-grid")
+        };
+      })()`);
+      check(`${tag} 未选依据点处置按钮出现明确提示且不遮挡/不改状态`,
+        hint.shown && hint.readable && hint.noCover && hint.rowHot && hint.stillDisabled && hint.untouched,
+        `shown=${hint.shown} readable=${hint.readable} noCover=${hint.noCover} rowHot=${hint.rowHot} disabled=${hint.stillDisabled} untouched=${hint.untouched}`);
+
       /* 菜单抽屉 + 关闭键 + 滚动遮挡 */
       await page.evaluate(`document.getElementById("ruleBtn").click()`);
       await sleep(450);

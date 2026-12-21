@@ -553,6 +553,52 @@
   .trial-item p{line-height:1.45}
   .trial-actions .btn{min-height:44px}
 }
+/* ================================================================
+   7. 交互反馈（v4.13）：未选依据点禁用处置按钮
+   依据行高亮 + 贴近依据行的提示条；提示条不接收指针事件、不遮挡处置按钮
+================================================================ */
+.basis-row.need-basis{
+  border-radius:10px;
+  background:rgba(228,181,105,.10);
+  box-shadow:0 0 0 2px var(--c-lamp-400, #E4B569), 0 0 0 4px rgba(228,181,105,.16);
+  animation:basisNudge .32s ease;
+}
+.basis-row.need-basis .basis-label{color:#F3D08A;font-weight:800;}
+@keyframes basisNudge{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  55%{transform:translateX(3px)}
+  80%{transform:translateX(-2px)}
+  100%{transform:translateX(0)}
+}
+.basis-hint-toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(env(safe-area-inset-bottom) + 240px);
+  z-index:40;
+  max-width:92vw;
+  padding:8px 14px;
+  border:1px solid var(--c-lamp-400, #E4B569);
+  border-radius:999px;
+  background:#2A1E0E;
+  color:#FFF3D6;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:.01em;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.75);
+  opacity:0;
+  transform:translate(-50%,6px);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.basis-hint-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  .basis-row.need-basis{animation:none}
+  .basis-hint-toast{transition:none}
+}
+
 /* 横屏揭晓页：字号回调到 12px 后仍要让「去开店 / 再走一遍」留在首屏，收一档留白 */
 @media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
   .trial[data-step="3"] .trial-h{font-size:18px}
