@@ -16,6 +16,12 @@
    2. 手机 / 平板竖屏（≤1023）：底部操作区固定、安全区、点击区、字号
 ================================================================ */
 @media (max-width:1023px){
+  /* 手机壳层锁在动态视口内：内容区内部滚动，底部操作栏固定，避免地址栏吃掉按钮 */
+  #app{height:100vh;height:100dvh;overflow:hidden}
+  .board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .evidence{flex:none;overflow:visible}
+  .decide{flex:none;overflow:visible}
+
   /* 抽屉：用动态视口高度 + 顶部安全区，避免地址栏吃掉底部按钮 */
   .drawer{
     padding-top:calc(var(--s-4) + env(safe-area-inset-top));
@@ -150,6 +156,12 @@
   .rule,.src-card,.dos,.ach-card,.log-row{overflow-wrap:anywhere;word-break:break-word}
 }
 
+/* 窄屏（360/390/412）：隐藏「先选依据」标签，把宽度让给五个依据 chips，避免裁字 */
+@media (max-width:420px){
+  .basis-label{display:none}
+  .basis-chip{padding-left:2px;padding-right:2px}
+}
+
 /* 宽一些的竖屏（如 iPad 768）：五个处置排一行，底部栏更矮 */
 @media (min-width:600px) and (max-width:1023px){
   .act-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -187,4 +199,82 @@
   .scene-fold[open] > .scene-card{height:auto;min-height:0;max-height:none}
   .next-bar{padding:6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
   .next-bar .btn{min-height:44px;padding:9px;font-size:13.5px}
+}
+
+/* ================================================================
+   4. 抽屉 / 榜单 / 卡片：按自身宽度用 @container 适配
+================================================================ */
+.drawer{container-type:inline-size;container-name:qcr-drawer}
+@media (max-width:1023px){
+  .sheet-card{container-type:inline-size;container-name:qcr-card}
+  /* 移动端去掉会裁切内容的固定高度，让页面自然滚动 */
+  .overlay,.overlay.ending-overlay{overflow-y:auto;overflow-x:hidden}
+  .overlay .sheet-card:not(.dark),.ending-card{overflow:visible}
+  .ai-review-body{max-height:none;overflow:visible;padding-right:0}
+  .path-list{max-height:none;overflow:visible}
+  .evidence .scene-fold[open] > .scene-card{height:auto;min-height:0;max-height:none;aspect-ratio:4/3}
+  .drawer-body{overscroll-behavior:contain;overflow-x:hidden}
+}
+
+/* 长昵称 / 长文案：不撑破容器，允许换行 */
+.cm-name,.cb-name{
+  min-width:0;
+  white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;word-break:break-word;line-height:1.4;
+}
+.cm-score,.cm-grade,.cb-score,.cb-rank,.cm-rank{min-width:0;white-space:nowrap}
+.drawer .hm-tx b,.drawer .hm-tx small,.drawer .sub,.drawer .rule,
+.drawer .src-card,.drawer .dos,.drawer .ach-card,.drawer .log-row,
+.drawer .coach-ans-text,.drawer .mgr-prompt,.drawer .mgr-note,
+.drawer .mgr-lines li,.drawer .mgr-chips span,.drawer .coach-cite-tx,
+.drawer .coach-sum,.drawer .cm-note,.drawer .chat-line,
+.sheet-card p,.sheet-card h2,.sheet-card li,.ending-card h2,
+.impact-bill,.impact-bill .ib-share,.impact-bill .ib-note,
+.review,.outcome p,.notice-line,.ai-review,.ending-card,
+.intel-item,.rule,.src-card,.dos,.ach-card{
+  min-width:0;overflow-wrap:anywhere;word-break:break-word;
+}
+.impact-bill .ib-grid > div{min-width:0;overflow-wrap:anywhere}
+.poster-seg{min-width:0}
+.seg-btn{min-width:0}
+
+/* 抽屉内部按抽屉自身宽度（容器）收紧 */
+@container qcr-drawer (max-width:360px){
+  .cm-row{grid-template-columns:22px minmax(0,1fr) auto auto;gap:4px;padding:8px}
+  .cb-row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:8px}
+  .coach-ask{grid-template-columns:minmax(0,1fr)}
+  .coach-ask .btn{width:100%}
+  .coach-head-top .ai-badge{margin-left:0}
+  .manager-drawer .mgr-hide-row{flex-direction:column;align-items:flex-start}
+  .manager-drawer .mgr-hide-btn{width:100%}
+  .hm-item{gap:8px;padding:8px 10px}
+  .hm-item .hm-ic{flex:0 0 28px;width:28px;height:28px}
+  .cm-nickrow{grid-template-columns:minmax(0,1fr)}
+  .cm-nickrow .btn{width:100%}
+  .cb-section .cm-actions .btn{width:100%}
+  .ach-card b,.dos b{padding-right:54px}
+  .coach-cite{grid-template-columns:32px minmax(0,1fr) 16px}
+}
+@container qcr-drawer (max-width:300px){
+  .cm-me{grid-template-columns:1fr 1fr}
+  .cm-row{grid-template-columns:20px minmax(0,1fr) auto;row-gap:2px}
+  .cm-row .cm-score{grid-column:2 / 3;text-align:left}
+  .cm-row .cm-grade{grid-column:3 / 4;grid-row:2}
+}
+
+/* 卡片 / 账单按卡片自身宽度（容器）适配，而不是按整屏 */
+@container qcr-card (max-width:440px){
+  .impact-bill .ib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .impact-bill .ib-grid > div:last-child{grid-column:1 / -1}
+  .poster-seg{flex-wrap:wrap}
+  .seg-btn{flex:1 1 calc(50% - 3px)}
+  .ending-foot .end-actions{flex-wrap:wrap}
+  .ending-foot .end-actions .btn{flex:1 1 calc(50% - 4px)}
+  .ending-foot #againBtn,.ending-foot #homeBtn{flex:1 1 100%}
+  .end-stats{flex-wrap:wrap}
+  .end-stats .stat{flex:1 1 84px;min-width:0}
+  .ai-review-head{gap:4px 8px}
+  .ai-review-head .ai-review-skip{margin-left:0}
+  .ai-review .coach-cite{grid-template-columns:32px minmax(0,1fr)}
+  .ai-review .coach-cite-go{display:none}
 }
