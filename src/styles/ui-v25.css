@@ -101,7 +101,7 @@
   }
 
   @media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
-    #app{height:100dvh;overflow:hidden}
+    #app{height:100vh;height:100dvh;overflow:hidden}
     .hud{flex-wrap:nowrap;padding:calc(5px + env(safe-area-inset-top)) 10px 5px}
     .hud .logo{font-size:13px}
     .hud .stats{flex:1 1 auto;gap:8px}

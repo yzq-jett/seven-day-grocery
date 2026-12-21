@@ -1175,6 +1175,138 @@ async function main(){
       && oldAfter.out && oldAfter.logN === 2 && !!oldAfter.basis && typeof oldAfter.basisCorrect === "boolean",
       `logN=${oldAfter.logN} basis=${oldAfter.basis}`);
 
+    /* ================================================================
+       v4.12 移动端排版专项：设备矩阵（无横向滚动 / ≥44px / 抽屉无溢出 / 账单可读）
+    ================================================================ */
+    for(const [w, h] of [[360, 640], [412, 915], [768, 1024], [844, 390]]){
+      const tag = `${w}x${h}`;
+
+      /* 首页 */
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:true });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base }); await sleep(820);
+      const homeV412 = await page.evaluate(`({ hScroll:document.documentElement.scrollWidth > innerWidth + 1, sw:document.documentElement.scrollWidth, iw:innerWidth })`);
+      check(`${tag} v4.12 首页无横向滚动`, !homeV412.hScroll, `scrollWidth ${homeV412.sw}/${homeV412.iw}`);
+
+      /* 对局：五处置与依据 chips 始终在视口内、≥44px、可点、不裁字 */
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(760);
+      const gameV412 = await page.evaluate(`(() => {
+        const R = el => { const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, right:r.right, bottom:r.bottom, h:r.height }; };
+        const inV = r => r.x >= -1 && r.right <= innerWidth + 1 && r.y >= -1 && r.bottom <= innerHeight + 1;
+        const hit = el => { const r = el.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === el || el.contains(e))); };
+        const acts = [...document.querySelectorAll(".act")], chips = [...document.querySelectorAll(".basis-chip")];
+        const ar = acts.map(R), cr = chips.map(R);
+        return {
+          hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+          nActs: acts.length, actsIn: ar.every(inV), actsHit: acts.every(hit), minActH: Math.min(...ar.map(r => r.h)),
+          nChips: chips.length, chipsIn: cr.every(inV), chipsHit: chips.every(hit), minChipH: Math.min(...cr.map(r => r.h)),
+          chipClip: chips.some(c => c.scrollWidth > c.clientWidth + 1)
+        };
+      })()`);
+      check(`${tag} v4.12 对局页无横向滚动且五处置 ≥44px 可点`,
+        !gameV412.hScroll && gameV412.nActs === 5 && gameV412.actsIn && gameV412.actsHit && gameV412.minActH >= 44,
+        `acts=${gameV412.nActs} in=${gameV412.actsIn} hit=${gameV412.actsHit} minH=${gameV412.minActH}`);
+      check(`${tag} v4.12 依据 chips ≥44px 可点且不裁字`,
+        gameV412.nChips === 5 && gameV412.chipsIn && gameV412.chipsHit && gameV412.minChipH >= 44 && !gameV412.chipClip,
+        `chips=${gameV412.nChips} in=${gameV412.chipsIn} hit=${gameV412.chipsHit} minH=${gameV412.minChipH} clip=${gameV412.chipClip}`);
+
+      /* AI 店长抽屉无溢出且点击区 ≥44px */
+      await page.send("Page.navigate", { url: base }); await sleep(500);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base }); await sleep(780);
+      await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(450);
+      const drawerV412 = await page.evaluate(`(() => {
+        const d = document.querySelector(".manager-drawer");
+        const body = d ? d.querySelector(".drawer-body") : null;
+        const small = [...(d ? d.querySelectorAll("button, input, a") : [])].filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.height < 44;
+        }).map(el => (el.id || el.className || el.tagName) + ":" + Math.round(el.getBoundingClientRect().height));
+        const overflow = d ? [...d.querySelectorAll("*")].filter(el => {
+          const r = el.getBoundingClientRect();
+          return el.offsetParent !== null && r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
+        }).length : 1;
+        return { ok:!!d, hScroll:document.documentElement.scrollWidth > innerWidth + 1,
+          drawOver:d ? d.scrollWidth > d.clientWidth + 1 : true,
+          bodyOver:body ? body.scrollWidth > body.clientWidth + 1 : true,
+          overflow, small:small.slice(0, 3) };
+      })()`);
+      check(`${tag} v4.12 AI 店长抽屉无溢出且点击区 ≥44px`,
+        drawerV412.ok && !drawerV412.hScroll && !drawerV412.drawOver && !drawerV412.bodyOver && drawerV412.overflow === 0 && drawerV412.small.length === 0,
+        `drawOver=${drawerV412.drawOver} bodyOver=${drawerV412.bodyOver} overflow=${drawerV412.overflow} small=${drawerV412.small.join(",")}`);
+
+      /* 设置抽屉同样不横向溢出 */
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(380);
+      const setV412 = await page.evaluate(`(() => {
+        const d = document.querySelector(".home-drawer"), body = d ? d.querySelector(".drawer-body") : null;
+        return { ok:!!d, hScroll:document.documentElement.scrollWidth > innerWidth + 1,
+          drawOver:d ? d.scrollWidth > d.clientWidth + 1 : true,
+          bodyOver:body ? body.scrollWidth > body.clientWidth + 1 : true };
+      })()`);
+      check(`${tag} v4.12 设置抽屉无溢出`,
+        setV412.ok && !setV412.hScroll && !setV412.drawOver && !setV412.bodyOver,
+        `drawOver=${setV412.drawOver} bodyOver=${setV412.bodyOver}`);
+
+      /* 结局账单可读：无横向溢出、单元格不裁切、字号 ≥12、操作按钮 ≥44 */
+      await enterEnding(w, h, true);
+      await page.evaluate(`(() => { const el=document.getElementById("runImpact"); if(el) el.scrollIntoView({ block:"start" }); return !!el; })()`); await sleep(250);
+      const billV412 = await page.evaluate(`(() => {
+        const bill = document.getElementById("runImpact");
+        const grid = bill ? bill.querySelector(".ib-grid") : null;
+        const cells = bill ? [...bill.querySelectorAll(".ib-grid > div")] : [];
+        const billR = bill ? bill.getBoundingClientRect() : null;
+        const cellRects = cells.map(c => c.getBoundingClientRect());
+        const gridCols = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length : 0;
+        const tiny = bill ? [...bill.querySelectorAll("*")].filter(el => el.children.length === 0 && el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 12).length : 1;
+        const copy = document.getElementById("runImpactCopy");
+        const segs = [...document.querySelectorAll(".poster-seg .seg-btn")];
+        return {
+          hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+          ok: !!bill && cells.length === 5 && gridCols >= 2,
+          cellClip: cells.some(c => c.scrollWidth > c.clientWidth + 1),
+          cellInside: !!billR && cellRects.every(r => r.left >= billR.left - 1 && r.right <= billR.right + 1),
+          billOver: bill ? bill.scrollWidth > bill.clientWidth + 1 : true,
+          gridCols, tiny,
+          copyH: copy ? Math.round(copy.getBoundingClientRect().height) : 0,
+          segMinH: segs.length ? Math.min(...segs.map(s => s.getBoundingClientRect().height)) : 0
+        };
+      })()`);
+      check(`${tag} v4.12 结局账单可读且无横向溢出`,
+        !billV412.hScroll && billV412.ok && !billV412.cellClip && billV412.cellInside && !billV412.billOver
+        && billV412.tiny === 0 && billV412.copyH >= 44 && billV412.segMinH >= 44,
+        `cols=${billV412.gridCols} clip=${billV412.cellClip} inside=${billV412.cellInside} over=${billV412.billOver} tiny=${billV412.tiny} copyH=${billV412.copyH} segH=${billV412.segMinH}`);
+    }
+
+    /* v4.12 长昵称在榜单抽屉里换行，不撑破容器 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:360, height:640, deviceScaleFactor:1, mobile:true });
+    await page.send("Page.navigate", { url: base }); await sleep(500);
+    await page.evaluate(`(() => {
+      localStorage.clear();
+      const t = new Date(Date.now() + 8 * 3600 * 1000), p = v => v < 10 ? "0" + v : String(v);
+      const k = t.getUTCFullYear() + "-" + p(t.getUTCMonth() + 1) + "-" + p(t.getUTCDate());
+      localStorage.setItem("qcr_nick", JSON.stringify("超长昵称测试一二三四五六七八九十ABCDEFGHIJK"));
+      localStorage.setItem("qcr_daily", JSON.stringify({ [k]: { key:k, correct:6, total:7, grade:"A", title:"稳", rows:["🟩🟩🟩"] } }));
+      return true;
+    })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(320);
+    await page.evaluate(`document.getElementById("hmBoard").click()`); await sleep(900);
+    const longNick = await page.evaluate(`(() => {
+      const d = document.querySelector(".cm-drawer"), body = d ? d.querySelector(".mod-body") : null, name = d ? d.querySelector(".cm-name") : null;
+      const rows = d ? [...d.querySelectorAll(".cm-row")] : [];
+      return { ok:!!d && !!name, hScroll:document.documentElement.scrollWidth > innerWidth + 1,
+        drawOver:d ? d.scrollWidth > d.clientWidth + 1 : true,
+        bodyOver:body ? body.scrollWidth > body.clientWidth + 1 : true,
+        nameClip:name ? name.scrollWidth > name.clientWidth + 1 : true,
+        rowOver:rows.some(r => r.scrollWidth > r.clientWidth + 1),
+        nameH:name ? Math.round(name.getBoundingClientRect().height) : 0 };
+    })()`);
+    check("360x640 v4.12 长昵称在每日榜抽屉换行且不撑破",
+      longNick.ok && !longNick.hScroll && !longNick.drawOver && !longNick.bodyOver && !longNick.nameClip && !longNick.rowOver,
+      `drawOver=${longNick.drawOver} bodyOver=${longNick.bodyOver} nameClip=${longNick.nameClip} rowOver=${longNick.rowOver} nameH=${longNick.nameH}`);
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
