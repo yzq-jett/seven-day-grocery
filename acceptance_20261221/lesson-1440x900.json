@@ -1,0 +1,893 @@
+{
+  "tag": "1440x900",
+  "stages": {
+    "landing": {
+      "label": "landing",
+      "info": {
+        "title": "校园食品安全课 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "先做 5 道题，再开 7 天店。",
+        "kicker": "校园食品安全课 · 公益课堂",
+        "text": "校园食品安全课 · 公益课堂 返回首页 先做 5 道题，再开 7 天店。 约 45 分钟：5 题前测 → 30 分钟七日经营 → 5 题后测 → 课堂结果。不是考试，不排名；所有记录只留在这台设备。 约 45 分钟 不需要登录 数据只留本机 不接后端 1 前测 · 约 4 分钟 5 个食品情境，凭直觉选依据和处置；不公布答案。 2 体验 · 约 30 分钟 经营七天、做 23 次判断；固定货单，不调用 AI，不影响你的正式存档。 3 后测与结果 · 约 8 分钟 再做同一组题（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。 开始上课 查看课堂结果 本机已有 0 份课堂记录 匿名课堂：不收集姓名、手机号、学校；不会向服务器发送任何内容。课堂编号只用于前后测配对和领取回执。 本作品为科普演示，不构成食品安全或医疗建议。游戏内结论只对应题目给定条件，不替代专业机构、监管标准与检测。",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "landing",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-landing-1440x900.png",
+      "buttons": [
+        {
+          "id": "fcBackHome",
+          "text": "返回首页"
+        },
+        {
+          "id": "fcStartBtn",
+          "text": "开始上课"
+        },
+        {
+          "id": "fcResultBtn",
+          "text": "查看课堂结果"
+        }
+      ]
+    },
+    "preIntro": {
+      "label": "preIntro",
+      "info": {
+        "title": "前测 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "先凭直觉，做 5 道情境题。",
+        "kicker": "前测 · 5 题 · 约 4 分钟",
+        "text": "前测 · 5 题 · 约 4 分钟 你的课堂编号：K-NDRF 先凭直觉，做 5 道情境题。 每题两问：先选最直接、最能支持判断的一条依据，再选最佳处置。 最佳处置 = 既不让有风险的货进入餐桌，也不白白浪费还能安全救回的货。 前测不公布对错，也不会显示得分；请不要查资料或和同学讨论。 不确定也可以选最接近的一项，不要空着。 你的课堂编号： K-NDRF 匿名随机码，不含个人信息；请记下它 开始前测 返回课堂首页（进度自动保留）",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "preIntro",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-preintro-1440x900.png",
+      "anonCode": "K-NDRF"
+    },
+    "preQuizStart": {
+      "label": "preQuiz",
+      "info": {
+        "title": "前测 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "白霜巧克力",
+        "kicker": "前测 · 1 / 5",
+        "text": "前测 · 1 / 5 课堂编号 K-NDRF 保存并退出 情境 1 / 5 白霜巧克力 一盒巧克力表面泛白，顾客以为是发霉，要求退货。你看到表面是一层白色薄层，没有绒毛，闻着还是可可味。 表面白色薄层 没有绒毛 闻着还是可可味 ① 最直接的判断依据（单选） 气味 闻一闻 外观霉斑 看表面（霉斑、绒毛、异常颜色） 触感 按一按、摸一摸 日期 看日期、存放或泡发时长 切开看 切开看内部 ② 最佳处置（单选，先选依据后可选） 直接卖 按今天的菜价卖出 加工出售 彻底加热或再加工后卖 扔掉 当垃圾处理，不让它进餐桌 退货 退回供货商（本测验按题面情境） 先放着 留到明天，明天再处理 还没选：先选判断依据，处置按钮才会亮起 前测不公布对错，也不会显示得分；请独立作答。 ← 上一题 下一题 →",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "preQuiz",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-prequiz-1440x900.png"
+    },
+    "preQuiz": {
+      "kind": "pre",
+      "steps": [
+        {
+          "q": 1,
+          "before": "前测 · 1 / 5",
+          "name": "白霜巧克力",
+          "bSel": " 气味闻一闻 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 直接卖按今天的菜价卖出 ",
+          "picked": "已选：气味 · 直接卖",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 2,
+          "before": "前测 · 2 / 5",
+          "name": "溏心蛋",
+          "bSel": " 气味闻一闻 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 直接卖按今天的菜价卖出 ",
+          "picked": "已选：气味 · 直接卖",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 3,
+          "before": "前测 · 3 / 5",
+          "name": "颜色很白的莲藕",
+          "bSel": " 气味闻一闻 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 直接卖按今天的菜价卖出 ",
+          "picked": "已选：气味 · 直接卖",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 4,
+          "before": "前测 · 4 / 5",
+          "name": "泡了一夜的黑木耳",
+          "bSel": " 气味闻一闻 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 直接卖按今天的菜价卖出 ",
+          "picked": "已选：气味 · 直接卖",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 5,
+          "before": "前测 · 5 / 5",
+          "name": "结块面粉",
+          "bSel": " 气味闻一闻 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 直接卖按今天的菜价卖出 ",
+          "picked": "已选：气味 · 直接卖",
+          "nextTxt": "提交前测"
+        }
+      ]
+    },
+    "preDone": {
+      "label": "preDone",
+      "info": {
+        "title": "前测已记录 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "答案先不公布，现在去开店。",
+        "kicker": "前测已记录 · 5 / 5",
+        "text": "前测已记录 · 5 / 5 课堂编号 K-NDRF 答案先不公布，现在去开店。 接下来 30 分钟，你是小区净菜店的店主。先看依据，再做处置——有些后果，要过两三天才找上门。 1 先选依据，再选处置。依据和处置分开记分；处置对、依据错，会记为「蒙对」。 2 7 天、23 次判断。前 5 天每天 3 份；第 6 天到 5 份但只来得及处理 3 份，余下 2 份带到第 7 天，第 7 天再到 3 份。 3 可以送检、问供货商、翻手册。本课堂不调用 AI，也不会联网提交任何数据。 4 日终复盘可以快速翻过；约 26 分钟会有一次时间提醒。 开张 · 开始七日体验 本局固定货单，所有同学一样；不影响你的正式存档、成就与图鉴。",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "preDone",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-predone-1440x900.png",
+      "buttons": [
+        {
+          "id": "fcStartGame",
+          "text": "开张 · 开始七日体验"
+        }
+      ]
+    },
+    "gameStart": {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+      "title": "前测已记录 · 七日菜店",
+      "save": null,
+      "lessonRun": {
+        "stage": "game",
+        "keys": [
+          "v",
+          "attemptId",
+          "anonCode",
+          "dateKey",
+          "createdAt",
+          "updatedAt",
+          "stage",
+          "pre",
+          "post",
+          "feedback",
+          "feedbackDone",
+          "gameSummary",
+          "activeGame",
+          "lessonStartedAt"
+        ]
+      },
+      "name": "磕碰苹果",
+      "dayText": "秋收 · 第 1 / 7 天",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasLessonEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true,
+      "hasResultBtn": false,
+      "hud": true,
+      "lessonHud": {
+        "hasLessonHud": true,
+        "hudText": "七日菜店 校园食品安全课 · 七日体验 秋收 · 第 1 / 7 天 已用 00:00 健康 70 利润 50 信任 60 课堂说明",
+        "hasGuideBtn": true,
+        "intel": [
+          {
+            "k": "test",
+            "text": "送检 利润 −10 · 拿到真相",
+            "disabled": false
+          },
+          {
+            "k": "ask",
+            "text": "问供货商 免费 · 老王今日有时说不清楚",
+            "disabled": false
+          },
+          {
+            "k": "manual",
+            "text": "翻手册 免费 · 只能排除到两种",
+            "disabled": false
+          }
+        ],
+        "imgs": [
+          {
+            "src": "./art/scenes/apple-bruise.svg",
+            "complete": true,
+            "nw": 900
+          }
+        ]
+      },
+      "drawer": false,
+      "text": "七日菜店 校园食品安全课 · 七日体验 秋收 · 第 1 / 7 天 已用 00:00 健康 70 利润 50 信任 60 课堂说明 今日到货 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 磕碰苹果 标本 No.01 · 今晨到货 买情报 · 想查几个查几个 送检 利润 −10 · 拿到真相 问供货商 免费 · 老王今日有时说不清楚 翻手册 免费 · 只能排除到两种 还没买情报。三样都能查，结果会一直留在这里。 处置这份货 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +12 加工出售 利润 +6 · 能灭微",
+      "overflow": {
+        "label": "lesson-game",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "guide": {
+      "guideBtn": true,
+      "label": "guide",
+      "info": {
+        "title": "前测已记录 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "",
+        "kicker": "",
+        "text": "七日菜店 校园食品安全课 · 七日体验 秋收 · 第 1 / 7 天 已用 00:01 健康 70 利润 50 信任 60 课堂说明 今日到货 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 磕碰苹果 标本 No.01 · 今晨到货 买情报 · 想查几个查几个 送检 利润 −10 · 拿到真相 问供货商 免费 · 老王今日有时说不清楚 翻手册 免费 · 只能排除到两种 还没买情报。三样都能查，结果会一直留在这里。 处置这份货 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +12 加工出售 利润 +6 · 能灭微生物 扔掉 利润 −8 退货 利润 −6 · 供货商信誉 −1 · 仅前四天 先放着 留到明天 · 状态会变化 今日流水 今日卖出 0 丢弃/退回 0 情报支出 0 今日便条 这几天的账 · 店签 长记录默认收起 ✕ 课堂说明 校园食品安全课 · 七日体验。约 30 分钟，固定货单，不调用 AI，不写正式存档。 1 先选依据，再选处置。依据和处置分开记分；处置对、依据错，会记为「蒙对」。 2 7 ",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "guide",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-guide-1440x900.png",
+      "buttons": [
+        {
+          "id": "drawerClose",
+          "text": "✕"
+        },
+        {
+          "id": "lessonExitBtn",
+          "text": "保存并退出（回到课堂首页）"
+        },
+        {
+          "id": "lessonStopBtn",
+          "text": "提前结束体验"
+        }
+      ]
+    },
+    "play": {
+      "ending": true,
+      "steps": 66,
+      "judged": 23,
+      "nights": [
+        {
+          "day": 1,
+          "title": "第一天 · 晚饭",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 2,
+          "title": "第二天 · 老主顾",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 3,
+          "title": "第三天 · 半夜",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 4,
+          "title": "第四天 · 手册",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 5,
+          "title": "第五天 · 评价",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 6,
+          "title": "第六天 · 失联",
+          "hasNightBtn": true,
+          "nightBtnText": "继续下一天",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 7,
+          "title": "第七天 · 打烊",
+          "hasNightBtn": true,
+          "nightBtnText": "看看这七天的结局",
+          "hasResultBtn": false,
+          "hasReview": true,
+          "overflowX": false
+        }
+      ],
+      "fallbacks": [],
+      "brokenImgs": []
+    },
+    "ending": {
+      "label": "lessonEnding",
+      "info": {
+        "text": "校园食品安全课 · 七日体验结束 课堂编号 K-NDRF S 这家店的护城河 第 7 / 7 天 · 23 次判断 · 已用 00:16 七天过去，店还开着，家人好好的，回头客越来越多。街坊说，你家菜吃着不烧心。你知道那袋面粉从哪里来、为什么不能赌。这种判断力，就是你的护城河。 62 健康 50 利润 73 信任 22/23 判断准确率（依据与处置都对） 去做后测 查看本局复盘 本局只用于课堂，不影响你的正式存档与成就。",
+        "buttons": [
+          {
+            "id": "lessonPostBtn",
+            "text": "去做后测"
+          },
+          {
+            "id": "lessonReviewBtn",
+            "text": "查看本局复盘"
+          },
+          {
+            "id": "runImpactCopy",
+            "text": "复制分享文案"
+          }
+        ],
+        "reviewHidden": true
+      },
+      "overflow": {
+        "label": "lessonEnding",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-ending2-1440x900.png",
+      "reviewAfter": {
+        "hidden": false,
+        "btn": "收起本局复盘"
+      },
+      "revToggle": true
+    },
+    "postIntro": {
+      "label": "postIntro",
+      "info": {
+        "title": "后测 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "再做一次同样的 5 个情境题。",
+        "kicker": "后测 · 5 题 · 约 4 分钟",
+        "text": "后测 · 5 题 · 约 4 分钟 课堂编号 K-NDRF 再做一次同样的 5 个情境题。 题目和刚才相同，顺序不同。请独立作答，不翻看前测，不和同学讨论。提交后先填一份匿名反馈，再一起看讲解。 开始后测 返回课堂首页（进度自动保留） 先选一个判断依据",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "postIntro",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-postintro-1440x900.png"
+    },
+    "postQuizStart": {
+      "label": "postQuiz",
+      "info": {
+        "title": "后测 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "颜色很白的莲藕",
+        "kicker": "后测 · 1 / 5",
+        "text": "后测 · 1 / 5 课堂编号 K-NDRF 保存并退出 情境 1 / 5 颜色很白的莲藕 供货商送来一筐颜色很白的莲藕，凑近有股刺鼻的酸味，切口没有正常氧化发褐。对方说是刚挖的，但现在已经联系不上，没法退货。 颜色很白 刺鼻酸味 切口没有氧化 退不了货 ① 最直接的判断依据（单选） 气味 闻一闻 外观霉斑 看表面（霉斑、绒毛、异常颜色） 触感 按一按、摸一摸 日期 看日期、存放或泡发时长 切开看 切开看内部 ② 最佳处置（单选，先选依据后可选） 直接卖 按今天的菜价卖出 加工出售 彻底加热或再加工后卖 扔掉 当垃圾处理，不让它进餐桌 退货 退回供货商（本测验按题面情境） 先放着 留到明天，明天再处理 还没选：先选判断依据，处置按钮才会亮起 提交后先填反馈，再显示答案与讲解。 ← 上一题 下一题 → 先选一个判断依据",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "postQuiz",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-postquiz-1440x900.png"
+    },
+    "postQuiz": {
+      "kind": "post",
+      "steps": [
+        {
+          "q": 1,
+          "before": "后测 · 1 / 5",
+          "name": "颜色很白的莲藕",
+          "bSel": " 日期看日期、存放或泡发时长 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 退货退回供货商（本测验按题面情境） ",
+          "picked": "已选：日期 · 退货",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 2,
+          "before": "后测 · 2 / 5",
+          "name": "结块面粉",
+          "bSel": " 日期看日期、存放或泡发时长 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 退货退回供货商（本测验按题面情境） ",
+          "picked": "已选：日期 · 退货",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 3,
+          "before": "后测 · 3 / 5",
+          "name": "溏心蛋",
+          "bSel": " 日期看日期、存放或泡发时长 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 退货退回供货商（本测验按题面情境） ",
+          "picked": "已选：日期 · 退货",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 4,
+          "before": "后测 · 4 / 5",
+          "name": "白霜巧克力",
+          "bSel": " 日期看日期、存放或泡发时长 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 退货退回供货商（本测验按题面情境） ",
+          "picked": "已选：日期 · 退货",
+          "nextTxt": "下一题 →"
+        },
+        {
+          "q": 5,
+          "before": "后测 · 5 / 5",
+          "name": "泡了一夜的黑木耳",
+          "bSel": " 日期看日期、存放或泡发时长 ",
+          "disabledBefore": {
+            "count": 5,
+            "disabled": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "aSel": " 退货退回供货商（本测验按题面情境） ",
+          "picked": "已选：日期 · 退货",
+          "nextTxt": "提交后测"
+        }
+      ]
+    },
+    "feedback": {
+      "label": "feedback",
+      "info": {
+        "title": "课堂反馈 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "最后 5 个小问题。",
+        "kicker": "课堂反馈 · 匿名 · 5 题",
+        "text": "课堂反馈 · 匿名 · 5 题 课堂编号 K-NDRF 最后 5 个小问题。 这不是考试，也没有标准答案。请按你的真实想法选；不想答可以点「跳过反馈」。不要写姓名。结果只用于改进课程。 Q1 面对一份看起来不太对劲的食材，我能说出该先看哪一条依据，而不是只凭感觉。 完全不同意 不太同意 说不清 比较同意 完全同意 Q2 下次遇到「看着不太好、又拿不准」的食物，你更可能怎么做？（只选一项） 直接扔掉 先核对依据，或问了解的人，再决定 直接吃 先放着不管 说不清 Q3 未来一周，我愿意把「先核对依据，再决定怎么处理」的方法用在家里的食材上。 完全不同意 不太同意 说不清 比较同意 完全同意 Q4 我愿意把今天学到的一条判断方法分享给家人。 完全不同意 不太同意 说不清 比较同意 完全同意 Q5 我觉得只要闻着没味，食物就可以放心吃。反向指标 完全不同意 不太同意 说不清 比较同意 完全同意 提交反馈 跳过反馈 先选一个判断依据",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "feedback",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-feedback-1440x900.png",
+      "emptyMsg": "还有 5 题未作答；不想答可以点「跳过反馈」。"
+    },
+    "summary": {
+      "label": "summary",
+      "info": {
+        "title": "你的课堂记录 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+        "h1": "",
+        "kicker": "你的课堂记录",
+        "text": "你的课堂记录 课堂编号 K-NDRF 前测 2 / 10 → 后测 2 / 10 依据 1/5 → 1/5 · 处置 1/5 → 1/5 · 两问都对 0/5 → 0/5 后测「蒙对」：1 题（处置对，依据没选对） 前后测得分相同。 情境题误扔 「白霜巧克力」选「扔掉」：前测 否 → 后测 否 答案与讲解（5 题） 课堂回执 复制回执 下载回执 .txt 只含匿名编号、选项、游戏汇总与 5 题反馈，不含姓名。 复制回执，交给老师 查看课堂结果（本机） 再帮下一位同学 → 先选一个判断依据",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "summary",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-summary-1440x900.png",
+      "details": {
+        "hasSummary": true,
+        "score": "前测 2 / 10\n→\n后测 2 / 10",
+        "sub": "依据 1/5 → 1/5 · 处置 1/5 → 1/5 · 两问都对 0/5 → 0/5",
+        "receipt": "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjFfbmRyZl8zNzc3YWQiLCJpZCI6IkstTkRSRiIsImQiOiIyMDI2LTEyLTIxIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1siZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdLFsiZGF0ZSIsInJldCJdXSwiZmIiOlsxLDIsMyw0LDVdLCJnYW1lIjp7InN0YXR1cyI6ImVuZGVkIiwiZGF5cyI6NywiaiI6MjMsImJhIjoyMywiYmMiOjIzLCJkYyI6MjIsImJvdGgiOjIyLCJndWVzcyI6MCwic2FmZSI6NSwid2FzdGUiOjAsImFjYyI6MSwiSCI6NjIsIlAiOjUwLCJUIjo3MywiaW50ZWwiOjAsImVuZGluZyI6InMiLCJncmFkZSI6IlMiLCJlYXJseSI6MCwic2VjIjoxNiwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH19fQ",
+        "buttons": [
+          {
+            "id": "fcCopyReceipt",
+            "text": "复制回执"
+          },
+          {
+            "id": "fcDownloadReceipt",
+            "text": "下载回执 .txt"
+          },
+          {
+            "id": "fcCopyPrimary",
+            "text": "复制回执，交给老师"
+          },
+          {
+            "id": "fcViewResult",
+            "text": "查看课堂结果（本机）"
+          },
+          {
+            "id": "fcNextStudent",
+            "text": "再帮下一位同学 →"
+          }
+        ]
+      },
+      "copyMsg": "已复制。把它发给老师，用于汇总课堂结果。",
+      "downloaded": [
+        {
+          "name": "foodclass_receipt_K-NDRF.txt",
+          "bytes": 734
+        }
+      ]
+    },
+    "resultPage": {
+      "label": "resultPage",
+      "info": {
+        "title": "课堂结果 · 七日菜店",
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=result",
+        "h1": "这堂课，发生了什么变化？",
+        "kicker": "校园食品安全课 · 课堂结果",
+        "text": "校园食品安全课 · 课堂结果 返回课堂首页 这堂课，发生了什么变化？ 本机汇总 · n=1 份有效配对 · 2026-12-21 课堂信息（选填，仅存本机） 课堂名称 日期 实到人数 未填时摘要显示「课堂名称未填 / 实到人数未记录」，不编造。 复制课堂摘要 导出 CSV 导出 JSON 打印 清空课堂数据 导入学生回执 批量粘贴 FC1- 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。 校验并预览 样本流程 实到（教师填写） 未记录 → 提交前测 1 → 开始体验 1 → 完整 7 天 1 → 提交后测 1 → 有效配对 1 → 反馈完整 1 收到记录 1 份 · 有效配对要求前测 5 题 + 后测 5 题 + 有体验记录；不插补、不代填。 有效配对不足 5 份：只列出原始记录，不计算平均变化。 逐人原始记录（匿名编号，原始计数） 编号 前测依据 前测处置 前测总分 前测两问都对 后测依据 后测处置 后测总分 后测两问都对 后测蒙对 Q1 误扔（前/后） 体验 K-NDRF 1/5 1/5 2/10 0/5 1/5 1/5 2/10 0/5 1 否",
+        "overflowX": false,
+        "docH": 900,
+        "innerH": 900,
+        "scrollY": 0
+      },
+      "overflow": {
+        "label": "resultPage",
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/lesson-result-1440x900.png",
+      "meta": {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=result",
+        "meta": "本机汇总 · n=1 份有效配对 · 2026-12-21",
+        "text": "校园食品安全课 · 课堂结果 返回课堂首页 这堂课，发生了什么变化？ 本机汇总 · n=1 份有效配对 · 2026-12-21 课堂信息（选填，仅存本机） 课堂名称 日期 实到人数 未填时摘要显示「课堂名称未填 / 实到人数未记录」，不编造。 复制课堂摘要 导出 CSV 导出 JSON 打印 清空课堂数据 导入学生回执 批量粘贴 FC1- 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。 校验并预览 样本流程 实到（教师填写） 未记录 → 提交前测 1 → 开始体验 1 → 完整 7 天 1 → 提交后测 1 → 有效配对 1 → 反馈完整 1 收到记录 1 份 · 有效配对要求前测 5 题 + 后测 5 题 + 有体验记录；不插补、不代填。 有效配对不足 5 份：只列出原始记录，不计算平均变化。 逐人原始记录（匿名编号，原始计数） 编号 前测依据 前测处置 前测总分 前测两问都对 后测依据 后测处置 后测总分 后测两问都对 后测蒙对 Q1 误扔（前/后） 体验 K-NDRF 1/5 1/5 2/10 0/5 1/5 1/5 2/10 0/5 1 否 / 否 完整 7 天 数据说明与局限（必读） 本页为本机汇总：只统计这台设备上完成/导入的匿名回执，未交回执或中途退出者可能不在其中；实到人数以教师记录为准。 设计为单组前后测：同一组 5 题，后测仅换序；没有对照组、没有随机分配，不能把变化全部归因于课程或游戏。 前后测各 5 题、10 个计分点；判断得分率 = 依据与处置合计命中 ÷ 10；完整判断率 = 两问都对 ÷ 5。小样本下 1 人即",
+        "hasImport": true,
+        "hasTable": true,
+        "hasClear": true
+      }
+    },
+    "importFlow": {
+      "receiptLen": 698,
+      "receiptHead": "FC1-eyJ2IjoxLCJhaWQi",
+      "afterClear": "本机汇总 · n=0 份有效配对 · 2026-12-21",
+      "previewMsg": "识别 1 条：有效 1 条（新增 1、更新 0、重复 0）、无效 0 条",
+      "previewText": "新增 1 · 更新 0 · 重复 0 · 无效 0 确认导入（1 条有效）",
+      "afterImport": {
+        "meta": "本机汇总 · n=1 份有效配对 · 2026-12-21",
+        "msg": "",
+        "text": "校园食品安全课 · 课堂结果 返回课堂首页 这堂课，发生了什么变化？ 本机汇总 · n=1 份有效配对 · 2026-12-21 已导入：新增 1、更新 0、重复 0、无效 0。 课堂信息（选填，仅存本机） 课堂名称 日期 实到人数 未填时摘要显示「课堂名称未填 / 实到人数未记录」，不编造。 复制课堂摘要 导出 CSV 导出 JSON 打印 清空课堂数据 导入学生回执 批量粘贴 FC1- 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。 校验并预览 样本流程 实到（教师填写） 未记录 → 提交前测 1 → 开始体验 1 → 完整 7 天 1 → 提交后测 1 → 有效配对 1 → 反馈完整 1 收到记录 1 份 · 有效配对要求前测 5 题 + 后测 5 题 + 有体验记录；不插补、不代填。 有效配对不足 5 份：只列出原始记录，不计算平均变化。 逐人原"
+      }
+    }
+  },
+  "apiRequests": [],
+  "errorsByStage": {
+    "landing": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "pre-intro": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "pre-quiz": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "guide": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-game-7days": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "post-intro": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "post-quiz": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "feedback-summary": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-result": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "lesson-import": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "sceneResp": [
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/banana.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/apple-bruise.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/potato.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/tremella.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/strawberry.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/flour.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/crab.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/sugarcane.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/peanut.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/tomato.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/flour.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/apple-bruise.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/crab.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/tomato.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/sugarcane.svg",
+      "status": 200
+    },
+    {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/banana.svg",
+      "status": 200
+    }
+  ],
+  "sceneSummary": {
+    "200": 16
+  },
+  "finalKeys": [
+    "qcr_foodclass_v1"
+  ]
+}

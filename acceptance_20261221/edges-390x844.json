@@ -1,0 +1,218 @@
+{
+  "defaultVisibility": {
+    "hmArchive": {
+      "exists": false
+    },
+    "hmTrain": {
+      "exists": false
+    },
+    "hmCoach": {
+      "exists": false
+    },
+    "hmPhoto": {
+      "exists": false
+    },
+    "hmAiUsage": {
+      "exists": false
+    },
+    "aiManagerBtn": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 211,
+        "y": 10,
+        "w": 83,
+        "h": 44
+      }
+    },
+    "hmAiIntelToggle": {
+      "exists": false
+    },
+    "hmBoard": {
+      "exists": false
+    },
+    "hmClass": {
+      "exists": false
+    },
+    "hmAch": {
+      "exists": false
+    },
+    "hmGal": {
+      "exists": false
+    },
+    "hmMute": {
+      "exists": false
+    },
+    "hmInstall": {
+      "exists": false
+    },
+    "hmFoodClass": {
+      "exists": false
+    },
+    "railDaily": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 12,
+        "y": 861,
+        "w": 183,
+        "h": 54
+      }
+    },
+    "railChallenge": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 195,
+        "y": 861,
+        "w": 183,
+        "h": 54
+      }
+    },
+    "railTrain": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 12,
+        "y": 971,
+        "w": 366,
+        "h": 55
+      }
+    },
+    "lessonEntry": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 29,
+        "y": 638,
+        "w": 332,
+        "h": 28
+      }
+    },
+    "trialBtn": {
+      "exists": true,
+      "inDrawer": false,
+      "vis": true,
+      "rect": {
+        "x": 29,
+        "y": 563,
+        "w": 332,
+        "h": 71
+      }
+    }
+  },
+  "homeScroll": {
+    "scrollH": 1414,
+    "clientH": 844,
+    "overflowY": "auto",
+    "after": {
+      "scrollTop": 570,
+      "trainY": 401,
+      "trainInView": true
+    }
+  },
+  "foodClass": {
+    "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/?lesson=1",
+    "title": "校园食品安全课 · 七日菜店",
+    "hasLanding": true,
+    "overflowX": false,
+    "errs": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "restart": {
+    "hasSave": true,
+    "inGameMenuBtn": false,
+    "menuHasRestart": true,
+    "after": {
+      "home": true,
+      "save": null,
+      "hasStart": true,
+      "startText": "开张 第 1 天 · 3 份货 · 老手直接进"
+    },
+    "errs": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "classBoard": {
+    "inputs": [
+      {
+        "id": "cbNick",
+        "disabled": false,
+        "placeholder": "昵称（1–16 字）",
+        "value": ""
+      }
+    ],
+    "buttons": [
+      {
+        "id": "drawerClose",
+        "disabled": false,
+        "text": "✕"
+      },
+      {
+        "id": "cbSaveNick",
+        "disabled": false,
+        "text": "保存"
+      },
+      {
+        "id": "cbRetry",
+        "disabled": false,
+        "text": "重试连接"
+      },
+      {
+        "id": "cbGlobal",
+        "disabled": false,
+        "text": "看全服今日挑战榜"
+      }
+    ],
+    "text": "✕ 班级异步榜 班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。",
+    "afterSave": {
+      "msg": "昵称需为 1–16 个字符。",
+      "toast": "",
+      "text": "✕ 班级异步榜 班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 昵称需为 1–16 个字符。 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。"
+    },
+    "afterRetry": {
+      "msg": "昵称需为 1–16 个字符。",
+      "status": "数据不持久 · 榜单不可用\n· 未连接服务端；离线仍可玩每日挑战，但不提交分数",
+      "text": "✕ 班级异步榜 班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 昵称需为 1–16 个字符。 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。"
+    },
+    "errs": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "aiUsage": {
+    "text": "✕ AI 使用情况 本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 当前模式：本地模式 模型名：— 视觉模型：— 缓存：— 未连接服务端：本地模式，入口仍可用，只给本地结果，不调用模型。 只显示模式、模型名与调用计数，不展示任何敏感配置信息。计数按实际发起模型请求统计（失败请求同样计入），缓存命中不计入调用次数。 AI 只做辅助：所有入口在本地模式下仍可用，只给本地检索 / 规则结果；视觉与模型输出都必须由你确认，不自动下结论，也不构成食品安全建议。",
+    "errs": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "tag": "390x844",
+  "stages": {
+    "home": {
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "ver": "v4.12.1",
+      "hasStart": true,
+      "hasTrial": true,
+      "hasLesson": true,
+      "hasAi": true,
+      "homeScrollH": 1414,
+      "homeClientH": 844,
+      "overflow": {
+        "label": "home",
+        "hOverflow": false,
+        "docScrollW": 390,
+        "iw": 390,
+        "docH": 844,
+        "offenderCount": 21,
+        "offenders": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -67,
+            "right": 457,
+            "w": 523
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 9,
+            "right": 414,
+            "w": 405
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 9,
+            "right": 414,
+            "w": 405
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -67,
+            "right": 457,
+            "w": 523
+          }
+        ]
+      },
+      "scrollables": []
+    },
+    "trial": {
+      "hit": {
+        "cx": 195,
+        "cy": 422.140625,
+        "w": 332,
+        "h": 70.9375,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "step1": {
+        "text": "← 回首页 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 1 / 3 第 1 步 · 判断依据 先选一条依据 固定一份教学货，不是随机抽的。你凭什么判断这一袋？选完进入处置，这一步还不揭晓答案。 气味 外观霉斑 触感 日期 切开看 选之前不揭晓答案，选完进入处置。",
+        "chips": 5,
+        "acts": 0,
+        "overflowX": false
+      },
+      "step2": {
+        "text": "← 回首页 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 2 / 3 第 2 步 · 处置 这一份，怎么处理？ 依据还可以改；选完处置就揭晓真实状态与解释。 气味 外观霉斑 触感 日期 切开看 直接卖 加工出售 扔掉 退货 先放着 已选依据：气味 · 还可以改",
+        "acts": 5,
+        "overflowX": false
+      },
+      "step3": {
+        "text": "← 回首页 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 3 / 3 第 3 步 · 揭晓 真实状态：安全 多酚氧化酶 · 酶促褐变 · 磕碰苹果 磕碰后的褐变是酶促反应，不是微生物侵染。削掉变色部分就能正常吃。 依据 · 气味 站得住：没有酒味、酸味，说明它还没进入发酵或腐败。 处置 · 直接卖 好货正常卖出去，利润和信任都拿到了。 磕碰只是细胞破裂后的酶促褐变，不是微生物侵染。摸起来还硬、没有霉斑和异味，削掉变色处就能正常流通；真正该警惕的是发软渗水、长霉或带酒味的那种。 去开店 再走一遍 试吃关只写本机的完成标记，不写正式存档、不计成就、不调 AI。",
+        "hasGo": true,
+        "overflowX": false,
+        "saved": false,
+        "trialDone": "1"
+      }
+    },
+    "gameStart": {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/",
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "save": {
+        "mode": "free",
+        "screen": "game",
+        "phase": "day",
+        "day": 1,
+        "qi": 0,
+        "H": 70,
+        "P": 50,
+        "T": 60,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe",
+          "carried": false
+        },
+        "queueLen": 3,
+        "logLen": 0
+      },
+      "lessonRun": null,
+      "name": "磕碰苹果",
+      "dayText": "1/7",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasLessonEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true,
+      "hasResultBtn": false,
+      "hud": true,
+      "lessonHud": false,
+      "drawer": false,
+      "text": "七日菜店 1/7 健康 70 利润 50 信任 60 今日到货 问店长 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 看货：磕碰苹果 买情报 · 想查几个查几个 送检 利润 −10 · 拿到真相 问供货商 免费 · 老李今日十句里三句假 翻手册 免费 · 只能排除到两种 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +11 加工出售 利润 +6 · 能灭微生物 扔掉 利润 −8 退货 利润 −6 · 供货商信誉 −1 · 仅前四天 先放着 留到明天 · 状态会变化 今日便条",
+      "overflow": {
+        "label": "game-day1",
+        "hOverflow": false,
+        "docScrollW": 390,
+        "iw": 390,
+        "docH": 844,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "play": {
+      "ending": true,
+      "steps": 66,
+      "nights": [
+        {
+          "day": 1,
+          "title": "第一天 · 晚饭",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 2,
+          "title": "第二天 · 老主顾",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 3,
+          "title": "第三天 · 半夜",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 4,
+          "title": "第四天 · 手册",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 5,
+          "title": "第五天 · 评价",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 6,
+          "title": "第六天 · 失联",
+          "hasNightBtn": true,
+          "nightBtnText": "睡到明天",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        },
+        {
+          "day": 7,
+          "title": "第七天 · 打烊",
+          "hasNightBtn": true,
+          "nightBtnText": "看看这七天的结局",
+          "hasResultBtn": true,
+          "hasReview": true,
+          "overflowX": false
+        }
+      ],
+      "judged": 23,
+      "fallbacks": [],
+      "overflow": {
+        "label": "ending",
+        "hOverflow": false,
+        "docScrollW": 390,
+        "iw": 390,
+        "docH": 844,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "day1ResultCard": {
+      "before": {
+        "hasBtn": true,
+        "panelHidden": true
+      },
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "kind": "result",
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 306,
+          "cssH": 382
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "hint": "当前浏览器不支持文件分享，点「分享」会直接下载 PNG。",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-day1-390x844.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-day1-390x844-saved.png",
+        "name": "七日菜店_结果卡_第1天_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 804238
+      }
+    },
+    "endingInfo": {
+      "hasEnding": true,
+      "grade": "S+",
+      "title": "教科书店主新解锁",
+      "hasResultBtn": true,
+      "hasCoachBtn": true,
+      "hasBoardBtn": false,
+      "text": "七天 · 结算 · 隐藏结局 结果卡 S+ 教科书店主新解锁 七天，零事故，零误扔，钱还越赚越多。街坊说这家店的老板“眼睛毒”。 你没说的是：你只是把手册读透了。每一条规则背后，都是一整个田间的因果。 70 健康 77 利润 87 信任 本局：情报 0 次 · 误扔好货 0 次 · 健康事故 0 次 · 存货过夜 0 次 本局影响 估算 复制分享文案 8 浪费份数 0 退货份数 0 事故次数 4 折合重量 kg 10 碳排 kg CO2e 本局社会影响账单（估算）：浪费 8 份 · 退货 0 份 · 事故 0 次 · 4 kg 食物 · 10 kg CO2e 估算口径 复盘 · 23 次判断，",
+      "overflowX": false
+    },
+    "endingResultCard": {
+      "before": {
+        "hasBtn": true,
+        "panelHidden": true
+      },
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "kind": "result",
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 310,
+          "cssH": 387
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "hint": "当前浏览器不支持文件分享，点「分享」会直接下载 PNG。",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-ending-390x844.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-ending-390x844-saved.png",
+        "name": "七日菜店_结果卡_S+_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 797912
+      }
+    }
+  },
+  "apiRequests": [],
+  "sceneResp": {
+    "total": 15,
+    "non200": [
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/potato.svg",
+        "status": 429
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/tomato.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/apple-bruise.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/strawberry.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/tremella.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/flour.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/sugarcane.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/banana.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/peanut.svg",
+        "status": 304
+      },
+      {
+        "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/art/scenes/crab.svg",
+        "status": 304
+      }
+    ],
+    "statuses": {
+      "200": 5,
+      "304": 9,
+      "429": 1
+    }
+  },
+  "errorsByStage": {
+    "home": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "trial": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-7days-ending": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "ending-resultcard": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "final": {
+    "localKeys": [
+      "qcr_ach",
+      "qcr_ach_per",
+      "qcr_endings",
+      "qcr_guide",
+      "qcr_history",
+      "qcr_save_v3",
+      "qcr_trial_done"
+    ],
+    "dlDirFiles": [
+      "七日菜店_结果卡_S+_秋收.png",
+      "七日菜店_结果卡_第1天_秋收.png"
+    ]
+  }
+}

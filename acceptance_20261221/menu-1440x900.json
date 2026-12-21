@@ -1,0 +1,1397 @@
+{
+  "tag": "1440x900",
+  "entries": {
+    "archive": {
+      "key": "archive",
+      "itemSel": "#hmArchive",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "店史",
+        "sub": "把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。",
+        "text": "✕ 店史 把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。 全部季节 梅雨春 盛夏 秋收 寒冬 全部年份 战绩 0 局 这个筛选下还没有战绩。换一个季节或年份看看。 病害档案 0 / 57 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 成就 0 / 13 第一次送检 悬崖勒马 凭直觉活下来 不浪费的店主 病原图鉴全收录 四季轮战 三种绝味 图鉴大师 ？？？ ？？？ ？？？ ？？？ ？？？ 结局 0 / 13 结局图鉴 · 点开看当时怎么走到的 0 / 13 ? 失败结局 ? 失败结局 ? 失败结局 ? 失败结局 ? 隐藏结局 ? 未解锁 ? 隐藏结局 ? 隐藏结局 ? 隐藏结局 ? 未解锁 ? 未解锁 ? 未解锁 ? 失败结局 完整科普依据 档案里的来源徽章与对局信息层同源；战绩只保留最近 30 局。 本作品为科普演示，不构成食品安全或医疗建议。",
+        "textLen": 940,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 2780,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "",
+            "cls": "m-chip on",
+            "text": "全部季节",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-chip ",
+            "text": "梅雨春",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-chip ",
+            "text": "盛夏",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-chip ",
+            "text": "秋收",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-chip ",
+            "text": "寒冬",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-chip on",
+            "text": "全部年份",
+            "disabled": false
+          },
+          {
+            "id": "mSrc",
+            "cls": "btn ghost",
+            "text": "完整科普依据",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "chips": [
+          "全部季节",
+          "梅雨春",
+          "盛夏",
+          "秋收",
+          "寒冬",
+          "全部年份"
+        ],
+        "clicked": true,
+        "beforeLen": 940,
+        "afterLen": 940,
+        "afterText": "✕ 店史 把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。 全部季节 梅雨春 盛夏 秋收 寒冬 全部年份 战绩 0 局 这个筛选下还没有战绩。换一个季节或年份看看。 病害档案 0 / 57 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 "
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-archive-1440x900.png"
+    },
+    "train": {
+      "key": "train",
+      "itemSel": "#hmTrain",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "训练模式",
+        "sub": "只练一类，不做经营、不动数值；答完记正确率。",
+        "text": "✕ 训练模式 只练一类，不做经营、不动数值；答完记正确率。 真菌 霉菌与产毒真菌：灰霉、青霉、曲霉、镰刀菌。 还没练过 毒素 耐热毒素与天然毒素：DON、黄曲霉毒素、龙葵素、米酵菌酸。 还没练过 农残 / 清洗 农药残留与表面处理：韭菜、豇豆、莲藕、豆芽，以及打蜡、腌渍、泡发。 还没练过 「农残 / 清洗」覆盖农药残留（韭菜、豇豆）、漂白与保鲜剂（莲藕、荔枝、豆芽）以及打蜡、腌渍、泡发。 题目来自现有货单；训练里的「正确答案」是保守解，不等于唯一解。",
+        "textLen": 227,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "",
+            "cls": "m-cat",
+            "text": "真菌 霉菌与产毒真菌：灰霉、青霉、曲霉、镰刀菌。 还没练过",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-cat",
+            "text": "毒素 耐热毒素与天然毒素：DON、黄曲霉毒素、龙葵素、米酵菌酸。 还没练过",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "m-cat",
+            "text": "农残 / 清洗 农药残留与表面处理：韭菜、豇豆、莲藕、豆芽，以及打蜡、腌渍、泡发。 还没练过",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "cats": [
+          {
+            "c": "fungus",
+            "text": "真菌 霉菌与产毒真菌：灰霉、青霉、曲霉、镰刀菌。 还没练过"
+          },
+          {
+            "c": "toxin",
+            "text": "毒素 耐热毒素与天然毒素：DON、黄曲霉毒素、龙葵素、米酵菌酸。 还没练过"
+          },
+          {
+            "c": "residue",
+            "text": "农残 / 清洗 农药残留与表面处理：韭菜、豇豆、莲藕、豆芽，以及打蜡、腌渍、泡发。 还没练过"
+          }
+        ],
+        "started": {
+          "title": "训练模式",
+          "text": "✕ 训练模式 只练一类，不做经营、不动数值；答完记正确率。 真菌 1 / 6 蓝斑韭菜 一捆韭菜的根部沾着蓝色颗粒，供货商说是「新式复合肥」。 根部有蓝色颗粒 气味正常 来路说不清 直接卖 加工出售 扔掉 题目来自现有货单；训练里的「正确答案」是保守解，不等于唯一解。"
+        },
+        "q1": {
+          "head": "真菌 1 / 6",
+          "name": "蓝斑韭菜",
+          "prompt": "一捆韭菜的根部沾着蓝色颗粒，供货商说是「新式复合肥」。",
+          "opts": [
+            "直接卖",
+            "加工出售",
+            "扔掉"
+          ]
+        },
+        "answered": {
+          "res": "✗ 判断偏了 毒素已经渗进去了，加热也去不掉，只能扔。 知识点：农药残留（腐霉利等） 下一题",
+          "hasNext": true,
+          "nextText": "下一题"
+        },
+        "afterNext": {
+          "head": "真菌 2 / 6",
+          "name": "受潮大米"
+        }
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-train-1440x900.png"
+    },
+    "coach": {
+      "key": "coach",
+      "itemSel": "#hmCoach",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "诊断教练",
+        "sub": "先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。",
+        "text": "✕ 诊断教练 先看本局反复错判的类型，再问一个具体问题。回答只引用可核查来源，检索不到就说依据不足。 诊断 本局决策日志 本地模式 · 离线 还没有决策记录。先打一局，诊断才有东西可读。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 没有发现反复错判的类型。可以问一个具体的货品或风险点。 问一个具体问题 查依据 裂口番茄主要怕什么？ 花生发霉后黄曲霉毒素耐热吗？ 腌菜里的亚硝酸盐限量是多少？ 蜂蜜结晶是坏了吗？ 只做风险点与依据说明，不判断能不能吃，也不构成食品安全建议。",
+        "textLen": 260,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "coachAsk",
+            "cls": "btn coach-send",
+            "text": "查依据",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip coach-preset",
+            "text": "裂口番茄主要怕什么？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip coach-preset",
+            "text": "花生发霉后黄曲霉毒素耐热吗？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip coach-preset",
+            "text": "腌菜里的亚硝酸盐限量是多少？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip coach-preset",
+            "text": "蜂蜜结晶是坏了吗？",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "tag": "INPUT",
+            "id": "coachQ",
+            "type": "text",
+            "placeholder": "例如：番茄裂口为什么容易腐烂？",
+            "disabled": false
+          }
+        ],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "head": {
+          "badge": "本地模式 · 离线",
+          "badgeCls": "ai-badge off",
+          "mode": "",
+          "usage": "本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：—"
+        },
+        "preset": "裂口番茄主要怕什么？",
+        "ans": {
+          "text": "回答 本地检索 检索到 1 条可核查来源。以下只说明依据里写了什么，不替你下「能不能吃」的结论。 本作货品档案（不是外部依据）：裂口是病原菌的入口，室温放一天，感染风险会明显上升；但并非所有裂口果都必然变质。当天彻底清洗后吃掉或卖掉更稳妥，隔夜就是赌。 S9 Tomato fact sheet “番茄低于 10℃ 易冷害；机械伤会增加腐烂” 货品档案 · 裂口番茄 裂口是病原菌的入口，室温放一天，感染风险会明显上升；但并非所有裂口果都必然变质。当天彻底清洗后吃掉或卖掉更稳妥，隔夜就是赌。 本作内容，不当作外部依据 追问你看到的是裂口番茄的哪一处变化：颜色、霉层、裂口，还是气味？",
+          "cites": [
+            "S9 Tomato fact sheet “番茄低于 10℃ 易冷害；机械伤会增加腐烂”"
+          ],
+          "hasFollow": true
+        },
+        "empty": true,
+        "emptyAns": "先写一个问题，或点上面的示例。"
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-coach-1440x900.png"
+    },
+    "photo": {
+      "key": "photo",
+      "itemSel": "#hmPhoto",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "拍照辅助",
+        "sub": "上传只在内存里处理；没有视觉模型时用手动选择。只给风险点与依据，不判断能不能吃。",
+        "text": "✕ 拍照辅助 上传只在内存里处理；没有视觉模型时用手动选择。只给风险点与依据，不判断能不能吃。 辅助 图片 → 风险点 未配置视觉模型 · 手动兜底 当前没有视觉模型可用：未配置视觉模型 · 手动兜底，不会假装识别成功，候选由你手动选择。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 视觉模型：— 选择 / 拍摄一张图片 JPEG / PNG / WebP · ≤4 MB · 只在内存里处理 手动选择（兜底，始终可用） 候选由玩家手选，不自动下结论；选好货品与症状后再生成风险点。 这是哪一件货 白霜葡萄 白霜巧克力 变色花生 不动的螃蟹 常温凉拌菜 陈味玉米糁 虫眼豇豆 刺鼻味荔枝 打蜡苹果 断面发红的甘蔗 发蔫青菜 发黏青菜 发软橘子 发芽大蒜 发芽花生 发芽土豆 分层酸奶 隔夜米饭 隔夜西瓜 光亮苹果 褐色软斑桃 黑斑红薯 黑斑香蕉 结晶蜂蜜 结块面粉 久泡银耳 开封金针菇 磕碰苹果 苦黄瓜 苦杏仁 蓝斑韭菜 冷藏番茄 裂果葡萄 裂口番茄 裂纹鸡蛋 绿毛橘子 泡了一夜的黑木耳 起泡豆浆 青番茄 全黑香蕉 涩柿子 生白果 生鸡肉 生木薯 生牛奶 受潮大米 四季豆 溏心蛋 土榨花生油 无根豆芽 鲜黄花菜 鲜蕨菜 新米 压伤草莓 腌了三天的咸菜 颜色很白的莲藕 一角变褐的苹果 一角发软的生姜 长毛草莓 看到了哪些变化（可多选） 白霉 / 绿霉 / 绒毛 裂口 / 破损 / 压伤 发芽 / 变绿 发软 / 渗水 / 塌陷 酸味 / 酒味 / 异味 发黏 / 泡发水浑 切开 / 分切 / 去皮 没熟透 / 假沸 / 生食 隔夜 / 室温放置 冷藏后发软 / 起沙 表面发亮 / 打蜡 / 保鲜剂 农药味 / 来源不明 生成风险点 图片只存在于当前页面内存：不上传存储、不写日志、关闭面板即丢弃。手动选择不需要任何图片。 只做风险点与依据说明，不判断能不能吃，也不构成食品安全建议。",
+        "textLen": 820,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "phManual",
+            "cls": "btn",
+            "text": "生成风险点",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "tag": "INPUT",
+            "id": "phFile",
+            "type": "file",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "id": "phItem",
+            "type": "select-one",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "",
+            "type": "checkbox",
+            "placeholder": "",
+            "disabled": false
+          }
+        ],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "info": {
+          "text": "✕ 拍照辅助 上传只在内存里处理；没有视觉模型时用手动选择。只给风险点与依据，不判断能不能吃。 辅助 图片 → 风险点 未配置视觉模型 · 手动兜底 当前没有视觉模型可用：未配置视觉模型 · 手动兜底，不会假装识别成功，候选由你手动选择。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 视觉模型：— 选择 / 拍摄一张图片 JPEG / PNG / WebP · ≤4 MB · 只在内存里处理 手动选择（兜底，始终可用） 候选由玩家手选，不自动下结论；选好货品与症状后再生成风险点。 这是哪一件货 白霜葡萄 白霜巧克力 变色花生 不动的螃蟹 常温凉拌菜 陈味玉米糁 虫眼豇豆 刺鼻味荔枝 打蜡苹果 断面发红的甘蔗 发蔫青菜 发黏青菜 发软橘子 发芽大蒜 发芽花生 发芽土豆 分层酸奶 隔夜米饭 隔夜西瓜 光亮苹果 褐色软斑桃 黑斑红薯 黑斑香蕉 结晶蜂蜜 结块面粉 久泡银耳 开封金针菇 磕碰苹果 苦黄瓜 苦杏仁 蓝斑韭菜 冷藏番茄 裂果葡萄 裂口番茄 裂纹鸡蛋 绿毛橘子 泡了一夜的黑木耳 起泡豆浆 青番茄 全黑香蕉 涩柿子 生白果 生鸡肉 生木薯 生牛奶 受潮大米 四季豆 溏心蛋 土榨花生油 无根豆芽 鲜黄花菜 鲜蕨菜 新米 压伤草莓 腌了三天的咸菜 颜色很白的莲藕 一角变褐的苹果 一角发软的生姜 长毛草莓 看到了哪些变化（可多选） 白霉 / 绿霉 / 绒毛 裂口 / 破损 / 压伤 发芽 / 变绿 发软 / 渗水 / 塌陷 酸味 / 酒味 / 异味 发黏 / 泡发水浑 切开 / 分切 / 去皮 没熟透 / 假沸 / 生食 隔夜 / 室温放置 冷藏后发软 / 起沙 表面发亮 / 打蜡 / 保鲜剂 农药味 / 来源不明 生成风险点 图片只存在于当前页面内存：不上传存储、不写日志、关闭面板即丢弃。手动选择不需要任何图片。 只做风险点与依据说明，不判断能不能吃，也不构成食品安全建议。",
+          "badge": "未配置视觉模型 · 手动兜底",
+          "inputs": [
+            {
+              "tag": "INPUT",
+              "id": "phFile",
+              "type": "file",
+              "text": ""
+            },
+            {
+              "tag": "SELECT",
+              "id": "phItem",
+              "type": "select-one",
+              "text": "白霜葡萄 白霜巧克力 变色花生 不动的螃蟹 常温凉拌菜 陈味玉米糁 虫眼豇豆 刺"
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "type": "checkbox",
+              "text": ""
+            },
+            {
+              "tag": "BUTTON",
+              "id": "phManual",
+              "type": "submit",
+              "text": "生成风险点"
+            }
+          ]
+        },
+        "act": {
+          "select": true,
+          "opts": [
+            "白霜葡萄",
+            "白霜巧克力",
+            "变色花生",
+            "不动的螃蟹",
+            "常温凉拌菜"
+          ]
+        },
+        "after": "✕ 拍照辅助 上传只在内存里处理；没有视觉模型时用手动选择。只给风险点与依据，不判断能不能吃。 辅助 图片 → 风险点 未配置视觉模型 · 手动兜底 当前没有视觉模型可用：未配置视觉模型 · 手动兜底，不会假装识别成功，候选由你手动选择。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 视觉模型：— 选择 / 拍摄一张图片 JPEG / PNG / WebP · ≤4 MB · 只在内存里处理 手动选择（兜底，始终可用） 候选由玩家手选，不自动下结论；选好货品与症状后再生成风险点。 这是哪一件货 白霜葡萄 白霜巧克力 变色花生 不动的螃蟹 常温凉拌菜 陈味玉米糁 虫眼豇豆 刺鼻味荔枝 打蜡苹果 断面发红的甘蔗 发蔫青菜 发黏青菜 发软橘子 发芽大蒜 发芽花生 发芽土豆 分层酸奶 隔夜米饭 隔夜西瓜 光亮苹果 褐色软斑桃 黑斑红薯 黑斑香蕉 结晶蜂蜜 结块面粉 久泡银耳 开封金针菇 磕碰苹果 苦黄瓜 苦杏仁 蓝斑韭菜 冷藏番茄 裂果葡萄 裂口番茄 裂纹鸡蛋 绿毛橘子 泡了一夜的黑木耳 起泡豆浆 青番茄 全黑香蕉 涩柿子 生白果 生鸡肉 生木薯 生牛奶 受潮大米 四季豆 溏心蛋 土榨花生油 无根豆芽 鲜黄花菜 鲜蕨菜 新米 压伤草莓 腌了三天的咸菜 颜色很白的莲藕 一角变褐的苹果 一角发软的生姜 长毛草莓 看到了哪些变化（可多选） 白霉 / 绿霉 / 绒毛 裂口 / 破损 / 压伤 发芽 / 变绿 发软 / 渗水 / 塌陷 酸味 / 酒味 / 异味 发黏 / 泡发水浑 切开 / 分切 / 去皮 没熟透 / 假沸 / 生食 隔夜 / 室温放置 冷藏后发软 / 起沙 表面发亮 / 打蜡 / 保鲜剂 农药味 / 来源不明 生成风险点 图片只存在于当前页面内存：不上传存储、不写日志、关闭面板即丢弃。手动选择不需要任何图片。 只做风险点与依据说明，不判断能不能吃，也不构成食品安全建议。"
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-photo-1440x900.png"
+    },
+    "aiUsage": {
+      "key": "aiUsage",
+      "itemSel": "#hmAiUsage",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 506.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "AI 使用情况",
+        "sub": "本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。",
+        "text": "✕ AI 使用情况 本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 当前模式：本地模式 模型名：— 视觉模型：— 缓存：— 未连接服务端：本地模式，入口仍可用，只给本地结果，不调用模型。 只显示模式、模型名与调用计数，不展示任何敏感配置信息。计数按实际发起模型请求统计（失败请求同样计入），缓存命中不计入调用次数。 AI 只做辅助：所有入口在本地模式下仍可用，只给本地检索 / 规则结果；视觉与模型输出都必须由你确认，不自动下结论，也不构成食品安全建议。",
+        "textLen": 273,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "text": "✕ AI 使用情况 本次会话的模式、模型名与调用计数；只呈现模式、模型名与用量。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 当前模式：本地模式 模型名：— 视觉模型：— 缓存：— 未连接服务端：本地模式，入口仍可用，只给本地结果，不调用模型。 只显示模式、模型名与调用计数，不展示任何敏感配置信息。计数按实际发起模型请求统计（失败请求同样计入），缓存命中不计入调用次数。 AI 只做辅助：所有入口在本地模式下仍可用，只给本地检索 / 规则结果；视觉与模型输出都必须由你确认，不自动下结论，也不构成食品安全建议。"
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-aiusage-1440x900.png"
+    },
+    "board": {
+      "key": "board",
+      "itemSel": "#hmBoard",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "每日榜",
+        "sub": "按日期种子提交成绩：同一天所有人同一批货，比谁判得准。",
+        "text": "✕ 每日榜 按日期种子提交成绩：同一天所有人同一批货，比谁判得准。 未连接服务端 · 本期榜单仅本机 数据不持久 · 榜单不可用：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。 我的今日 未完成 评级 — 本机名次 — 本机榜单 今天还没有完成的每日一局。 重试连接 昵称只存在这台设备；没有服务端就不会上传任何内容。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+        "textLen": 211,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "cmRetry",
+            "cls": "btn ghost",
+            "text": "重试连接",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "text": "✕ 每日榜 按日期种子提交成绩：同一天所有人同一批货，比谁判得准。 未连接服务端 · 本期榜单仅本机 数据不持久 · 榜单不可用：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。 我的今日 未完成 评级 — 本机名次 — 本机榜单 今天还没有完成的每日一局。 重试连接 昵称只存在这台设备；没有服务端就不会上传任何内容。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+        "status": "未连接服务端 ·\n本期榜单仅本机",
+        "statusCls": "cm-status off",
+        "buttons": [
+          {
+            "id": "drawerClose",
+            "text": "✕",
+            "disabled": false
+          },
+          {
+            "id": "cmRetry",
+            "text": "重试连接",
+            "disabled": false
+          }
+        ]
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-board-1440x900.png"
+    },
+    "class": {
+      "key": "class",
+      "itemSel": "#hmClass",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "课堂模式",
+        "sub": "教师开一个班级码，学生用昵称加入；不需要账号密码。",
+        "text": "✕ 课堂模式 教师开一个班级码，学生用昵称加入；不需要账号密码。 未连接服务端 · 本期榜单仅本机 学生加入 教师开班级 班级码 昵称 加入班级 重试连接 加入后提交的每日榜成绩会计入班级；老师能看到完成率、平均分、错判类型与常见卡点。只存昵称与成绩。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+        "textLen": 170,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "",
+            "cls": "cm-tab on",
+            "text": "学生加入",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-tab ",
+            "text": "教师开班级",
+            "disabled": false
+          },
+          {
+            "id": "cmJoin",
+            "cls": "btn",
+            "text": "加入班级",
+            "disabled": true
+          },
+          {
+            "id": "cmRetry",
+            "cls": "btn ghost",
+            "text": "重试连接",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "tag": "INPUT",
+            "id": "cmCode",
+            "type": "text",
+            "placeholder": "6 位，如 K7MA2Q",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "id": "cmJoinNick",
+            "type": "text",
+            "placeholder": "1–16 个字符",
+            "disabled": false
+          }
+        ],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "joinState": {
+          "text": "✕ 课堂模式 教师开一个班级码，学生用昵称加入；不需要账号密码。 未连接服务端 · 本期榜单仅本机 学生加入 教师开班级 班级码 昵称 加入班级 重试连接 加入后提交的每日榜成绩会计入班级；老师能看到完成率、平均分、错判类型与常见卡点。只存昵称与成绩。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+          "status": "未连接服务端 ·\n本期榜单仅本机",
+          "buttons": [
+            {
+              "id": "drawerClose",
+              "text": "✕",
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "学生加入",
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "教师开班级",
+              "disabled": false
+            },
+            {
+              "id": "cmJoin",
+              "text": "加入班级",
+              "disabled": true
+            },
+            {
+              "id": "cmRetry",
+              "text": "重试连接",
+              "disabled": false
+            }
+          ]
+        },
+        "tab": true,
+        "createState": {
+          "text": "✕ 课堂模式 教师开一个班级码，学生用昵称加入；不需要账号密码。 未连接服务端 · 本期榜单仅本机 学生加入 教师开班级 班级名（可不填） 创建班级码 重试连接 教师密钥只保存在这台设备上；换设备就看不了统计。请在同一台设备管理班级。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+          "buttons": [
+            {
+              "id": "drawerClose",
+              "text": "✕",
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "学生加入",
+              "disabled": false
+            },
+            {
+              "id": "",
+              "text": "教师开班级",
+              "disabled": false
+            },
+            {
+              "id": "cmCreate",
+              "text": "创建班级码",
+              "disabled": true
+            },
+            {
+              "id": "cmRetry",
+              "text": "重试连接",
+              "disabled": false
+            }
+          ]
+        },
+        "createDisabled": true,
+        "afterCreate": {
+          "text": "✕ 课堂模式 教师开一个班级码，学生用昵称加入；不需要账号密码。 未连接服务端 · 本期榜单仅本机 学生加入 教师开班级 班级名（可不填） 创建班级码 重试连接 教师密钥只保存在这台设备上；换设备就看不了统计。请在同一台设备管理班级。 只收集昵称与成绩，不收集真实姓名、手机号或学校。本作品为科普演示，不构成食品安全建议。",
+          "msg": null
+        }
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-class-1440x900.png"
+    },
+    "classBoard": {
+      "key": "classBoard",
+      "itemSel": "#hmClassBoard",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 478.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "班级异步榜",
+        "sub": "班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。",
+        "text": "✕ 班级异步榜 班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。",
+        "textLen": 236,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "cbSaveNick",
+            "cls": "btn cm-save",
+            "text": "保存",
+            "disabled": false
+          },
+          {
+            "id": "cbRetry",
+            "cls": "btn ghost",
+            "text": "重试连接",
+            "disabled": false
+          },
+          {
+            "id": "cbGlobal",
+            "cls": "btn ghost",
+            "text": "看全服今日挑战榜",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "tag": "INPUT",
+            "id": "cbNick",
+            "type": "text",
+            "placeholder": "昵称（1–16 字）",
+            "disabled": false
+          }
+        ],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "text": "✕ 班级异步榜 班级码创建 / 加入，提交当日挑战分数，按日期查看班级榜；保留最近 14 天。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 保存 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，创建、加入与提交均已禁用。 离线仍可打开首页「每日挑战」完整游玩 5 题短局。 重试连接 看全服今日挑战榜 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。",
+        "status": null,
+        "buttons": [
+          {
+            "id": "drawerClose",
+            "text": "✕",
+            "disabled": false
+          },
+          {
+            "id": "cbSaveNick",
+            "text": "保存",
+            "disabled": false
+          },
+          {
+            "id": "cbRetry",
+            "text": "重试连接",
+            "disabled": false
+          },
+          {
+            "id": "cbGlobal",
+            "text": "看全服今日挑战榜",
+            "disabled": false
+          }
+        ]
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-classboard-1440x900.png"
+    },
+    "ach": {
+      "key": "ach",
+      "itemSel": "#hmAch",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 240.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "成就",
+        "sub": "已解锁 0 / 13 · 跨局累计，换赛季也保留",
+        "text": "✕ 成就 已解锁 0 / 13 · 跨局累计，换赛季也保留 第一次送检 🔒 未解锁 · 在情报台完成 1 次送检 进度 0/1 行为 悬崖勒马 🔒 未解锁 · 把任意一份致命档货扔掉 进度 0/1 行为 凭直觉活下来 🔒 未解锁 · 一局不买情报，健康≥40、利润≥25 进度 0/1 行为 不浪费的店主 🔒 未解锁 · 一局不误扔安全货，信任≥55 进度 0/1 行为 病原图鉴全收录 🔒 未解锁 · 累计收录全部 57 种病原 进度 0/57 收集 四季轮战 🔒 未解锁 · 春夏秋冬各通关一次 进度 0/4 收集 三种绝味 🔒 未解锁 · 累计遇到 3 种不同的致命货 进度 0/3 收集 图鉴大师 🔒 未解锁 · 解锁全部 13 个结局 进度 0/13 收集 ？？？ 🔒 未解锁 · 隐藏 · 第一局前两天就关门 进度 0/1 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 同一季节连续通关 3 局 进度 0/3 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 一局触发 ≥2 个季节事件并活下来 进度 0/1 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 一局接到熟客线索并活下来 进度 0/1 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 翻过致命档警告并扔掉致命货 进度 0/1 隐藏 未解锁项会显示条件提示；隐藏成就只给模糊提示。",
+        "textLen": 573,
+        "rect": {
+          "x": 1000,
+          "y": 0,
+          "w": 440,
+          "h": 900
+        },
+        "scrollH": 1664,
+        "clientH": 796,
+        "buttons": [],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "cards": 13,
+        "sub": "已解锁 0 / 13 · 跨局累计，换赛季也保留",
+        "text": "✕ 成就 已解锁 0 / 13 · 跨局累计，换赛季也保留 第一次送检 🔒 未解锁 · 在情报台完成 1 次送检 进度 0/1 行为 悬崖勒马 🔒 未解锁 · 把任意一份致命档货扔掉 进度 0/1 行为 凭直觉活下来 🔒 未解锁 · 一局不买情报，健康≥40、利润≥25 进度 0/1 行为 不浪费的店主 🔒 未解锁 · 一局不误扔安全货，信任≥55 进度 0/1 行为 病原图鉴全收录 🔒 未解锁 · 累计收录全部 57 种病原 进度 0/57 收集 四季轮战 🔒 未解锁 · 春夏秋冬各通关一次 进度 0/4 收集 三种绝味 🔒 未解锁 · 累计遇到 3 种不同的致命货 进度 0/3 收集 图鉴大师 🔒 未解锁 · 解锁全部 13 个结局 进度 0/13 收集 ？？？ 🔒 未解锁 · 隐藏 · 第一局前两天就关门 进度 0/1 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 同一季节连续通关 3 局 进度 0/3 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 一局触发 ≥2 个季节事件并活下来 进度 0/1 隐藏 ？？？ 🔒 未解锁 · 隐藏 · 一局接到熟客线索并活下来 进度"
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-ach-1440x900.png"
+    },
+    "gallery": {
+      "key": "gallery",
+      "itemSel": "#hmGal",
+      "menuOpen": true,
+      "hit": {
+        "cx": 189.5,
+        "cy": 366.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "clickErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "结局图鉴",
+        "sub": "0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。",
+        "text": "✕ 结局图鉴 0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。 结局图鉴 · 点开看当时怎么走到的 0 / 13 ? 失败结局 ? 失败结局 ? 失败结局 ? 失败结局 ? 隐藏结局 ? 未解锁 ? 隐藏结局 ? 隐藏结局 ? 隐藏结局 ? 未解锁 ? 未解锁 ? 未解锁 ? 失败结局 本作品为科普演示，不构成食品安全或医疗建议。",
+        "textLen": 171,
+        "rect": {
+          "x": 1000,
+          "y": 0,
+          "w": 440,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [],
+        "inputs": [],
+        "closeBtn": true
+      },
+      "overflow": {
+        "hOverflow": false,
+        "docScrollW": 1440,
+        "iw": 1440
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "extra": {
+        "before": {
+          "items": 13,
+          "on": 0,
+          "sub": "0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。",
+          "text": "✕ 结局图鉴 0 / 13 已解锁 · 点开任意结局，看当时怎么走到的。 结局图鉴 · 点开看当时怎么走到的 0 / 13 ? 失败结局 ? 失败结局 ? 失败结局 ? 失败结局 ? 隐藏结局 ? 未解锁 ? 隐藏结局 ? 隐藏结局 ? 隐藏结局 ? 未解锁 ? 未解锁 ? 未解锁 ? 失败结局 本作品为科普演示，不构成食品安全或医疗建议。"
+        },
+        "clickLocked": true,
+        "after": {
+          "drawers": 1,
+          "title": "结局图鉴"
+        }
+      },
+      "shot": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/menu-gallery-1440x900.png"
+    }
+  },
+  "special": {
+    "aiToggle": {
+      "beforeToggle": {
+        "aiBtn": true,
+        "badge": "已显示",
+        "sub": "已显示 · 点一下隐藏，不影响主流程"
+      },
+      "afterHide": {
+        "aiBtn": false,
+        "home": true,
+        "drawerOpen": false
+      },
+      "menuAfterHide": {
+        "badge": "已隐藏",
+        "sub": "已隐藏 · 首页与对局内都不显示，点一下恢复"
+      },
+      "afterShow": {
+        "aiBtn": true
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "intelToggle": {
+      "beforeIntel": {
+        "badge": "已关闭",
+        "sub": "默认关闭 · 关闭时不显示入口、不扣钱、不发起请求",
+        "keys": [
+          "qcr_train"
+        ]
+      },
+      "afterIntelOn": {
+        "badge": "已开启",
+        "sub": "已开启 · 对局情报区显示入口，本局生效",
+        "keys": [
+          "qcr_ai_intel_on",
+          "qcr_train"
+        ]
+      },
+      "afterIntelOff": {
+        "badge": "已关闭",
+        "keys": [
+          "qcr_train"
+        ]
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "mute": {
+      "beforeMute": {
+        "sub": "已开启 · 点一下切换",
+        "text": "音效 已开启 · 点一下切换"
+      },
+      "afterMute": {
+        "sub": "已关闭 · 点一下切换",
+        "text": "音效 已关闭 · 点一下切换",
+        "drawerOpen": true,
+        "keys": [
+          "qcr_mute",
+          "qcr_train"
+        ]
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "aiManager": {
+      "aiHit": {
+        "cx": 1084.5625,
+        "cy": 34,
+        "w": 88.78125,
+        "h": 40,
+        "hitTag": "SPAN",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "aiErr": null,
+      "snap": {
+        "open": true,
+        "drawerCount": 1,
+        "title": "AI 店长",
+        "sub": "只说明当前局面、外观与已知信息、可核查依据；不下「能不能吃」的结论，不暗示最优处置。",
+        "text": "✕ AI 店长 只说明当前局面、外观与已知信息、可核查依据；不下「能不能吃」的结论，不暗示最优处置。 当前局面 现在还没开张 本地规则 · 零联网 点首页的「开张」选一个季节：一局 7 天，每天会到 3–5 份货，第六天只来得及处理 3 份。 每份货先看题面里的外观与已知信息，再决定要不要买情报；处置有直接卖、加工出售、扔掉、退货、先放着。 店长只说明当前局面和已知信息，不替你选处置，也不下「能不能吃」的结论。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 问店长 问店长 现在局面怎么样？ 本局我错在哪类货上？ 送检和翻手册分别能确认什么？ 怎么开始一局？ 隐藏 AI 店长入口 可随时在「菜单 → 设置 → AI 店长入口」恢复；隐藏不影响游戏主流程与日终复盘。 AI 店长是内置的本地规则与检索助手：不联网、不调用模型；只说明局面、外观与已知信息、可核查依据，不替你选处置，也不判断能不能吃，不构成食品安全建议。",
+        "textLen": 433,
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900
+        },
+        "scrollH": 796,
+        "clientH": 796,
+        "buttons": [
+          {
+            "id": "mgrAsk",
+            "cls": "btn coach-send",
+            "text": "问店长",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip mgr-preset",
+            "text": "现在局面怎么样？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip mgr-preset",
+            "text": "本局我错在哪类货上？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip mgr-preset",
+            "text": "送检和翻手册分别能确认什么？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "cls": "cm-chip mgr-preset",
+            "text": "怎么开始一局？",
+            "disabled": false
+          },
+          {
+            "id": "mgrHideBtn",
+            "cls": "btn ghost mgr-hide-btn",
+            "text": "隐藏 AI 店长入口",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "tag": "INPUT",
+            "id": "mgrQ",
+            "type": "text",
+            "placeholder": "只说明局面与依据，不替你选处置…",
+            "disabled": false
+          }
+        ],
+        "closeBtn": true
+      },
+      "info": {
+        "title": "AI 店长",
+        "text": "✕ AI 店长 只说明当前局面、外观与已知信息、可核查依据；不下「能不能吃」的结论，不暗示最优处置。 当前局面 现在还没开张 本地规则 · 零联网 点首页的「开张」选一个季节：一局 7 天，每天会到 3–5 份货，第六天只来得及处理 3 份。 每份货先看题面里的外观与已知信息，再决定要不要买情报；处置有直接卖、加工出售、扔掉、退货、先放着。 店长只说明当前局面和已知信息，不替你选处置，也不下「能不能吃」的结论。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 问店长 问店长 现在局面怎么样？ 本局我错在哪类货上？ 送检和翻手册分别能确认什么？ 怎么开始一局？ 隐藏 AI 店长入口 可随时在「菜单 → 设置 → AI 店长入口」恢复；隐藏不影响游戏主流程与日终复盘。 AI 店长是内置的本地规则与检索助手：不联网、不调用模型；只说明局面、外观与已知信息、可核查依据，不替你选处置，也不判断能不能吃，不构成食品安全建议。",
+        "badge": "本地规则 · 零联网",
+        "inputs": [
+          {
+            "id": "mgrQ",
+            "placeholder": "只说明局面与依据，不替你选处置…"
+          }
+        ],
+        "buttons": [
+          {
+            "id": "drawerClose",
+            "text": "✕",
+            "disabled": false
+          },
+          {
+            "id": "mgrAsk",
+            "text": "问店长",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "text": "现在局面怎么样？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "text": "本局我错在哪类货上？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "text": "送检和翻手册分别能确认什么？",
+            "disabled": false
+          },
+          {
+            "id": "",
+            "text": "怎么开始一局？",
+            "disabled": false
+          },
+          {
+            "id": "mgrHideBtn",
+            "text": "隐藏 AI 店长入口",
+            "disabled": false
+          }
+        ]
+      },
+      "aiAsk": "问店长",
+      "aiAfter": "✕ AI 店长 只说明当前局面、外观与已知信息、可核查依据；不下「能不能吃」的结论，不暗示最优处置。 当前局面 现在还没开张 本地规则 · 零联网 点首页的「开张」选一个季节：一局 7 天，每天会到 3–5 份货，第六天只来得及处理 3 份。 每份货先看题面里的外观与已知信息，再决定要不要买情报；处置有直接卖、加工出售、扔掉、退货、先放着。 店长只说明当前局面和已知信息，不替你选处置，也不下「能不能吃」的结论。 本地模式 本次会话已用 0 / 40 次 缓存命中 0 次（缓存不计入调用） 模型名：— 问店长 问店长 现在局面怎么样？ 本局我错在哪类货上？ 送检和翻手册分别能确认什么？ 怎么开始一局？ 先写一个问题，或点上面的示例。 隐藏 AI 店长入口 可随时在「菜单 → 设置 → AI 店长入口」恢复；隐藏不影响游戏主流程与日终复盘。 AI 店长是内置的本地规则与检索助手：不联网、不调用模型；只说明局面、外观与已知信息、可核查依据，不替你选处置，也不判断能不能吃，不构成食品安全建议。",
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "install": {
+      "installBefore": {
+        "hasPrompt": true,
+        "standalone": false
+      },
+      "installHit": {
+        "cx": 189.5,
+        "cy": 773.046875,
+        "w": 347,
+        "h": 55,
+        "hitTag": "B",
+        "hitId": "",
+        "hitCls": "",
+        "inside": true
+      },
+      "installAfter": {
+        "drawerOpen": false,
+        "bodyText": "今晨到货 青菜 · 番茄 · 苹果 看清楚了再下手 今晨 当天的货 菜单 AI 店长 农学 · 植物病理 · 模拟经营 v4.12.1 开张之前 · 秋收 看着坏了， 其实能吃 七天，59 份货里随机来二十三次判断：卖、加工、扔、退，还是赌一把留到明天。有些后果，要过两三天才找上门。 第一次来？先走这里 先拿一袋菜试试 · 30 秒 固定一份教学货 · 不写存档 · 不计成就 · 不调 AI 教师入口 · 校园食品安全课（约 45 分钟）→ 选季节 季节不同，货坏得不一样 梅雨春 18–24℃ · 阴雨连绵 盛夏 32–38℃ · 闷热 秋收 20–26℃ · 干燥 寒冬 0–8℃ · 干冷 ",
+        "toast": ""
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    }
+  },
+  "defaultState": {
+    "home": {
+      "homeMenuBtn": {
+        "vis": true,
+        "text": "菜单"
+      },
+      "aiManagerBtn": {
+        "vis": true,
+        "text": "AI 店长"
+      },
+      "trialBtn": {
+        "vis": true,
+        "text": "第一次来？先走这里 先拿一袋菜试试 · 30 秒 固定一份教学货 · 不写存档 · 不计成就 · 不调 AI"
+      },
+      "lessonEntry": {
+        "vis": true,
+        "text": "教师入口 · 校园食品安全课（约 45 分钟）→"
+      },
+      "startBtn": {
+        "vis": true,
+        "text": "开张 第 1 天 · 3 份货 · 老手直接进"
+      },
+      "railDaily": {
+        "vis": true,
+        "text": "每日一局 12.21 可开"
+      },
+      "railChallenge": {
+        "vis": true,
+        "text": "每日挑战 今日 5 题 · 同题"
+      },
+      "railNews": {
+        "vis": true,
+        "text": "今日小报 便条指向一件货"
+      },
+      "railMarket": {
+        "vis": true,
+        "text": "市场行情 菜价与季节预告"
+      },
+      "railTrain": {
+        "vis": true,
+        "text": "训练模式 只练一类"
+      }
+    },
+    "hasAskManager": false,
+    "localKeys": []
+  }
+}

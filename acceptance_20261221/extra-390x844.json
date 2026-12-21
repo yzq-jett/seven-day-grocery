@@ -1,0 +1,390 @@
+{
+  "tag": "390x844",
+  "steps": {
+    "photo": {
+      "itemVal": "tomato1",
+      "advice": "风险点 手动选择 货品档案：裂口番茄 · 临界 · 裂口继发感染风险 伤口是微生物入口，裂口处易继发感染 破损货的货架期通常更短 本作档案归类：裂口继发感染风险 机理提示：裂口是水分波动造成的生理裂果，危险在于裂口成为微生物入口。 建议查看的依据 S9 Tomato fact sheet “番茄低于 10℃ 易冷害；机械伤会增加腐烂” 追问这处变化是今天才出现，还是收货时就有？有没有异味或渗水？ 本页只列可能相关的风险点与建议查看的依据，不判断这批货能不能吃。现实中的处理请以专业机构、监管标准与检测结果为准。",
+      "hasAdvice": true,
+      "cites": 1,
+      "overflowX": false,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "noSymptom": "风险点 手动选择 货品档案：裂口番茄 · 临界 · 裂口继发感染风险 本作档案归类：裂口继发感染风险 机理提示：裂口是水分波动造成的生理裂果，危险在于裂口成为微生物入口。 建议查看的依据 S9 Tomato fact sheet “番茄低于 10℃ 易冷害；机械伤会增加腐烂” 追问这处变化是今天才出现，还是收货时就有？有没有异味或渗水？ 本页只列可能相关的风险点与建议查看的依据，不判断这批货能不能吃。现实中的处理请以专业机构、监管标准与检测结果为准。"
+    },
+    "aiManagerHome": {
+      "presetTxt": "现在局面怎么样？",
+      "title": "AI 店长",
+      "badge": "本地规则 · 零联网",
+      "ans": "店长回答 本地规则 · 零联网 现在还没开张。点首页的「开张」选一个季节：一局 7 天，每天会到 3–5 份货，第六天只来得及处理 3 份。 每份货先看题面里的外观与已知信息，再决定要不要买情报；处置有直接卖、加工出售、扔掉、退货、先放着。 店长只说明当前局面和已知信息，不替你选处置，也不下「能不能吃」的结论。 可以接着问想核对依据，可以问具体的机理或来源，或点开引用。",
+      "hasHideBtn": true,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      },
+      "afterHide": {
+        "aiBtn": false,
+        "drawer": false
+      },
+      "afterRestore": {
+        "aiBtn": true,
+        "badge": "已显示"
+      }
+    },
+    "aiIntel": {
+      "intelCount": 4,
+      "btns": [
+        {
+          "k": "test",
+          "text": "送检 利润 −10 · 拿到真相",
+          "disabled": false
+        },
+        {
+          "k": "ask",
+          "text": "问供货商 免费 · 老王今日有时说不清楚",
+          "disabled": false
+        },
+        {
+          "k": "manual",
+          "text": "翻手册 免费 · 只能排除到两种",
+          "disabled": false
+        },
+        {
+          "k": "ai",
+          "text": "AI 情报 利润 −11 · 本局 0/2 · 带可信度判断",
+          "disabled": false
+        }
+      ],
+      "P0": "50",
+      "hasAskManager": true,
+      "afterClick": {
+        "intelList": "AI 情报 · 可信度 高 状态区间变质 · 毒素型 ～ 致命 · 无解药 风险提示（高）存在严重风险信号，部分毒素无色无味且耐热，外观正常也不代表没有风险。 仅给状态区间与风险提示，不替代送检，也不替你决定怎么处理。",
+        "pNow": "39",
+        "btnText": "AI 情报 已拿到判断 · 点一下回看"
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "aiManagerGame": {
+      "preset": "这件货有哪些可见信息？",
+      "title": "AI 店长",
+      "head": "当前这份货 磕碰苹果 本地规则 · 零联网 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 已买情报：AI 情报（可信度高，状态区间与风险提示以页面回执为准）。店长只复述页面可见信息，不揭晓隐藏状态，也不替你选处置。",
+      "ans": "店长回答 本地规则 · 零联网 「磕碰苹果」题面/页面可见信息：苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 信息标签：只有磕碰处褐变、果肉紧实、无霉无酒味。已买情报：AI 情报（可信度高，状态区间与风险提示以页面回执为准），具体内容以页面回执为准。 店长不揭晓未显示的状态，也不替你选处置。 可以接着问想确认某处外观或某类风险的机理，可以继续问；店长不替你下结论。",
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "hudAch": {
+      "open": true,
+      "title": "成就",
+      "cards": 13,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "quit": {
+      "home": true,
+      "hasSave": true
+    },
+    "settings": {
+      "hasRestart": true,
+      "items": [
+        "hmRule",
+        "hmAch",
+        "hmDos",
+        "hmGal",
+        "hmLog",
+        "hmSrc",
+        "hmUpd",
+        "hmFoodClass",
+        "hmDaily",
+        "hmChallenge",
+        "hmNews",
+        "hmMarket",
+        "hmSup",
+        "hmBoard",
+        "hmClass",
+        "hmClassBoard",
+        "hmArchive",
+        "hmTrain",
+        "hmCoach",
+        "hmPhoto",
+        "hmAiUsage",
+        "hmAiToggle",
+        "hmAiIntelToggle",
+        "hmMute",
+        "hmInstall",
+        "hmRestart"
+      ]
+    },
+    "boardRetry": {
+      "before": {
+        "status": "未连接服务端 ·\n本期榜单仅本机",
+        "note": "数据不持久 · 榜单不可用：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。"
+      },
+      "afterStatus": "未连接服务端 ·\n本期榜单仅本机",
+      "afterNote": "数据不持久 · 榜单不可用：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。",
+      "msg": null,
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "classBoardGlobal": {
+      "clicked": true,
+      "title": "每日挑战榜",
+      "text": "✕ 每日挑战榜 同一天所有人同一题面；按日期查看前 20 与我的名次，只显示昵称与分数。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，不会假装保存或展示假数据。 选择日期（最近 14 天） 12.21 12.20 12.19 12.18 12.17 12.16 12.15 12.14 12.13 12.12 12.11 12.10 12.09 12.08 12.21 前 20 0 人 榜单不可用 刷新 榜单只显示昵称与分数；成绩与班级数据全部走外部 REST KV，按日期分键，保留 14 天。 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。",
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "challenge": {
+      "text": "✕ 每日挑战 · 12.21 同一天所有人同一题面：5 题独立短局，不计入 7 天正式营业，也不写正式存档键。 今日挑战完成 12.21 1/5 20 分 · 明天再来一局 今日本机最佳：1/5 · 20 分 成绩只记录在本机 qcr_challenge_v48；没有写入 7 天正式存档。离线游玩不提交分数。 数据不持久 · 榜单不可用 · 未连接服务端，已禁用提交；本机成绩仍保留。 同日再挑战 班级榜 今日挑战榜 关闭 本作品为科普演示，不构成食品安全建议。每日挑战不写入 7 天正式存档。",
+      "submitBox": "数据不持久 · 榜单不可用 · 未连接服务端，已禁用提交；本机成绩仍保留。",
+      "buttons": [
+        {
+          "id": "chAgain",
+          "text": "同日再挑战"
+        },
+        {
+          "id": "chBoard",
+          "text": "班级榜"
+        },
+        {
+          "id": "chGlobal",
+          "text": "今日挑战榜"
+        },
+        {
+          "id": "chClose",
+          "text": "关闭"
+        }
+      ],
+      "globalBoard": {
+        "title": "每日挑战榜",
+        "text": "✕ 每日挑战榜 同一天所有人同一题面；按日期查看前 20 与我的名次，只显示昵称与分数。 数据不持久 · 榜单不可用 · 未连接服务端；离线仍可玩每日挑战，但不提交分数 未配置外部 REST KV 或服务端不可达：数据不持久 · 榜单不可用，不会假装保存或展示假数据。 选择日期（最近 14 天） 12.21 12.20 12.19 12.18 12.17 12.16 12.15 12.14 12.13 12.12 12.11 12.10 12.09 12.08 12.21 前 20 0 人 榜单不可用 刷新 榜单只显示昵称与分数；成绩与班级数据全部走外部 REST KV，按日期分键，保留 14 天。 只收集昵称与班级码，不收集真实姓名、手机号或学校；榜单只显示昵称与分数。本作品为科普演示，不构成食品安全建议。"
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "dailyStart": {
+      "url": "https://37r4ml70cm95d9rgiz2.traesite.cn/",
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "save": {
+        "mode": "daily",
+        "screen": "game",
+        "phase": "day",
+        "day": 1,
+        "qi": 0,
+        "H": 70,
+        "P": 50,
+        "T": 60,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe",
+          "carried": false
+        },
+        "queueLen": 3,
+        "logLen": 0
+      },
+      "lessonRun": null,
+      "name": "磕碰苹果",
+      "dayText": "1/7",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasLessonEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true,
+      "hasResultBtn": false,
+      "hud": true,
+      "lessonHud": false,
+      "drawer": false,
+      "text": "七日菜店 1/7 健康 70 利润 50 信任 60 今日到货 问店长 No.01 / 03 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 看货：磕碰苹果 买情报 · 想查几个查几个 送检 利润 −10 · 拿到真相 问供货商 免费 · 老王今日有时说不清楚 翻手册 免费 · 只能排除到两种 AI 情报 利润 −12 · 本局 0/2 · 带可信度判断 先选依据 气味 外观霉斑 触感 日期 切开看 直接卖 利润 +12 加工出售 利润 +6 · 能灭微生物 扔掉 利润 −8 退货 利润 −6 · 供货商信誉 −1 · 仅前四天 先放着 留到明天"
+    },
+    "dailyTest": {
+      "clicked": true
+    },
+    "daily": {
+      "ending": true,
+      "steps": 66,
+      "judged": 23,
+      "fallbacks": [],
+      "endingText": "七天 · 结算 结果卡 S 这家店的护城河新解锁 七天过去，店还开着，家人好好的，回头客越来越多。街坊说，你家菜吃着不烧心。你知道那袋面粉从哪里来、为什么不能赌。这种判断力，就是你的护城河。 70 健康 30 利润 71 信任 本局：情报 1 次 · 误扔好货 0 次 · 健康事故 0 次 · 存货过夜 0 次 本局影响 估算 复制分享文案 12 浪费份数 0 退货份数 0 事故次数 6 折合重量 kg 15 碳排 kg CO2e 本局社会影响账单（估算）：浪费 12 份 · 退货 0 份 · 事故 0 次 · 6 kg 食物 · 15 kg CO2e 估算口径 复盘 · 23 次判断，判错 0 件 判断准确率（处置与依据都对）100% · 依据正确 23/23 · 处置正确 23/23 没有安全判定错误。 下次策略 · 这局没有安全误判；继续用送检确认高风险货，别只凭外观。 能力雷达 总分 67 识别 100 储存 样本不足 来源 0 风险 100 识别 100 样本 23 储存 样本不足 样本 2 · 至少 3 来源 0 样本 19 风险 100 样本 8 目前最弱的一项：来源 0",
+      "endingButtons": [
+        {
+          "id": "resultCardBtn",
+          "text": "生成结果卡 · 1080×1350 PNG"
+        },
+        {
+          "id": "homeBtn",
+          "text": "回到首页"
+        },
+        {
+          "id": "againBtn",
+          "text": "再开一局"
+        },
+        {
+          "id": "boardBtn",
+          "text": "今日榜"
+        },
+        {
+          "id": "coachBtn",
+          "text": "诊断"
+        }
+      ]
+    },
+    "dailyGame": {
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "dailyCard": {
+      "before": {
+        "hasBtn": true,
+        "panelHidden": true
+      },
+      "info": {
+        "panelExists": true,
+        "panelHidden": false,
+        "kind": "result",
+        "canvas": {
+          "width": 1080,
+          "height": 1350,
+          "cssW": 310,
+          "cssH": 387
+        },
+        "hasSave": true,
+        "saveText": "💾 保存图片",
+        "hasShare": true,
+        "shareText": "📤 分享",
+        "hint": "当前浏览器不支持文件分享，点「分享」会直接下载 PNG。",
+        "dataUrlPrefix": "data:image/png;base64,iVBORw0K",
+        "err": null,
+        "overflowX": false,
+        "text": "📤 分享 💾 保存图片 当前浏览器不支持文件分享，点「分享」会直接下载 PNG。"
+      },
+      "shotFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-daily-390x844.png",
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261221/shots/resultcard-daily-390x844-saved.png",
+        "name": "七日菜店_结果卡_S_盛夏.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 801926
+      },
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "menuAfter": {
+      "badges": {
+        "ach": "3/13",
+        "dos": "1/57",
+        "gal": "1/13",
+        "archive": "5",
+        "daily": "已完成",
+        "challenge": "20 分"
+      },
+      "hasRestart": false
+    },
+    "galleryUnlocked": {
+      "before": {
+        "sub": "1 / 13 已解锁 · 点开任意结局，看当时怎么走到的。",
+        "on": 1,
+        "total": 13,
+        "onText": "S 这家店的护城河"
+      },
+      "detail": {
+        "title": "这家店的护城河",
+        "text": "✕ 这家店的护城河 S · 盛夏 · 2026/12/21 23:26:09 70 健康 30 利润 71 信任 你当时做的每一单 第1天 · 磕碰苹果：卖了 第1天 · 隔夜西瓜：扔了 第1天 · 结块面粉：扔了 第2天 · 发蔫青菜：卖了 第2天 · 鲜黄花菜：扔了 第2天 · 生牛奶：加工出售 第3天 · 分层酸奶：卖了 第3天 · 泡了一夜的黑木耳：扔了 第3天 · 苦黄瓜：扔了 第4天 · 褐色软斑桃：加工出售 第4天 · 生鸡肉：加工出售 第4天 · 溏心蛋：加工出售 第5天 · 不动的螃蟹：扔了 第5天 · 开封金针菇：加工出售 第5天 · 青番茄：扔了 第6天 · 蓝斑韭菜：扔了 第6天 · 无根豆芽：扔了 第6天 · 结晶蜂蜜：卖了 第7天 · 白霜葡萄：扔了 第7天 · 久泡银耳：扔了 第7天 · 裂果葡萄：加工出售 第7天 · 刺鼻味荔枝：扔了 第7天 · 起泡豆浆：加工出售 放出去的坏货 7 份 第 2 天 · 生牛奶：加工后卖了 第 4 天 · 褐色软斑桃：加工后卖了 第 4 天 · 生鸡肉：加工后卖了 第 4 天 · 溏心蛋：加工后卖了 第 5 天 · 开封"
+      }
+    },
+    "archiveAfter": {
+      "text": "✕ 店史 把病害档案、结局图鉴、成就与每一局的战绩装进同一本册子 · 可按季节与年份翻。 全部季节 梅雨春 盛夏 秋收 寒冬 全部年份 2026 战绩 1 局 2026/12/21 这家店的护城河 盛夏 · S · 第 7 天 病害档案 1 / 57 ？？？ 送检后收录 ？？？ 送检后收录 磕碰苹果 多酚氧化酶 · 酶促褐变 食品化学常识 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录 ？？？ 送检后收录",
+      "hasRecord": true
+    },
+    "afterGameMenu": {
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    },
+    "restart": {
+      "error": "无 #hmRestart",
+      "errs": {
+        "consoleErrors": [],
+        "exceptions": [],
+        "logErrors": [],
+        "responses4xx5xx": [],
+        "failures": [],
+        "apiRequests": [],
+        "consoleWarnings": []
+      }
+    }
+  },
+  "apiRequests": []
+}
