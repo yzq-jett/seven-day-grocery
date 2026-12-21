@@ -67,7 +67,7 @@ function statusHTML(state){
     return `<p class="cm-status off" id="cmStatus"><span class="cm-dot"></span>未连接服务端 · <b>本期榜单仅本机</b></p>`;
   }
   if(!state.persistent){
-    return `<p class="cm-status warn" id="cmStatus"><span class="cm-dot"></span>服务端未接持久存储 · <b>本期榜单仅本机</b>，重启后清空</p>`;
+    return `<p class="cm-status unavailable" id="cmStatus"><span class="cm-dot"></span><b>数据不持久 · 榜单不可用</b> · 服务端未配置外部 REST KV，已禁用提交</p>`;
   }
   return `<p class="cm-status on" id="cmStatus"><span class="cm-dot"></span>已连接服务端 · 每天 0 点（UTC+8）换榜</p>`;
 }
@@ -97,7 +97,7 @@ function openBoard(opts){
       ${statusHTML(state)}
       ${state.online === false && state.error === "network"
         ? `<p class="cm-note">没有连上 <code>/api</code>：静态站点可以完整游玩，成绩与档案都在本机。部署 <code>server/</code> 之后，这个面板才会出现全服前 20 与你的名次。</p>`
-        : `<p class="cm-note">服务端没有接持久存储：本期榜单仅本机，重启后会清空。</p>`}
+        : `<p class="cm-note warn"><b>数据不持久 · 榜单不可用</b>：服务端没有接外部 REST KV，提交已禁用，也不会假装保存。</p>`}
       <div class="cm-me">
         <div><span class="cm-k">我的今日</span><b>${rec ? `${rec.correct}/${rec.total}` : "未完成"}</b></div>
         <div><span class="cm-k">评级</span><b>${rec ? esc(gradeText(rec.grade)) : "—"}</b></div>
@@ -194,7 +194,7 @@ function openBoard(opts){
   async function load(force){
     body.innerHTML = `<p class="cm-loading">正在读取榜单…</p>`;
     const state = await health(!!force);
-    if(!state.online){ renderOffline(state); return; }
+    if(!state.online || !state.persistent){ renderOffline(state); return; }
     try{
       const board = await api.dailyBoard(key, nick || undefined);
       renderOnline(state, board);
@@ -235,14 +235,14 @@ function openClassroom(prefill){
         <input id="cmCode" maxlength="6" inputmode="latin" autocapitalize="characters" spellcheck="false" placeholder="6 位，如 K7MA2Q" value="${esc(urlCode)}"></div>
       <div class="cm-field"><label for="cmJoinNick">昵称</label>
         <input id="cmJoinNick" maxlength="16" placeholder="1–16 个字符" value="${esc(getNickname())}"></div>
-      <div class="cm-actions"><button class="btn" id="cmJoin" ${state && state.online === false ? "disabled" : ""}>加入班级</button>
-        ${state && state.online === false ? `<button class="btn ghost" id="cmRetry">重试连接</button>` : ``}</div>
+      <div class="cm-actions"><button class="btn" id="cmJoin" ${state && (state.online === false || state.persistent === false) ? "disabled" : ""}>加入班级</button>
+        ${state && (state.online === false || state.persistent === false) ? `<button class="btn ghost" id="cmRetry">重试连接</button>` : ``}</div>
       <p class="cm-note">加入后提交的每日榜成绩会计入班级；老师能看到完成率、平均分、错判类型与常见卡点。只存昵称与成绩。</p>
     ` : `
       <div class="cm-field"><label for="cmName">班级名（可不填）</label>
         <input id="cmName" maxlength="24" placeholder="如 高一一班 · 食品科学"></div>
-      <div class="cm-actions"><button class="btn" id="cmCreate" ${state && state.online === false ? "disabled" : ""}>创建班级码</button>
-        ${state && state.online === false ? `<button class="btn ghost" id="cmRetry">重试连接</button>` : ``}</div>
+      <div class="cm-actions"><button class="btn" id="cmCreate" ${state && (state.online === false || state.persistent === false) ? "disabled" : ""}>创建班级码</button>
+        ${state && (state.online === false || state.persistent === false) ? `<button class="btn ghost" id="cmRetry">重试连接</button>` : ``}</div>
       <p class="cm-note">教师密钥只保存在这台设备上；换设备就看不了统计。请在同一台设备管理班级。</p>
     `}
     ${(() => {

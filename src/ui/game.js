@@ -1,10 +1,14 @@
 import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/copy.js";
 import { TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
 import { DEPTH, SOURCES } from "../data/sources.js";
-import { calcSellPrice } from "../game/pricing.js";
+import { calcIntelCost, calcSellPrice } from "../game/pricing.js";
+import { AI_INTEL_MAX_PER_RUN } from "../game/ai-intel.js";
+import { aiIntelEnabled } from "../game/ai-intel-settings.js";
+import { buildDayReview } from "../game/manager.js";
 import { pick } from "../game/random.js";
 import { testMethod } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
+import { V410 } from "../game/v410.js";
 import { buyInfo, cur, curItem, getIntel, nextDay, nextGoods, resolve } from "../game/session.js";
 import { S } from "../game/state.js";
 import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
@@ -14,6 +18,7 @@ import { openAchievements, openDrawer } from "./drawers.js";
 import { renderEnding } from "./ending.js";
 import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
+import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
 import { openMarket, openNotice } from "./modules.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
@@ -26,33 +31,39 @@ function renderGame(){
   const c = cur(), it = curItem(), st = getIntel();
   const foldOpen = !(window.matchMedia && window.matchMedia("(max-width:1023px)").matches);
   const outcome = S.outcome;
+  const aiOn = aiIntelEnabled();
+  const aiCost = calcIntelCost();
+  const aiUsed = S.aiIntelUsed || 0;
 
   app.innerHTML = `
   ${hud()}
   <div class="board">
     <section class="evidence ${outcome ? "has-out" : ""}">
       <div class="plate-head">
-        <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
-        <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+        <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
+        <div class="plate-tools">
+          ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
+          <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+        </div>
       </div>
+      <h2 class="prompt">${esc(it.prompt)}</h2>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <details class="scene-fold" ${foldOpen ? "open" : ""}>
         <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
         <figure class="scene-card specimen">
           <div class="specimen-art">${sceneSVG(it.scene)}</div>
-          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? "过夜" : "今晨到货"}</span></figcaption>
+          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? `过夜 · ${c.overnightDir || "已放一夜"}` : "今晨到货"}</span></figcaption>
         </figure>
       </details>
       <div class="goods-progress">${S.queue.map((_, i) =>
         `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
-      <h2 class="prompt">${esc(it.prompt)}</h2>
-      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
     </section>
     <aside class="decide ${outcome ? "has-out" : "has-act"}">
       ${outcome ? renderOutcome(outcome) : `
       <div class="panel">
         <h3>买情报 · 想查几个查几个</h3>
-        <div class="intel-btns">
+        <div class="intel-btns${aiOn ? " has-ai" : ""}">
           <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
             <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
           </button>
@@ -62,6 +73,9 @@ function renderGame(){
           <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
             <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
           </button>
+          ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""}>
+            <span class="ic">${icon("spark")}</span><span>AI 情报<small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
+          </button>` : ``}
         </div>
         ${intelListHTML(st)}
       </div>
@@ -72,7 +86,7 @@ function renderGame(){
             <button class="act sell" data-a="sell">直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
             <button class="act" data-a="process">加工出售<small>利润 +6 · 能灭微生物</small></button>
             <button class="act danger" data-a="discard">扔掉<small>利润 −8</small></button>
-            <button class="act" data-a="ret" ${S.day > 4 ? "disabled" : ""}>退货<small>利润 −3${S.day > 4 ? " · 已不可退" : " · 仅前四天"}</small></button>
+            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
             <button class="act" data-a="keep" ${S.day >= 7 ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
           </div>
         </div>
@@ -101,6 +115,8 @@ function renderGame(){
   document.getElementById("ruleBtn").onclick = openDrawer;
   document.getElementById("achBtn").onclick = () => { sfxTap(); openAchievements(); };
   bindHud();
+  const askBtn = document.getElementById("askManagerBtn");
+  if(askBtn) askBtn.onclick = () => { openManager({ from:"game" }); };
   if(outcome){
     app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
       if(app.classList.contains("fading")) return;
@@ -148,7 +164,16 @@ function intelListHTML(st){  const rows = [];
     <div class="ih">${icon("phone")} 供货商说</div>“${esc(st.ask.text)}”</div>`);
   if(st.manual) rows.push(`<div class="intel-item ${st.last === "manual" ? "flash" : ""}">
     <div class="ih">${icon("book")} 手册排除到这两种</div>${st.manual.opts.map(o => "· " + esc(o)).join("<br>")}</div>`);
-  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">还没买情报。三样都能查，结果会一直留在这里。</div></div>`;
+  if(aiIntelEnabled() && st.ai){
+    const confCls = st.ai.confidence === "高" ? "high" : st.ai.confidence === "中" ? "mid" : "low";
+    rows.push(`<div class="intel-item ai-intel ${st.last === "ai" ? "flash" : ""}">
+    <div class="ih">${icon("spark")} AI 情报 · 可信度 <span class="ai-conf ${confCls}">${esc(st.ai.confidence)}</span></div>
+    <div class="ai-range"><b>状态区间</b>${esc(st.ai.range)}</div>
+    <div class="ai-risk"><b>风险提示（${esc(st.ai.risk)}）</b>${esc(st.ai.hint)}</div>
+    <div class="ai-foot">仅给状态区间与风险提示，不替代送检，也不替你决定怎么处理。</div>
+  </div>`);
+  }
+  if(!rows.length) return `<div class="intel-list"><div class="intel-item none">${aiIntelEnabled() ? "还没买情报。四样都能查" : "还没买情报。三样都能查"}，结果会一直留在这里。</div></div>`;
   return `<div class="intel-list">${rows.join("")}</div>`;
 }
 
@@ -242,10 +267,13 @@ function renderNight(){
         <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
         <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
       </div>
+      ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger))}
       <button class="btn" id="nightBtn">${S.day >= 7 ? "看看这七天的结局" : "睡到明天"}</button>
     </div>
   </div>`;
   sfxNight();
+  bindDayReview();
+  hydrateDayReview(S, buildDayReview(S.day, S.log, S.ledger));
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 

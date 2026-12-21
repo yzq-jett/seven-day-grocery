@@ -10,6 +10,7 @@ import { currentLog, logLoss, logMeta, logPayload, logToText } from "../game/log
 import { dossier, gallery, hist } from "../game/progress.js";
 import { actionLabel } from "../game/rules.js";
 import { S } from "../game/state.js";
+import { V410 } from "../game/v410.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { downloadData, esc } from "./dom.js";
 import { allRules } from "./hud.js";
@@ -255,7 +256,7 @@ function openDecisionLog(){
     <p class="sub">${log.length} 条判断 · ${esc(SEASONS[meta.season] ? SEASONS[meta.season].name : meta.season)} · ${esc(meta.ending)}</p>
     ${log.length ? `<div class="log-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
       <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
-      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
+      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>
     </div>`).join("")}</div>` : `<div class="log-empty">还没有判断记录。开一局后，每一次卖/加工/扔/退/留都会记在这里；旧存档从本局开始记录。</div>`}
@@ -281,11 +282,12 @@ function openDrawer(){
     <p class="sub">翻毛了边的小册子，每天你都能读懂更多一点。</p>
     ${S ? "" : `<div class="rule"><b>提示</b>开张后每天会再解锁一条；对局中可从顶栏的 📖 翻开。</div>`}
     <div class="rule"><b>先说清楚：四种状态</b>
-      <span style="color:var(--c-leaf-600);font-weight:700">安全</span>：可以正常卖，不用怕。<br>
-      <span style="color:var(--c-lamp-600);font-weight:700">临界</span>：<b style="color:var(--c-lamp-600);display:inline;font-size:inherit;letter-spacing:0">今天卖掉没事，放一晚就有风险</b>——它不是“坏了一半”，是“正在变坏的路上”。<br>
-      <span style="color:var(--c-clay-500);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了，但加热能灭活，加工还能救。<br>
-      <span style="color:var(--c-clay-500);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热去不掉，只能扔。
+      <span style="color:var(--c-leaf-600);font-weight:700">安全</span>：状态正常。<br>
+      <span style="color:var(--c-lamp-600);font-weight:700">临界</span>：<b style="color:var(--c-lamp-600);display:inline;font-size:inherit;letter-spacing:0">它不是“坏了一半”，是“正在变坏的路上”</b>——时间与温度会放大风险。<br>
+      <span style="color:var(--c-clay-500);font-weight:700">变质 · 微生物型</span>：细菌/霉菌已经在里面了；充分加热能灭活。<br>
+      <span style="color:var(--c-clay-500);font-weight:700">变质 · 毒素型</span>：菌产出的毒素已经渗进去了，加热不能去除。
     </div>
+    <div class="rule"><b>退货规则</b>仅前 ${V410.RETURN_LAST_DAY} 天可退：利润 −${V410.RETURN_COST}、当前供货商信誉 −${V410.RETURN_TRUST_PENALTY}；健康与信任不变，不计误扔好货。</div>
     ${allRules().map((r, i) => `<div class="rule"><b>第 ${i + 1} 条</b>${esc(r)}</div>`).join("")}
     <button class="btn ghost" id="drawerSrc" style="margin-top:10px">📚 科普依据</button>
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>

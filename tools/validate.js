@@ -10,7 +10,16 @@ import { ENDINGS } from "../src/data/endings.js";
 import { ACHIEVEMENTS } from "../src/data/achievements.js";
 import { SOURCES, DEPTH } from "../src/data/sources.js";
 import { SCENES, SCENE_ART } from "../src/data/scenes.js";
-import { RULES_DAILY, ACH_HINT } from "../src/data/copy.js";
+import { RULES_DAILY, ACH_HINT, SEASONS } from "../src/data/copy.js";
+import { V410 } from "../src/game/v410.js";
+import { degrade, overnightDirection, isOvernightDirection } from "../src/game/rules.js";
+import { effectiveTrust, recordSupplierReturn, statOf } from "../src/game/suppliers.js";
+import { AI_INTEL_MAX_PER_RUN, AI_INTEL_WRONG_RATE, CONFIDENCE_LABELS, aiIntelVerdict } from "../src/game/ai-intel.js";
+import { aiIntelEnabled, setAiIntelEnabled } from "../src/game/ai-intel-settings.js";
+import { calcIntelCost, calcSellPrice } from "../src/game/pricing.js";
+import { setS } from "../src/game/state.js";
+import { buildChallenge, challengeSeed, CHALLENGE_KEY, CHALLENGE_COUNT } from "../src/game/challenge.js";
+import { mulberry32 } from "../src/game/seed.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => fs.readFileSync(path.isAbsolute(p[0]) ? p[0] : path.join(ROOT, ...p), "utf8");
@@ -63,8 +72,14 @@ const uiText = [...walk(path.join(ROOT, "src"))].map(f => read(f)).join("\n");
 if (!uiText.includes(`全部 ${threatN} 种`)) warn.push(`病害档案 ${threatN} 种，成就文案未写「全部 ${threatN} 种」（请对齐）`);
 if (Object.keys(DEPTH).length < threatN) warn.push(`DEPTH ${Object.keys(DEPTH).length} 条少于病害档案 ${threatN} 种，档案会有空缺`);
 
-/* ---------- 5.1 配图映射回归守卫（v2.1 修过的错配） ---------- */
-const sceneExpect = { sugarcane: "sugarcane", sweetpotato: "sweetpotato", ginger: "ginger", almond: "almond", chocolate: "chocolate" };
+/* ---------- 5.1 配图映射回归守卫（v2.1 修过的错配 + v4.5.2 黑木耳/全量巡检） ---------- */
+const sceneExpect = {
+  sugarcane: "sugarcane", sweetpotato: "sweetpotato", ginger: "ginger", almond: "almond", chocolate: "chocolate",
+  woodear: "woodear", soymilk: "soymilk", greenbean: "greenbean", daylily: "daylily", chive: "chive",
+  cowpea: "cowpea", fern: "fern", cassava: "cassava", coldTomato: "cold-tomato", greentomato: "green-tomato",
+  waxApple: "wax-apple", strawberry2: "strawberry-bruise", orange2: "orange-soft", banana2: "banana-black",
+  grape2: "grape-split", egg2: "egg-cracked", yogurt: "yogurt", peanut2: "peanut-sprout"
+};
 Object.entries(sceneExpect).forEach(([id, scene]) => {
   if (!ITEMS[id]) errors.push(`配图守卫：找不到货品 ${id}`);
   else if (ITEMS[id].scene !== scene) errors.push(`配图守卫：${id} 应使用 ${scene}，实际 ${ITEMS[id].scene}`);
@@ -113,6 +128,24 @@ gameFiles.forEach(f => {
   if (/localStorage\./.test(t)) errors.push(`${rel} 直接访问 localStorage，应走 services/storage.js`);
   if (/from "\.\.\/ui\//.test(t)) errors.push(`${rel} 反向依赖 ui/，请走 game/hooks.js`);
 });
+const managerUiTxt = read("src", "ui", "manager.js");
+if (/\bfetch\s*\(/.test(managerUiTxt)) {
+  errors.push("ui/manager.js 不得直接 fetch，应走 services/api.js");
+}
+if (!/from\s+["'][^"']*services\/api/.test(managerUiTxt)) {
+  errors.push("ui/manager.js 应通过 services/api.js 接入 /api/manager 与 /api/review");
+}
+["api.manager", "api.review", "aiStatus", "AI 暂不可用，已回退本地", "reviewCache", "hydrateDayReview"].forEach(k => {
+  if (!managerUiTxt.includes(k)) errors.push(`ui/manager.js 缺少 v4.6 接入锚点 ${k}`);
+});
+const appTxt = read("server", "app.js");
+["/api/manager", "/api/review", "manager_run", "manager_day"].forEach(k => {
+  if (!appTxt.includes(k)) errors.push(`server/app.js 缺少 ${k}`);
+});
+const promptsTxt = read("server", "ai-prompts.js");
+["buildManagerPrompt", "sanitizeManagerModel", "buildReviewPrompt", "sanitizeReviewModel", "sanitizeManagerContext", "sanitizeReviewContext"].forEach(k => {
+  if (!promptsTxt.includes(k)) errors.push(`server/ai-prompts.js 缺少 ${k}`);
+});
 ["services/storage.js", "services/api.js"].forEach(f => {
   if (!exists("src", f)) errors.push(`缺少 src/${f}`);
 });
@@ -121,7 +154,7 @@ const storageTxt = read("src", "services", "storage.js");
   if (!storageTxt.includes(k)) errors.push(`storage.js 缺少 ${k}`);
 });
 const apiTxt = read("src", "services", "api.js");
-["isRemoteEnabled", "ApiError", "health", "dailyBoard", "submitDaily", "createClass", "joinClass", "classStats", "finishClass", "deleteClass", "leaderboard", "aiStatus", "coach", "vision"].forEach(k => {
+["isRemoteEnabled", "ApiError", "health", "dailyBoard", "submitDaily", "createClass", "joinClass", "classStats", "finishClass", "deleteClass", "leaderboard", "aiStatus", "coach", "manager", "review", "vision"].forEach(k => {
   if (!apiTxt.includes(k)) errors.push(`api.js 缺少接口 ${k}`);
 });
 
@@ -150,6 +183,10 @@ const uiGuards = [
   ["hmSrc", "首页菜单缺少科普依据 hmSrc"],
   ["hmUpd", "首页菜单缺少更新日志 hmUpd"],
   ["hmRestart", "首页菜单缺少重新开始 hmRestart"],
+  ["aiManagerBtn", "缺少 AI 店长首页入口 aiManagerBtn"],
+  ["askManagerBtn", "缺少对局内问店长入口 askManagerBtn"],
+  ["dayReview", "缺少日终复盘区块 dayReview"],
+  ["skipDayReview", "日终复盘缺少跳过按钮 skipDayReview"],
   ["home-drawer", "缺少 home-drawer 样式类"],
   ["scene-fold", "缺少对局折叠看货 scene-fold"],
   ["act-bar", "缺少手机底部动作栏 act-bar"],
@@ -230,6 +267,188 @@ if (fs.existsSync(single)) {
   if (!t.includes('name="qcr-single"')) errors.push("单文件版缺少 qcr-single 标记");
 } else {
   warn.push("dist-single 尚未构建（npm run build:single）");
+}
+
+/* ---------- 12. v4.7 AI 情报第 4 渠道守卫 ---------- */
+if (AI_INTEL_WRONG_RATE !== 0.2) errors.push(`AI 情报误判概率常量应为 0.2，实际 ${AI_INTEL_WRONG_RATE}`);
+if (AI_INTEL_MAX_PER_RUN !== 2) errors.push(`AI 情报每局上限应为 2，实际 ${AI_INTEL_MAX_PER_RUN}`);
+["src/game/ai-intel.js", "src/game/ai-intel-settings.js", "src/styles/v470.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.7 文件：${f}`);
+});
+const aiIntelUiGuards = [
+  ["hmAiIntelToggle", "首页菜单设置缺少 AI 情报开关 hmAiIntelToggle"],
+  ["aiIntelReview", "日终复盘缺少 AI 情报当日汇总 aiIntelReview"],
+  ["data-k=\"ai\"", "对局情报区缺少 AI 情报入口 data-k=\"ai\""],
+  ["AI_INTEL_MAX_PER_RUN", "对局页未引用每局上限常量 AI_INTEL_MAX_PER_RUN"],
+  ["calcIntelCost", "对局页未按均价计算 AI 情报费用 calcIntelCost"],
+  ["aiIntelEnabled", "缺少 AI 情报默认关闭开关读取 aiIntelEnabled"],
+  ["qcr:ai-intel-visibility", "缺少 AI 情报开关即时生效事件 qcr:ai-intel-visibility"],
+  ["aiIntel", "决策日志缺少 AI 情报字段 aiIntel"]
+];
+aiIntelUiGuards.forEach(([k, msg]) => { if (!uiText.includes(k)) errors.push(msg); });
+
+/* 默认关闭：未写入设置键时为关闭；开启/关闭可切换 */
+if (aiIntelEnabled()) errors.push("AI 情报默认应为关闭，实际为开启");
+setAiIntelEnabled(true);
+if (!aiIntelEnabled()) errors.push("AI 情报开关打开后应生效");
+setAiIntelEnabled(false);
+if (aiIntelEnabled()) errors.push("AI 情报开关关闭后应恢复关闭");
+
+/* 费用按当局实际价格计算（不是写死常量） */
+setS({ priceMod: 1.15, queue: [{ id: "a" }, { id: "b" }, { id: "c" }] });
+const costHigh = calcIntelCost();
+setS({ priceMod: 0.85, queue: [{ id: "a" }, { id: "b" }] });
+const costLow = calcIntelCost();
+setS(null);
+if (costHigh !== Math.round(12 * 1.15)) errors.push(`AI 情报费用应随当日价格变化：1.15 倍应为 ${Math.round(12 * 1.15)}，实际 ${costHigh}`);
+if (costLow !== Math.round(12 * 0.85)) errors.push(`AI 情报费用应随当日价格变化：0.85 倍应为 ${Math.round(12 * 0.85)}，实际 ${costLow}`);
+if (costHigh === costLow) errors.push("AI 情报费用疑似写死常量");
+
+/* 固定种子可复现：误判率约 20%，范围/可信度/文案边界稳定 */
+const AI_TRUTHS = ["safe", "borderline", "microbe", "toxin", "lethal"];
+const LABELS = { safe:"安全", borderline:"临界", microbe:"变质 · 微生物型", toxin:"变质 · 毒素型", lethal:"致命 · 无解药" };
+const BAD_AI_TEXT_RE = /建议|最好|应该|扔掉|卖掉|加工|退货|能吃|不能吃|放心吃|直接卖|留着|留下/;
+function runFixed(seed, n) {
+  const rand = mulberry32(seed);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(aiIntelVerdict(AI_TRUTHS[i % AI_TRUTHS.length], rand));
+  return out;
+}
+const fixedA = runFixed(20261220, 3000);
+const fixedB = runFixed(20261220, 3000);
+if (JSON.stringify(fixedA) !== JSON.stringify(fixedB)) errors.push("AI 情报固定种子结果不可复现");
+const wrongCount = fixedA.filter(x => x.wrong).length;
+const wrongRate = wrongCount / fixedA.length;
+if (wrongRate < 0.17 || wrongRate > 0.23) errors.push(`AI 情报误判率偏离 20%：${(wrongRate * 100).toFixed(1)}%`);
+fixedA.forEach((v, i) => {
+  const truth = AI_TRUTHS[i % AI_TRUTHS.length];
+  if (!CONFIDENCE_LABELS.includes(v.confidence)) errors.push(`AI 情报可信度非法：${v.confidence}`);
+  if (!v.range.includes("～")) errors.push(`AI 情报应给状态区间而非精确状态：${v.range}`);
+  const labels = v.range.split("～").map(s => s.trim());
+  if (labels.length !== 2 || !labels.every(l => Object.values(LABELS).includes(l))) errors.push(`AI 情报状态区间格式异常：${v.range}`);
+  if (!v.wrong && !v.range.includes(LABELS[truth])) errors.push(`AI 情报正确判断未覆盖真实状态：${truth} / ${v.range}`);
+  if (v.wrong && v.range.includes(LABELS[truth])) errors.push(`AI 情报误判仍暴露真实状态：${truth} / ${v.range}`);
+  if (/%/.test(v.range + v.hint + v.risk + v.confidence)) errors.push("AI 情报文案出现百分比");
+  if (BAD_AI_TEXT_RE.test(v.range + v.hint + v.risk)) errors.push(`AI 情报出现处置/食用结论：${v.range} / ${v.hint}`);
+});
+/* 误判时也显示同样的高/中/低三档，不因对错改变可信度分布 */
+const wrongConf = new Set(fixedA.filter(x => x.wrong).map(x => x.confidence));
+const rightConf = new Set(fixedA.filter(x => !x.wrong).map(x => x.confidence));
+if (wrongConf.size !== 3 || rightConf.size !== 3) errors.push("AI 情报误判/正确结果的可信度分布不一致（可能靠 UI 露馅）");
+
+/* ---------- 13. v4.8 每日挑战 / 班级榜 / KV 降级守卫 ---------- */
+if (CHALLENGE_COUNT !== 5) errors.push(`每日挑战题数应为 5，实际 ${CHALLENGE_COUNT}`);
+if (CHALLENGE_KEY === "qcr_save_v3") errors.push("每日挑战不能写入正式存档键 qcr_save_v3");
+["src/game/challenge.js", "src/ui/challenge.js", "src/styles/v480.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.8 文件：${f}`);
+});
+const chA = buildChallenge("2026-12-20");
+const chB = buildChallenge("2026-12-20");
+const chC = buildChallenge("2026-12-21");
+if (JSON.stringify(chA) !== JSON.stringify(chB)) errors.push("每日挑战同一天两次题面不一致");
+if (JSON.stringify(chA.questions.map(q => q.id)) === JSON.stringify(chC.questions.map(q => q.id))) errors.push("每日挑战跨天没有换题");
+if (chA.seed !== challengeSeed("2026-12-20")) errors.push("每日挑战种子与日期种子函数不一致");
+if (chA.questions.length !== 5 || chA.questions.some(q => !q.id || !q.prompt || !q.answer || !q.options || q.options.length !== 3)) errors.push("每日挑战题面字段不完整");
+if (chA.questions.some(q => !["sell", "process", "discard"].includes(q.answer))) errors.push("每日挑战答案不在三处置内");
+if (!uiText.includes("railChallenge") || !uiText.includes("hmChallenge")) errors.push("每日挑战缺少首页 / 菜单入口");
+if (/qcr_save_v3/.test(read("src", "game", "challenge.js"))) {
+  const code = read("src", "game", "challenge.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  if (/qcr_save_v3/.test(code)) errors.push("challenge.js 不应读写正式存档键 qcr_save_v3");
+}
+if (!exists("server", "challenge-board.js") || !exists("server", "ai-cache.js") || !exists("src", "ui", "classboard.js")) {
+  errors.push("缺少 v4.8 服务端榜单 / AI 缓存 / 班级榜模块");
+}
+if (!uiText.includes("数据不持久 · 榜单不可用")) errors.push("未配置 KV 时缺少「数据不持久 · 榜单不可用」提示");
+if (!uiText.includes("railChallenge") || !uiText.includes("hmClassBoard")) errors.push("缺少班级异步榜入口");
+const boardSrc = read("server", "challenge-board.js");
+if (!/CHALLENGE_RETENTION_DAYS\s*=\s*14/.test(boardSrc)) errors.push("榜单保留天数应为 14 天");
+if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(boardSrc)) errors.push("榜单 KV 键未设置 14 天 TTL");
+if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
+if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
+const pkgJson = JSON.parse(read("package.json"));
+if (pkgJson.version !== "4.10.0") errors.push(`package.json 版本应为 4.10.0，实际 ${pkgJson.version}`);
+const lockJson = JSON.parse(read("package-lock.json"));
+if (lockJson.version !== "4.10.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.10.0")) errors.push("package-lock.json 版本应为 4.10.0");
+if (!read("src", "data", "changelog.js").includes('v:"v4.10.0"')) errors.push("更新日志缺少 v4.10.0 条目");
+if (!read("src", "data", "changelog.js").includes("退货成本与文案一致") || !read("src", "data", "changelog.js").includes("过夜只揭示方向")) errors.push("v4.10.0 更新日志内容不完整");
+if (!read("src", "data", "changelog.js").includes('v:"v4.9.0"')) errors.push("更新日志缺少 v4.9.0 条目");
+if (!read("src", "data", "changelog.js").includes("拍照辅助") || !read("src", "data", "changelog.js").includes("AI 使用可见")) errors.push("v4.9.0 更新日志内容不完整");
+if (!read("src", "data", "changelog.js").includes('v:"v4.8.0"')) errors.push("更新日志缺少 v4.8.0 条目");
+
+/* ---------- 14. v4.9 拍照辅助 / AI 使用可见守卫 ---------- */
+["src/services/ai-usage.js", "src/ui/ai-usage-ui.js", "src/styles/v490.css"].forEach(f => {
+  if (!exists(f)) errors.push(`缺少 v4.9 文件：${f}`);
+});
+const v49Guards = [
+  ["未配置视觉模型 · 手动兜底", "拍照辅助缺少「未配置视觉模型 · 手动兜底」提示"],
+  ["visionErrorText", "拍照辅助缺少视觉失败分类提示"],
+  ["hmAiUsage", "首页设置缺少 AI 使用情况入口"],
+  ["AI 使用情况", "缺少 AI 使用情况面板文案"],
+  ["x-qcr-session", "AI 请求未带会话 ID 头"],
+  ["session_limit", "服务端缺少会话调用上限错误码"],
+  ["noteAiStatus", "缺少 AI 状态 / 计数同步"]
+];
+v49Guards.forEach(([k, msg]) => {
+  const hay = k === "session_limit" ? appTxt : k === "visionErrorText" ? read("src", "ui", "coach.js") : uiText;
+  if (!hay.includes(k)) errors.push(msg);
+});
+/* 计数口径与上限守卫：真实请求才计 used，缓存命中只记 cached */
+["bumpUsed(sid)", "bumpCached(sid)", "AI_SESSION_LIMIT"].forEach(k => {
+  if (!appTxt.includes(k)) errors.push(`server/app.js 缺少会话计数锚点 ${k}`);
+});
+if (!/use:0, cached:0, limit:AI_SESSION_LIMIT/.test(appTxt) && !/AI_SESSION_LIMIT\s*=/.test(appTxt)) errors.push("server/app.js 缺少会话上限常量");
+const aiUsageSrc = read("src", "services", "ai-usage.js");
+if (/QCR_AI_API_KEY|QCR_AI_BASE_URL|apiKey|baseUrl/.test(aiUsageSrc)) errors.push("ai-usage.js 不应包含密钥或接口地址字段");
+const v49UiAll = uiText + read("src", "ui", "ai-usage-ui.js");
+if (/QCR_AI_API_KEY|QCR_AI_BASE_URL/.test(read("src", "ui", "coach.js") + read("src", "ui", "manager.js") + read("src", "ui", "ai-usage-ui.js"))) {
+  errors.push("界面源码不应显示密钥 / 接口地址环境变量名");
+}
+
+/* ---------- 15. v4.10 退货成本 / 过夜揭示守卫 ---------- */
+if (V410.RETURN_COST !== 6 || V410.RETURN_TRUST_PENALTY !== 1 || V410.RETURN_LAST_DAY !== 4) {
+  errors.push(`v4.10 退货常量应为 P−6 / 信誉−1 / 前四天，实际 ${JSON.stringify(V410)}`);
+}
+if (V410.OVERNIGHT_WORSE !== "比昨天更差" || V410.OVERNIGHT_SAME !== "和昨天一样") {
+  errors.push("v4.10 过夜方向文案应为「比昨天更差」与「和昨天一样」");
+}
+const v410Dirs = ["safe", "borderline", "microbe", "toxin", "lethal"].map(t => overnightDirection(t, degrade(t)));
+if (new Set(v410Dirs).size !== 2 || !v410Dirs.every(isOvernightDirection)
+  || v410Dirs.some(d => /安全|临界|变质|致命|微生物|毒素|无解药/.test(d))) {
+  errors.push(`v4.10 过夜方向异常：${v410Dirs.join(" / ")}`);
+}
+/* 售价与事故概率不因过夜揭示改变 */
+setS({ priceMod: 0.85, queue: [{ id: "a" }], season: "autumn" });
+const v410P1 = calcSellPrice();
+setS({ priceMod: 1.15, queue: [{ id: "a" }], season: "autumn" });
+const v410P2 = calcSellPrice();
+setS({ priceMod: 1, queue: [{ id: "a" }], season: "autumn" });
+const v410P0 = calcSellPrice();
+setS(null);
+if (v410P1 !== Math.round(12 * 0.85) || v410P0 !== 12 || v410P2 !== Math.round(12 * 1.15)) {
+  errors.push(`v4.10 售价应仍为 0.85–1.15×12，实际 ${v410P1}/${v410P0}/${v410P2}`);
+}
+const v410Risk = ["spring", "summer", "autumn", "winter"].map(k => Math.min(0.7, 0.3 * SEASONS[k].risk));
+if (Math.min(...v410Risk) !== 0.24 || Math.max(...v410Risk) !== 0.405) {
+  errors.push(`v4.10 季节风险概率应保持 0.24–0.405，实际 ${v410Risk.join("/")}`);
+}
+/* 退货扣信誉：累计落盘并保持下限 */
+recordSupplierReturn("zhang");
+if (effectiveTrust({ id: "zhang", trust: 8 }) !== 7 || statOf("zhang").trustPenalty !== 1) {
+  errors.push("v4.10 退货应扣供货商信誉 1 点并落盘");
+}
+if (effectiveTrust({ id: "li", trust: 2 }) < 0) errors.push("v4.10 供货商信誉不应低于 0");
+/* 文案一致：无旧 −3 / 旧说法，按钮/手册/档案/回执均引用集中常量 */
+["利润 −3", "P -= 3", "亏点运费", "未必还给你留好货"].forEach(t => {
+  if (uiText.includes(t)) errors.push(`v4.10 仍残留旧退货文案：${t}`);
+});
+if (!read("src", "ui", "game.js").includes("V410.RETURN_COST") || !read("src", "ui", "drawers.js").includes("退货规则")) {
+  errors.push("v4.10 退货按钮或规则手册未引用集中常量 / 退货规则");
+}
+if (!read("src", "data", "sources.js").includes("供货商信誉 −1") || !read("src", "game", "review.js").includes("V410.RETURN_COST")) {
+  errors.push("v4.10 退货回执或复盘提示文案未与实际一致");
+}
+if (!read("src", "ui", "manager.js").includes("dayReviewOvernight") || !read("src", "game", "log.js").includes("过夜方向")) {
+  errors.push("v4.10 日终复盘或决策日志缺少过夜方向");
 }
 
 /* ---------- 报告 ---------- */

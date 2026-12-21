@@ -1,0 +1,58 @@
+/* v4.8 · 每日挑战 / 班级异步榜 / KV 降级提示
+   只补新增面板与首页入口，不改既有主视觉与对局排版。 */
+
+/* 首页入口：桌面 5 等分一屏；手机 2 列，最后一项占满一行 */
+@media (min-width:1024px){
+  .home-rail{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .home-rail .rail-item{padding:var(--s-3) var(--s-2)}
+  .home-rail .rail-item b{font-size:12.5px}
+  .home-rail .rail-item small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:1023px){
+  .rail-item:nth-child(5){grid-column:1 / -1;border-left:0;padding-left:var(--s-3);border-top:1px solid var(--hairline)}
+}
+
+/* 每日挑战 */
+.ch-drawer .mod-body{display:flex;flex-direction:column;gap:var(--s-3)}
+.ch-card{padding:var(--s-4);border:1px solid var(--c-paper-line);border-radius:var(--r-md);background:var(--c-paper-50);color:var(--c-ink-900)}
+.ch-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-2)}
+.ch-head b{font-family:var(--font-serif);font-size:18px}
+.ch-head span{font-size:11px;color:var(--c-lamp-600);border:1px solid rgba(166,114,31,.35);border-radius:var(--r-sm);padding:1px 6px}
+.ch-sub{font-size:12px;line-height:1.7;color:var(--c-ink-500);margin:var(--s-2) 0}
+.ch-note{font-size:12px;line-height:1.7;color:var(--c-ink-300);margin:var(--s-2) 0 0}
+.ch-note code{font-size:11px;padding:1px 4px;border-radius:4px;background:rgba(36,29,21,.08)}
+.ch-best{font-size:12px;color:var(--c-leaf-600);margin:var(--s-2) 0 0}
+.ch-progress{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);font-size:12px;color:var(--muted)}
+.ch-progress i{display:block;height:4px;border-radius:99px;background:var(--c-lamp-500);min-width:2px;max-width:65%}
+.ch-name{display:block;font-family:var(--font-serif);font-size:18px;color:var(--c-ink-900)}
+.ch-prompt{font-size:13px;line-height:1.75;color:var(--c-ink-700);margin:var(--s-2) 0}
+.ch-info{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s-3)}
+.ch-info span{font-size:11.5px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(36,29,21,.07);color:var(--c-ink-700)}
+.ch-opts{display:grid;grid-template-columns:1fr;gap:8px}
+.ch-opt{min-height:44px;padding:10px 12px;border:1px solid var(--c-paper-line);border-radius:var(--r-sm);background:var(--c-paper-100);color:var(--c-ink-900);font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.ch-opt:hover{border-color:var(--c-lamp-500);background:#fff}
+.ch-opt:disabled{cursor:default;opacity:.82}
+.ch-opt.right{border-color:var(--c-leaf-600);background:rgba(63,139,99,.14)}
+.ch-opt.wrong{border-color:var(--c-clay-400);background:rgba(210,112,79,.14)}
+.ch-q #chRes{margin-top:var(--s-3);font-size:12.5px;line-height:1.7;color:var(--c-ink-700)}
+.ch-q #chRes .good{color:var(--c-leaf-600)}
+.ch-q #chRes .bad{color:var(--c-clay-400)}
+.ch-q #chRes .btn{margin-top:8px}
+.ch-score{display:flex;align-items:baseline;gap:10px;margin:var(--s-2) 0}
+.ch-score b{font-family:var(--font-serif);font-size:32px;color:var(--c-leaf-600);font-variant-numeric:tabular-nums}
+.ch-score span{font-size:12px;color:var(--c-ink-500)}
+
+/* 班级异步榜 / KV 降级 */
+.cb-section{display:flex;flex-direction:column;gap:var(--s-2)}
+.cb-board{display:flex;flex-direction:column;gap:4px}
+.cb-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--c-paper-line);border-radius:var(--r-sm);background:var(--c-paper-50);color:var(--c-ink-900);font-size:12.5px}
+.cb-row.me{border-color:var(--c-lamp-500);background:rgba(228,181,105,.16)}
+.cb-rank{font-weight:800;color:var(--c-lamp-600);font-variant-numeric:tabular-nums}
+.cb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-score{font-weight:800;font-variant-numeric:tabular-nums}
+.cb-date{display:flex;flex-wrap:wrap;gap:6px}
+.cb-day{min-height:32px;padding:4px 8px;border:1px solid var(--c-paper-line);border-radius:var(--r-sm);background:transparent;color:var(--c-ink-700);font-size:11.5px;cursor:pointer}
+.cb-day.on{border-color:var(--c-lamp-500);background:rgba(228,181,105,.18);color:var(--c-ink-900);font-weight:700}
+.cm-status.unavailable{border:1px solid rgba(210,112,79,.35);background:rgba(210,112,79,.10);padding:7px 9px;border-radius:var(--r-sm);color:var(--c-clay-300)}
+.cm-status.unavailable b{color:#F3D5C7}
+.cm-actions .btn[disabled]{opacity:.52;cursor:not-allowed}

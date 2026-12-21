@@ -12,11 +12,15 @@ export function createAI(env = process.env){
   const visionOn = env.QCR_AI_VISION !== "0";
   const timeout = Math.max(3000, Number(env.QCR_AI_TIMEOUT_MS || 20000));
   const enabled = Boolean(baseUrl && apiKey);
+  const MAX_TOKENS = 400;
 
   function status(){
     return {
+      configured:enabled,
       chat:enabled,
       vision:enabled && visionOn,
+      manager:enabled,
+      review:enabled,
       model:enabled ? model : "",
       visionModel:enabled && visionOn ? visionModel : "",
       provider:enabled ? "openai-compatible" : ""
@@ -39,18 +43,28 @@ export function createAI(env = process.env){
       });
       if(!res.ok){
         /* 只记录状态码，不读取响应正文，避免把请求内容带进日志 */
-        throw new Error(`AI 接口返回 ${res.status}`);
+        const err = new Error(`AI 接口返回 ${res.status}`);
+        err.upstreamStatus = res.status;
+        throw err;
       }
       const data = await res.json();
       const msg = data && data.choices && data.choices[0] && data.choices[0].message;
       return (msg && msg.content) || "";
+    }catch(e){
+      /* v4.9：把超时单独标出来，供调用方按「超时 / 500 / 429」分类提示 */
+      if(ctrl.signal.aborted){
+        const err = new Error("AI 请求超时");
+        err.timeout = true;
+        throw err;
+      }
+      throw e;
     }finally{
       clearTimeout(timer);
     }
   }
 
   async function chat(messages, { json = true } = {}){
-    const payload = { model, messages, temperature:0.2 };
+    const payload = { model, messages, temperature:0.2, max_tokens:MAX_TOKENS };
     if(json) payload.response_format = { type:"json_object" };
     return call(payload);
   }
@@ -59,6 +73,7 @@ export function createAI(env = process.env){
     return call({
       model:visionModel,
       temperature:0.1,
+      max_tokens:MAX_TOKENS,
       response_format:{ type:"json_object" },
       messages:[
         { role:"system", content:"你只做农产品外观的候选识别，不判断能不能吃，不给结论。" },

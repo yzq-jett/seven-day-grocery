@@ -8,25 +8,31 @@ import path from "node:path";
 import crypto from "node:crypto";
 import {
   MAX_BODY, MAX_TOTAL, CODE_RE, WRONG_KEYS,
-  cleanText, checkCode, checkClassName, checkNickname, checkScore, dailySeed, dateKey
+  cleanText, checkCode, checkClassName, checkNickname, checkScore, dailySeed, dateKey,
+  challengeSeed, checkChallengeScore
 } from "./validate.js";
+import {
+  CHALLENGE_RETENTION_DAYS, CHALLENGE_TTL_SECONDS, globalKey, classKey, classDateKey,
+  withinRetention, retentionDates, readScores, putScore, publicBoard, readClass, writeClass
+} from "./challenge-board.js";
 import { createAI } from "./ai.js";
+import { createAICache, cacheKey } from "./ai-cache.js";
 import {
   MAX_QUESTION, MAX_IMAGE_BYTES, buildPrompt, sanitizeModel, buildVisionPrompt,
-  sanitizeVision, validateImage
+  sanitizeVision, validateImage,
+  sanitizeManagerContext, sanitizeReviewContext, buildManagerPrompt, buildReviewPrompt,
+  managerLocalAnswer, sanitizeManagerModel, sanitizeReviewModel
 } from "./ai-prompts.js";
 import { answer as localAnswer } from "../src/game/knowledge.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-/* 健康检查版本号统一从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
-   4.5.1 → v4.5.1，与前端 VERSION 同源，避免升级时再漏改这里。 */
+/* 健康检查版本号只从 package.json 读取（根目录与 deploy-node/ 都是 server/ 的上一级），
+   单一来源：不在代码里再写一份版本号；读取失败直接报错，避免悄悄返回过期版本。 */
 function readAppVersion(){
-  try{
-    const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-    if(pkg && pkg.version) return "v" + pkg.version;
-  }catch(e){ /* 读不到时退回当前版本号 */ }
-  return "v4.5.1";
+  const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  if(!pkg || !pkg.version) throw new Error("package.json 缺少 version");
+  return "v" + pkg.version;
 }
 const APP_VERSION = readAppVersion();
 const MIME = {
@@ -178,6 +184,7 @@ function classStats(data, code, today){
 export function createApp({ distDir, store, ai, version = APP_VERSION, now = () => new Date() } = {}){
   if(!store) throw new Error("createApp 需要 store");
   const model = ai || createAI(process.env);
+  const aiCache = createAICache({ store });
   const root = path.resolve(distDir || "dist");
   const limit = {
     read:bucket(180, 60000),
@@ -186,9 +193,64 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
     create:bucket(10, 60000),
     join:bucket(30, 60000),
     aiAsk:bucket(20, 60000),
+    manager:bucket(20, 60000),
+    review:bucket(5, 60000),
     vision:bucket(8, 60000)
   };
+  const managerRunQuota = new Map();
+  const managerDayQuota = new Map();
+  /* v4.9：本次会话的 AI 调用计数（单进程内存，仅当前会话有效）。
+     used 只在真正发起模型请求时 +1（含超时 / 500 / 429 失败请求）；缓存命中只累计 cached，不计入 used。 */
+  const AI_SESSION_LIMIT = Math.max(1, Math.floor(Number(process.env.QCR_AI_SESSION_LIMIT || 40)));
+  const sessionUsage = new Map();
   const today = () => dateKey(now());
+
+  function sessionIdOf(req){
+    const raw = req && req.headers ? req.headers["x-qcr-session"] : "";
+    const s = typeof raw === "string" ? raw.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) : "";
+    return s || ("ip:" + clientIp(req));
+  }
+  function usageBucket(sid){
+    let u = sessionUsage.get(sid);
+    if(!u){ u = { used:0, cached:0 }; sessionUsage.set(sid, u); }
+    if(sessionUsage.size > 4000){
+      const first = sessionUsage.keys().next().value;
+      if(first !== undefined && first !== sid) sessionUsage.delete(first);
+    }
+    return u;
+  }
+  function usageSnapshot(sid){
+    const u = usageBucket(sid);
+    return { used:u.used, cached:u.cached, limit:AI_SESSION_LIMIT, remaining:Math.max(0, AI_SESSION_LIMIT - u.used) };
+  }
+  function bumpUsed(sid){ usageBucket(sid).used++; }
+  function bumpCached(sid){ usageBucket(sid).cached++; }
+  function sessionLimitReached(sid){ return usageBucket(sid).used >= AI_SESSION_LIMIT; }
+  function aiUsageFor(req){ return usageSnapshot(sessionIdOf(req)); }
+
+  function hitQuota(map, key, max){
+    const nowTs = Date.now();
+    let b = map.get(key);
+    if(!b || nowTs - b.at > 24 * 3600 * 1000){ b = { count:0, at:nowTs }; map.set(key, b); }
+    b.count++;
+    if(map.size > 4000){
+      for(const [k, v] of map) if(nowTs - v.at > 24 * 3600 * 1000) map.delete(k);
+    }
+    return b.count <= max;
+  }
+  function quotaGate(res, ok, scope, message){
+    if(ok) return true;
+    sendJSON(res, 429, { ok:false, error:"rate_limited", message }, {
+      "retry-after":"60",
+      "x-ratelimit-scope":scope
+    });
+    return false;
+  }
+  function aiFailure(e, label){
+    console.warn(`[qcr] ${label}失败，回退本地：`, e && e.message);
+    if(e && e.upstreamStatus === 429) throw new HttpError(429, "ai_rate_limited", "AI 请求太频繁，已回退本地");
+    throw new HttpError(502, "ai_failed", "AI 暂不可用，已回退本地");
+  }
 
   function gate(res, b, name){
     if(b.ok) return true;
@@ -201,6 +263,13 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
   function need(value, status, code, message){
     if(!value) throw new HttpError(status, code, message);
     return value;
+  }
+  /* v4.8：榜单 / 班级 / AI 缓存全部走外部 REST KV；未配置 KV 时明确不可用，不写本地假持久化 */
+  function kvStore(){
+    return (store && store.kind === "kv" && store.persistent && typeof store.kvGet === "function") ? store : null;
+  }
+  function needKv(){
+    return need(kvStore(), 503, "storage_unavailable", "数据不持久 · 榜单不可用（服务端未配置外部 REST KV）");
   }
   function teacherOf(data, code, req){
     const cls = data.classes[code];
@@ -222,6 +291,8 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
         version,
         storage:store.kind,
         persistent:!!store.persistent,
+        aiCache:aiCache.mode,
+        aiCachePersistent:aiCache.persistent,
         dateKey:today(),
         seed:dailySeed(today()),
         time:new Date().toISOString()
@@ -233,7 +304,15 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
       if(!gate(res, limit.read(ip), "read")) return;
       const st = model.status();
-      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local" }, st));
+      const configured = st.configured != null ? !!st.configured : !!st.chat;
+      return sendJSON(res, 200, Object.assign({ ok:true, mode:st.chat ? "ai" : "local", configured }, st, {
+        cacheMode:aiCache.mode,
+        cachePersistent:aiCache.persistent,
+        cacheTtlSeconds:aiCache.ttlSeconds,
+        cacheNote:aiCache.note,
+        usage:aiUsageFor(req),
+        sessionLimit:AI_SESSION_LIMIT
+      }));
     }
 
     if(p === "/api/coach"){
@@ -243,23 +322,117 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       const question = cleanText(body && body.question, MAX_QUESTION);
       need(question, 400, "question_invalid", "问题不能为空，且不超过 200 字");
       need(model.status().chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地检索");
+      const sid = sessionIdOf(req);
       const local = localAnswer(question);
-      if(local.refused) return sendJSON(res, 200, Object.assign({ ok:true, mode:"guard" }, local));
+      if(local.refused) return sendJSON(res, 200, Object.assign({ ok:true, mode:"guard", usage:usageSnapshot(sid) }, local));
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地检索");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.chat([{ role:"user", content:buildPrompt(question, body.log) }], { json:true });
         const out = sanitizeModel(raw, question);
         if(out.insufficient){
           /* 先把本地答案摊开，再覆盖 mode/reason：否则本地 answer() 里的 reason:"" 会把 ai_insufficient 冲掉 */
-          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient" }));
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) }));
         }
         return sendJSON(res, 200, {
           ok:true, mode:"ai", answer:out.answer, citations:out.citations,
           followUp:out.followUp || local.followUp, refused:false,
-          rejected:out.rejected, insufficient:false
+          rejected:out.rejected, insufficient:false, usage:usageSnapshot(sid)
         });
       }catch(e){
         console.warn("[qcr] AI 诊断失败，回退本地：", e && e.message);
         throw new HttpError(502, "ai_failed", "AI 暂不可用，已回退本地检索");
+      }
+    }
+
+    if(p === "/api/manager"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      const body = await readJSON(req);
+      const question = cleanText(body && body.question, MAX_QUESTION);
+      need(question, 400, "question_invalid", "问题不能为空，且不超过 200 字");
+      const st = model.status();
+      need(st.manager != null ? st.manager : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地规则");
+      const ctx = sanitizeManagerContext(body && body.context);
+      const sid = sessionIdOf(req);
+      const local = managerLocalAnswer(question, ctx);
+      if(local.refused) return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"guard", usage:usageSnapshot(sid) }));
+      const runId = cleanText(body && body.runId, 64) || "default";
+      const runOk = hitQuota(managerRunQuota, `${ip}|${runId}`, 20);
+      if(!runOk) return quotaGate(res, false, "manager_run", "本局问店长次数已达上限，已回退本地");
+      const dayOk = hitQuota(managerDayQuota, `${ip}|${runId}|${ctx.day}`, 5);
+      if(!dayOk) return quotaGate(res, false, "manager_day", "今天问店长次数已达上限，已回退本地");
+      if(!gate(res, limit.manager(ip), "manager")) return;
+      const key = cacheKey("manager", today(), ctx, question);
+      const hit = await aiCache.get(key);
+      if(hit && hit.mode === "ai"){
+        bumpCached(sid);
+        return sendJSON(res, 200, Object.assign({}, hit, {
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
+        }));
+      }
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地规则");
+      }
+      bumpUsed(sid);
+      try{
+        const raw = await model.chat([{ role:"user", content:buildManagerPrompt(question, ctx) }], { json:true });
+        const out = sanitizeManagerModel(raw, question);
+        if(out.insufficient){
+          return sendJSON(res, 200, Object.assign({}, local, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) }));
+        }
+        const payload = {
+          ok:true, mode:"ai", answer:out.answer, citations:out.citations,
+          followUp:out.followUp || local.followUp, refused:false,
+          rejected:out.rejected, insufficient:false
+        };
+        const stored = await aiCache.set(key, payload);
+        return sendJSON(res, 200, Object.assign({}, payload, {
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
+        }));
+      }catch(e){
+        aiFailure(e, "AI 店长");
+      }
+    }
+
+    if(p === "/api/review"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.review(ip), "review")) return;
+      const body = await readJSON(req);
+      const ctx = sanitizeReviewContext(body && body.context);
+      need(ctx.day >= 1, 400, "review_invalid", "缺少当日复盘数据");
+      const st = model.status();
+      need(st.review != null ? st.review : st.chat, 503, "ai_not_configured", "服务端没有配置大模型，请使用本地复盘");
+      const sid = sessionIdOf(req);
+      const key = cacheKey("review", today(), ctx);
+      const hit = await aiCache.get(key);
+      if(hit && hit.mode === "ai"){
+        bumpCached(sid);
+        return sendJSON(res, 200, Object.assign({}, hit, {
+          cached:true, cacheMode:aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
+        }));
+      }
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退本地复盘");
+      }
+      bumpUsed(sid);
+      try{
+        const raw = await model.chat([{ role:"user", content:buildReviewPrompt(ctx) }], { json:true });
+        const out = sanitizeReviewModel(raw);
+        if(out.insufficient){
+          return sendJSON(res, 200, { ok:true, mode:"local-fallback", reason:"ai_insufficient", usage:usageSnapshot(sid) });
+        }
+        const payload = {
+          ok:true, mode:"ai", answer:out.answer, summary:out.answer, tomorrow:out.followUp,
+          citations:out.citations, rejected:out.rejected, insufficient:false
+        };
+        const stored = await aiCache.set(key, payload);
+        return sendJSON(res, 200, Object.assign({}, payload, {
+          cached:false, cacheMode:stored || aiCache.mode, cachePersistent:aiCache.persistent, usage:usageSnapshot(sid)
+        }));
+      }catch(e){
+        aiFailure(e, "AI 复盘");
       }
     }
 
@@ -274,16 +447,148 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
           : new HttpError(400, "image_invalid", "只支持 JPEG / PNG / WebP 的 data URL");
       }
       need(model.status().vision, 503, "vision_not_configured", "服务端没有配置视觉模型，请用手动选择");
+      const sid = sessionIdOf(req);
+      if(sessionLimitReached(sid)){
+        throw new HttpError(429, "session_limit", "本次会话 AI 调用已达上限，已回退手动选择");
+      }
+      bumpUsed(sid);
       try{
         const raw = await model.vision(body.image, buildVisionPrompt());
         return sendJSON(res, 200, {
           ok:true, mode:"vision", requiresConfirm:true, candidates:sanitizeVision(raw),
-          note:"识别结果只是候选：需要你确认是哪一件货，才生成风险点。"
+          note:"识别结果只是候选：需要你确认是哪一件货，才生成风险点。",
+          usage:usageSnapshot(sid)
         });
       }catch(e){
         console.warn("[qcr] 视觉识别失败：", e && e.message);
-        throw new HttpError(502, "vision_failed", "识别暂不可用，请用手动选择");
+        /* v4.9：按失败原因分类，不吞掉超时 / 429 / 上游 5xx，也不回传任何伪造候选 */
+        if(e && e.timeout){
+          throw new HttpError(504, "vision_timeout", "视觉模型请求超时");
+        }
+        if(e && e.upstreamStatus === 429){
+          throw new HttpError(429, "vision_rate_limited", "视觉模型请求太频繁（429）");
+        }
+        if(e && e.upstreamStatus){
+          throw new HttpError(502, "vision_failed", `视觉模型服务异常（HTTP ${e.upstreamStatus}）`);
+        }
+        throw new HttpError(502, "vision_failed", "视觉模型服务异常");
       }
+    }
+
+    /* ---------- v4.8 每日挑战 / 班级异步榜（REST KV 多键） ---------- */
+    async function sendChallengeBoard(req, res, url, codeRequired){
+      if(!gate(res, limit.read(ip), "read")) return;
+      const kv = needKv();
+      const todayKey = today();
+      const date = url.searchParams.get("date") || todayKey;
+      need(/^\d{4}-\d{2}-\d{2}$/.test(date), 400, "date_invalid", "日期格式应为 YYYY-MM-DD");
+      need(date <= todayKey, 400, "date_invalid", "不能查看未来日期");
+      const codeRaw = url.searchParams.get("code") || url.searchParams.get("classCode");
+      let code = null;
+      if(codeRaw){
+        code = checkCode(codeRaw);
+        need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      }
+      if(codeRequired) need(code, 400, "class_invalid", "缺少班级码");
+      const nicknameRaw = url.searchParams.get("nickname");
+      const nickname = nicknameRaw ? checkNickname(nicknameRaw) : null;
+      if(nicknameRaw && !nickname) throw new HttpError(400, "nickname_invalid", "昵称需为 1–16 个字符");
+      let cls = null;
+      if(code){
+        cls = await readClass(kv, code);
+        need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+      }
+      const expired = !withinRetention(date, todayKey);
+      let board = { scores:{} };
+      if(!expired){
+        const key = code ? classDateKey(code, date) : globalKey(date);
+        board = await readScores(kv, key);
+      }
+      const out = publicBoard(board, nickname);
+      return sendJSON(res, 200, Object.assign({
+        ok:true, date, code, className:cls ? cls.name : "", expired,
+        retentionDays:CHALLENGE_RETENTION_DAYS, dates:retentionDates(todayKey),
+        storage:store.kind, persistent:!!store.persistent, now:todayKey
+      }, out));
+    }
+
+    if(p === "/api/challenge/board"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      return sendChallengeBoard(req, res, url, false);
+    }
+    if(p === "/api/challenge/class/board"){
+      if(req.method !== "GET") throw new HttpError(405, "method_not_allowed", "只支持 GET");
+      return sendChallengeBoard(req, res, url, true);
+    }
+    if(p === "/api/challenge/submit"){
+      if(req.method !== "POST") throw new HttpError(405, "method_not_allowed", "只支持 POST");
+      if(!gate(res, limit.submit(ip), "submit")) return;
+      const body = await readJSON(req);
+      const checked = checkChallengeScore(body, today());
+      if(!checked.ok) throw new HttpError(400, checked.error.code, checked.error.message);
+      const v = checked.value;
+      const kv = needKv();
+      let cls = null;
+      if(v.classCode){
+        cls = await readClass(kv, v.classCode);
+        need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+        need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不再收新的成绩");
+      }
+      const ts = Date.now();
+      const globalBoard = await readScores(kv, globalKey(v.dateKey));
+      const globalUpd = putScore(globalBoard, v.nickname, v.score, ts);
+      await kv.kvSet(globalKey(v.dateKey), globalBoard, CHALLENGE_TTL_SECONDS);
+      let classUpd = null;
+      if(v.classCode){
+        const classBoard = await readScores(kv, classDateKey(v.classCode, v.dateKey));
+        classUpd = putScore(classBoard, v.nickname, v.score, ts);
+        await kv.kvSet(classDateKey(v.classCode, v.dateKey), classBoard, CHALLENGE_TTL_SECONDS);
+      }
+      return sendJSON(res, 200, {
+        ok:true, date:v.dateKey, nickname:v.nickname, score:v.score, classCode:v.classCode || null,
+        best:{ nickname:v.nickname, score:globalUpd.record.score },
+        kept:!globalUpd.better, rank:globalUpd.rank, total:globalUpd.total,
+        classRank:classUpd ? classUpd.rank : null,
+        retentionDays:CHALLENGE_RETENTION_DAYS, ttlSeconds:CHALLENGE_TTL_SECONDS,
+        storage:store.kind, persistent:!!store.persistent
+      });
+    }
+    if((p === "/api/challenge/class" || p === "/api/challenge/class/create") && req.method === "POST"){
+      if(!gate(res, limit.create(ip), "class_create")) return;
+      const body = await readJSON(req);
+      const name = checkClassName(body && body.name);
+      if(body && body.name != null && body.name !== "" && !name){
+        throw new HttpError(400, "class_name_invalid", "班级名最多 24 个字，且不能含 < > &");
+      }
+      const kv = needKv();
+      let code = newCode(), guard = 0;
+      while((await kv.kvGet(classKey(code))) && guard++ < 40) code = newCode();
+      const teacherKey = newTeacherKey();
+      const createdAt = Date.now();
+      await writeClass(kv, { code, name, createdAt, teacher:sha256(teacherKey), status:"open", members:{} });
+      return sendJSON(res, 201, {
+        ok:true, code, teacherKey, name, createdAt,
+        joinUrl:`?class=${code}`, retentionDays:CHALLENGE_RETENTION_DAYS,
+        storage:store.kind, persistent:!!store.persistent
+      });
+    }
+    if(p === "/api/challenge/class/join" && req.method === "POST"){
+      if(!gate(res, limit.join(ip), "class_join")) return;
+      const body = await readJSON(req);
+      const code = checkCode(body && body.code);
+      need(code, 400, "class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+      const nickname = checkNickname(body && body.nickname);
+      need(nickname, 400, "nickname_invalid", "昵称需为 1–16 个字符，且不能含 < > &");
+      const kv = needKv();
+      const cls = await readClass(kv, code);
+      need(cls, 404, "class_not_found", "班级码不存在，或班级已被删除");
+      need(cls.status === "open", 409, "class_closed", "这个班级已经结束，不能再加入");
+      if(!cls.members[nickname]) cls.members[nickname] = { joinedAt:Date.now() };
+      await writeClass(kv, cls);
+      return sendJSON(res, 200, {
+        ok:true, code, nickname, members:Object.keys(cls.members).length, name:cls.name || "",
+        retentionDays:CHALLENGE_RETENTION_DAYS, storage:store.kind, persistent:!!store.persistent
+      });
     }
 
     /* ---------- 每日榜 ---------- */
@@ -501,7 +806,12 @@ export function createApp({ distDir, store, ai, version = APP_VERSION, now = () 
       return await serveStatic(req, res, url);
     }catch(e){
       if(e instanceof HttpError){
-        return sendJSON(res, e.status, { ok:false, error:e.code, message:e.message });
+        const payload = { ok:false, error:e.code, message:e.message };
+        /* v4.9：AI 接口失败也带会话计数，前端与实际请求次数保持一致 */
+        if(/^\/api\/(ai\/status|coach|manager|review|vision)$/.test(url.pathname)){
+          payload.usage = aiUsageFor(req);
+        }
+        return sendJSON(res, e.status, payload);
       }
       console.error("[qcr] 请求处理异常：", e && e.stack ? e.stack : e);
       return sendJSON(res, 500, { ok:false, error:"internal", message:"服务端出了点问题" });

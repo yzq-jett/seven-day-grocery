@@ -1,0 +1,68 @@
+/* v4.7 · AI 情报第 4 渠道（默认关闭）与日终复盘联动
+   只补新增入口、结果卡片与复盘行；不改既有三条情报与处置按钮尺寸。 */
+
+/* 桌面 ≥1024：开启第 4 渠道时情报按钮排成 2×2，避免多一行挤占一屏 */
+@media (min-width:1024px){
+  .intel-btns.has-ai{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:8px;
+  }
+  .intel-btns.has-ai .intel-btn{min-width:0;}
+}
+.intel-btn.ai .ic{background:rgba(228,181,105,.18);color:var(--c-lamp-600);}
+.intel-btn.ai.done{border-color:rgba(228,181,105,.55);background:rgba(228,181,105,.12);}
+
+.ai-intel .ih .ai-conf{
+  display:inline-flex;
+  align-items:center;
+  padding:1px 7px;
+  border:1px solid rgba(228,181,105,.42);
+  border-radius:var(--r-pill);
+  background:rgba(228,181,105,.14);
+  color:var(--c-lamp-600);
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.ai-intel .ai-range,
+.ai-intel .ai-risk{
+  font-size:12px;
+  line-height:1.65;
+  color:var(--ink);
+}
+.ai-intel .ai-range b,
+.ai-intel .ai-risk b{
+  display:inline-block;
+  margin-right:6px;
+  font-size:10px;
+  letter-spacing:.12em;
+  color:var(--muted);
+}
+.ai-intel .ai-range{margin-bottom:3px;font-weight:700;}
+.ai-intel .ai-foot{
+  margin-top:5px;
+  padding-top:5px;
+  border-top:1px dashed var(--line);
+  font-size:10.5px;
+  line-height:1.55;
+  color:var(--muted);
+}
+@media (max-width:1023px){
+  .ai-intel .ai-range,
+  .ai-intel .ai-risk{font-size:11.5px;line-height:1.55;}
+  .ai-intel .ai-foot{font-size:10px;}
+}
+
+/* 日终复盘：AI 情报当日汇总（只在夜晚结算后出现） */
+.ai-intel-review{
+  margin:0 0 7px !important;
+  padding:6px 9px;
+  border:1px solid rgba(228,181,105,.26);
+  border-radius:8px;
+  background:rgba(228,181,105,.08);
+  font-size:11.5px !important;
+  line-height:1.65 !important;
+  color:#E4D5B8 !important;
+}
+.ai-intel-review b{color:#F3EFE4;font-weight:800;}

@@ -1,4 +1,4 @@
-# 架构说明 · v3.0 起（v4.3 增补可选服务端、课堂与每日榜；v4.4 增补检索教练与拍照辅助）
+# 架构说明 · v3.0 起（v4.3 增补可选服务端、课堂与每日榜；v4.4 增补检索教练与拍照辅助；v4.6.1 按 FunctionWeb 单进程单端口与外部 REST KV 说明部署）
 
 > 七日菜店 v3.0 从「单文件 + 内联 IIFE」迁到 **Vite + ES 模块分层**。
 > 目标只有一个：可扩展 —— 以后加内容、加服务端、加新界面，都不用再动一个 3600 行的 HTML。
@@ -192,7 +192,7 @@ server/validate.js 日期（UTC+8）、FNV 种子、昵称、成绩、班级码�
 ```
 
 - 单进程、单端口、零运行时依赖；静态与 API 同源，无 CORS。
-- 存储：JSON 文件（临时文件 → fsync → rename）默认；`QCR_KV_REST_URL` 接 REST KV；内存兜底时 `/api/health` 标 `persistent:false`。
+- 存储：本地 JSON 文件（临时文件 → fsync → rename）默认，但 FunctionWeb 无持久磁盘、重新部署即清空，`/api/health` 标 `storage:"file", persistent:false`；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`），配置后 `storage:"kv", persistent:true`；内存兜底同样 `persistent:false`。
 - 教师密钥服务端只存 SHA-256；不存 IP、真实姓名、手机号或学校。
 - 不部署服务端时 `dist/` 仍完整可玩；`public/sw.js` 跳过 `/api/`，榜单不被离线缓存。
 - 接口细节见 `API.md`，部署见 `DEPLOY_SERVER.md`。
@@ -241,15 +241,18 @@ server/ai-prompts.js    检索片段提示词；引用逐条校验；绝对结�
 npm ci                 # 安装 vite / vite-plugin-singlefile / tailwindcss / @tailwindcss/vite / daisyui
 npm run dev            # 开发：http://127.0.0.1:5173
 npm run build          # 多文件构建 → dist/（PWA 用这个）
-npm run preview        # 预览构建产物：http://127.0.0.1:4173
+npm run preview        # 仅 Vite 纯静态预览：http://127.0.0.1:4173（没有 /api，不能用于 AI 验收）
 npm run build:single   # 单文件构建 → dist-single/index.html
 npm run validate       # 数据 + 架构 + 产物约束校验
 npm run simulate       # 平衡模拟
 npm run test:smoke     # 无头冒烟：首页 / 五处置 / 抽屉 / 控制台（需本机 Chrome）
-npm start              # v4.3：单进程同时托管 dist 与 /api（默认 8080）
-npm run test:api       # v4.3：API 测试（班级 / 榜单 / 校验 / 限流 / 持久化）
-npm run test:degrade   # v4.3：断 API 降级测试（静态站仍可玩）
-npm run eval:coach     # v4.4：31 题教练评测（引用 / 拒答 / 编造）
+sh build.sh            # v4.6.1 FunctionWeb 构建：输出固定目录 deploy-node/（结尾断言入口 / 静态 index / 服务端入口）
+sh run.sh              # v4.6.1 FunctionWeb 启动：单进程单端口（HOST=0.0.0.0，PORT 默认 8080，exec node）
+npm start              # 本地开发：单进程同时托管 dist 与 /api（默认 8080）
+npm run test:api       # API 测试（班级 / 榜单 / 校验 / 限流 / 持久化声明 / 外部 REST KV）
+npm run test:degrade   # 断 API 降级测试（静态站仍可玩）
+npm run test:mock      # 本地 mock OpenAI 兼容服务 + 浏览器 AI 四路径
+npm run eval:coach     # 31 题教练评测（引用 / 拒答 / 编造）
 node tools/gen_scenes.js   # 重新生成 public/art/scenes/*.svg
 ```
 
@@ -266,7 +269,7 @@ dist/
 ```
 
 `manualChunks` 故意只切三刀：`data`、`core`（game+services）、`ui`，**不按文件拆碎片**。
-当前 22 个文件、528,854 字节（约 516 KB，远低于上限）。
+当前 22 个文件、662,195 字节（约 647 KB，远低于上限）。
 
 ### 样式层与层叠顺序（v3.1 起）
 

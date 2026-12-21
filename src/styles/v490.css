@@ -1,0 +1,73 @@
+/* v4.9 · 拍照辅助完善 + AI 使用可见
+   只补新增提示块与计数面板，不改既有主视觉、对局与抽屉排版。 */
+
+.ai-usage-slot{ margin-top:var(--s-2); }
+.ai-usage{
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--line, rgba(228,181,105,.18));
+  border-radius:var(--r-sm, 6px);
+  background:rgba(20,16,12,.28);
+  color:var(--c-paper-200, #F6F0E1);
+  font-size:11px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.ai-usage-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:2px; }
+.ai-usage-mode{
+  display:inline-flex;
+  align-items:center;
+  max-width:100%;
+  padding:1px 7px;
+  border-radius:var(--r-pill, 99px);
+  border:1px solid rgba(228,181,105,.32);
+  background:rgba(228,181,105,.10);
+  color:var(--c-lamp-200, #F3D9A8);
+  font-size:10.5px;
+  font-weight:700;
+}
+.ai-usage[data-mode="ai"] .ai-usage-mode{
+  border-color:rgba(104,189,141,.45);
+  background:rgba(104,189,141,.12);
+  color:var(--c-leaf-300, #B9E6CC);
+}
+.ai-usage[data-mode="local"] .ai-usage-mode{
+  border-color:rgba(210,112,79,.35);
+  background:rgba(210,112,79,.10);
+  color:var(--c-clay-300, #F3D5C7);
+}
+.ai-usage-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  min-width:0;
+  color:var(--muted, #B8AA96);
+}
+.ai-usage-row > span{ min-width:0; overflow-wrap:anywhere; }
+.ai-usage-row b{ color:var(--c-paper-100, #FCF8ED); font-variant-numeric:tabular-nums; }
+.ai-usage-cache{ color:var(--c-lamp-300, #E4B569); }
+.ai-usage-note{
+  margin:4px 0 0;
+  font-size:10.5px;
+  line-height:1.65;
+  color:var(--muted, #B8AA96);
+}
+.ai-usage.detail{ padding:12px; font-size:12px; gap:4px; }
+.ai-usage.detail .ai-usage-row{ gap:4px 16px; }
+.ai-usage.detail .ai-usage-mode{ font-size:11.5px; }
+.ai-usage-drawer .mod-body{ display:flex; flex-direction:column; gap:var(--s-3); }
+
+.ph-manual-hint{
+  margin:0;
+  font-size:11px;
+  line-height:1.65;
+  color:var(--muted, #B8AA96);
+}
+.cm-msg{ overflow-wrap:anywhere; }
+
+@media (max-width:520px){
+  .ai-usage{ padding:7px 8px; }
+  .ai-usage-row{ display:block; }
+  .ai-usage-row > span{ display:block; }
+}

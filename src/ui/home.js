@@ -21,7 +21,13 @@ import { heroArt, heroTall } from "./hero.js";
 import { icon } from "./icons.js";
 import { openArchive, openDaily, openMarket, openNotice, openSuppliers, openTraining } from "./modules.js";
 import { openCoach, openPhotoAssist } from "./coach.js";
+import { openAiUsage } from "./ai-usage-ui.js";
 import { openBoard, openClassroom } from "./community.js";
+import { openChallenge } from "./challenge.js";
+import { openClassBoard } from "./classboard.js";
+import { challengeRecord } from "../game/challenge.js";
+import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
+import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
 import { warmScenes } from "./scenes.js";
 
@@ -51,6 +57,7 @@ function renderHome(){
   const dk = dateKey();
   const drec = dailyRecord(dk);
   const dRunning = !!(sv && sv.mode === "daily" && sv.dateKey === dk && !drec);
+  const crec = challengeRecord(dk);
   app.innerHTML = `
   <div class="home">
     <section class="hero">
@@ -61,7 +68,10 @@ function renderHome(){
       <div class="hero-scrim"></div>
       <div class="hero-bar">
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
-        <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
+        <div class="hero-bar-right">
+          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（未配置模型时为本地规则）" title="AI 店长（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span></button>`}
+          <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
+        </div>
       </div>
       <div class="hero-stage">
         <div class="hero-sheet">
@@ -89,6 +99,7 @@ function renderHome(){
     <section class="home-body">
       <nav class="home-rail" aria-label="今日与档案">
         <button class="rail-item" id="railDaily">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
+        <button class="rail-item" id="railChallenge">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
         <button class="rail-item" id="railNews">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
         <button class="rail-item" id="railMarket">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
         <button class="rail-item" id="railTrain">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
@@ -127,11 +138,14 @@ function renderHome(){
     else { newGame(picked); save(); route(); }
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
+  const aiBtn = document.getElementById("aiManagerBtn");
+  if(aiBtn) aiBtn.onclick = () => { openManager({ from:"home" }); };
   const rail = (id, fn) => {
     const b = document.getElementById(id);
     if(b) b.onclick = () => { sfxTap(); fn(); };
   };
   rail("railDaily", openDaily);
+  rail("railChallenge", () => openChallenge());
   rail("railNews", openNotice);
   rail("railMarket", openMarket);
   rail("railTrain", () => openTraining());
@@ -146,6 +160,7 @@ function openHomeMenu(picked){
   const dk = dateKey();
   const drec = dailyRecord(dk);
   const dRunning = !!(rawSave && rawSave.mode === "daily" && rawSave.dateKey === dk && !drec);
+  const crec = challengeRecord(dk);
   const runLog = currentLog() || (hist()[0] && hist()[0].log) || [];
   const gN = Object.keys(gallery()).length;
   const wrap = document.createElement("div");
@@ -165,11 +180,13 @@ function openHomeMenu(picked){
     <h3 class="hm-h">今日与数据</h3>
     <div class="hm-list">
       <button class="hm-item" id="hmDaily"><span class="hm-ic">${icon("calendar")}</span><span class="hm-tx"><b>每日一局</b><small>按日期播种 · 同一批货</small></span>${drec ? `<span class="hm-badge d-badge">已完成</span>` : dRunning ? `<span class="hm-badge d-badge">进行中</span>` : ``}</button>
+      <button class="hm-item" id="hmChallenge"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>每日挑战</b><small>今日 5 题短局 · 不写正式存档</small></span>${crec ? `<span class="hm-badge d-badge">${crec.score} 分</span>` : ``}</button>
       <button class="hm-item" id="hmNews"><span class="hm-ic">${icon("news")}</span><span class="hm-tx"><b>今日小报</b><small>一张便条 · 指向一件货</small></span></button>
       <button class="hm-item" id="hmMarket"><span class="hm-ic">${icon("chart")}</span><span class="hm-tx"><b>市场行情</b><small>菜价走势 · 季节预告</small></span></button>
       <button class="hm-item" id="hmSup"><span class="hm-ic">${icon("truck")}</span><span class="hm-tx"><b>供货商档案</b><small>信誉 · 履约 · 专属货源</small></span></button>
       <button class="hm-item" id="hmBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>每日榜</b><small>前 20 与我的名次</small></span></button>
       <button class="hm-item" id="hmClass"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>课堂模式</b><small>班级码 · 完成率与卡点</small></span></button>
+      <button class="hm-item" id="hmClassBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>班级异步榜</b><small>班级码 · 当日挑战分数 · 14 天</small></span></button>
     </div>
     <h3 class="hm-h">档案与练习</h3>
     <div class="hm-list">
@@ -180,6 +197,9 @@ function openHomeMenu(picked){
     </div>
     <h3 class="hm-h">设置</h3>
     <div class="hm-list">
+      <button class="hm-item" id="hmAiUsage"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 使用情况</b><small>当前模式 · 模型名 · 本次会话已用次数与上限</small></span><span class="hm-badge d-badge">计数</span></button>
+      <button class="hm-item" id="hmAiToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 店长入口</b><small>${aiEntryHidden() ? "已隐藏 · 首页与对局内都不显示，点一下恢复" : "已显示 · 点一下隐藏，不影响主流程"}</small></span><span class="hm-badge d-badge">${aiEntryHidden() ? "已隐藏" : "已显示"}</span></button>
+      <button class="hm-item" id="hmAiIntelToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 情报（第 4 渠道）</b><small>${aiIntelEnabled() ? "已开启 · 对局情报区显示入口，本局生效" : "默认关闭 · 关闭时不显示入口、不扣钱、不发起请求"}</small></span><span class="hm-badge d-badge">${aiIntelEnabled() ? "已开启" : "已关闭"}</span></button>
       <button class="hm-item" id="hmMute"><span class="hm-ic">${icon(MUTED ? "mute" : "sound")}</span><span class="hm-tx"><b>音效</b><small>${MUTED ? "已关闭" : "已开启"} · 点一下切换</small></span></button>
       <button class="hm-item" id="hmInstall"><span class="hm-ic">${icon("install")}</span><span class="hm-tx"><b>添加到桌面</b><small>离线也能打开</small></span></button>
       ${saved ? `<button class="hm-item" id="hmRestart"><span class="hm-ic">${icon("restart")}</span><span class="hm-tx"><b>重新开始</b><small>放弃当前这一局，重新选季节</small></span></button>` : ``}
@@ -201,17 +221,29 @@ function openHomeMenu(picked){
   go("#hmUpd", openChangelog);
   go("#hmInstall", installPWA);
   go("#hmDaily", openDaily);
+  go("#hmChallenge", () => openChallenge());
   go("#hmNews", openNotice);
   go("#hmMarket", openMarket);
   go("#hmSup", openSuppliers);
   go("#hmBoard", () => openBoard());
   go("#hmClass", () => openClassroom());
+  go("#hmClassBoard", () => openClassBoard());
   go("#hmArchive", openArchive);
   go("#hmTrain", () => openTraining());
   go("#hmCoach", openCoach);
   go("#hmPhoto", openPhotoAssist);
+  go("#hmAiUsage", openAiUsage);
   const mb = wrap.querySelector("#hmMute");
   if(mb) mb.onclick = () => { setMute(!MUTED); closeAllDrawers(); openHomeMenu(picked); };
+  const at = wrap.querySelector("#hmAiToggle");
+  if(at) at.onclick = () => { sfxTap(); setAiEntryHidden(!aiEntryHidden()); closeAllDrawers(); document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); };
+  const ait = wrap.querySelector("#hmAiIntelToggle");
+  if(ait) ait.onclick = () => {
+    sfxTap();
+    setAiIntelEnabled(!aiIntelEnabled());
+    closeAllDrawers();
+    document.dispatchEvent(new CustomEvent("qcr:ai-intel-visibility"));
+  };
   const rb = wrap.querySelector("#hmRestart");
   if(rb) rb.onclick = () => { wipe(); setS(null); closeAllDrawers(); renderHome(); };
 }

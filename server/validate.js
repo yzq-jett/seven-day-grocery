@@ -32,6 +32,11 @@ export function hashStr(s){
 export function dailySeed(key){
   return hashStr("qcr-daily:" + key);
 }
+/* v4.8 每日挑战：独立种子与独立 5 题短局，不与 7 天正式流程共用 */
+export const CHALLENGE_TOTAL = 5;
+export function challengeSeed(key){
+  return hashStr("qcr-challenge:" + key);
+}
 
 /* 去控制字符、替掉 <> &，避免把 HTML 片段带进榜单与教师页 */
 export function cleanText(value, max){
@@ -129,6 +134,36 @@ export function checkScore(body, today){
       grade,
       wrong:w.wrong,
       stuck:st.stuck,
+      classCode
+    }
+  };
+}
+
+/* v4.8 每日挑战成绩：固定 5 题、日期必须今天、种子由日期推出；榜单只存昵称与分数 */
+export function checkChallengeScore(body, today){
+  if(!body || typeof body !== "object" || Array.isArray(body)) return fail("body_invalid", "请求体必须是对象");
+  const nickname = checkNickname(body.nickname);
+  if(!nickname) return fail("nickname_invalid", `昵称需为 1–${NICK_MAX} 个字符，且不能含 < > &`);
+  const key = body.dateKey;
+  if(typeof key !== "string" || !DATE_RE.test(key)) return fail("date_invalid", "日期格式应为 YYYY-MM-DD");
+  if(key !== today) return fail("date_not_today", "只能提交今天的每日挑战；旧局可以玩，但不能上榜");
+  const seed = body.seed;
+  if(!isInt(seed)) return fail("seed_invalid", "缺少日期种子");
+  if(seed !== challengeSeed(key)) return fail("seed_mismatch", "种子与日期对不上，拒绝提交");
+  const total = body.total;
+  if(total !== CHALLENGE_TOTAL) return fail("total_invalid", `每日挑战固定为 ${CHALLENGE_TOTAL} 题`);
+  const correct = body.correct;
+  if(!isInt(correct) || correct < 0 || correct > total) return fail("correct_invalid", "答对题数不在有效范围内");
+  let classCode = null;
+  if(body.classCode != null && body.classCode !== ""){
+    classCode = checkCode(body.classCode);
+    if(!classCode) return fail("class_invalid", "班级码应为 6 位（去掉 I/O/0/1）");
+  }
+  return {
+    ok:true,
+    value:{
+      nickname, dateKey:key, seed, correct, total,
+      score:Math.round(correct / total * 100),
       classCode
     }
   };

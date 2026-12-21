@@ -13,6 +13,7 @@ import { currentLog } from "../game/log.js";
 import { photoAdvice, symptomList } from "../game/photo.js";
 import { S } from "../game/state.js";
 import { api, aiStatus } from "../services/api.js";
+import { aiUsageHTML, getAiStatus } from "../services/ai-usage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
@@ -43,10 +44,10 @@ function panel(title, sub, body, cls){
 
 function modeBadge(st){
   if(!st) return `<span class="ai-badge"><i></i>正在检测服务端…</span>`;
-  if(!st.reachable) return `<span class="ai-badge off"><i></i>本地检索 · 离线</span>`;
-  if(st.chat) return `<span class="ai-badge on"><i></i>本地检索 + AI 增强${st.model ? " · " + esc(st.model) : ""}</span>`;
-  /* 服务端可达但没配 Key：如实说明「接口已接好，当前未配置模型」，不暗示真实模型已上线 */
-  return `<span class="ai-badge"><i></i>接口已接好，当前未配置模型</span>`;
+  if(!st.reachable) return `<span class="ai-badge off"><i></i>本地模式 · 离线</span>`;
+  if(st.chat) return `<span class="ai-badge on"><i></i>AI 模式 · 本地检索 + AI 增强${st.model ? " · " + esc(st.model) : ""}</span>`;
+  /* 服务端可达但没配模型：如实说明，不暗示真实模型已上线 */
+  return `<span class="ai-badge"><i></i>本地模式 · 接口已接未配置模型</span>`;
 }
 
 function citeHTML(c){
@@ -92,6 +93,7 @@ function openCoach(){
         <div class="coach-head-top"><span class="m-tag">诊断</span><b>本局决策日志</b>${modeBadge(null)}</div>
         <p class="coach-sum">${esc(d.summary)}</p>
         <p class="coach-mode" id="coachMode"></p>
+        <div id="coachUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus())}</div>
       </div>
       ${d.findings.length ? d.findings.map(f => `
         <div class="m-find ${f.tone}">
@@ -145,6 +147,8 @@ function openCoach(){
       ans.innerHTML = answerHTML(local, "本地检索", "AI 暂不可用，已回退本地检索。");
     }finally{
       busy = false;
+      const usageSlot = wrap.querySelector("#coachUsage");
+      if(usageSlot) usageSlot.innerHTML = aiUsageHTML(getAiStatus());
       scrollToResult(".coach-ans");
     }
   }
@@ -165,9 +169,11 @@ function openCoach(){
     mode = st;
     const slot = wrap.querySelector(".coach-head-top .ai-badge");
     if(slot) slot.outerHTML = modeBadge(st);
+    const usageSlot = wrap.querySelector("#coachUsage");
+    if(usageSlot) usageSlot.innerHTML = aiUsageHTML(st);
     const noteEl = wrap.querySelector("#coachMode");
     if(noteEl && st.reachable && !st.chat){
-      noteEl.textContent = "本地检索已可用；AI 增强接口已接好，当前未配置模型（服务端未设置 QCR_AI_API_KEY），不会假装调用模型。";
+      noteEl.textContent = "本地检索已可用；AI 增强已接好接口，当前未配置模型，不会假装调用模型。";
     }
   });
 }
@@ -176,6 +182,21 @@ function openCoach(){
    拍照辅助
 ================================================================ */
 const MAX_IMAGE = 4 * 1024 * 1024;
+
+/* v4.9：视觉失败按原因给提示，并统一回退手动选择；不吞错、不显示伪造候选 */
+function visionErrorText(e){
+  const code = e && e.code;
+  const status = e && e.status;
+  if(code === "vision_not_configured") return "未配置视觉模型 · 手动兜底（服务端提示未配置模型）。";
+  if(code === "timeout" || code === "vision_timeout") return "视觉模型超时，已回退手动选择。";
+  if(code === "vision_rate_limited" || status === 429) return "视觉模型请求太频繁（429），已回退手动选择。";
+  if(code === "network") return "连不上服务端，已回退手动选择。";
+  if(code === "vision_failed" || status >= 500){
+    const msg = (e && e.message) || `视觉模型服务异常（HTTP ${status || 500}）`;
+    return /已回退/.test(msg) ? msg : msg + "，已回退手动选择。";
+  }
+  return "视觉模型暂不可用（" + ((e && e.message) || "未知错误") + "），已回退手动选择。";
+}
 
 function itemOptions(){
   return Object.keys(ITEMS)
@@ -198,6 +219,7 @@ function openPhotoAssist(){
 
   const manualHTML = () => `
     <h3 class="m-h">${icon("search")} 手动选择（兜底，始终可用）</h3>
+    <p class="ph-manual-hint">候选由玩家手选，不自动下结论；选好货品与症状后再生成风险点。</p>
     <div class="ph-field">
       <label for="phItem">这是哪一件货</label>
       <select id="phItem">${opts.map(o => `<option value="${o.id}" ${o.id === state.itemId ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>
@@ -225,18 +247,16 @@ function openPhotoAssist(){
     const vision = !!(mode && mode.vision);
     const online = !!(mode && mode.reachable);
     const badge = vision
-      ? `<span class="ai-badge on"><i></i>视觉模型已配置</span>`
-      : !mode ? `<span class="ai-badge"><i></i>正在检测…</span>`
-      : !online ? `<span class="ai-badge off"><i></i>未连接服务端 · 手动兜底</span>`
-      : mode.chat ? `<span class="ai-badge"><i></i>当前未配置视觉模型 · 手动兜底</span>`
-      : `<span class="ai-badge"><i></i>接口已接好，当前未配置模型</span>`;
+      ? `<span class="ai-badge on"><i></i>视觉模型已配置${mode.visionModel ? " · " + esc(mode.visionModel) : ""}</span>`
+      : !mode ? `<span class="ai-badge"><i></i>正在检测视觉模型…</span>`
+      : `<span class="ai-badge off"><i></i>未配置视觉模型 · 手动兜底</span>`;
     const sum = vision
-      ? "自动识别只给候选货品；你确认是哪一件后，才生成风险点。"
+      ? "自动识别只给候选货品；必须由你确认是哪一件后，才生成风险点，不自动下结论。"
       : !online || !mode
-        ? "当前没有视觉模型可用：不会假装识别成功，请直接用手动选择。"
+        ? "当前没有视觉模型可用：未配置视觉模型 · 手动兜底，不会假装识别成功，候选由你手动选择。"
         : mode.chat
-          ? "接口已接好，当前未配置视觉模型：不会假装识别成功，请直接用手动选择。"
-          : "接口已接好，当前未配置模型：不会假装识别成功，请直接用手动选择。";
+          ? "接口已接好，但未配置视觉模型 · 手动兜底：不会假装识别成功，候选由你手动选择。"
+          : "接口已接好，当前未配置视觉模型 · 手动兜底：不会假装识别成功，候选由你手动选择。";
     body.innerHTML = `
       <div class="coach-head">
         <div class="coach-head-top">
@@ -244,6 +264,7 @@ function openPhotoAssist(){
           ${badge}
         </div>
         <p class="coach-sum">${sum}</p>
+        <div id="phUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus(), { vision:true })}</div>
       </div>
       <div class="ph-upload">
         <label class="ph-file" for="phFile">${icon("camera")} 选择 / 拍摄一张图片</label>
@@ -299,13 +320,18 @@ function openPhotoAssist(){
       state.busy = true; state.note = ""; render();
       try{
         const res = await api.vision(state.image);
-        state.candidates = res.candidates || [];
-        state.note = state.candidates.length ? "识别只给候选：请确认是哪一件货。" : "没有识别出可信候选，请用手动选择。";
+        /* 无论服务端是否声明 requiresConfirm，都必须由玩家点选并确认后才生成风险点 */
+        state.candidates = Array.isArray(res.candidates) ? res.candidates : [];
+        state.confirmed = null;
+        state.advice = null;
+        state.note = state.candidates.length
+          ? "只返回候选，需你确认是哪一件货后才生成风险点。"
+          : "没有识别出可信候选，请用手动选择。";
       }catch(e){
-        state.note = e.code === "vision_not_configured"
-          ? "服务端没有配置视觉模型，已切到手动选择。"
-          : "识别暂不可用，请用手动选择。";
+        state.note = visionErrorText(e);
         state.candidates = null;
+        state.confirmed = null;
+        state.advice = null;
       }
       state.busy = false; render();
     };

@@ -1,4 +1,4 @@
-# 七日菜店 · 接口文档（v4.3）
+# 七日菜店 · 接口文档（v4.6.1）
 
 > 基地址：与静态站点同源（默认 `/api`）。
 > 内容类型：请求与响应均为 `application/json;charset=utf-8`。
@@ -29,7 +29,9 @@
 | `teacher_key_invalid` | 401 | 教师密钥不对 |
 | `rate_limited` | 429 | 请求太频繁 |
 | `ai_not_configured` | 503 | 服务端没配大模型（前端回退本地） |
-| `ai_failed` | 502 | 模型调用失败，或返回了绝对结论被拦截 |
+| `ai_failed` | 502 | 模型调用失败，或返回了越界内容被拦截 |
+| `ai_rate_limited` | 429 | 上游模型服务返回 429，已回退本地 |
+| `review_invalid` | 400 | 复盘请求缺少当日数据 |
 | `vision_not_configured` | 503 | 服务端没配视觉模型（前端切手动） |
 | `vision_failed` | 502 | 视觉调用失败 |
 | `image_invalid` / `image_too_large` | 400 / 413 | 图片格式不对 / 超过 4 MB |
@@ -45,16 +47,16 @@
 ```json
 {
   "ok": true,
-  "version": "v4.3",
+  "version": "v4.6.1",
   "storage": "file",
-  "persistent": true,
-  "dateKey": "2026-12-19",
-  "seed": 3619877726,
-  "time": "2026-12-18T18:28:08.210Z"
+  "persistent": false,
+  "dateKey": "2026-12-20",
+  "seed": 3603247202,
+  "time": "2026-12-20T15:00:00.000Z"
 }
 ```
 
-`storage` 为 `file` / `kv` / `memory`；`memory` 时 `persistent` 为 `false`。
+`storage` 为 `file` / `kv` / `memory`；只有外部 REST KV 配置时 `persistent` 才为 `true`，本地 `file`（重新部署即清空）与 `memory` 均为 `false`。`version` 只从 `package.json` 读取（单一来源）。
 
 ---
 
@@ -72,7 +74,7 @@
   "me": { "rank": 1, "nickname": "小满", "score": 87, "correct": 20, "total": 23, "grade": "A" },
   "total": 4,
   "storage": "file",
-  "persistent": true,
+  "persistent": false,
   "now": "2026-12-19"
 }
 ```
@@ -118,7 +120,7 @@
   "total": 4,
   "date": "2026-12-19",
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 
@@ -137,7 +139,7 @@
   "createdAt": 1797618296000,
   "joinUrl": "?class=K7MA2Q",
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 
@@ -184,7 +186,7 @@
   "top": [{ "rank": 1, "nickname": "陈同学", "score": 78, "correct": 18, "total": 23, "grade": "A" }],
   "recent": [],
   "storage": "file",
-  "persistent": true
+  "persistent": false
 }
 ```
 
@@ -227,13 +229,15 @@
   "mode": "local",
   "chat": false,
   "vision": false,
+  "manager": false,
+  "review": false,
   "model": "",
   "visionModel": "",
   "provider": ""
 }
 ```
 
-配置后示例：`mode:"ai"`、`chat:true`、`model:"gpt-4o-mini"`。
+配置后示例：`mode:"ai"`、`chat:true`、`manager:true`、`review:true`、`model:"gpt-4o-mini"`。`manager` / `review` 与 `chat` 同源，均为 `baseUrl` 与 `apiKey` 同时存在才为 `true`；不返回任何密钥字段。
 
 ---
 
@@ -280,6 +284,104 @@
 | `ai` | 模型回答，引用已清洗 |
 | `guard` | 命中本地安全护栏，未调用模型 |
 | `local-fallback` | 模型说依据不足或不可用，回退本地答案 |
+
+---
+
+## POST /api/manager
+
+v4.6 新增：AI 店长问答。需要服务端配置模型；未配置返回 `503 ai_not_configured`（前端保持本地规则，不发模型请求）。
+
+请求：
+
+```json
+{
+  "question": "当前局面怎么样？",
+  "runId": "r1abc",
+  "day": 2,
+  "context": {
+    "day": 2,
+    "phase": "day",
+    "season": "秋收",
+    "mode": "自由营业",
+    "stats": { "H": 70, "P": 50, "T": 60 },
+    "queue": { "length": 3, "index": 1, "remaining": 2, "carried": 0 },
+    "item": { "name": "裂口番茄", "prompt": "番茄裂口处发软", "info": ["裂口边缘发暗"], "intel": ["送检"] },
+    "ledger": { "sold": 1, "dumped": 0, "intelSpent": 10 },
+    "actions": [{ "day": 2, "name": "裂口番茄", "actionLabel": "卖了", "correct": false, "waste": false, "deltaText": "健康 -8" }]
+  }
+}
+```
+
+- `question` 1–200 字；`context` 只接收页面可见信息。服务端按白名单重建上下文，**忽略**请求中的货品隐藏真实状态（`truth` 等）、结局表、成就条件等字段。
+- 服务端先执行本地店长规则（复用 `src/game/manager.js`）：命中处置建议 / 能不能吃 / 提示注入等本地拒答时直接返回 `200 mode:"guard"`，不调用模型。
+- 模型请求 `max_tokens:400`，服务端超时默认 20 秒；模型输出复用 `sanitizeModel` 清洗引用，并额外拦截处置建议、能不能吃结论、隐藏状态泄露与编造引用；越界返回 `502 ai_failed`，违规文本不会返回给前端。
+- 次数限制：同一 `runId` 每局最多 20 次、每个游戏日最多 5 次；超出返回 `429 rate_limited`（`x-ratelimit-scope: manager_run` / `manager_day`），前端提示并回退本地。
+- 按 IP 限流：店长 20 次/分钟（`x-ratelimit-scope: manager`）。
+
+成功响应（模型模式）：
+
+```json
+{
+  "ok": true,
+  "mode": "ai",
+  "answer": "当前第 2 天，页面可见信息已核对。",
+  "citations": [],
+  "followUp": "还想核对哪一项？",
+  "refused": false,
+  "rejected": 0,
+  "insufficient": false
+}
+```
+
+`mode` 取值与教练一致：`ai`（模型答案）/ `guard`（本地先拒答，未调模型）/ `local-fallback`（模型依据不足或不可用，回退本地）。
+
+---
+
+## POST /api/review
+
+v4.6 新增：日终复盘。未配置模型返回 `503 ai_not_configured`。
+
+请求：
+
+```json
+{
+  "runId": "r1abc",
+  "day": 2,
+  "context": {
+    "day": 2,
+    "season": "秋收",
+    "mode": "自由营业",
+    "summary": { "total": 3, "correct": 2, "wrong": 1, "waste": 0 },
+    "mistakes": [{ "name": "裂口番茄", "actionLabel": "卖了", "waste": false, "deltaText": "健康 -8" }],
+    "actions": [{ "name": "裂口番茄", "actionLabel": "卖了", "waste": false, "deltaText": "健康 -8" }],
+    "ledger": { "sold": 2, "dumped": 0, "intelSpent": 10 },
+    "ledgerText": "判断关联损失：健康 -8。",
+    "stats": { "H": 62, "P": 58, "T": 55 }
+  }
+}
+```
+
+- `context.day` 必须为 1–7，否则 `400 review_invalid`。
+- 输入同样按白名单裁剪，不接收隐藏真实状态、结局表、成就条件。
+- 模型输出必须为 JSON：`diagnosis`（复盘，≤160 字）、`followUp`（明天注意点）、`citations`（可为空，若引用必须是 S1–S16 原文子串）、`insufficient`；越界（处置建议 / 能不能吃 / 隐藏状态 / 编造引用）返回 `502 ai_failed`。
+- 按 IP 限流：复盘 5 次/分钟（`x-ratelimit-scope: review`）。前端每天只请求 1 次并按「当天 + 局面」缓存，同局面重绘不再请求。
+
+成功响应：
+
+```json
+{
+  "ok": true,
+  "mode": "ai",
+  "answer": "第 2 天共判断 3 次，对 2 错 1；流水卖出 2 份。",
+  "summary": "第 2 天共判断 3 次，对 2 错 1；流水卖出 2 份。",
+  "tomorrow": "明天先核对题面信息再决定。",
+  "citations": [],
+  "rejected": 0,
+  "insufficient": false
+}
+```
+
+模型依据不足时返回 `200 { ok:true, mode:"local-fallback", reason:"ai_insufficient" }`，前端继续显示本地复盘。
 
 ---
 

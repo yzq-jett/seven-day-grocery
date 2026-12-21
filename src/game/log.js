@@ -36,6 +36,7 @@ function logToText(log, meta){
     lines.push(`  情报：${x.intel.length ? x.intel.join(" / ") : "未使用"}`);
     lines.push(`  选择：${actionLabel(x.action)}`);
     lines.push(`  真实状态：${TRUTH_LABEL[x.truth] || x.truth}`);
+    if(x.overnightDir) lines.push(`  过夜方向：${x.overnightDir}`);
     lines.push(`  判定：${x.correct ? "正确" : "错误"}${x.waste ? " · 误扔好货" : ""}`);
     lines.push(`  损失：${logLoss(x)}`);
     lines.push(`  知识点：${x.agent || "—"}${x.source ? " · " + x.source : ""}`);

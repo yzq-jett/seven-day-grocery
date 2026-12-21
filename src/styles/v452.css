@@ -1,0 +1,252 @@
+/* 七日菜店 v4.5.2 · 对局页首屏布局：说明文字前置
+   货品图尺寸/比例/裁切完全沿用 v4.5.1（v45.css 的 height clamp 与 4:3 规则不改），
+   只调整 DOM 顺序与间距，让题面与信息标签先于图片出现在首屏。 */
+
+@media (min-width:1024px){
+  .evidence > .prompt{
+    flex:0 0 auto;
+    margin:0 0 6px;
+  }
+  .evidence > .infos{
+    flex:0 0 auto;
+    margin:0 0 8px;
+    flex-wrap:wrap;
+  }
+  .evidence > .scene-fold{
+    margin:0 0 8px;
+  }
+  .evidence > .goods-progress{
+    margin:0 0 6px;
+  }
+  .evidence > .carry-note{
+    margin-top:4px;
+    padding-top:6px;
+  }
+}
+
+@media (max-width:1023px){
+  .evidence > .prompt{
+    margin:0 0 6px;
+  }
+  .evidence > .infos{
+    margin:0 0 8px;
+    flex-wrap:wrap;
+  }
+  .evidence > .scene-fold{
+    margin:0 0 8px;
+  }
+  .evidence > .goods-progress{
+    margin:0 0 6px;
+  }
+}
+
+/* ================================================================
+   v4.5.2 · AI 店长入口（可单独隐藏，零联网，不挤占首屏）
+================================================================ */
+.hero-bar-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.ai-home-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:40px;
+  padding:0 12px;
+  border:1px solid rgba(228,181,105,.42);
+  border-radius:var(--r-pill);
+  background:rgba(13,10,7,.46);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  color:var(--c-lamp-200);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out);
+}
+.ai-home-btn .ic-svg{width:16px;height:16px;flex:none;}
+.ai-home-btn:hover{border-color:rgba(228,181,105,.72);background:rgba(228,181,105,.14);}
+
+.plate-head{align-items:center;}
+.plate-head .stage-tag{min-width:0;line-height:1.35;}
+.plate-tools{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.ask-manager-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:32px;
+  padding:3px 9px;
+  border:1px solid var(--c-paper-line);
+  border-radius:var(--r-pill);
+  background:rgba(36,29,21,.045);
+  color:var(--c-ink-700);
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out);
+}
+.ask-manager-btn .ic-svg{width:13px;height:13px;flex:none;color:var(--c-lamp-600);}
+.ask-manager-btn:hover{border-color:var(--c-lamp-500);background:rgba(228,181,105,.14);color:var(--c-ink-900);}
+
+.manager-drawer .coach-head{display:flex;flex-direction:column;gap:2px;}
+.manager-drawer .mgr-prompt{
+  margin:8px 0 0;
+  font-family:var(--font-serif);
+  font-size:14px;
+  line-height:1.7;
+  color:var(--ink);
+}
+.manager-drawer .mgr-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.manager-drawer .mgr-chips span{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 8px;
+  border:1px solid var(--line);
+  border-radius:var(--r-pill);
+  font-size:11px;
+  line-height:1.5;
+  color:var(--c-paper-200);
+}
+.manager-drawer .mgr-note{
+  margin:8px 0 0;
+  font-size:11.5px;
+  line-height:1.7;
+  color:var(--muted);
+}
+.manager-drawer .mgr-lines{
+  margin:8px 0 0;
+  padding-left:18px;
+  font-size:12.5px;
+  line-height:1.75;
+  color:var(--c-paper-200);
+}
+.manager-drawer #mgrBody{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.manager-drawer .mgr-hide-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding-top:10px;
+  border-top:1px dashed var(--line);
+}
+.manager-drawer .mgr-hide-btn{
+  width:auto;
+  margin-top:0;
+  min-height:38px;
+  padding:6px 12px;
+  font-size:12px;
+}
+.manager-drawer .mgr-hide-tip{
+  flex:1 1 180px;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+/* 日终复盘（夜晚结算卡内，深色底；局部滚动 + 可跳过） */
+.ai-review{
+  margin:10px 0 12px;
+  padding:10px 11px;
+  border:1px solid rgba(228,181,105,.24);
+  border-radius:12px;
+  background:rgba(255,255,255,.055);
+  text-align:left;
+}
+.ai-review-head{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  margin-bottom:6px;
+}
+.ai-review-head .m-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:var(--c-lamp-300);
+  border-color:rgba(228,181,105,.42);
+}
+.ai-review-head .m-tag .ic-svg{width:12px;height:12px;}
+.ai-review-head em{font-style:normal;font-size:10px;color:#B9A98E;}
+.ai-review-skip{
+  margin-left:auto;
+  min-height:28px;
+  padding:4px 2px;
+  border:0;
+  background:transparent;
+  color:var(--c-lamp-300);
+  font:inherit;
+  font-size:11px;
+  text-decoration:underline;
+  cursor:pointer;
+}
+.ai-review-skip:disabled{color:#8F8574;text-decoration:none;cursor:default;}
+.ai-review-body{
+  max-height:min(30dvh, 250px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding-right:2px;
+}
+.ai-review-sum{
+  margin:0 0 6px !important;
+  font-size:12.5px !important;
+  line-height:1.6 !important;
+  color:#F3EFE4 !important;
+  font-weight:700;
+}
+.ai-rv-grid{display:flex;flex-direction:column;gap:6px;}
+.ai-rv-grid > div > b{
+  display:block;
+  margin-bottom:2px;
+  font-size:10px;
+  letter-spacing:.12em;
+  color:var(--c-lamp-300);
+}
+.ai-rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+.ai-rv-list li{
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px 8px;
+  font-size:11.5px;
+  line-height:1.55;
+  color:#D9CDB6;
+}
+.ai-rv-list li b{color:#F3EFE4;font-weight:700;}
+.ai-rv-list li em{font-style:normal;font-size:10.5px;color:#E0B36D;}
+.ai-rv-empty,
+.ai-rv-grid p{
+  margin:0 !important;
+  font-size:11.5px !important;
+  line-height:1.65 !important;
+  color:#D9CDB6 !important;
+}
+.ai-rv-ledger{margin-top:4px !important;color:#C9BDA8 !important;}
+.ai-review.skipped .ai-review-body{display:none;}
+
+@media (max-width:1023px){
+  .hero-bar-right{gap:7px;}
+  .ai-home-btn{min-height:40px;padding:0 9px;font-size:11.5px;}
+  .ask-manager-btn{min-height:36px;padding:3px 8px;}
+  .ai-review-body{max-height:min(32dvh, 280px);}
+}

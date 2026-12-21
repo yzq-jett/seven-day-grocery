@@ -1,11 +1,20 @@
 # 《看着坏了，其实能吃》开发指南
 > 目标：从单文件 demo 迭代为适配多类大赛、可持续更新的科普模拟游戏
 > 适用者：独立开发者（农学研一，懂 vibecoding，无专职工程团队）
-> 版本：v4.4（2026-12-19，v4.0 画册 / 标本风 + v4.1 八模块 + v4.2 声音 / 分享 / 雷达 / 内容管线 + v4.3 课堂模式与云端每日榜 + v4.4 带来源的教练与拍照辅助；v3.0 骨架与玩法数值不变，存档 schema 仍为 v4）
+> 版本：v4.6.1（2026-12-20，v4.0 画册 / 标本风 + v4.1 八模块 + v4.2 声音 / 分享 / 雷达 / 内容管线 + v4.3 课堂模式与云端每日榜 + v4.4 带来源的教练与拍照辅助 + v4.5 一键部署包与桌面构图 + v4.5.1 一屏布局与结局两栏 + v4.5.2 AI 店长与日终复盘 + v4.6 模型接入 / 护栏 / 限流 + v4.6.1 FunctionWeb 部署与文档技术债清理；v3.0 骨架与玩法数值不变，存档 schema 仍为 v4）
 
 ---
 
-## 〇、开发进度（2026-12-19 更新）
+## 〇、开发进度（2026-12-20 更新）
+
+### 已完成（v4.6.1 本轮）
+| 模块 | 内容 | 质量门禁 |
+|---|---|---|
+| ✅ FunctionWeb 部署 | 单进程单端口（`HOST=0.0.0.0`，静态与 `/api` 同源，不假设 80/443）；新增 `build.sh`（固定输出 `deploy-node/`、结尾断言入口 / 静态 index / 服务端入口、npmmirror 镜像、不依赖本地 `node_modules`）与 `run.sh`（`#!/bin/sh`、LF、可执行、`mkdir -p`、`exec node`） | `sh build.sh` / `sh run.sh` 实测 ✅ |
+| ✅ 存储与健康检查 | 本地 JSON 重新部署即清空、`/api/health` 返回 `persistent:false`；持久化只走外部 REST KV（`QCR_KV_REST_URL` / `QCR_KV_REST_TOKEN`，配置后 `kv` + `true`）；`/api/health` 版本只读 `package.json`（单一来源）；非 `/api` 回落 `index.html`，`/api` 404 返回 JSON | `test:api` 99/99 ✅ |
+| ✅ 部署文档 | `DEPLOY_SERVER.md` 与部署包 README 改写为平台部署步骤（构建命令、输出目录 `deploy-node/`、`run.sh`、变量每次部署重新注入、密钥只放部署配置、健康检查、stdout 日志、外部 KV 备份与回滚、4173 预览无 `/api` 不能用于 AI 验收） | 文档核对 ✅ |
+| ✅ 文档技术债 | README / DEV_GUIDE / AI_RUNBOOK / ARCHITECTURE / API 更新版本号、体积与文件数；AI_RUNBOOK 与 AI_TEST_RESULT.md 实测记录说法统一 | 文档核对 ✅ |
+| ✅ 回归 | `validate`、`test:smoke`（102）、`test:degrade`（25）、`test:api`（99）、`test:mock`（10）全部通过 | 全部通过 ✅ |
 
 ### 已完成（v4.4 本轮）
 | 模块 | 内容 | 质量门禁 |
@@ -42,7 +51,7 @@
 | 模块 | 内容 | 质量门禁 |
 |---|---|---|
 | ✅ 首页信息架构 | 首屏只留选季节与开张；其余入口进左上角汉堡菜单，桌面手机一致 | CDP 五尺寸实测 ✅ |
-| ✅ 左侧抽屉 | 规则 / 成就 x/13 / 档案 x/38 / 图鉴 / 日志 / 依据 / 更新日志 / 设置；44px 关闭 | 六个入口逐个实测 ✅ |
+| ✅ 左侧抽屉 | 规则 / 成就 x/13 / 档案 x/57 / 图鉴 / 日志 / 依据 / 更新日志 / 设置；44px 关闭 | 六个入口逐个实测 ✅ |
 | ✅ 手机同屏 | 商品图可折叠、信息紧凑；五个处置固定底部并带安全区，46–51px | 五尺寸 getBoundingClientRect 实测 ✅ |
 | ✅ 横屏两栏 | 844×390 左货品右情报，底部五按钮横排；消除纵向滚动 | 实测 scrollHeight=390 ✅ |
 | ✅ 桌面保持 | 原双栏与视觉不变，商品图默认展开 | 1440×900 实测 ✅ |
@@ -55,7 +64,7 @@
 | ✅ 决策日志 | 每局 23 条：货品、情报、选择、真实状态、结果、正确/损失；随存档保存 | 7 天流程实测 ✅ |
 | ✅ 日志导出 | JSON + 可读文本；首页 / 顶栏 / 结局三个入口；旧存档自动补空数组 | 浏览器下载实测 ✅ |
 | ✅ 结局复盘 | 判错货品、知识点、下次策略；复盘图 1080×1440，可分享/保存 | CDP 实测 ✅ |
-| ✅ 单文件版 | `npm run build:single`（vite-plugin-singlefile）→ `dist-single/index.html`（v4.4：520,178 字节） | 构建 + file:// 实测 ✅（不支持 PWA/SW） |
+| ✅ 单文件版 | `npm run build:single`（vite-plugin-singlefile）→ `dist-single/index.html`（v4.6.1：592,677 字节） | 构建 + file:// 实测 ✅（不支持 PWA/SW） |
 | ✅ 体积 | ENDINGS / ACHIEVEMENTS / SPEECH / DEPTH 外置；index 196,638 字节；单文件版 226,354 字节 | validate ✅ |
 | ✅ 提交素材 | 4 张截图 + 架构图 SVG/Mermaid + `SUBMISSION_KIT.md` | 人工核对 ✅ |
 
@@ -108,11 +117,13 @@
 | ✅ 动态价格 | 每天价格浮动 0.85~1.15 倍，按钮实时显示，晨间页面有价格提示 | 同上 |
 | ✅ 抽检机制 | 信任 < 50 时每天 5% 概率被查；抓到现行直接封店（新结局 inspect_close），没抓到罚款+信任-8 | 同上 |
 
-### 当前基线（v2.5）
+### 当前基线（v4.6.1）
 - **机制总数**：三数值 + 五档风险 + 三种情报 + 五种处置 + 延迟结算 + 季节系数 + 8 个季节事件 + 3 个供货商动态信誉 + 动态价格 + 信任门控抽检 + 熟客系统 + 致命档伏笔
 - **结局**：13 个（5 失败 + 8 评级/隐藏，其中 4 个隐藏）
 - **成就**：13 条（5 隐藏；行为 4 / 收集 4 / 隐藏 5）
 - **货品**：59 份 + 57 种病害档案
+- **体积**：`dist/` 22 个文件 / 662,195 字节；单文件 `dist-single/index.html` 592,677 字节；`deploy-node/` 42 个文件 / 851,120 字节
+- **服务端与部署**：Node 20+ 单进程单端口，静态与 `/api` 同源；`build.sh` 构建到固定 `deploy-node/`，`run.sh` 启动；本地 JSON 重新部署即清空（`persistent:false`），外部 REST KV 才持久化（`persistent:true`）
 - **决策日志**：每局 23 条，随存档保存；支持 JSON / 文本导出；旧存档自动补空数组
 - **结局复盘**：判错货 + 知识点 + 下次策略；1080×1440 复盘图可分享/保存
 - **科普依据**：16 条，全部带证据等级（国家标准 4 / 机构指南 4 / 机构评估 3 / 同行评议 1 / 地方机构 2 / 科普辟谣 1 / 教材 1），数据在 `sources.js`
@@ -122,7 +133,7 @@
 - **分享图**：1080×1440 + 四季边框模板 + 复盘图
 - **单文件版**：`npm run build:single` → `dist-single/index.html`（JS/CSS/场景图全内联），file:// 可开，但不支持 PWA / SW
 - **CI**：GitHub Actions 质量门禁
-- **工具链**：5 个（validate / simulate / smoke / gen_scenes / render_assets）+ Vite 两套构建配置
+- **工具链**：`tools/` 13 个文件（validate / simulate / check-content / smoke / test-api / test-degrade / test-mock-ai / eval-coach / build-deploy-node / gen_scenes / render_assets / editor.html / deploy-node-README.md）+ 根目录 `build.sh` / `run.sh` + Vite 两套构建配置
 
 ### v2.5 改动凭证（2026-12-18）
 - 首页：`renderHome()` 改为 topbar（`homeMenuBtn`）+ 标题/数据 + 季节或存档卡 + `startBtn` + 免责声明；移除首屏次要按钮。
@@ -279,14 +290,17 @@ seven-day-grocery/
 │   ├── validate.js         # 数据校验 + 架构守卫 + 体积门禁
 │   ├── simulate.js         # 平衡模拟
 │   ├── check-content.js    # 货品内容门禁（构建前自动跑）
-│   ├── smoke.js            # 23 项冒烟（无头 Chrome）
-│   ├── test-api.js         # v4.3 API 测试（61 项，含 AI 清洗）
-│   ├── test-degrade.js     # v4.3 断 API 降级测试（25 项，含离线教练 / 拍照）
-│   ├── eval-coach.js       # v4.4 教练评测（31 题，生成 EVAL_v4.4.md）
+│   ├── smoke.js            # 102 项冒烟（无头 Chrome）
+│   ├── test-api.js         # API 测试（99 项，含 AI 清洗与外部 REST KV 声明）
+│   ├── test-degrade.js     # 断 API 降级测试（25 项，含离线教练 / 拍照）
+│   ├── test-mock-ai.js     # 本地 mock OpenAI 兼容服务 + 浏览器 AI 四路径（10 项）
+│   ├── eval-coach.js       # 教练评测（31 题，生成 EVAL_v4.4.md）
+│   ├── build-deploy-node.js # 生成 / 校验 deploy-node/（FunctionWeb 固定输出目录）
 │   └── editor.html         # 货品本地编辑器
 ├── dist/                   # 多文件构建产物（PWA / 部署用，不入库）
 ├── dist-single/            # 单文件构建产物（双击即玩，不入库）
-├── API.md                  # 接口文档（每日榜 / 课堂模式）
+├── build.sh / run.sh       # FunctionWeb 构建与启动脚本（单进程单端口）
+├── API.md                  # 接口文档（每日榜 / 课堂模式 / AI）
 ├── DEPLOY_SERVER.md        # 服务端部署说明
 ├── UPDATE_v4.3.md / ACCEPTANCE_v4.3.md
 └── README.md / ARCHITECTURE.md / DEV_GUIDE.md / PROMPT.md
@@ -350,7 +364,7 @@ H --> I[部署/发布]
 ---
 
 ## 五、风险与注意事项
-1. **体积约束**：部署插件限制 `dist/` ≤99 个文件、≤50 MiB（v4.4 当前 22 个 / 589,560 字节）。新增图片、图标、数据一律独立成文件；货品数据在 `src/data/items.json`，场景图放 `public/art/scenes/`，单文件版由 `vite.config.single.js` 内联为 data URI（v4.4 当前 520,178 字节；200 KB 口径只针对旧的单文件版，且自 v2.6 起只是提示项）。
+1. **体积约束**：StaticWeb 限制 `dist/` ≤99 个文件、≤50 MiB（v4.6.1 当前 22 个 / 662,195 字节）；FunctionWeb 源码 ZIP ≤250 MB。新增图片、图标、数据一律独立成文件；货品数据在 `src/data/items.json`，场景图放 `public/art/scenes/`，单文件版由 `vite.config.single.js` 内联为 data URI（v4.6.1 当前 592,677 字节；200 KB 口径只针对旧的单文件版，且自 v2.6 起只是提示项）。
 2. **科普准确性**：所有病害描述必须基于公开文献/国标，加新内容前查「GB 2761-2017 食品中真菌毒素限量」等标准
 3. **内容合规**：避免误导性描述（比如不说「XX一定不能吃」，要说「XX加热后可灭活」），免责声明必须常驻
 4. **无后端依赖**：所有功能尽量用localStorage/本地JSON实现，保持零依赖的核心优势（除非上P2的社区系统）

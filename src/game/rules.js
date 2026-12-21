@@ -1,4 +1,5 @@
 import { S } from "./state.js";
+import { V410 } from "./v410.js";
 
 function testMethod(it){
   const a = it.agent || "";
@@ -11,6 +12,13 @@ function testMethod(it){
 function degrade(t){
   return t==="safe" ? "borderline" : t==="borderline" ? "microbe" : t;
 }
+/* v4.10 过夜揭示：只给方向，不给精确状态/档位名 */
+function overnightDirection(before, after){
+  return after !== before ? V410.OVERNIGHT_WORSE : V410.OVERNIGHT_SAME;
+}
+function isOvernightDirection(v){
+  return v === V410.OVERNIGHT_WORSE || v === V410.OVERNIGHT_SAME;
+}
 function clampStats(){
   S.H = Math.max(0, Math.min(100, S.H));
   S.P = Math.max(0, Math.min(100, S.P));
@@ -22,4 +30,4 @@ function actionLabel(a){
 
 /* ===== v2.4 决策日志 / 结局复盘 ===== */
 
-export { testMethod, degrade, clampStats, actionLabel };
+export { testMethod, degrade, overnightDirection, isOvernightDirection, clampStats, actionLabel };

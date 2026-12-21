@@ -1,6 +1,7 @@
 # AI 真实调用测试结果（deepseek-chat · deepseek）
 
 > 测试时间：2026-12-19 22:33 CST（UTC+8）　环境：`/workspace/seven-day-grocery-5wd1mcud/deploy-node`　Node v22.23.4
+> 注：本文件为 v4.4/v4.5 时期的历史实测记录，示例中的 `version:"v4.4"` 与 `persistent:true` 为当时基线输出；v4.6.1 起 `/api/health` 版本随 `package.json`，本地 JSON 存储标 `persistent:false`。
 > 说明：本次使用的 Key 仅通过 shell 进程环境变量注入，未写入任何文件、`.env`、脚本、日志或报告；本文件不含 Key、Key 前缀或任何密钥片段。测试后进程已停止、变量已 `unset`，Key 由用户吊销。
 
 ## 0. 测试条件

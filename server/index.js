@@ -13,11 +13,11 @@
      QCR_TRUST_PROXY=1    在反向代理后取 X-Forwarded-For 做限流
      QCR_AI_BASE_URL      v4.4 可选：OpenAI 兼容接口地址（如 https://api.openai.com/v1）
      QCR_AI_API_KEY       模型密钥，只在服务端使用，不返回前端
-     QCR_AI_MODEL         教练模型名，默认 gpt-4o-mini
+     QCR_AI_MODEL         教练 / 店长 / 复盘模型名，默认 gpt-4o-mini
      QCR_AI_VISION_MODEL  视觉模型名，默认同 QCR_AI_MODEL
      QCR_AI_VISION=0      单独关闭视觉识别
      QCR_AI_TIMEOUT_MS    模型请求超时，默认 20000
-   密钥只从环境变量读，仓库里不写任何令牌。 */
+   密钥只从环境变量读，仓库里不写任何令牌；可参考根目录 .env.example（仅变量名与说明）。 */
 
 import http from "node:http";
 import path from "node:path";
@@ -31,7 +31,7 @@ const store = await createStore(process.env);
 const server = http.createServer(createApp({ distDir, store }));
 
 server.listen(PORT, HOST, () => {
-  console.log(`[qcr] ${HOST}:${PORT} · dist=${distDir} · store=${store.kind}${store.persistent ? "" : "（非持久）"}`);
+  console.log(`[qcr] ${HOST}:${PORT} · dist=${distDir} · store=${store.kind}${store.persistent ? "" : "（非持久，重新部署即清空）"}`);
 });
 
 function shutdown(sig){

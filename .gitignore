@@ -17,6 +17,7 @@ node_modules/
 /data/
 .env
 .env.*
+!.env.example
 
 # 历史材料与本地临时文件
 /.attachments/

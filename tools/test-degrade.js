@@ -11,7 +11,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { dateKey, dailySeed } from "../server/validate.js";
+import { dateKey, dailySeed, challengeSeed } from "../server/validate.js";
+import { createApp } from "../server/app.js";
+import { MemoryStore } from "../server/store.js";
 
 const ROOT = path.resolve("dist");
 const CHROME = ["/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => fs.existsSync(p));
@@ -172,9 +174,11 @@ async function main(){
       await sleep(900);
       const photoInit = await page.evaluate(`(()=>{
         const d=document.querySelector(".drawer");
-        return { text:d?d.innerText:"", manual:!!document.querySelector("#phManual") };
+        const b=document.querySelector(".photo-drawer .ai-badge");
+        return { text:d?d.innerText:"", manual:!!document.querySelector("#phManual"), badge:b?b.textContent:"", vision:!!document.querySelector("#phVision") };
       })()`);
       check(`${tag} 拍照辅助离线走手动兜底`, photoInit.manual && /没有视觉模型/.test(photoInit.text));
+      check(`${tag} 未配置视觉模型显示「未配置视觉模型 · 手动兜底」`, /未配置视觉模型 · 手动兜底/.test(photoInit.badge) && !photoInit.vision, photoInit.badge.trim());
       const photo = await page.evaluate(`(()=>{
         const sel=document.querySelector("#phItem");
         const o=[...sel.options].find(x=>x.textContent.includes("裂口番茄"));
@@ -194,6 +198,56 @@ async function main(){
 
       await page.evaluate(`document.querySelector(".drawer-mask").click()`);
       await sleep(240);
+
+      /* v4.9 无服务端：AI 使用面板与店长面板明确「本地模式」，计数 0 / 上限，不显示 Key/URL */
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`);
+      await sleep(300);
+      await page.evaluate(`document.getElementById("hmAiUsage").click()`);
+      await sleep(700);
+      const offUsage = await page.evaluate(`(() => {
+        const d = document.querySelector(".ai-usage-drawer");
+        return { open:!!d, text:d?d.innerText:"", body:document.body.innerText, html:document.body.innerHTML,
+          hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+      })()`);
+      check(`${tag} 无服务端 AI 使用面板显示本地模式与次数 0/40`, offUsage.open && /本地模式/.test(offUsage.text)
+        && /本次会话已用 0 \/ 40 次/.test(offUsage.text) && /模型名：—/.test(offUsage.text) && /缓存命中 0 次/.test(offUsage.text));
+      check(`${tag} 无服务端 AI 使用面板不泄露 Key/URL 且无横向滚动`, !offUsage.hScroll && !/QCR_AI|Bearer|api_key|mock-key/i.test(offUsage.text + offUsage.html));
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await sleep(240);
+      await page.evaluate(`document.getElementById("aiManagerBtn").click()`);
+      await sleep(650);
+      const offMgr = await page.evaluate(`(() => {
+        const u = document.getElementById("mgrUsage");
+        return { text:u?u.innerText:"", badge:(document.querySelector(".manager-drawer .mgr-badge")||{}).textContent||"",
+          hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+      })()`);
+      check(`${tag} 无服务端店长面板仍可用且显示本地模式计数`, /本地模式/.test(offMgr.text) && /本次会话已用 0 \/ 40 次/.test(offMgr.text)
+        && /本地规则/.test(offMgr.badge) && !offMgr.hScroll);
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await sleep(240);
+
+      /* v4.8 离线：每日挑战仍可进入；班级榜明确不可用 */
+      await page.evaluate(`document.getElementById("railChallenge").click()`);
+      await sleep(380);
+      const chOff = await page.evaluate(`(() => {
+        const d = document.querySelector(".ch-drawer"), de = document.documentElement;
+        return { open:!!d, text:d ? d.innerText : "", hScroll:de.scrollWidth > innerWidth + 1, start:!!document.getElementById("chStart") };
+      })()`);
+      check(`${tag} 离线可进入每日挑战且无横向溢出`, chOff.open && chOff.start && !chOff.hScroll && /每日挑战/.test(chOff.text));
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await sleep(220);
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`);
+      await sleep(300);
+      await page.evaluate(`document.getElementById("hmClassBoard").click()`);
+      await sleep(900);
+      const cbOff = await page.evaluate(`(() => {
+        const d = document.querySelector(".cb-drawer");
+        return { text:d ? d.innerText : "", join:!!document.getElementById("cbJoin"), create:!!document.getElementById("cbCreate"), submit:!!document.getElementById("cbSubmit") };
+      })()`);
+      check(`${tag} 离线班级榜明确显示数据不持久 · 榜单不可用并禁用`, /数据不持久 · 榜单不可用/.test(cbOff.text) && !cbOff.join && !cbOff.create && !cbOff.submit);
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await sleep(220);
+
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(800);
       const game = await page.evaluate(`(()=>{
@@ -202,6 +256,69 @@ async function main(){
       })()`);
       check(`${tag} 无服务端仍能开张游玩`, game.n === 5 && game.prompt);
     }
+
+    /* v4.8：服务端在线但未配置外部 REST KV（MemoryStore）→ 不持久 · 榜单不可用，禁用提交且不写假数据 */
+    const memStore = new MemoryStore();
+    const memServer = http.createServer(createApp({ distDir:ROOT, store:memStore }));
+    await new Promise(r => memServer.listen(0, "127.0.0.1", r));
+    const memBase = `http://127.0.0.1:${memServer.address().port}/`;
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url:memBase }); await sleep(600);
+    await page.evaluate(`localStorage.clear()`);
+    await page.send("Page.navigate", { url:memBase }); await sleep(800);
+    const noKvHealth = await page.evaluate(`fetch("/api/health").then(r => r.json())`);
+    check("v4.8 无 KV 服务端：/api/health persistent=false", noKvHealth.persistent === false && noKvHealth.storage === "memory" && noKvHealth.aiCache === "memory" && noKvHealth.aiCachePersistent === false);
+    /* v4.9 在线但无 Key：界面明确「本地模式 · 接口已接未配置模型」，拍照辅助「未配置视觉模型 · 手动兜底」 */
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(280);
+    await page.evaluate(`document.getElementById("hmAiUsage").click()`); await sleep(750);
+    const noKeyUsage = await page.evaluate(`(() => {
+      const d = document.querySelector(".ai-usage-drawer");
+      return { open:!!d, text:d?d.innerText:"", html:document.body.innerHTML, hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    check("v4.9 在线无 Key：AI 使用面板显示本地模式与接口已接未配置模型", noKeyUsage.open && /本地模式/.test(noKeyUsage.text)
+      && /接口已接未配置模型/.test(noKeyUsage.text) && /本次会话已用 0 \/ 40 次/.test(noKeyUsage.text) && /模型名：—/.test(noKeyUsage.text)
+      && !noKeyUsage.hScroll && !/QCR_AI|Bearer|api_key/i.test(noKeyUsage.text + noKeyUsage.html));
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(280);
+    await page.evaluate(`document.getElementById("hmPhoto").click()`); await sleep(800);
+    const noKeyPhoto = await page.evaluate(`(() => {
+      const b = document.querySelector(".photo-drawer .ai-badge");
+      return { badge:b?b.textContent:"", text:(document.querySelector(".photo-drawer")||{}).innerText||"", manual:!!document.getElementById("phManual"), vision:!!document.getElementById("phVision") };
+    })()`);
+    check("v4.9 在线无 Key：拍照辅助显示未配置视觉模型 · 手动兜底且入口可点", /未配置视觉模型 · 手动兜底/.test(noKeyPhoto.badge)
+      && noKeyPhoto.manual && !noKeyPhoto.vision && /手动选择/.test(noKeyPhoto.text));
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(350);
+    await page.evaluate(`document.getElementById("chStart").click()`); await sleep(250);
+    for(let i = 0; i < 5; i++){
+      await page.evaluate(`(() => { const o=document.querySelector(".ch-opt"); if(o) o.click(); return true; })()`);
+      await sleep(140);
+      await page.evaluate(`(() => { const n=document.getElementById("chNext"); if(n) n.click(); return true; })()`);
+      await sleep(200);
+    }
+    const noKvEnd = await page.evaluate(`(() => {
+      const box = document.getElementById("chSubmitBox");
+      const keys = Object.keys(localStorage).sort();
+      return { box:box ? box.innerText : "", submit:!!document.getElementById("chSubmit"), keys };
+    })()`);
+    check("v4.8 无 KV：每日挑战完成页显示数据不持久 · 榜单不可用并禁用提交", /数据不持久 · 榜单不可用/.test(noKvEnd.box) && !noKvEnd.submit);
+    const noKvApi = await page.evaluate(`(async () => {
+      const b = await fetch("/api/challenge/submit", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ dateKey:${JSON.stringify(key)}, seed:${challengeSeed(key)}, nickname:"小满", correct:4, total:5 }) });
+      const bd = await fetch("/api/challenge/board?date=${key}");
+      return { submit:{ status:b.status, data:await b.json() }, board:{ status:bd.status, data:await bd.json() } };
+    })()`);
+    check("v4.8 无 KV：提交/榜单接口 503 且不返回假数据", noKvApi.submit.status === 503 && noKvApi.submit.data.error === "storage_unavailable" && noKvApi.board.status === 503);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("hmClassBoard").click()`); await sleep(700);
+    const noKvClass = await page.evaluate(`(() => {
+      const d=document.querySelector(".cb-drawer");
+      return { text:d ? d.innerText : "", join:!!document.getElementById("cbJoin"), create:!!document.getElementById("cbCreate"), submit:!!document.getElementById("cbSubmit") };
+    })()`);
+    check("v4.8 无 KV：班级榜面板禁用创建/加入/提交", /数据不持久 · 榜单不可用/.test(noKvClass.text) && !noKvClass.join && !noKvClass.create && !noKvClass.submit);
+    const memStored = JSON.stringify(await memStore.read());
+    check("v4.8 无 KV：服务端不写入假榜单/班级数据", !/小满|ACHIEVE|class/.test(memStored.replace(/"classes":\{\}|"members":\{\}|"scores":\{\}/g, "")));
+    await new Promise(r => memServer.close(r));
 
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||

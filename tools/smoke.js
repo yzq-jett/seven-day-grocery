@@ -418,6 +418,521 @@ async function main(){
     pm = await posterState();
     check("手机结局页生成图同样互斥（切换清旧 / 再点收起）", m1 && m2 && pm.panels === 0 && pm.canvases === 0 && pm.panelHidden);
 
+    /* v4.5.2 AI 店长（首页/对局/隐藏开关/零外网）+ 日终复盘 */
+    await page.send("Network.enable");
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`localStorage.clear()`); await page.send("Page.navigate", { url: base }); await sleep(900);
+    const aiEntry = await page.evaluate(`(() => {
+      const b = document.getElementById("aiManagerBtn"); if(!b) return { ok:false };
+      const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
+      return { ok:true, inV:r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+        clickable:!!(hit && (hit === b || b.contains(hit))), overflow:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    check("v4.5.2 首页 AI 店长入口首屏可见且不挤占", aiEntry.ok && aiEntry.inV && aiEntry.clickable && !aiEntry.overflow);
+    const reqsOf = () => page.events.filter(e => e.method === "Network.requestWillBeSent");
+    const modelReqN = () => reqsOf().filter(e => /\/api\/(manager|review)(\?|$)/.test(e.params.request.url)).length;
+    const extReqN = () => reqsOf().filter(e => !e.params.request.url.startsWith(base)).length;
+    const netStart = { model:modelReqN(), ext:extReqN() };
+    await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("mgrQ").value = "豆浆怎么处理？"; document.getElementById("mgrAsk").click()`); await sleep(180);
+    const aiBoundary = await page.evaluate(`(() => {
+      const a = document.querySelector(".manager-drawer .coach-ans");
+      return { refused:!!(a && a.classList.contains("refuse")), txt:a ? a.innerText : "", ev:!!document.querySelector(".manager-drawer .coach-ev"), badge:(document.querySelector(".manager-drawer .mgr-badge")||{}).textContent||"" };
+    })()`);
+    await page.evaluate(`document.getElementById("mgrQ").value = "花生发霉后黄曲霉毒素耐热吗？"; document.getElementById("mgrAsk").click()`); await sleep(220);
+    const aiKnow = await page.evaluate(`({ cites:document.querySelectorAll(".manager-drawer .coach-cite").length, ev:!!document.querySelector(".manager-drawer .coach-ev") })`);
+    const netAfter = { model:modelReqN(), ext:extReqN() };
+    check("v4.5.2 店长拒答处置/能不能吃且不泄露档案结论", aiBoundary.refused && !aiBoundary.ev && /不替你选处置/.test(aiBoundary.txt) && !/建议加工|适合加工|最好卖|明显不能吃|放心吃|变质 · 毒素型/.test(aiBoundary.txt));
+    check("v4.5.2 店长本地检索可答来源问题且不展示结论", aiKnow.cites >= 1 && !aiKnow.ev);
+    check("v4.6 无 Key 时店长不请求 /api/manager 或 /api/review、无外网请求，界面保持本地", netAfter.model === netStart.model && netAfter.ext === netStart.ext && /本地规则 · 零联网/.test(aiBoundary.badge), `model=${netAfter.model - netStart.model} ext=${netAfter.ext - netStart.ext} badge=${aiBoundary.badge.trim()}`);
+    await page.evaluate(`document.getElementById("mgrHideBtn").click()`); await sleep(350);
+    const aiHidden = await page.evaluate(`({ btn:!document.getElementById("aiManagerBtn"), ls:localStorage.getItem("qcr_ai_entry_hidden") })`);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(250);
+    await page.evaluate(`document.getElementById("hmAiToggle").click()`); await sleep(350);
+    const aiRestored = await page.evaluate(`({ btn:!!document.getElementById("aiManagerBtn"), ls:localStorage.getItem("qcr_ai_entry_hidden") })`);
+    check("v4.5.2 AI 店长入口可单独隐藏并恢复", aiHidden.btn && aiHidden.ls === "1" && aiRestored.btn && aiRestored.ls === null);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(800);
+    const askBtnLayout = await page.evaluate(`(() => {
+      const b = document.getElementById("askManagerBtn"); if(!b) return { ok:false };
+      const r = b.getBoundingClientRect();
+      return { ok:true, inV:r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, h:Math.round(r.height) };
+    })()`);
+    await page.evaluate(`document.getElementById("askManagerBtn").click()`); await sleep(300);
+    const askNetStart = { model:modelReqN(), ext:extReqN() };
+    await page.evaluate(`document.getElementById("mgrQ").value = "这份货该卖吗？"; document.getElementById("mgrAsk").click()`); await sleep(200);
+    const askBoundary = await page.evaluate(`(() => {
+      const a = document.querySelector(".manager-drawer .coach-ans"), save = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const cur = save.queue && save.queue[save.qi], lab = ({ safe:"安全", borderline:"临界", microbe:"变质 · 微生物型", toxin:"变质 · 毒素型", lethal:"致命 · 无解药" })[cur && cur.truth] || "";
+      const txt = a ? a.innerText : "";
+      return { refused:!!(a && a.classList.contains("refuse")), leaked:!!lab && txt.indexOf(lab) >= 0, ev:!!document.querySelector(".manager-drawer .coach-ev"), txt };
+    })()`);
+    const askNetAfter = { model:modelReqN(), ext:extReqN() };
+    check("v4.5.2 对局内问店长入口首屏可见、不挤占", askBtnLayout.ok && askBtnLayout.inV && askBtnLayout.h <= 40, askBtnLayout.ok ? `${askBtnLayout.h}px` : "missing");
+    check("v4.5.2 问店长不给处置答案/不泄露隐藏状态", askBoundary.refused && !askBoundary.leaked && !askBoundary.ev && /不替你选处置/.test(askBoundary.txt));
+    check("v4.6 无 Key 时对局问店长不请求模型接口、无外网请求", askNetAfter.model === askNetStart.model && askNetAfter.ext === askNetStart.ext, `model=${askNetAfter.model - askNetStart.model} ext=${askNetAfter.ext - askNetStart.ext}`);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    for(let i = 0; i < 3; i++){
+      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    }
+    await sleep(450);
+    const rv = await page.evaluate(`(() => {
+      const save = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"), logs = (save.log || []).filter(x => x && x.day === 1);
+      const wrong = logs.filter(x => !x.correct), correct = logs.filter(x => x.correct).length;
+      const sum = (document.querySelector(".ai-review-sum") || {}).textContent || "";
+      const items = [...document.querySelectorAll("#dayReview .ai-rv-grid > div")].map(d => d.innerText);
+      return { has:!!document.getElementById("dayReview"), sum, items,
+        totalOk:sum.includes("共判断 " + logs.length + " 次"), correctOk:sum.includes("对 " + correct + " 次"), wrongOk:sum.includes("错 " + (logs.length - correct) + " 次"),
+        namesOk:wrong.every(x => items[0] && items[0].includes(x.id)), all4:items.length === 3 && /明天：/.test(items[2] || "") };
+    })()`);
+    check("v4.5.2 日终复盘逐项对应当日真实记录（对错/误判/亏在哪/明天建议）", rv.has && rv.totalOk && rv.correctOk && rv.wrongOk && rv.namesOk && rv.all4, rv.sum.slice(0, 28));
+    await page.evaluate(`document.getElementById("skipDayReview").click()`); await sleep(180);
+    const rvSkip = await page.evaluate(`({ hidden:document.querySelector(".ai-review-body").hidden, disabled:document.getElementById("skipDayReview").disabled })`);
+    await page.evaluate(`document.getElementById("nightBtn").click()`);
+    let rvNext = { day:0, phase:"", morning:false };
+    for(let i = 0; i < 30; i++){
+      rvNext = await page.evaluate(`(() => { const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"); return { day:s.day, phase:s.phase, morning:!!document.getElementById("openShopBtn") }; })()`);
+      if(rvNext.day === 2 && rvNext.phase === "morning" && rvNext.morning) break;
+      await sleep(120);
+    }
+    check("v4.5.2 日终复盘可跳过且不阻断进入下一天", rvSkip.hidden && rvSkip.disabled && rvNext.day === 2 && rvNext.phase === "morning" && rvNext.morning, `day ${rvNext.day} / ${rvNext.phase}`);
+    await page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:1, mobile:true });
+    await page.send("Page.navigate", { url: base }); await sleep(700);
+    await page.evaluate(`localStorage.clear()`); await page.send("Page.navigate", { url: base }); await sleep(900);
+    const mobAI = await page.evaluate(`(() => {
+      const b = document.getElementById("aiManagerBtn"); if(!b) return { ok:false };
+      const r = b.getBoundingClientRect();
+      return { ok:true, inV:r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, overflow:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(800);
+    const mobGame = await page.evaluate(`(() => {
+      const b = document.getElementById("askManagerBtn"); if(!b) return { ok:false };
+      const q = s => document.querySelector(s), inV = el => { const x = el.getBoundingClientRect(); return x.top >= -1 && x.bottom <= innerHeight + 1 && x.left >= -1 && x.right <= innerWidth + 1; };
+      return { ok:true, ask:inV(b), prompt:inV(q(".prompt")), infos:inV(q(".infos")), intel:[...document.querySelectorAll(".intel-btn")].every(inV), acts:[...document.querySelectorAll(".act")].every(inV) };
+    })()`);
+    check("v4.5.2 手机 390×844 AI 入口不挤占首屏", mobAI.ok && mobAI.inV && !mobAI.overflow && mobGame.ok && mobGame.ask && mobGame.prompt && mobGame.infos && mobGame.intel && mobGame.acts);
+
+    /* ================================================================
+       v4.7 AI 情报第 4 渠道：默认关闭 / 开关 / 成本 / 上限 / 复盘联动 / 四尺寸
+    ================================================================ */
+    const freshAi = async (w, h, on = true) => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear();${on ? 'localStorage.setItem("qcr_ai_intel_on","1");' : ""}true`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    };
+
+    /* 1) 默认关闭：入口隐藏、零扣费、零请求 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(550);
+    await page.evaluate(`localStorage.clear()`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    const aiIntelMenuOff = await page.evaluate(`(() => { const b=document.getElementById("hmAiIntelToggle"); return { has:!!b, txt:b?b.innerText:"" }; })()`);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const reqOff0 = reqsOf().length;
+    const aiOff = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      return {
+        btns: document.querySelectorAll(".intel-btn").length,
+        hasAi: !!document.querySelector('[data-k="ai"]'),
+        P: s.P, spent: s.ledger && s.ledger.intelSpent, used: s.aiIntelUsed || 0,
+        ls: localStorage.getItem("qcr_ai_intel_on")
+      };
+    })()`);
+    await sleep(250);
+    check("v4.7 默认关闭：设置项存在且标注默认关闭", aiIntelMenuOff.has && /默认关闭/.test(aiIntelMenuOff.txt));
+    check("v4.7 默认关闭：情报入口隐藏（仍为 3 条）", aiOff.btns === 3 && !aiOff.hasAi && aiOff.ls === null);
+    check("v4.7 默认关闭：不扣钱、不发起任何请求", aiOff.P === 50 && aiOff.spent === 0 && aiOff.used === 0 && reqsOf().length === reqOff0, `P=${aiOff.P} spent=${aiOff.spent} req=+${reqsOf().length - reqOff0}`);
+
+    /* 2) 设置开关：打开后对当前这一局立即生效（不重开、不清档） */
+    const runBefore = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { day:s.day, qi:s.qi, P:s.P }; })()`);
+    await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(500);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("hmAiIntelToggle").click()`); await sleep(450);
+    const lsOn = await page.evaluate(`localStorage.getItem("qcr_ai_intel_on")`);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const runAfter = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const b = document.querySelector('[data-k="ai"]');
+      return { day:s.day, qi:s.qi, P:s.P, btns:document.querySelectorAll(".intel-btn").length, hasAi:!!b, aiText:b?b.innerText:"" };
+    })()`);
+    check("v4.7 设置开关：打开后本局生效、不清档", lsOn === "1" && runAfter.btns === 4 && runAfter.hasAi && runAfter.day === runBefore.day && runAfter.qi === runBefore.qi && runAfter.P === runBefore.P);
+
+    /* 3) 成本 = 当日货品均价（随实际价格变化，不写死）；每份一次 */
+    await freshAi(1440, 900, true);
+    await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3"));
+      s.priceMod = 1.15; s.P = 50; s.aiIntelUsed = 0; s.ledger = { sold:0, dumped:0, intelSpent:0 };
+      localStorage.setItem("qcr_save_v3", JSON.stringify(s)); return true;
+    })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(700);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const aiCostExpected = Math.round(12 * 1.15);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiBought = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const it = document.querySelector(".intel-item.ai-intel");
+      const ai = s.intel && s.intel[s.day + "_" + s.qi] && s.intel[s.day + "_" + s.qi].ai;
+      return {
+        P: s.P, spent: s.ledger && s.ledger.intelSpent, statsIntel: s.stats && s.stats.intel, used: s.aiIntelUsed,
+        ai, txt: it ? it.innerText : "", html: it ? it.innerHTML : ""
+      };
+    })()`);
+    check("v4.7 成本与当日货品均价一致（随 priceMod 变化）", aiBought.P === 50 - aiCostExpected && aiBought.spent === aiCostExpected && aiBought.statsIntel === 1 && aiBought.used === 1 && aiBought.ai && aiBought.ai.cost === aiCostExpected, `cost=${aiCostExpected} P=${aiBought.P}`);
+    check("v4.7 情报只给区间/风险/可信度，不显示百分比与对错", /状态区间/.test(aiBought.txt) && /风险提示/.test(aiBought.txt) && /可信度/.test(aiBought.txt) && /～/.test(aiBought.txt) && /(高|中|低)/.test(aiBought.txt) && !/%/.test(aiBought.txt) && !/看对|误判|正确|错误|买了|花了/.test(aiBought.txt) && !/建议|最好|应该|扔掉|卖掉|加工|退货|能吃|不能吃/.test(aiBought.txt));
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(250);
+    const aiAgain = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
+    check("v4.7 每份货只收一次情报费（回看不重复扣）", aiAgain.P === aiBought.P && aiAgain.spent === aiBought.spent && aiAgain.used === 1);
+
+    /* 4) 每局 2 次上限 + 钱不够不能买 */
+    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    const aiBeforeTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P }; })()`);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
+    check("v4.7 第二次购买按同样成本扣费", aiTwo.used === 2 && aiTwo.P === aiBeforeTwo.P - aiCostExpected && aiTwo.spent === aiCostExpected * 2, `P ${aiBeforeTwo.P}→${aiTwo.P} used=${aiTwo.used}`);
+    await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(350);
+    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    const aiCap = await page.evaluate(`(() => {
+      const b = document.querySelector('[data-k="ai"]');
+      return { disabled: !!b && b.disabled, txt: b ? b.innerText : "" };
+    })()`);
+    const aiCapBefore = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed }; })()`);
+    await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); if(b) b.click(); return true; })()`); await sleep(250);
+    const aiCapAfter = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed }; })()`);
+    check("v4.7 每局最多 2 次（第三次禁用且不扣费）", aiCap.disabled && /上限/.test(aiCap.txt) && aiCapBefore.P === aiCapAfter.P && aiCapAfter.used === 2);
+
+    await freshAi(1440, 900, true);
+    await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")); s.P=5; s.aiIntelUsed=0; localStorage.setItem("qcr_save_v3", JSON.stringify(s)); return true; })()`);
+    await page.send("Page.navigate", { url: base }); await sleep(700);
+    await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    const aiPoor = await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); return { disabled:!!b&&b.disabled, txt:b?b.innerText:"", P:JSON.parse(localStorage.getItem("qcr_save_v3")||"{}").P }; })()`);
+    await page.evaluate(`(() => { const b=document.querySelector('[data-k="ai"]'); if(b) b.click(); return true; })()`); await sleep(250);
+    const aiPoorAfter = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, used:s.aiIntelUsed, spent:s.ledger&&s.ledger.intelSpent }; })()`);
+    check("v4.7 钱不够不能买（禁用且不扣费）", aiPoor.disabled && /利润不够/.test(aiPoor.txt) && aiPoorAfter.P === 5 && aiPoorAfter.used === 0 && aiPoorAfter.spent === 0);
+
+    /* 5) 四尺寸：新增入口不破坏一屏，五个处置仍在首屏 */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await freshAi(w, h, true);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
+        const intels = [...document.querySelectorAll(".intel-btn")].map(R), acts = [...document.querySelectorAll(".act")].map(R);
+        const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        const aiBtn = document.querySelector('[data-k="ai"]');
+        const ar = aiBtn ? aiBtn.getBoundingClientRect() : null;
+        const hit = ar ? document.elementFromPoint(ar.left + ar.width / 2, ar.top + ar.height / 2) : null;
+        return {
+          nIntel: intels.length, intelIn: intels.every(inV), aiClickable: !!(hit && aiBtn && (hit === aiBtn || aiBtn.contains(hit))),
+          nActs: acts.length, actsIn: acts.every(inV), minAct: Math.min(...acts.map(a => a.h)),
+          hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+          docH: document.documentElement.scrollHeight, vh: innerHeight,
+          evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true
+        };
+      })()`);
+      check(`${tag} v4.7 四情报入口首屏可见且可点`, lay.nIntel === 4 && lay.intelIn && lay.aiClickable && !lay.hScroll);
+      check(`${tag} v4.7 五个处置仍在首屏且 ≥44px`, lay.nActs === 5 && lay.actsIn && lay.minAct >= 44, `${lay.minAct}px`);
+      check(`${tag} v4.7 新增入口后仍一屏`, lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)), `docH ${lay.docH}/${lay.vh}`);
+    }
+
+    /* 6) 日终复盘联动：只算当天、只在结算后揭示 */
+    await freshAi(1440, 900, true);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    const aiPreNight = await page.evaluate(`(() => { const it=document.querySelector(".intel-item.ai-intel"); return it ? it.innerText : ""; })()`);
+    check("v4.7 白天情报结果不提前揭示对错", /状态区间/.test(aiPreNight) && !/看对|买了|花了|误判|正确|错误/.test(aiPreNight));
+    for(let i = 0; i < 3; i++){
+      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
+    }
+    await sleep(450);
+    const rv1 = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const logs = (s.log || []).filter(x => x.day === 1);
+      const aiLogs = logs.filter(x => x.aiIntel);
+      const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
+      const el = document.getElementById("aiIntelReview");
+      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong };
+    })()`);
+    check("v4.7 日终复盘显示当天买了几次/花了多少/看对几次", rv1.has && rv1.count === 1 && rv1.txt.includes("买了 1 次") && rv1.txt.includes("花了 " + rv1.spent) && rv1.txt.includes("看对 " + rv1.correct + " 次"), rv1.txt);
+    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(500);
+    await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(600);
+    await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
+    for(let i = 0; i < 3; i++){
+      await page.evaluate(`document.querySelector('.act[data-a="sell"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
+    }
+    await sleep(450);
+    const rv2 = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const logs = (s.log || []).filter(x => x.day === 2);
+      const aiLogs = logs.filter(x => x.aiIntel);
+      const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
+      const allAi = (s.log || []).filter(x => x.aiIntel);
+      const el = document.getElementById("aiIntelReview");
+      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong, allAi:allAi.length };
+    })()`);
+    check("v4.7 复盘只统计当天（第 2 天不累计第 1 天）", rv2.has && rv2.count === 1 && rv2.allAi === 2 && rv2.txt.includes("买了 1 次") && rv2.txt.includes("花了 " + rv2.spent) && rv2.txt.includes("看对 " + rv2.correct + " 次") && !/买了 2 次/.test(rv2.txt), rv2.txt);
+
+    /* ================================================================
+       v4.8 每日挑战：首页入口 / 同日同题 / 离线可玩 / 不写正式存档 / 四尺寸
+    ================================================================ */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear()`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      const homeCh = await page.evaluate(`(() => {
+        const b = document.getElementById("railChallenge");
+        const de = document.documentElement;
+        return {
+          rail: !!b,
+          hScroll: de.scrollWidth > innerWidth + 1,
+          oneScreen: de.scrollHeight <= innerHeight + 1,
+          railText: b ? b.innerText : ""
+        };
+      })()`);
+      check(`${tag} 首页每日挑战入口存在`, homeCh.rail && /每日挑战/.test(homeCh.railText));
+      check(`${tag} 新增入口无横向滚动${w >= 1024 ? "且首页一屏" : ""}`, !homeCh.hScroll && (w < 1024 || homeCh.oneScreen));
+      await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(420);
+      const chPanel = await page.evaluate(`(() => {
+        const d = document.querySelector(".ch-drawer"), de = document.documentElement;
+        return { open:!!d, text:d ? d.innerText : "", hScroll:de.scrollWidth > innerWidth + 1, start:!!document.getElementById("chStart"), docH:de.scrollHeight, vh:innerHeight };
+      })()`);
+      check(`${tag} 每日挑战面板可打开且同题说明可见`, chPanel.open && chPanel.start && /同一题面/.test(chPanel.text) && /不写正式存档|不写入 7 天正式存档/.test(chPanel.text) && !chPanel.hScroll, `docH ${chPanel.docH}/${chPanel.vh}`);
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    }
+
+    /* 同一天两次进入题面一致；离线完整游玩 5 题；不写 qcr_save_v3 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(550);
+    await page.evaluate(`localStorage.clear()`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    const beforeSave = await page.evaluate(`localStorage.getItem("qcr_save_v3")`);
+    await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(350);
+    const q1a = await page.evaluate(`(() => { const d=document.querySelector(".ch-drawer"); document.getElementById("chStart").click(); return true; })()`);
+    await sleep(300);
+    const firstQ1 = await page.evaluate(`(() => { const n=document.querySelector(".ch-name"), p=document.querySelector(".ch-prompt"); return (n?n.textContent:"") + "|" + (p?p.textContent:""); })()`);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(320);
+    await page.evaluate(`document.getElementById("chStart").click()`); await sleep(300);
+    const firstQ2 = await page.evaluate(`(() => { const n=document.querySelector(".ch-name"), p=document.querySelector(".ch-prompt"); return (n?n.textContent:"") + "|" + (p?p.textContent:""); })()`);
+    check("v4.8 同一天两次进入每日挑战题面一致", !!firstQ1 && firstQ1 === firstQ2, firstQ1.slice(0, 24));
+    for(let i = 0; i < 5; i++){
+      await page.evaluate(`(() => { const o=document.querySelector(".ch-opt"); if(o) o.click(); return true; })()`);
+      await sleep(160);
+      await page.evaluate(`(() => { const n=document.getElementById("chNext"); if(n) n.click(); return true; })()`);
+      await sleep(220);
+    }
+    const chEnd = await page.evaluate(`(() => {
+      const score = document.querySelector(".ch-score b");
+      const ch = JSON.parse(localStorage.getItem("qcr_challenge_v48") || "{}");
+      const keys = Object.keys(ch);
+      const submitBox = document.getElementById("chSubmitBox");
+      return {
+        score: score ? score.textContent : "",
+        save: localStorage.getItem("qcr_save_v3"),
+        challengeRec: keys.length ? ch[keys[0]] : null,
+        submitText: submitBox ? submitBox.innerText : "",
+        hasSubmitBtn: !!document.getElementById("chSubmit"),
+        hasBoardBtn: !!document.getElementById("chBoard")
+      };
+    })()`);
+    check("v4.8 离线也能完整玩完每日挑战并记本机", /\/5/.test(chEnd.score) && !!chEnd.challengeRec && chEnd.challengeRec.done === true && chEnd.challengeRec.total === 5);
+    check("v4.8 每日挑战不写入正式存档键 qcr_save_v3", beforeSave === null && chEnd.save === null);
+    check("v4.8 离线时不提交不假装保存（明确提示榜单不可用）", /数据不持久 · 榜单不可用/.test(chEnd.submitText) && !chEnd.hasSubmitBtn && chEnd.hasBoardBtn);
+    await page.evaluate(`document.getElementById("chBoard").click()`); await sleep(420);
+    const chBoardOff = await page.evaluate(`(() => { const d=document.querySelector(".cb-drawer"); return { text:d?d.innerText:"", join:!!document.getElementById("cbJoin"), create:!!document.getElementById("cbCreate"), submit:!!document.getElementById("cbSubmit") }; })()`);
+    check("v4.8 离线班级榜明确不可用且禁用入口", /数据不持久 · 榜单不可用/.test(chBoardOff.text) && !chBoardOff.join && !chBoardOff.create && !chBoardOff.submit);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(200);
+
+    /* ================================================================
+       v4.9 AI 使用可见 / 拍照提示：四尺寸一屏与无横向滚动、不出现 Key/URL
+    ================================================================ */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(520);
+      await page.evaluate(`localStorage.clear(); sessionStorage.clear(); true`);
+      await page.send("Page.navigate", { url: base }); await sleep(850);
+      const homeLay = await page.evaluate(`(() => {
+        const de = document.documentElement;
+        return { oneScreen:de.scrollHeight <= innerHeight + 1, hScroll:de.scrollWidth > innerWidth + 1 };
+      })()`);
+      await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(260);
+      const hasUsageEntry = await page.evaluate(`!!document.getElementById("hmAiUsage")`);
+      await page.evaluate(`document.getElementById("hmAiUsage").click()`); await sleep(700);
+      const usage = await page.evaluate(`(() => {
+        const d = document.querySelector(".ai-usage-drawer"), de = document.documentElement;
+        return { open:!!d, text:d?d.innerText:"", html:document.body.innerHTML, hScroll:de.scrollWidth > innerWidth + 1 };
+      })()`);
+      check(`${tag} 无服务端「AI 使用情况」显示本地模式与已用/上限`, hasUsageEntry && usage.open && /本地模式/.test(usage.text)
+        && /本次会话已用 0 \/ 40 次/.test(usage.text) && /缓存命中/.test(usage.text), usage.text.replace(/\n/g, " ").slice(0, 60));
+      check(`${tag} AI 使用提示不破坏一屏且无横向滚动`, !usage.hScroll && !homeLay.hScroll && (w < 1024 || homeLay.oneScreen), `docHScroll=${usage.hScroll}`);
+      check(`${tag} 界面不出现 Key / URL 标识`, !/QCR_AI|Bearer|api_key|mock-key/i.test(usage.text + usage.html));
+      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      if(w === 390){
+        await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(650);
+        const mgr390 = await page.evaluate(`(() => {
+          const d = document.querySelector(".manager-drawer"), u = document.getElementById("mgrUsage"), de = document.documentElement;
+          return { usage:u?u.innerText:"", hScroll:de.scrollWidth > innerWidth + 1, drawerOvf:d ? d.scrollWidth > d.clientWidth + 1 : true };
+        })()`);
+        check("390x844 店长 AI 使用提示无横向滚动", /本地模式/.test(mgr390.usage) && /本次会话已用 0 \/ 40 次/.test(mgr390.usage)
+          && !mgr390.hScroll && !mgr390.drawerOvf);
+        await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      }
+    }
+
+    /* ================================================================
+       v4.10 退货成本与文案 / 过夜揭示 / 四尺寸一屏
+    ================================================================ */
+    const freshV410 = async (w, h) => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width:w, height:h, deviceScaleFactor:1, mobile:w < 700 });
+      await page.send("Page.navigate", { url: base }); await sleep(550);
+      await page.evaluate(`localStorage.clear(); true`);
+      await page.send("Page.navigate", { url: base }); await sleep(800);
+      await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+    };
+
+    /* 1) 退货：利润 −6、供货商信誉 −1、H/T 与 wasteSafe 不变、文案一致 */
+    await freshV410(1440, 900);
+    const retPre = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const b = document.querySelector('.act[data-a="ret"]');
+      return { P:s.P, H:s.H, T:s.T, waste:s.stats && s.stats.wasteSafe, dumped:s.ledger && s.ledger.dumped,
+        supId:s.supplier && s.supplier.id, supTrust:s.supplier && s.supplier.trust,
+        label:b ? b.innerText : "", day:s.day };
+    })()`);
+    check("v4.10 退货按钮文案：利润 −6、供货商信誉 −1、仅前四天",
+      /利润 −6/.test(retPre.label) && /供货商信誉 −1/.test(retPre.label) && /仅前四天/.test(retPre.label), retPre.label.replace(/\n/g, " "));
+    await page.evaluate(`document.querySelector('.act[data-a="ret"]').click()`); await sleep(400);
+    const retPost = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const log = (s.log || [])[s.log.length - 1] || {};
+      const sup = JSON.parse(localStorage.getItem("qcr_suppliers") || "{}");
+      const st = sup[${JSON.stringify(retPre.supId)}] || {};
+      const out = document.querySelector(".outcome");
+      return { P:s.P, H:s.H, T:s.T, waste:s.stats && s.stats.wasteSafe, dumped:s.ledger && s.ledger.dumped,
+        supTrust:s.supplier && s.supplier.trust, log, out:out ? out.innerText : "", supStat:st };
+    })()`);
+    check("v4.10 退货扣 6：P 减 6，H/T 与 wasteSafe 不变，计入 dumped",
+      retPost.P === retPre.P - 6 && retPost.H === retPre.H && retPost.T === retPre.T
+      && retPost.waste === retPre.waste && retPost.dumped === retPre.dumped + 1
+      && retPost.log.delta && retPost.log.delta.p === -6,
+      `P ${retPre.P}→${retPost.P} H=${retPost.H} T=${retPost.T} waste=${retPost.waste}`);
+    check("v4.10 退货供货商信誉 −1 且落盘",
+      retPost.supTrust === retPre.supTrust - 1 && retPost.supStat.returns === 1 && retPost.supStat.trustPenalty === 1,
+      `trust ${retPre.supTrust}→${retPost.supTrust} returns=${retPost.supStat.returns} penalty=${retPost.supStat.trustPenalty}`);
+    check("v4.10 退货回执文案含 −6 与供货商信誉变化",
+      /利润 −6/.test(retPost.out) && /供货商信誉/.test(retPost.out) && /供货商信誉 −1/.test(retPost.log.result || ""),
+      retPost.out.replace(/\n/g, " ").slice(0, 70));
+    await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(450);
+    await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
+    await page.evaluate(`document.getElementById("hmSup").click()`); await sleep(400);
+    const supDrawer = await page.evaluate(`(() => {
+      const d = document.querySelector(".mod-drawer");
+      return { text:d ? d.innerText : "", hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    const trustText = `${retPre.supTrust - 1}/10`;
+    check("v4.10 供货商档案显示扣减后的信誉与退货规则说明",
+      supDrawer.text.includes(trustText) && /退货每次扣当前供货商信誉 1 点/.test(supDrawer.text) && !supDrawer.hScroll,
+      trustText);
+    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+
+    /* 2) 留夜：次日只显示两种方向、不含精确状态/档位；售价不变；复盘含方向 */
+    await freshV410(1440, 900);
+    const preTruths = [];
+    for(let i = 0; i < 3; i++){
+      const t = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); const c=s.queue&&s.queue[s.qi]; return c ? c.truth : ""; })()`);
+      preTruths.push(t);
+      await page.evaluate(`document.querySelector('.act[data-a="keep"]').click()`); await sleep(320);
+      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
+    }
+    await sleep(350);
+    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(650);
+    await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(650);
+    const nightNext = await page.evaluate(`(() => {
+      const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
+      const carried = (s.queue || []).filter(x => x.carried);
+      const tag = (document.querySelector(".stage-tag") || {}).textContent || "";
+      const cap = (document.querySelector(".specimen-cap") || {}).textContent || "";
+      const prompt = (document.querySelector(".prompt") || {}).textContent || "";
+      const sellSmall = (document.querySelector('.act[data-a="sell"] small') || {}).textContent || "";
+      const labels = ["安全","临界","变质 · 微生物型","变质 · 毒素型","致命 · 无解药"];
+      return {
+        carried: carried.map(x => ({ id:x.id, truth:x.truth, dir:x.overnightDir })),
+        tag, cap, prompt, sellSmall, priceMod:s.priceMod, season:s.season,
+        leakInTag: labels.some(l => tag.includes(l) || cap.includes(l)),
+        hasTruthLabel: labels.some(l => prompt.includes(l))
+      };
+    })()`);
+    const DIRS = ["比昨天更差", "和昨天一样"];
+    const expectedDirs = preTruths.map(t => (t === "safe" || t === "borderline") ? "比昨天更差" : "和昨天一样");
+    check("v4.10 留夜次日：每份货只带两种方向之一，且与降级前状态一致",
+      nightNext.carried.length === 3
+      && nightNext.carried.every((x, i) => DIRS.includes(x.dir) && x.dir === expectedDirs[i])
+      && nightNext.carried.every(x => (x.truth === "borderline" || x.truth === "microbe" || x.truth === "toxin" || x.truth === "lethal")),
+      nightNext.carried.map(x => `${x.dir}`).join(" / "));
+    check("v4.10 留夜次日：界面显示方向、不显示精确状态/档位、不改售价",
+      DIRS.some(d => nightNext.tag.includes(d)) && DIRS.some(d => nightNext.cap.includes(d))
+      && !nightNext.leakInTag
+      && nightNext.sellSmall.includes("利润 +" + Math.round(12 * nightNext.priceMod))
+      && nightNext.priceMod >= 0.85 && nightNext.priceMod <= 1.15,
+      `tag=${nightNext.tag} price ×${Math.round(nightNext.priceMod * 100)}%`);
+    for(let i = 0; i < 6; i++){
+      await page.evaluate(`(() => { const b=document.querySelector('.act[data-a="sell"]:not([disabled])'); if(b) b.click(); return true; })()`);
+      await sleep(300);
+      await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
+      await sleep(380);
+    }
+    await sleep(400);
+    const carryReview = await page.evaluate(`(() => {
+      const rv = document.getElementById("dayReview");
+      const ov = document.getElementById("dayReviewOvernight");
+      const txt = rv ? rv.innerText : "";
+      const labels = ["安全","临界","变质 · 微生物型","变质 · 毒素型","致命 · 无解药"];
+      return { has:!!rv, ov: ov ? ov.innerText : "", txt,
+        hasDir: (txt.includes("比昨天更差") || txt.includes("和昨天一样")),
+        dirsOnlyInOv: ov ? /^(昨夜存货：.*(比昨天更差|和昨天一样).*)$/.test(ov.innerText.trim()) : false,
+        leaked: labels.some(l => (ov ? ov.innerText : "").includes(l)) };
+    })()`);
+    check("v4.10 日终复盘包含留夜方向且方向段不泄露精确状态/档位",
+      carryReview.has && carryReview.hasDir && carryReview.ov.includes("昨夜存货")
+      && DIRS.some(d => carryReview.ov.includes(d)) && !carryReview.leaked,
+      carryReview.ov.slice(0, 50));
+
+    /* 3) 四尺寸：新退货文案与留夜方向不破坏一屏、无横向滚动 */
+    for(const [w, h] of [[1536, 864], [1366, 768], [1440, 900], [390, 844]]){
+      const tag = `${w}x${h}`;
+      await freshV410(w, h);
+      const lay = await page.evaluate(`(() => {
+        const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
+        const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
+        const acts = [...document.querySelectorAll(".act")].map(R);
+        const de = document.documentElement;
+        const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        return {
+          n:acts.length, allIn:acts.every(inV), minH:Math.min(...acts.map(a => a.h)),
+          hScroll:de.scrollWidth > innerWidth + 1,
+          docH:de.scrollHeight, vh:innerHeight,
+          evOvf:ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
+          decOvf:dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
+          retLabel:(document.querySelector('.act[data-a="ret"]') || {}).innerText || ""
+        };
+      })()`);
+      check(`${tag} v4.10 五个处置首屏可见且 ≥44px（含新退货文案）`,
+        lay.n === 5 && lay.allIn && lay.minH >= 44 && /利润 −6/.test(lay.retLabel), `${lay.minH}px`);
+      check(`${tag} v4.10 新文案不破坏一屏且无横向滚动`,
+        lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
+        `docH ${lay.docH}/${lay.vh}`);
+    }
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
