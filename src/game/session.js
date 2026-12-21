@@ -16,7 +16,7 @@ import { unlockDossier } from "./progress.js";
 import { buildNotice } from "./notes.js";
 import { rnd, say, seedRng, shuffle } from "./random.js";
 import { dateKey, dailySeed, hashStr } from "./seed.js";
-import { actionLabel, clampStats, degrade } from "./rules.js";
+import { actionLabel, clampStats, degrade, overnightDirection } from "./rules.js";
 import { triggerSeasonEvent } from "./season.js";
 import { effectiveTrust, recordSupplierAsk, recordSupplierReturn } from "./suppliers.js";
 import { S, setS } from "./state.js";
@@ -80,14 +80,18 @@ function startDay(){
      刷新页面不会换题，别人同一天进来看到的是同一批货。 */
   sfxUnbox();
   if(S.mode === "daily" && S.seed != null) seedRng(hashStr(S.seed + ":day" + S.day));
-  // 隔夜腐坏：存货降级一档
-  S.carried = S.carried.map(c => ({ id:c.id, truth:degrade(c.truth) }));
+  // 隔夜腐坏：存货降级一档，并记录次日只展示的方向
+  S.carried = S.carried.map(c => {
+    const before = c.truth;
+    const after = degrade(before);
+    return { id:c.id, truth:after, overnightDir:overnightDirection(before, after) };
+  });
   const today = shuffle(S.days[S.day-1].map(id => ({ id, truth:seasonAdjust(id, ITEMS[id].truth) })));
   if(S.day === 1){
     const i = today.findIndex(x => x.id === "apple1");
     if(i > 0){ const a = today.splice(i, 1)[0]; today.unshift(a); }
   }
-  S.queue = S.carried.map(c => ({ id:c.id, truth:c.truth, carried:true })).concat(today);
+  S.queue = S.carried.map(c => ({ id:c.id, truth:c.truth, carried:true, overnightDir:c.overnightDir })).concat(today);
   S.carried = [];
   S.qi = 0; S.outcome = null;
   S.dailyLimit = S.day === 6 ? 3 : 0;
@@ -417,7 +421,8 @@ function logDecision(action, truth, it, fx, text){
     delayed:fx.filter(f => f.d).length,
     note, agent:it.agent, source:it.source,
     result:(text || "").slice(0, 160),
-    carried:!!cur().carried
+    carried:!!cur().carried,
+    overnightDir:cur().overnightDir || null
   });
 }
 function nextGoods(){

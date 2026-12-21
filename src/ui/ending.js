@@ -141,7 +141,7 @@ function reviewHTML(log){
   const r = buildReview(log);
   return `<div class="review log-review">
     <div class="rv-h">复盘 · ${r.total} 次判断，判错 ${r.errors.length} 件${r.waste.length ? ` · 误扔 ${r.waste.length} 件` : ""}</div>
-    ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
+    ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
     ${r.errors.length > 8 ? `<div class="rv-row">还有 ${r.errors.length - 8} 件判错，完整记录见「决策日志」。</div>` : ""}
     <div class="rv-h" style="margin-top:12px">下次策略</div>
     ${r.tips.map(t => `<div class="rv-row">· ${esc(t)}</div>`).join("")}
@@ -154,7 +154,7 @@ function pathHTML(log){
     <summary><b>🧾 判断路径</b><span>${log.length} 次判断 · 每一单怎么走的</span></summary>
     <div class="path-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
       <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
-      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
+      <div class="log-tags">${x.intel.map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em></div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>
     </div>`).join("")}</div>

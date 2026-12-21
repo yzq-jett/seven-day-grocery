@@ -65,6 +65,7 @@ function buildDayReview(day, log, ledger){
       truthLabel: TRUTH_LABEL[x.truth] || x.truth || "未记录",
       waste: !!x.waste,
       note: x.note || "",
+      overnightDir: x.overnightDir || "",
       delta: d,
       deltaText: deltaText(d)
     };
@@ -72,8 +73,12 @@ function buildDayReview(day, log, ledger){
   const lossItems = logs.map(x => {
     const d = deltaOf(x);
     if(!d.h && !d.t && !d.p) return null;
-    return { name: x.id || "未记录货品", actionLabel: actionLabel(x.action) || x.action || "未记录", delta:d, deltaText: deltaText(d) };
+    return { name: x.id || "未记录货品", actionLabel: actionLabel(x.action) || x.action || "未记录", overnightDir: x.overnightDir || "", delta:d, deltaText: deltaText(d) };
   }).filter(Boolean);
+  const overnight = logs.filter(x => x && x.overnightDir).map(x => ({
+    name: x.id || "未记录货品",
+    dir: x.overnightDir
+  }));
   const byTruth = {};
   wrongLogs.forEach(x => {
     const t = x.truth || "unknown";
@@ -105,7 +110,7 @@ function buildDayReview(day, log, ledger){
     : `第 ${day} 天没有判断记录。`;
   return {
     day, total, correct, wrong, waste,
-    mistakes, lossItems,
+    mistakes, lossItems, overnight,
     losses: lossesOf(logs),
     ledgerText: ledgerText(logs, ledger),
     aiIntel,

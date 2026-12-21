@@ -249,13 +249,16 @@ function aiDayReviewHTML(rv, ai){
   const tomorrow = isAI && ai.tomorrow ? ai.tomorrow : rv.tomorrow;
   const mistakes = rv.mistakes.length
     ? `<ul class="ai-rv-list">${rv.mistakes.map(m => `<li>
-        <b>${esc(m.name)}</b><span>${esc(m.actionLabel)} → ${esc(m.truthLabel)}${m.waste ? " · 误扔" : ""}</span><em>${esc(m.deltaText)}</em>
+        <b>${esc(m.name)}</b><span>${esc(m.actionLabel)} → ${esc(m.truthLabel)}${m.waste ? " · 误扔" : ""}${m.overnightDir ? ` · 过夜：${esc(m.overnightDir)}` : ""}</span><em>${esc(m.deltaText)}</em>
       </li>`).join("")}</ul>`
     : `<p class="ai-rv-empty">${rv.total ? "今天没有误判。" : "今天没有判断记录。"}</p>`;
   const loss = `${rv.lossItems.length ? `<ul class="ai-rv-list">${rv.lossItems.map(x => `<li>
-      <b>${esc(x.name)}</b><span>${esc(x.actionLabel)}</span><em>${esc(x.deltaText)}</em>
+      <b>${esc(x.name)}</b><span>${esc(x.actionLabel)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}</span><em>${esc(x.deltaText)}</em>
     </li>`).join("")}</ul>` : ""}
     <p class="ai-rv-ledger">${esc(rv.ledgerText)}</p>`;
+  const overnight = (rv.overnight && rv.overnight.length)
+    ? `<p class="ai-rv-carry" id="dayReviewOvernight">昨夜存货：${rv.overnight.map(x => `${esc(x.name)} ${esc(x.dir)}`).join("；")}</p>`
+    : "";
   const cites = isAI && ai.citations && ai.citations.length
     ? `<div class="coach-cites">${ai.citations.map(citeHTML).join("")}</div>` : "";
   const note = ai && ai.note ? `<p class="ai-review-note">${esc(ai.note)}</p>` : "";
@@ -268,6 +271,7 @@ function aiDayReviewHTML(rv, ai){
     </div>
     <div class="ai-review-body">
       <p class="ai-review-sum">${esc(summary)}</p>
+      ${overnight}
       ${rv.aiIntel && rv.aiIntel.count ? `<p class="ai-intel-review" id="aiIntelReview">AI 情报：当天买了 <b>${rv.aiIntel.count}</b> 次，花了 <b>${rv.aiIntel.spent}</b> 利润，事后看对 <b>${rv.aiIntel.correct}</b> 次${rv.aiIntel.wrong ? `（错 ${rv.aiIntel.wrong} 次）` : ""}。</p>` : ``}
       ${note}
       ${cites}

@@ -40,7 +40,7 @@ function renderGame(){
   <div class="board">
     <section class="evidence ${outcome ? "has-out" : ""}">
       <div class="plate-head">
-        <span class="stage-tag">${c.carried ? "昨日存货 · 已经放了一夜" : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
+        <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <div class="plate-tools">
           ${aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
           <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
@@ -52,7 +52,7 @@ function renderGame(){
         <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
         <figure class="scene-card specimen">
           <div class="specimen-art">${sceneSVG(it.scene)}</div>
-          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? "过夜" : "今晨到货"}</span></figcaption>
+          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? `过夜 · ${c.overnightDir || "已放一夜"}` : "今晨到货"}</span></figcaption>
         </figure>
       </details>
       <div class="goods-progress">${S.queue.map((_, i) =>
