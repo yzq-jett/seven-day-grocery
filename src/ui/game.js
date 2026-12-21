@@ -153,6 +153,7 @@ function renderGame(){
       });
       const label = document.getElementById("basisLabel");
       if(label) label.textContent = "已选依据";
+      hideBasisHint();
       app.querySelectorAll(".act").forEach(btn => {
         const a = btn.dataset.a;
         if(a === "ret" && S.day > V410.RETURN_LAST_DAY) return;
@@ -160,13 +161,63 @@ function renderGame(){
         btn.disabled = false;
       });
     });
+    /* v4.13 交互反馈：按钮保持原生 disabled；禁用态收不到 click，用 pointerdown/touchstart/click 兜底提示 */
+    const actBar = app.querySelector(".act-bar");
+    if(actBar){
+      const hintIfLocked = e => {
+        if(S.basisPick) return;
+        const btn = e.target && e.target.closest ? e.target.closest(".act") : null;
+        if(btn) showBasisHint();
+      };
+      actBar.addEventListener("pointerdown", hintIfLocked, { passive: true });
+      actBar.addEventListener("touchstart", hintIfLocked, { passive: true });
+      actBar.addEventListener("click", hintIfLocked);
+    }
     app.querySelectorAll(".act").forEach(b => b.onclick = () => {
       if(b.disabled) return;
-      if(!S.basisPick) return;
+      if(!S.basisPick){ showBasisHint(); return; }
       resolve(b.dataset.a); route();
     });
   }
   if(outcome) playDelta(); else maybeGuide();
+}
+
+/* ---------- v4.13 交互反馈：未选依据点禁用的处置按钮 ---------- */
+let basisHintTimer = null;
+function hideBasisHint(){
+  if(basisHintTimer){ clearTimeout(basisHintTimer); basisHintTimer = null; }
+  const t = document.getElementById("basisHintToast");
+  if(t) t.classList.remove("show");
+  const row = document.getElementById("basisRow");
+  if(row) row.classList.remove("need-basis");
+}
+function showBasisHint(){
+  const row = document.getElementById("basisRow");
+  let t = document.getElementById("basisHintToast");
+  if(!t){
+    t = document.createElement("div");
+    t.id = "basisHintToast";
+    t.className = "basis-hint-toast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    document.body.appendChild(t);
+  }
+  t.textContent = "先选一个判断依据";
+  if(row){
+    /* 悬在依据行上方：手机上在固定操作栏之上，桌面上在处置区标题附近，都不盖住五个处置按钮 */
+    const r = row.getBoundingClientRect();
+    t.style.bottom = Math.max(10, Math.round(window.innerHeight - r.top + 8)) + "px";
+    row.classList.add("need-basis");
+  }
+  t.classList.remove("show");
+  void t.offsetWidth;
+  t.classList.add("show");
+  if(basisHintTimer) clearTimeout(basisHintTimer);
+  basisHintTimer = setTimeout(() => {
+    if(t) t.classList.remove("show");
+    if(row) row.classList.remove("need-basis");
+    basisHintTimer = null;
+  }, 2400);
 }
 
 /* 顶栏上的 v4.1 入口：行情 / 今日便条 */
