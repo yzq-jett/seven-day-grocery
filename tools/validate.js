@@ -368,9 +368,11 @@ if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(b
 if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
 if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
 const pkgJson = JSON.parse(read("package.json"));
-if (pkgJson.version !== "4.11.0") errors.push(`package.json 版本应为 4.11.0，实际 ${pkgJson.version}`);
+if (pkgJson.version !== "4.12.0") errors.push(`package.json 版本应为 4.12.0，实际 ${pkgJson.version}`);
 const lockJson = JSON.parse(read("package-lock.json"));
-if (lockJson.version !== "4.11.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.11.0")) errors.push("package-lock.json 版本应为 4.11.0");
+if (lockJson.version !== "4.12.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.12.0")) errors.push("package-lock.json 版本应为 4.12.0");
+if (!read("src", "data", "changelog.js").includes('v:"v4.12.0"')) errors.push("更新日志缺少 v4.12.0 条目");
+if (!read("src", "data", "changelog.js").includes("移动端排版专项") || !read("src", "data", "changelog.js").includes("容器查询")) errors.push("v4.12.0 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.11.0"')) errors.push("更新日志缺少 v4.11.0 条目");
 if (!read("src", "data", "changelog.js").includes("证据链") || !read("src", "data", "changelog.js").includes("社会影响账单")) errors.push("v4.11.0 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.10.0"')) errors.push("更新日志缺少 v4.10.0 条目");
@@ -543,6 +545,22 @@ if (!read("src", "game", "review.js").includes("judgeAccuracy")) {
 const truthCounts = TRUTHS.map(t => Object.values(ITEMS).filter(i => i.truth === t).length);
 if (truthCounts.join(",") !== "13,8,14,19,5") errors.push(`v4.11 五档构成被改动：${truthCounts.join("/")}`);
 if (endingN !== 13 || ACHIEVEMENTS.length !== 13) errors.push("v4.11 结局或成就数量被改动");
+
+/* ---------- 17. v4.12 移动端排版专项守卫 ---------- */
+if (!exists("src", "styles", "v412.css")) errors.push("缺少 v4.12 样式文件：src/styles/v412.css");
+const v412Txt = read("src", "styles", "v412.css");
+[["100dvh", "缺少 100dvh 动态视口高度"], ["@container", "缺少 @container 容器查询"], ["env(safe-area-inset-bottom)", "缺少底部安全区适配"], ["min-height:44px", "缺少 ≥44px 点击区规则"]].forEach(([k, msg]) => {
+  if (!v412Txt.includes(k)) errors.push(`v4.12 ${msg}`);
+});
+if (!/height:100vh;height:100dvh/.test(read("src", "styles", "base.css"))) errors.push("v4.12 #app 应提供 100vh 降级到 100dvh");
+if (!read("src", "styles", "index.css").includes('@import "./v412.css"')) errors.push("v4.12 样式入口未引入 v412.css");
+const smokeTxt = read("tools", "smoke.js");
+["360, 640", "412, 915", "768, 1024", "844, 390"].forEach(tag => {
+  if (!smokeTxt.includes(tag)) errors.push(`v4.12 冒烟测试缺少设备档位 ${tag}`);
+});
+["v4.12 首页无横向滚动", "v4.12 AI 店长抽屉无溢出", "v4.12 结局账单可读"].forEach(k => {
+  if (!smokeTxt.includes(k)) errors.push(`v4.12 冒烟测试缺少断言：${k}`);
+});
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);
