@@ -135,7 +135,7 @@ function syncDrawerClose(focusNew){
   if(drawer && !btn){
     /* 打开后焦点进入抽屉；记录触发按钮，关闭时归位（链式打开时保留最初的触发按钮） */
     const ae = document.activeElement;
-    if(ae && ae !== document.body && !ae.closest(".drawer") && !ae.closest(".overlay") && isVisibleFocusable(ae)){
+    if(ae && ae !== document.body && !ae.closest(".drawer") && isVisibleFocusable(ae)){
       _drawerReturnFocus = ae;
     }else if(!_drawerReturnFocus || !_drawerReturnFocus.isConnected){
       const fb = fallbackFocusTarget();

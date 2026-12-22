@@ -94,12 +94,12 @@ function renderHome(){
           ${secondaryHTML}
         </div>
       </div>
-      <div class="hero-strip">
+    </section>
+    <section class="home-more" aria-label="更多入口">
+      <div class="home-strip">
         <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
         <button class="strip-link" id="lessonEntry" type="button" aria-label="教师入口 · 校园食品安全课（本机课堂版）">教师入口 · 校园食品安全课 →</button>
       </div>
-    </section>
-    <section class="home-more" aria-label="更多入口">
       <nav class="home-rail" aria-label="今日与档案">
         <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
         <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
@@ -193,16 +193,16 @@ function openHomeMenu(picked){
     item("hmNews", "news", "今日小报", "一张便条 · 指向一件货", "本机", "local")
   ].join("");
   const mineBody = [
-    item("hmAch", "trophy", "成就", "行为 · 收集 · 隐藏", `${achCount()}/${ACHIEVEMENTS.length}`, ""),
-    item("hmGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : "点开看当时怎么走到的", gN === 0 ? "" : `${gN}/${Object.keys(ENDINGS).length}`, ""),
-    item("hmArchive", "archive", "店史档案馆", "病害 · 结局 · 成就 · 战绩", `${gN + dossierCount() + achCount()}`, ""),
-    item("hmLog", "receipt", "决策日志", "上一局每一单怎么走的", runLog.length ? `${runLog.length} 条` : "", "")
+    item("hmAch", "trophy", "成就", `行为 · 收集 · 隐藏 · ${achCount()}/${ACHIEVEMENTS.length}`, "本机", "local"),
+    item("hmGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `点开看当时怎么走到的 · ${gN}/${Object.keys(ENDINGS).length}`, "本机", "local"),
+    item("hmArchive", "archive", "店史档案馆", `病害 · 结局 · 成就 · 战绩 · ${gN + dossierCount() + achCount()} 条`, "本机", "local"),
+    item("hmLog", "receipt", "决策日志", runLog.length ? `上一局每一单怎么走的 · ${runLog.length} 条` : "上一局每一单怎么走的", "本机", "local")
   ].join("");
   const learnBody = [
     item("hmTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "本机", "local"),
     item("hmCoach", "compass", "诊断教练", "本机规则诊断 + 一个追问", "本机", "local"),
     item("hmSrc", "sources", "科普依据", "16 条出处与证据等级", "本机", "local"),
-    item("hmDos", "petri", "病害档案", "送检一次，收录一种", `${dossierCount()}/${threatTotal()}`, ""),
+    item("hmDos", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`, "本机", "local"),
     item("hmMarket", "chart", "市场行情", "菜价走势 · 季节预告", "本机", "local"),
     item("hmSup", "truck", "供货商档案", "信誉 · 履约 · 专属货源", "本机", "local"),
     item("hmRule", "book", "规则手册", "四种状态与每天解锁的规则", "本机", "local"),
@@ -222,7 +222,7 @@ function openHomeMenu(picked){
     item("hmUpd", "update", "更新日志", `当前版本 ${VERSION}`, "本机", "local"),
     item("hmInstall", "install", "添加到桌面", "离线也能打开", "本机", "local"),
     saved ? item("hmRestart", "restart", "重新开始", "放弃当前这一局，回首页重开", "本机", "local") : "",
-    `<button class="hm-item" id="hmDisclaimer" type="button" aria-expanded="false" aria-controls="hmLegal"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>免责声明</b><small>科普演示 · 不构成食品安全或医疗建议</small></span></button>
+    `<button class="hm-item" id="hmDisclaimer" type="button" aria-expanded="false" aria-controls="hmLegal"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>免责声明</b><small>科普演示 · 不构成食品安全或医疗建议</small></span><span class="hm-badge d-badge local">本机</span></button>
      <p class="hm-legal" id="hmLegal" hidden>本作品为科普演示，不构成食品安全、医疗或经营建议。具体判断请以权威标准与专业机构意见为准；逐条依据见「科普依据」。</p>`
   ].join("");
   const wrap = document.createElement("div");
@@ -233,8 +233,8 @@ function openHomeMenu(picked){
     <div class="hm-groups">
       ${group("Start", "target", "开始", "继续 / 开张 · 试吃 · 每日一局 · 每日挑战", startBody)}
       ${group("Mine", "archive", "我的", "成就 · 结局图鉴 · 档案馆 · 决策日志", mineBody)}
-      ${group("Learn", "book", "学习", "训练 · 诊断教练 · 科普依据 · 病害档案 · 行情与供货商", learnBody)}
-      ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 教师端 · 联网榜 · 音效 / AI / 日志 / 免责", classBody)}
+      ${group("Learn", "book", "学习", "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商", learnBody)}
+      ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置", classBody)}
     </div>
   </div>`;
   document.body.appendChild(wrap);
