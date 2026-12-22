@@ -1,0 +1,1073 @@
+{
+  "default": {
+    "vw": 320,
+    "vh": 568,
+    "drawer": [
+      0,
+      294,
+      294,
+      568
+    ],
+    "drawerSW": 293,
+    "drawerCW": 293,
+    "drawerSH": 568,
+    "drawerCH": 568,
+    "docSW": 320,
+    "docCW": 320,
+    "homeSW": 320,
+    "homeCW": 320,
+    "subs": [
+      {
+        "group": "Start",
+        "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+        "lines": 2,
+        "clientH": 35,
+        "scrollH": 35,
+        "clientW": 183,
+        "scrollW": 183,
+        "whiteSpace": "normal",
+        "lineClamp": "2",
+        "display": "flow-root",
+        "clippedV": false,
+        "clippedH": false
+      },
+      {
+        "group": "Mine",
+        "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+        "lines": 2,
+        "clientH": 35,
+        "scrollH": 35,
+        "clientW": 183,
+        "scrollW": 183,
+        "whiteSpace": "normal",
+        "lineClamp": "2",
+        "display": "flow-root",
+        "clippedV": false,
+        "clippedH": false
+      },
+      {
+        "group": "Learn",
+        "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+        "lines": 2,
+        "clientH": 35,
+        "scrollH": 35,
+        "clientW": 183,
+        "scrollW": 183,
+        "whiteSpace": "normal",
+        "lineClamp": "2",
+        "display": "flow-root",
+        "clippedV": false,
+        "clippedH": false
+      },
+      {
+        "group": "Class",
+        "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+        "lines": 2,
+        "clientH": 35,
+        "scrollH": 35,
+        "clientW": 183,
+        "scrollW": 183,
+        "whiteSpace": "normal",
+        "lineClamp": "2",
+        "display": "flow-root",
+        "clippedV": false,
+        "clippedH": false
+      }
+    ],
+    "items": [],
+    "heads": [
+      {
+        "group": "Start",
+        "expanded": "false",
+        "h": 78,
+        "visible": true,
+        "clipped": false
+      },
+      {
+        "group": "Mine",
+        "expanded": "false",
+        "h": 78,
+        "visible": true,
+        "clipped": false
+      },
+      {
+        "group": "Learn",
+        "expanded": "false",
+        "h": 78,
+        "visible": true,
+        "clipped": false
+      },
+      {
+        "group": "Class",
+        "expanded": "false",
+        "h": 78,
+        "visible": true,
+        "clipped": false
+      }
+    ],
+    "visibleItems": 0
+  },
+  "groups": {
+    "Start": {
+      "vw": 320,
+      "vh": 568,
+      "drawer": [
+        0,
+        294,
+        294,
+        568
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "drawerSH": 568,
+      "drawerCH": 568,
+      "docSW": 320,
+      "docCW": 320,
+      "homeSW": 320,
+      "homeCW": 320,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        }
+      ],
+      "items": [
+        {
+          "id": "hmStart",
+          "title": "开张",
+          "sub": "7 天 · 23 次判断",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmTrial",
+          "title": "试吃关",
+          "sub": "固定教学货 · 30 秒 · 不写存档",
+          "subClientW": 139,
+          "subScrollW": 175,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmDaily",
+          "title": "每日一局",
+          "sub": "按日期播种 · 同一批货",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmChallenge",
+          "title": "每日挑战",
+          "sub": "今日 5 题短局 · 不写正式存档",
+          "subClientW": 139,
+          "subScrollW": 166,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmNews",
+          "title": "今日小报",
+          "sub": "一张便条 · 指向一件货",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        }
+      ],
+      "heads": [
+        {
+          "group": "Start",
+          "expanded": "true",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        }
+      ],
+      "visibleItems": 5
+    },
+    "Mine": {
+      "vw": 320,
+      "vh": 568,
+      "drawer": [
+        0,
+        294,
+        294,
+        568
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "drawerSH": 568,
+      "drawerCH": 568,
+      "docSW": 320,
+      "docCW": 320,
+      "homeSW": 320,
+      "homeCW": 320,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        }
+      ],
+      "items": [
+        {
+          "id": "hmAch",
+          "title": "成就",
+          "sub": "行为 · 收集 · 隐藏 · 0/13",
+          "subClientW": 139,
+          "subScrollW": 153,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmGal",
+          "title": "结局图鉴",
+          "sub": "完成一局后解锁",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmArchive",
+          "title": "店史档案馆",
+          "sub": "病害 · 结局 · 成就 · 战绩 · 0 条",
+          "subClientW": 139,
+          "subScrollW": 192,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmLog",
+          "title": "决策日志",
+          "sub": "上一局每一单怎么走的",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        }
+      ],
+      "heads": [
+        {
+          "group": "Start",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "expanded": "true",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        }
+      ],
+      "visibleItems": 4
+    },
+    "Learn": {
+      "vw": 320,
+      "vh": 568,
+      "drawer": [
+        0,
+        294,
+        294,
+        568
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "drawerSH": 568,
+      "drawerCH": 568,
+      "docSW": 320,
+      "docCW": 320,
+      "homeSW": 320,
+      "homeCW": 320,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        }
+      ],
+      "items": [
+        {
+          "id": "hmTrain",
+          "title": "训练模式",
+          "sub": "真菌 / 毒素 / 农残 · 只练一类",
+          "subClientW": 139,
+          "subScrollW": 162,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmCoach",
+          "title": "诊断教练",
+          "sub": "本机规则诊断 + 一个追问",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmSrc",
+          "title": "科普依据",
+          "sub": "16 条出处与证据等级",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmDos",
+          "title": "病害档案",
+          "sub": "送检一次，收录一种 · 0/57",
+          "subClientW": 139,
+          "subScrollW": 154,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmMarket",
+          "title": "市场行情",
+          "sub": "菜价走势 · 季节预告",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmSup",
+          "title": "供货商档案",
+          "sub": "信誉 · 履约 · 专属货源",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmRule",
+          "title": "规则手册",
+          "sub": "四种状态与每天解锁的规则",
+          "subClientW": 139,
+          "subScrollW": 147,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmPhoto",
+          "title": "拍照辅助",
+          "sub": "未配视觉模型时手动选货与症状",
+          "subClientW": 139,
+          "subScrollW": 171,
+          "subClipped": true,
+          "visible": true
+        }
+      ],
+      "heads": [
+        {
+          "group": "Start",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "expanded": "true",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        }
+      ],
+      "visibleItems": 8
+    },
+    "Class": {
+      "vw": 320,
+      "vh": 568,
+      "drawer": [
+        0,
+        294,
+        294,
+        568
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "drawerSH": 568,
+      "drawerCH": 568,
+      "docSW": 320,
+      "docCW": 320,
+      "homeSW": 320,
+      "homeCW": 320,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        }
+      ],
+      "items": [
+        {
+          "id": "hmFoodClass",
+          "title": "校园食品安全课（本机课堂版）",
+          "sub": "45 分钟 · 前测 + 七日体验 + 后测",
+          "subClientW": 139,
+          "subScrollW": 183,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmFamily",
+          "title": "家庭带回家卡",
+          "sub": "3 个生活场景 · 约 3 分钟 · 不计分",
+          "subClientW": 139,
+          "subScrollW": 193,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmTeacher",
+          "title": "教师端（结果与打印报告）",
+          "sub": "汇总 FC1- 回执 · A4 打印报告",
+          "subClientW": 139,
+          "subScrollW": 165,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmClass",
+          "title": "联网班级",
+          "sub": "班级码 · 完成率与卡点",
+          "subClientW": 114,
+          "subScrollW": 128,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmClassBoard",
+          "title": "联网班级榜",
+          "sub": "班级 14 天挑战榜",
+          "subClientW": 114,
+          "subScrollW": 114,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmBoard",
+          "title": "每日榜",
+          "sub": "前 20 名与我的名次",
+          "subClientW": 114,
+          "subScrollW": 114,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmMute",
+          "title": "音效",
+          "sub": "已开启 · 点一下切换",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmAiUsage",
+          "title": "AI 使用情况",
+          "sub": "当前模式 · 模型名 · 会话次数",
+          "subClientW": 139,
+          "subScrollW": 171,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmAiToggle",
+          "title": "AI 店长入口",
+          "sub": "本机模式 · 当前已显示",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmAiIntelToggle",
+          "title": "AI 情报（第 4 渠道）",
+          "sub": "本地规则 · 未调用模型 · 关闭时不显示入口",
+          "subClientW": 114,
+          "subScrollW": 244,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmUpd",
+          "title": "更新日志",
+          "sub": "当前版本 v4.12.1",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmInstall",
+          "title": "添加到桌面",
+          "sub": "离线也能打开",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmDisclaimer",
+          "title": "免责声明",
+          "sub": "科普演示 · 不构成食品安全或医疗建议",
+          "subClientW": 139,
+          "subScrollW": 214,
+          "subClipped": true,
+          "visible": true
+        }
+      ],
+      "heads": [
+        {
+          "group": "Start",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "expanded": "true",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        }
+      ],
+      "visibleItems": 13
+    },
+    "ClassBottom": {
+      "vw": 320,
+      "vh": 568,
+      "drawer": [
+        0,
+        294,
+        294,
+        568
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "drawerSH": 568,
+      "drawerCH": 568,
+      "docSW": 320,
+      "docCW": 320,
+      "homeSW": 320,
+      "homeCW": 320,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置",
+          "lines": 2,
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "whiteSpace": "normal",
+          "lineClamp": "2",
+          "display": "flow-root",
+          "clippedV": false,
+          "clippedH": false
+        }
+      ],
+      "items": [
+        {
+          "id": "hmFoodClass",
+          "title": "校园食品安全课（本机课堂版）",
+          "sub": "45 分钟 · 前测 + 七日体验 + 后测",
+          "subClientW": 139,
+          "subScrollW": 183,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmFamily",
+          "title": "家庭带回家卡",
+          "sub": "3 个生活场景 · 约 3 分钟 · 不计分",
+          "subClientW": 139,
+          "subScrollW": 193,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmTeacher",
+          "title": "教师端（结果与打印报告）",
+          "sub": "汇总 FC1- 回执 · A4 打印报告",
+          "subClientW": 139,
+          "subScrollW": 165,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmClass",
+          "title": "联网班级",
+          "sub": "班级码 · 完成率与卡点",
+          "subClientW": 114,
+          "subScrollW": 128,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmClassBoard",
+          "title": "联网班级榜",
+          "sub": "班级 14 天挑战榜",
+          "subClientW": 114,
+          "subScrollW": 114,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmBoard",
+          "title": "每日榜",
+          "sub": "前 20 名与我的名次",
+          "subClientW": 114,
+          "subScrollW": 114,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmMute",
+          "title": "音效",
+          "sub": "已开启 · 点一下切换",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmAiUsage",
+          "title": "AI 使用情况",
+          "sub": "当前模式 · 模型名 · 会话次数",
+          "subClientW": 139,
+          "subScrollW": 171,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmAiToggle",
+          "title": "AI 店长入口",
+          "sub": "本机模式 · 当前已显示",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmAiIntelToggle",
+          "title": "AI 情报（第 4 渠道）",
+          "sub": "本地规则 · 未调用模型 · 关闭时不显示入口",
+          "subClientW": 114,
+          "subScrollW": 244,
+          "subClipped": true,
+          "visible": true
+        },
+        {
+          "id": "hmUpd",
+          "title": "更新日志",
+          "sub": "当前版本 v4.12.1",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmInstall",
+          "title": "添加到桌面",
+          "sub": "离线也能打开",
+          "subClientW": 139,
+          "subScrollW": 139,
+          "subClipped": false,
+          "visible": true
+        },
+        {
+          "id": "hmDisclaimer",
+          "title": "免责声明",
+          "sub": "科普演示 · 不构成食品安全或医疗建议",
+          "subClientW": 139,
+          "subScrollW": 214,
+          "subClipped": true,
+          "visible": true
+        }
+      ],
+      "heads": [
+        {
+          "group": "Start",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "expanded": "false",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "expanded": "true",
+          "h": 78,
+          "visible": true,
+          "clipped": false
+        }
+      ],
+      "visibleItems": 13
+    }
+  },
+  "keyboard": {
+    "afterEsc": {
+      "drawer": false,
+      "activeId": "homeMenuBtn"
+    },
+    "kbOpen": {
+      "drawer": true,
+      "activeId": "drawerClose"
+    },
+    "tabInsideAll": true,
+    "kbClosed": {
+      "drawer": false,
+      "activeId": "homeMenuBtn"
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

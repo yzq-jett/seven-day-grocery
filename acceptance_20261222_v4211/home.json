@@ -1,0 +1,1166 @@
+{
+  "vps": [
+    {
+      "tag": "320x568",
+      "info": {
+        "vp": [
+          320,
+          568
+        ],
+        "doc": {
+          "sw": 320,
+          "cw": 320
+        },
+        "home": {
+          "clientW": 320,
+          "scrollW": 320,
+          "clientH": 568,
+          "scrollH": 1000
+        },
+        "hero": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 568,
+          "w": 320,
+          "h": 568
+        },
+        "stage": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 568,
+          "w": 320,
+          "h": 568
+        },
+        "primary": {
+          "l": 14,
+          "r": 306,
+          "t": 407.7,
+          "b": 467.2,
+          "w": 292,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 475.2,
+          "b": 519.2,
+          "w": 158.3,
+          "h": 44
+        },
+        "more": {
+          "l": 0,
+          "r": 320,
+          "t": 568,
+          "b": 1000.2,
+          "w": 320,
+          "h": 432.2
+        },
+        "strip": {
+          "l": 16,
+          "r": 304,
+          "t": 583,
+          "b": 645,
+          "w": 288,
+          "h": 62
+        },
+        "stats": {
+          "l": 16,
+          "r": 186,
+          "t": 583,
+          "b": 600,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 16,
+          "r": 184.2,
+          "t": 602,
+          "b": 634,
+          "w": 168.2,
+          "h": 32
+        },
+        "rail": {
+          "l": 16,
+          "r": 304,
+          "t": 657,
+          "b": 901,
+          "w": 288,
+          "h": 244
+        },
+        "footer": {
+          "l": 16,
+          "r": 304,
+          "t": 913,
+          "b": 974.2,
+          "w": 288,
+          "h": 61.2
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "heroStrip": 0,
+          "homeStrip": 1,
+          "stageInteractive": 2,
+          "heroButtons": [
+            "homeMenuBtn",
+            "aiManagerBtn",
+            "trialBtn",
+            "startBtn"
+          ]
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI"
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →"
+          }
+        ],
+        "heroHasStatsText": false,
+        "heroHasTeacherText": false,
+        "heroHasLessonEl": false,
+        "heroHasStatsEl": false,
+        "firstScreen": {
+          "stats": false,
+          "lesson": false,
+          "strip": false,
+          "more": false,
+          "footer": false
+        },
+        "moreBelowFold": true,
+        "stripInMore": true,
+        "statsInMore": true,
+        "lessonInMore": true,
+        "footerInMore": true,
+        "ver": {
+          "exists": true,
+          "text": "v4.12.1",
+          "display": "none",
+          "visibility": "visible",
+          "rect": {
+            "l": 0,
+            "r": 0,
+            "w": 0
+          },
+          "clippedRight": 0
+        },
+        "bar": {
+          "sw": 320,
+          "cw": 320,
+          "rect": [
+            0,
+            320
+          ],
+          "kids": [
+            {
+              "id": "homeMenuBtn",
+              "disp": "flex",
+              "rect": [
+                10,
+                82,
+                10,
+                54
+              ]
+            },
+            {
+              "id": "aiManagerBtn",
+              "disp": "flex",
+              "rect": [
+                160,
+                297,
+                11,
+                53
+              ]
+            },
+            {
+              "id": "brand",
+              "disp": "flex",
+              "rect": [
+                303,
+                310,
+                29,
+                36
+              ]
+            },
+            {
+              "id": "dot",
+              "disp": "block",
+              "rect": [
+                303,
+                310,
+                29,
+                36
+              ]
+            },
+            {
+              "id": "ver",
+              "disp": "none",
+              "rect": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "overflowers": []
+        },
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "disabled": false,
+          "hitIsPrimary": true
+        },
+        "primaryInViewport": true,
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "texts": {
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "h1": "看着坏了， 其实能吃。"
+        }
+      },
+      "second": {
+        "scrollTop": 432,
+        "maxScroll": 432,
+        "strip": {
+          "t": 151,
+          "b": 213,
+          "visible": true
+        },
+        "stats": {
+          "t": 151,
+          "b": 168,
+          "visible": true
+        },
+        "lesson": {
+          "t": 170,
+          "b": 202,
+          "visible": true
+        },
+        "rail": {
+          "t": 225,
+          "b": 469,
+          "visible": true
+        },
+        "footer": {
+          "t": 481,
+          "b": 542,
+          "visible": true
+        },
+        "texts": {
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →"
+        }
+      },
+      "click": {
+        "hasTrial": true,
+        "hasTrialHome": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    },
+    {
+      "tag": "360x640",
+      "info": {
+        "vp": [
+          360,
+          640
+        ],
+        "doc": {
+          "sw": 360,
+          "cw": 360
+        },
+        "home": {
+          "clientW": 360,
+          "scrollW": 360,
+          "clientH": 640,
+          "scrollH": 972
+        },
+        "hero": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 640,
+          "w": 360,
+          "h": 640
+        },
+        "stage": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 640,
+          "w": 360,
+          "h": 640
+        },
+        "primary": {
+          "l": 14,
+          "r": 346,
+          "t": 431.7,
+          "b": 491.2,
+          "w": 332,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 499.2,
+          "b": 543.2,
+          "w": 158.3,
+          "h": 44
+        },
+        "more": {
+          "l": 0,
+          "r": 360,
+          "t": 640,
+          "b": 972.2,
+          "w": 360,
+          "h": 332.2
+        },
+        "strip": {
+          "l": 16,
+          "r": 344,
+          "t": 655,
+          "b": 717,
+          "w": 328,
+          "h": 62
+        },
+        "stats": {
+          "l": 16,
+          "r": 186,
+          "t": 655,
+          "b": 672,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 16,
+          "r": 184.2,
+          "t": 674,
+          "b": 706,
+          "w": 168.2,
+          "h": 32
+        },
+        "rail": {
+          "l": 16,
+          "r": 344,
+          "t": 729,
+          "b": 873,
+          "w": 328,
+          "h": 144
+        },
+        "footer": {
+          "l": 16,
+          "r": 344,
+          "t": 885,
+          "b": 946.2,
+          "w": 328,
+          "h": 61.2
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "heroStrip": 0,
+          "homeStrip": 1,
+          "stageInteractive": 2,
+          "heroButtons": [
+            "homeMenuBtn",
+            "aiManagerBtn",
+            "trialBtn",
+            "startBtn"
+          ]
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI"
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →"
+          }
+        ],
+        "heroHasStatsText": false,
+        "heroHasTeacherText": false,
+        "heroHasLessonEl": false,
+        "heroHasStatsEl": false,
+        "firstScreen": {
+          "stats": false,
+          "lesson": false,
+          "strip": false,
+          "more": false,
+          "footer": false
+        },
+        "moreBelowFold": true,
+        "stripInMore": true,
+        "statsInMore": true,
+        "lessonInMore": true,
+        "footerInMore": true,
+        "ver": {
+          "exists": true,
+          "text": "v4.12.1",
+          "display": "block",
+          "visibility": "visible",
+          "rect": {
+            "l": 286,
+            "r": 348,
+            "w": 62
+          },
+          "clippedRight": 0
+        },
+        "bar": {
+          "sw": 360,
+          "cw": 360,
+          "rect": [
+            0,
+            360
+          ],
+          "kids": [
+            {
+              "id": "homeMenuBtn",
+              "disp": "flex",
+              "rect": [
+                12,
+                99,
+                10,
+                54
+              ]
+            },
+            {
+              "id": "aiManagerBtn",
+              "disp": "flex",
+              "rect": [
+                113,
+                264,
+                10,
+                54
+              ]
+            },
+            {
+              "id": "brand",
+              "disp": "flex",
+              "rect": [
+                271,
+                348,
+                21,
+                43
+              ]
+            },
+            {
+              "id": "dot",
+              "disp": "block",
+              "rect": [
+                271,
+                278,
+                28,
+                35
+              ]
+            },
+            {
+              "id": "ver",
+              "disp": "block",
+              "rect": [
+                286,
+                348,
+                21,
+                43
+              ]
+            }
+          ],
+          "overflowers": []
+        },
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "disabled": false,
+          "hitIsPrimary": true
+        },
+        "primaryInViewport": true,
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "texts": {
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "h1": "看着坏了， 其实能吃。"
+        }
+      },
+      "second": {
+        "scrollTop": 332,
+        "maxScroll": 332,
+        "strip": {
+          "t": 323,
+          "b": 385,
+          "visible": true
+        },
+        "stats": {
+          "t": 323,
+          "b": 340,
+          "visible": true
+        },
+        "lesson": {
+          "t": 342,
+          "b": 374,
+          "visible": true
+        },
+        "rail": {
+          "t": 397,
+          "b": 541,
+          "visible": true
+        },
+        "footer": {
+          "t": 553,
+          "b": 614,
+          "visible": true
+        },
+        "texts": {
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →"
+        }
+      },
+      "click": {
+        "hasTrial": true,
+        "hasTrialHome": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    },
+    {
+      "tag": "390x844",
+      "info": {
+        "vp": [
+          390,
+          844
+        ],
+        "doc": {
+          "sw": 390,
+          "cw": 390
+        },
+        "home": {
+          "clientW": 390,
+          "scrollW": 390,
+          "clientH": 844,
+          "scrollH": 1137
+        },
+        "hero": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 844,
+          "w": 390,
+          "h": 844
+        },
+        "stage": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 844,
+          "w": 390,
+          "h": 844
+        },
+        "primary": {
+          "l": 14,
+          "r": 376,
+          "t": 535.6,
+          "b": 595.1,
+          "w": 362,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 603.1,
+          "b": 647.1,
+          "w": 158.3,
+          "h": 44
+        },
+        "more": {
+          "l": 0,
+          "r": 390,
+          "t": 844,
+          "b": 1136.8,
+          "w": 390,
+          "h": 292.8
+        },
+        "strip": {
+          "l": 16,
+          "r": 374,
+          "t": 859,
+          "b": 902,
+          "w": 358,
+          "h": 43
+        },
+        "stats": {
+          "l": 16,
+          "r": 186,
+          "t": 866.5,
+          "b": 883.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 205.8,
+          "r": 374,
+          "t": 859,
+          "b": 891,
+          "w": 168.2,
+          "h": 32
+        },
+        "rail": {
+          "l": 16,
+          "r": 374,
+          "t": 914,
+          "b": 1058,
+          "w": 358,
+          "h": 144
+        },
+        "footer": {
+          "l": 16,
+          "r": 374,
+          "t": 1070,
+          "b": 1110.8,
+          "w": 358,
+          "h": 40.8
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "heroStrip": 0,
+          "homeStrip": 1,
+          "stageInteractive": 2,
+          "heroButtons": [
+            "homeMenuBtn",
+            "aiManagerBtn",
+            "trialBtn",
+            "startBtn"
+          ]
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI"
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →"
+          }
+        ],
+        "heroHasStatsText": false,
+        "heroHasTeacherText": false,
+        "heroHasLessonEl": false,
+        "heroHasStatsEl": false,
+        "firstScreen": {
+          "stats": false,
+          "lesson": false,
+          "strip": false,
+          "more": false,
+          "footer": false
+        },
+        "moreBelowFold": true,
+        "stripInMore": true,
+        "statsInMore": true,
+        "lessonInMore": true,
+        "footerInMore": true,
+        "ver": {
+          "exists": true,
+          "text": "v4.12.1",
+          "display": "block",
+          "visibility": "visible",
+          "rect": {
+            "l": 316,
+            "r": 378,
+            "w": 62
+          },
+          "clippedRight": 0
+        },
+        "bar": {
+          "sw": 390,
+          "cw": 390,
+          "rect": [
+            0,
+            390
+          ],
+          "kids": [
+            {
+              "id": "homeMenuBtn",
+              "disp": "flex",
+              "rect": [
+                12,
+                99,
+                10,
+                54
+              ]
+            },
+            {
+              "id": "aiManagerBtn",
+              "disp": "flex",
+              "rect": [
+                143,
+                294,
+                10,
+                54
+              ]
+            },
+            {
+              "id": "brand",
+              "disp": "flex",
+              "rect": [
+                301,
+                378,
+                21,
+                43
+              ]
+            },
+            {
+              "id": "dot",
+              "disp": "block",
+              "rect": [
+                301,
+                308,
+                28,
+                35
+              ]
+            },
+            {
+              "id": "ver",
+              "disp": "block",
+              "rect": [
+                316,
+                378,
+                21,
+                43
+              ]
+            }
+          ],
+          "overflowers": []
+        },
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "disabled": false,
+          "hitIsPrimary": true
+        },
+        "primaryInViewport": true,
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "texts": {
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "h1": "看着坏了， 其实能吃。"
+        }
+      },
+      "second": {
+        "scrollTop": 293,
+        "maxScroll": 293,
+        "strip": {
+          "t": 566,
+          "b": 609,
+          "visible": true
+        },
+        "stats": {
+          "t": 574,
+          "b": 591,
+          "visible": true
+        },
+        "lesson": {
+          "t": 566,
+          "b": 598,
+          "visible": true
+        },
+        "rail": {
+          "t": 621,
+          "b": 765,
+          "visible": true
+        },
+        "footer": {
+          "t": 777,
+          "b": 818,
+          "visible": true
+        },
+        "texts": {
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →"
+        }
+      },
+      "click": {
+        "hasTrial": true,
+        "hasTrialHome": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    },
+    {
+      "tag": "1440x900",
+      "info": {
+        "vp": [
+          1440,
+          900
+        ],
+        "doc": {
+          "sw": 1440,
+          "cw": 1440
+        },
+        "home": {
+          "clientW": 1430,
+          "scrollW": 1430,
+          "clientH": 900,
+          "scrollH": 1072
+        },
+        "hero": {
+          "l": 0,
+          "r": 1430,
+          "t": 0,
+          "b": 900,
+          "w": 1430,
+          "h": 900
+        },
+        "stage": {
+          "l": 75,
+          "r": 1355,
+          "t": 0,
+          "b": 900,
+          "w": 1280,
+          "h": 900
+        },
+        "primary": {
+          "l": 138.4,
+          "r": 374.4,
+          "t": 518.3,
+          "b": 577.8,
+          "w": 236,
+          "h": 59.5
+        },
+        "link": {
+          "l": 388.4,
+          "r": 546.6,
+          "t": 526,
+          "b": 570,
+          "w": 158.3,
+          "h": 44
+        },
+        "more": {
+          "l": 0,
+          "r": 1430,
+          "t": 900,
+          "b": 1071.5,
+          "w": 1430,
+          "h": 171.5
+        },
+        "strip": {
+          "l": 235,
+          "r": 1195,
+          "t": 915,
+          "b": 958,
+          "w": 960,
+          "h": 43
+        },
+        "stats": {
+          "l": 235,
+          "r": 405,
+          "t": 922.5,
+          "b": 939.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 1026.8,
+          "r": 1195,
+          "t": 915,
+          "b": 947,
+          "w": 168.2,
+          "h": 32
+        },
+        "rail": {
+          "l": 235,
+          "r": 1195,
+          "t": 970,
+          "b": 1014,
+          "w": 960,
+          "h": 44
+        },
+        "footer": {
+          "l": 235,
+          "r": 1195,
+          "t": 1026,
+          "b": 1045.5,
+          "w": 960,
+          "h": 19.5
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "heroStrip": 0,
+          "homeStrip": 1,
+          "stageInteractive": 2,
+          "heroButtons": [
+            "homeMenuBtn",
+            "aiManagerBtn",
+            "trialBtn",
+            "startBtn"
+          ]
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI"
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →"
+          }
+        ],
+        "heroHasStatsText": false,
+        "heroHasTeacherText": false,
+        "heroHasLessonEl": false,
+        "heroHasStatsEl": false,
+        "firstScreen": {
+          "stats": false,
+          "lesson": false,
+          "strip": false,
+          "more": false,
+          "footer": false
+        },
+        "moreBelowFold": true,
+        "stripInMore": true,
+        "statsInMore": true,
+        "lessonInMore": true,
+        "footerInMore": true,
+        "ver": {
+          "exists": true,
+          "text": "v4.12.1",
+          "display": "block",
+          "visibility": "visible",
+          "rect": {
+            "l": 1336,
+            "r": 1398,
+            "w": 62
+          },
+          "clippedRight": 0
+        },
+        "bar": {
+          "sw": 1430,
+          "cw": 1430,
+          "rect": [
+            0,
+            1430
+          ],
+          "kids": [
+            {
+              "id": "homeMenuBtn",
+              "disp": "flex",
+              "rect": [
+                32,
+                122,
+                12,
+                56
+              ]
+            },
+            {
+              "id": "aiManagerBtn",
+              "disp": "flex",
+              "rect": [
+                1150,
+                1309,
+                14,
+                54
+              ]
+            },
+            {
+              "id": "brand",
+              "disp": "flex",
+              "rect": [
+                1319,
+                1398,
+                24,
+                45
+              ]
+            },
+            {
+              "id": "dot",
+              "disp": "block",
+              "rect": [
+                1319,
+                1326,
+                31,
+                38
+              ]
+            },
+            {
+              "id": "ver",
+              "disp": "block",
+              "rect": [
+                1336,
+                1398,
+                24,
+                45
+              ]
+            }
+          ],
+          "overflowers": []
+        },
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "disabled": false,
+          "hitIsPrimary": true
+        },
+        "primaryInViewport": true,
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "texts": {
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "h1": "看着坏了， 其实能吃。"
+        }
+      },
+      "second": {
+        "scrollTop": 172,
+        "maxScroll": 172,
+        "strip": {
+          "t": 743,
+          "b": 786,
+          "visible": true
+        },
+        "stats": {
+          "t": 751,
+          "b": 768,
+          "visible": true
+        },
+        "lesson": {
+          "t": 743,
+          "b": 775,
+          "visible": true
+        },
+        "rail": {
+          "t": 798,
+          "b": 842,
+          "visible": true
+        },
+        "footer": {
+          "t": 854,
+          "b": 874,
+          "visible": true
+        },
+        "texts": {
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →"
+        }
+      },
+      "click": {
+        "hasTrial": true,
+        "hasTrialHome": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    }
+  ],
+  "entries": {
+    "390x844": {
+      "lessonVisible": true,
+      "lesson": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=1",
+        "hasStart": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "family": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?family=1",
+        "hasStart": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    },
+    "1440x900": {
+      "lessonVisible": true,
+      "lesson": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=1",
+        "hasStart": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "family": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?family=1",
+        "hasStart": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

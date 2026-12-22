@@ -1,0 +1,234 @@
+{
+  "tag": "1440x900",
+  "stages": {
+    "home": {
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "hasSkip": true,
+      "hasStart": true,
+      "hasTrial": true,
+      "hasLesson": true,
+      "hasFamily": false,
+      "ver": "v4.12.1",
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 13,
+        "offenders": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 85,
+            "right": 1485
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 85,
+            "right": 1485
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          }
+        ]
+      }
+    },
+    "trial": {
+      "hasGo": true,
+      "trialDone": "1",
+      "saved": false,
+      "overflowX": false
+    },
+    "gameStart": {
+      "save": {
+        "mode": "free",
+        "day": 1,
+        "qi": 0,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe"
+        }
+      },
+      "name": "磕碰苹果",
+      "dayText": "秋收 · 第 1 / 7 天",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true
+    },
+    "play": {
+      "ending": true,
+      "steps": 66,
+      "judged": 23,
+      "fallbacks": 0,
+      "nights": [
+        {
+          "day": 1,
+          "title": "第一天 · 晚饭",
+          "hasResultBtn": true
+        },
+        {
+          "day": 2,
+          "title": "第二天 · 老主顾",
+          "hasResultBtn": true
+        },
+        {
+          "day": 3,
+          "title": "第三天 · 半夜",
+          "hasResultBtn": true
+        },
+        {
+          "day": 4,
+          "title": "第四天 · 手册",
+          "hasResultBtn": true
+        },
+        {
+          "day": 5,
+          "title": "第五天 · 评价",
+          "hasResultBtn": true
+        },
+        {
+          "day": 6,
+          "title": "第六天 · 失联",
+          "hasResultBtn": true
+        },
+        {
+          "day": 7,
+          "title": "第七天 · 打烊",
+          "hasResultBtn": true
+        }
+      ]
+    },
+    "ending": {
+      "hasEnding": true,
+      "grade": "S+",
+      "hasResultBtn": true,
+      "overflowX": false,
+      "text": "七天 · 结算 · 隐藏结局 结果卡 S+ 教科书店主新解锁 七天，零事故，零误扔，钱还越赚越多。街坊说这家店的老板“眼睛毒”。 你没说的是：你只是把手册读透了。每一条规则背后，都是一整个田间的因果。 70 健康 66 利润 78 信任 本局：情报 0 次 · 误扔好货 0 次 · 健康事故 0 次 · 存货过夜 0 次 本局影响 估算 复制分享文案 11 浪费份数 0 退货份数 0 事故次数 5.5 折合重量 kg 13.8 碳排 k",
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "day1Card": {
+      "info": {
+        "panel": true,
+        "canvas": {
+          "w": 1080,
+          "h": 1350
+        },
+        "hasSave": true,
+        "err": ""
+      },
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222_v4211/shots/resultcard-day1-1440x900-saved.png",
+        "name": "七日菜店_结果卡_第1天_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 804031
+      }
+    },
+    "endingCard": {
+      "info": {
+        "panel": true,
+        "canvas": {
+          "w": 1080,
+          "h": 1350
+        },
+        "hasSave": true,
+        "err": ""
+      },
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222_v4211/shots/resultcard-ending-1440x900-saved.png",
+        "name": "七日菜店_结果卡_S+_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 800254
+      }
+    }
+  },
+  "errors": {
+    "home": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "trial": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-7days": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "result-card": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "apiRequests": [],
+  "sceneSummary": {}
+}
