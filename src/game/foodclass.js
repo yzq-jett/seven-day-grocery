@@ -10,6 +10,7 @@ import {
 } from "../data/foodclass.js";
 import { getRaw, setRaw, removeKey } from "../services/storage.js";
 import { dateKey } from "./seed.js";
+import { buildMisconceptionMap, m6FromLog } from "./depth.js";
 
 const BASIS_IDS = BASIS_OPTIONS.map(x => x.id);
 const ACTION_IDS = ACTION_OPTIONS.map(x => x.id);
@@ -171,7 +172,9 @@ function buildGameSummary(S, e, opts){
     lethalHit: !!(S && S.lethalHit),
     H: S ? S.H : null, P: S ? S.P : null, T: S ? S.T : null,
     intelUsed: (S && S.stats && S.stats.intel) || 0,
-    wrongByType: countWrongByType(log)
+    wrongByType: countWrongByType(log),
+    /* v4.23：M6 体验观察派生值（只读；按中文名映射 apple1，试吃关未接入） */
+    ...m6FromLog(log)
   };
 }
 
@@ -179,7 +182,7 @@ function buildGameSummary(S, e, opts){
 function gameToShort(g){
   if(!g || typeof g !== "object") return null;
   const w = g.wrongByType || {};
-  return {
+  const out = {
     status: g.status === "stopped" ? "stopped" : "ended",
     days: Number(g.daysCompleted) || 0,
     j: Number(g.judgments) || 0,
@@ -207,12 +210,18 @@ function gameToShort(g){
       lethal: Number(w.lethal) || 0
     }
   };
+  /* v4.23 M6 体验观察派生值（可选字段；旧记录/旧回执无此字段，不补 0） */
+  if(g.m6AppleSeen === 0 || g.m6AppleSeen === 1){
+    out.m6s = g.m6AppleSeen;
+    out.m6w = g.m6AppleWasted === 1 ? 1 : 0;
+  }
+  return out;
 }
 
 function gameFromShort(g, defaultEndingTitle){
   if(!g) return null;
   const id = ENDING_IDS.includes(g.ending) ? g.ending : "unknown";
-  return {
+  const out = {
     startedAt: null, endedAt: null,
     durationSec: Number(g.sec) || 0,
     seed: FC.seed, season: FC.season,
@@ -243,6 +252,11 @@ function gameFromShort(g, defaultEndingTitle){
       lethal: Number(g.wrong && g.wrong.lethal) || 0
     }
   };
+  if(g.m6s === 0 || g.m6s === 1){
+    out.m6AppleSeen = g.m6s;
+    out.m6AppleWasted = g.m6w === 1 ? 1 : 0;
+  }
+  return out;
 }
 
 function recordDate(record){
@@ -324,6 +338,10 @@ function validatePayload(p){
     for(const k of ["safe", "borderline", "microbe", "toxin", "lethal"]){
       if(!asInt(w[k], 0, 60)) return "错误分类非法";
     }
+    /* v4.23 可选 M6 体验观察派生字段（旧回执缺省合法，不补 0） */
+    if(g.m6s !== undefined && !(g.m6s === 0 || g.m6s === 1)) return "M6 观察字段非法";
+    if(g.m6w !== undefined && !(g.m6w === 0 || g.m6w === 1)) return "M6 观察字段非法";
+    if(g.m6w === 1 && g.m6s !== 1) return "M6 观察字段非法";
   }
   return "";
 }
@@ -890,6 +908,7 @@ function buildTeacherReport(summary, settings, family, date){
     empty, tiny, smallSample, enough,
     means, perQuestion, topWrong, rawRows,
     family: { online, paper, total:famTotal },
+    misconceptionMap: buildMisconceptionMap(sm),
     limits, advice
   };
 }

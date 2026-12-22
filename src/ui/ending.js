@@ -23,6 +23,7 @@ import { openCoach } from "./coach.js";
 import { openBoard } from "./community.js";
 import { closePoster, makePoster, makeResultCard, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
 import { radarHTML } from "./radar.js";
+import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
 import { openLedger } from "./ledger.js";
 
@@ -78,6 +79,7 @@ function renderEnding(){
             <div class="rv-h">复盘 · 你放出去的坏货 ${filterSoldMistakes(S.mistakes).length} 份</div>
             ${filterSoldMistakes(S.mistakes).map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
           </div>` : ``)}
+          ${(S.log && S.log.length) ? judgmentSkillsHTML(S.log) : ``}
         </section>
         <section class="ending-col ending-side">
           ${(S.log && S.log.length) ? radarHTML(radar(S.log)) : ``}

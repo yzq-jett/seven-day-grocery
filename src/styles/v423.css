@@ -1,0 +1,98 @@
+/* v4.23 深度版：五步解析 / 6 项判断力 / 教师班级误区地图 */
+
+/* ---------- 判定后五步解析（对局结果、试吃关共用；暗底语境） ---------- */
+.depth-panel{
+  margin:10px 0 9px;padding:11px 12px;border-radius:12px;
+  background:rgba(255,253,247,.05);border:1px solid rgba(240,226,199,.18);
+}
+.dp-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.dp-head b{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--c-lamp-300)}
+.dp-head span{font-size:10px;color:#9C8B70}
+.dp-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dp-step{
+  display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start;
+  padding-top:6px;border-top:1px dashed rgba(240,226,199,.14);
+}
+.dp-step:first-child{border-top:0;padding-top:0}
+.dp-k{font-size:10.5px;font-weight:800;line-height:1.6;color:var(--c-lamp-300);letter-spacing:.02em}
+.dp-v{margin:0;font-size:12px;line-height:1.72;color:#D8D1C2;word-break:break-word}
+.dp-step.dp-evidence .dp-k{color:var(--c-leaf-300)}
+.dp-step.dp-misconception .dp-k{color:var(--c-clay-300)}
+
+/* ---------- 结局页：6 项判断力 A1–A6（纸卡语境） ---------- */
+.judgment-skills-card{
+  margin:14px 0 4px;padding:14px 16px 12px;border-radius:14px;
+  background:rgba(63,139,99,.055);border:1px solid rgba(63,139,99,.28);
+}
+.js-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.js-head b{font-size:15px;color:#2D3A30;letter-spacing:.02em}
+.js-sub{margin:4px 0 9px;font-size:12px;line-height:1.5;color:rgba(45,58,48,.62)}
+.js-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.js-row{
+  display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:9px;row-gap:1px;align-items:baseline;
+  padding:6px 8px;border-radius:9px;background:rgba(252,248,237,.72);border:1px solid rgba(58,46,36,.12);
+}
+.js-badge{grid-column:1;grid-row:1;justify-self:start;font-size:11px;font-weight:800;padding:1px 6px;border-radius:99px;white-space:nowrap}
+.js-badge.strong{color:#1F5C3F;background:rgba(63,139,99,.14);border:1px solid rgba(63,139,99,.3)}
+.js-badge.practice{color:#8A4B22;background:rgba(196,110,52,.12);border:1px solid rgba(196,110,52,.3)}
+.js-badge.not_seen{color:#5A554C;background:rgba(90,85,76,.08);border:1px solid rgba(90,85,76,.22)}
+.js-name{grid-column:2;grid-row:1;font-size:12.5px;font-weight:700;color:#2D3A30;line-height:1.45}
+.js-hint{grid-column:2;grid-row:2;font-size:11px;line-height:1.5;color:rgba(45,58,48,.62)}
+.js-note{margin:8px 0 0;font-size:11px;line-height:1.55;color:rgba(45,58,48,.58)}
+@media (max-width:520px){
+  .js-row{grid-template-columns:92px minmax(0,1fr)}
+  .js-name{font-size:12px}
+}
+
+/* ---------- 教师报告：班级误区地图 ---------- */
+.fc-mis-subtitle{margin-top:-4px}
+.fc-mis-banner{margin:8px 0;padding:8px 10px;border-radius:9px;font-size:12px;line-height:1.6;font-weight:600}
+.fc-mis-banner.empty{background:rgba(90,85,76,.07);border:1px solid rgba(90,85,76,.22);color:#4E463A}
+.fc-mis-banner.tiny{background:rgba(196,110,52,.08);border:1px solid rgba(196,110,52,.3);color:#7A421D}
+.fc-mis-banner.warn{background:rgba(232,184,75,.16);border:1px solid rgba(186,132,32,.42);color:#6E4A0E}
+.fc-mis-banner.note{background:rgba(63,139,99,.07);border:1px solid rgba(63,139,99,.26);color:#234E36}
+.fc-mis-sub{margin:11px 0 4px;font-size:12.5px;color:#14382A;font-weight:800}
+.fc-mis-desc{display:block;margin-top:2px;font-size:10.5px;font-weight:400;line-height:1.45;color:#5E5546}
+.fc-mis-m6 td{background:rgba(90,85,76,.04)}
+.fc-mis-m6-note{margin-top:5px}
+.fc-mis-map .fc-mis-table td:first-child{width:38%}
+.fc-mis-map .fc-mis-table td:nth-child(2),
+.fc-mis-map .fc-mis-table td:nth-child(3){width:22%;white-space:nowrap}
+.fc-mis-map .fc-mis-table td:nth-child(4){width:18%}
+.fc-mis-top li{margin-bottom:5px}
+.fc-mis-counts{margin:4px 0 6px;padding-left:18px;columns:2;column-gap:18px;font-size:11.5px;line-height:1.7;color:#3A342B}
+.fc-mis-act-wrap{margin-top:6px}
+.fc-mis-activity{margin:5px 0;border:1px solid rgba(58,46,36,.16);border-radius:9px;background:rgba(252,248,237,.55)}
+.fc-mis-activity>summary{cursor:pointer;padding:7px 10px;font-size:12px;line-height:1.55;color:#2D3A30}
+.fc-mis-activity>summary b{font-weight:800}
+.fc-mis-meta{font-weight:400;color:#5E5546}
+.fc-mis-match{font-style:normal;font-size:10px;font-weight:800;padding:0 5px;border-radius:99px;color:#1F5C3F;background:rgba(63,139,99,.14);border:1px solid rgba(63,139,99,.3)}
+.fc-mis-general{font-style:normal;font-size:10px;font-weight:800;padding:0 5px;border-radius:99px;color:#6A5B48;background:rgba(90,85,76,.08);border:1px solid rgba(90,85,76,.22)}
+.fc-mis-act-body{padding:2px 11px 9px;font-size:11.5px;line-height:1.65;color:#3A342B}
+.fc-mis-act-body p{margin:4px 0}
+.fc-mis-act-body b{color:#14382A}
+.fc-mis-limits{margin-top:6px;font-weight:600}
+
+/* ---------- 移动端 ---------- */
+@media (max-width:520px){
+  .dp-step{grid-template-columns:1fr;gap:2px}
+  .dp-k{font-size:10px}
+  .dp-v{font-size:11.5px;line-height:1.65}
+  .depth-panel{padding:9px 10px;margin:8px 0}
+  .fc-mis-counts{columns:1}
+  .fc-mis-map .fc-mis-table td{white-space:normal!important}
+}
+
+/* ---------- A4 打印：班级误区地图随 #fcReport 一起打印 ---------- */
+@media print{
+  .fc-result-page .fc-report .fc-mis-banner{font-size:9pt;padding:5pt 7pt;border:1px solid #888!important;background:#fff!important;color:#111!important}
+  .fc-result-page .fc-report .fc-mis-sub{font-size:10pt;color:#111!important;margin-top:8pt}
+  .fc-result-page .fc-report .fc-mis-desc{font-size:8pt;color:#333!important}
+  .fc-result-page .fc-report .fc-mis-map .fc-report-table tr{break-inside:avoid}
+  .fc-result-page .fc-report .fc-mis-activity{border:1px solid #999!important;break-inside:avoid}
+  .fc-result-page .fc-report .fc-mis-activity>summary{font-size:9pt;color:#111!important}
+  .fc-result-page .fc-report .fc-mis-act-body{font-size:8.5pt;color:#111!important}
+  .fc-result-page .fc-report .fc-mis-counts{font-size:8.5pt;color:#111!important}
+  .fc-result-page .fc-report .fc-mis-match,
+  .fc-result-page .fc-report .fc-mis-general{border:1px solid #555!important;background:#fff!important;color:#111!important}
+}

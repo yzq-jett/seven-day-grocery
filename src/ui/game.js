@@ -25,6 +25,7 @@ import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openMa
 import { openLessonGuide } from "./lesson-guide.js";
 import { openMarket, openNotice } from "./modules.js";
 import { closePoster, makeResultCard, posterError } from "./posters.js";
+import { depthPanelHTML } from "./depth.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
@@ -323,6 +324,7 @@ function renderOutcome(o){
     <p>${esc(o.text)}</p>
     ${pickLabel ? `<p class="basis basis-pick"><b>判断依据</b>${esc(pickLabel)}${pickNote ? ` · ${pickNote}` : ""}${rec && rec.guessedRight ? " · 处置对但依据不对（蒙对）" : rec && !rec.correct && rec.basisCorrect ? " · 依据对但处置不对" : ""}</p>` : ``}
     ${dep.mech ? `<div class="oc-know"><b>知识点</b><p>${esc(dep.mech)}</p></div>` : ``}
+    ${depthPanelHTML(cur().id)}
     ${o.basis ? `<p class="basis"><b>依据</b>${esc(o.basis)}</p>` : ``}
     ${rec && rec.note ? `<p class="oc-note">${esc(rec.note)}</p>` : ``}
     ${sourceStrip(curItem())}

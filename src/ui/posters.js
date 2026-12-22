@@ -9,6 +9,7 @@ import { dossier, threatTotal } from "../game/progress.js";
 import { buildReview, basisStats } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
 import { radar } from "../game/radar.js";
+import { judgmentSkills } from "../game/depth.js";
 import { S } from "../game/state.js";
 import { shareUrl } from "../game/share.js";
 import { sfxPage } from "../services/sound.js";
@@ -261,6 +262,7 @@ function makeResultCard(scope){
   const e = isDay ? null : ending();
   const r = buildReview(log);
   const bs = basisStats(log);
+  const skills = judgmentSkills(log);
   const frame = e ? gradeColor(e) : PAL.leafLight;
   const acc = bs.judgeAccuracy;
 
@@ -288,17 +290,17 @@ function makeResultCard(scope){
   }
 
   /* 判断准确率卡：大数字 + 依据/处置拆分 + 当日或本局次数 */
-  const ax = 76, ay = 428, aw = W - 152, ah = 236;
+  const ax = 76, ay = 428, aw = W - 152, ah = 196;
   posterCard(g, ax, ay, aw, ah, 28);
-  g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "700 25px system-ui,sans-serif";
-  g.fillText("判断准确率（处置与依据都对）", ax + 44, ay + 56);
-  g.fillStyle = acc == null ? PAL.inkSoft : PAL.ink; g.font = "800 118px " + SERIF;
-  g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 176);
-  g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
-  g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 214);
+  g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "700 24px system-ui,sans-serif";
+  g.fillText("判断准确率（处置与依据都对）", ax + 44, ay + 48);
+  g.fillStyle = acc == null ? PAL.inkSoft : PAL.ink; g.font = "800 100px " + SERIF;
+  g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 146);
+  g.fillStyle = PAL.inkSoft; g.font = "500 20px system-ui,sans-serif";
+  g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 180);
   /* v4.14：Canvas 不直接写 CO₂e 字符串，按「CO + 小号 2 下移 + e」分段绘制 */
   const imp = isDay ? buildDayImpact(day, S.log, S.ledger) : buildRunImpact(S.log);
-  drawCarbonStat(g, ax + aw - 44, ay + 214, 21, imp.carbonKg);
+  drawCarbonStat(g, ax + aw - 44, ay + 180, 20, imp.carbonKg);
 
   g.textAlign = "left";
   if(bs.answered){
@@ -309,59 +311,72 @@ function makeResultCard(scope){
     ];
     lines.forEach((t, i) => {
       g.fillStyle = i === 2 && bs.guessedRight ? PAL.clay : PAL.inkMid;
-      g.font = "600 24px system-ui,sans-serif";
-      g.fillText(t, ax + 620, ay + 80 + i * 52);
+      g.font = "600 22px system-ui,sans-serif";
+      g.fillText(t, ax + 620, ay + 68 + i * 44);
     });
   }else{
-    g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
+    g.fillStyle = PAL.inkSoft; g.font = "500 20px system-ui,sans-serif";
     wrapCanvas(g, "没有记录判断依据（旧存档从下一局开始记录）", W - 76 - (ax + 620)).slice(0, 3)
-      .forEach((line, i) => g.fillText(line, ax + 620, ay + 80 + i * 34));
+      .forEach((line, i) => g.fillText(line, ax + 620, ay + 68 + i * 30));
   }
 
   /* 三项数值 */
-  const sx = 76, sy = 702, sw = W - 152, rowH = 76;
+  const sx = 76, sy = 636, sw = W - 152, rowH = 56;
   posterCard(g, sx, sy, sw, rowH * 3 + 44, 28);
   const rows = [["健康", S.H, PAL.leaf], ["利润", S.P, PAL.lamp], ["信任", S.T, PAL.sky]];
-  let y = sy + 62;
+  let y = sy + 50;
   rows.forEach(function(row){
-    g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "600 26px system-ui,sans-serif";
+    g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "600 24px system-ui,sans-serif";
     g.fillText(row[0], sx + 44, y);
-    g.textAlign = "right"; g.fillStyle = PAL.ink; g.font = "800 34px " + SERIF;
+    g.textAlign = "right"; g.fillStyle = PAL.ink; g.font = "800 30px " + SERIF;
     g.fillText(String(row[1]), sx + sw - 44, y);
-    g.fillStyle = "rgba(36,29,21,.12)"; roundRectPath(g, sx + 44, y + 14, sw - 88, 12, 6); g.fill();
-    g.fillStyle = row[2]; roundRectPath(g, sx + 44, y + 14, (sw - 88) * Math.max(row[1], 2) / 100, 12, 6); g.fill();
+    g.fillStyle = "rgba(36,29,21,.12)"; roundRectPath(g, sx + 44, y + 11, sw - 88, 10, 5); g.fill();
+    g.fillStyle = row[2]; roundRectPath(g, sx + 44, y + 11, (sw - 88) * Math.max(row[1], 2) / 100, 10, 5); g.fill();
     y += rowH;
   });
 
+  /* v4.23 6 项判断力 A1–A6：strong / practice / not_seen；与结局页共用同一映射与文案 */
+  const kx = 76, ky = 858, kw = W - 152, kh = 180;
+  posterCard(g, kx, ky, kw, kh, 28);
+  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 24px " + SERIF;
+  g.fillText("6 项判断力 · 本局", kx + 40, ky + 34);
+  skills.forEach((s, i) => {
+    const yy = ky + 64 + i * 20;
+    g.textAlign = "left";
+    g.fillStyle = s.status === "strong" ? PAL.leaf : (s.status === "practice" ? PAL.clay : PAL.inkSoft);
+    g.font = "700 16px system-ui,sans-serif";
+    g.fillText(`${s.statusShort}  ${s.name}`, kx + 40, yy, kw - 80);
+  });
+
   /* 判错清单 + 一条复盘建议：宽度让出右下角二维码的位置 */
-  const cx = 76, cy = 986, cw = 770, ch = 252;
+  const cx = 76, cy = 1050, cw = 770, ch = 174;
   posterCard(g, cx, cy, cw, ch, 28);
-  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 28px " + SERIF;
-  g.fillText(isDay ? "今天判错的货" : "本局判错的货", cx + 40, cy + 44);
-  let ly = cy + 74;
+  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 25px " + SERIF;
+  g.fillText(isDay ? "今天判错的货" : "本局判错的货", cx + 40, cy + 34);
+  let ly = cy + 58;
   const errs = r.errors.slice(0, 3);
   if(errs.length){
     errs.forEach(x => {
-      g.fillStyle = PAL.clay; g.font = "700 21px system-ui,sans-serif";
-      g.fillText(`第 ${x.day} 天 · ${x.id}`, cx + 40, ly + 14);
-      g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = "500 19px system-ui,sans-serif";
-      g.fillText(`${actionLabel(x.action)} → ${TRUTH_LABEL[x.truth] || x.truth}`, cx + cw - 40, ly + 14);
+      g.fillStyle = PAL.clay; g.font = "700 18px system-ui,sans-serif";
+      g.fillText(`第 ${x.day} 天 · ${x.id}`, cx + 40, ly + 12);
+      g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = "500 16px system-ui,sans-serif";
+      g.fillText(`${actionLabel(x.action)} → ${TRUTH_LABEL[x.truth] || x.truth}`, cx + cw - 40, ly + 12);
       g.textAlign = "left";
-      ly += 36;
+      ly += 26;
     });
     if(r.errors.length > errs.length){
-      g.fillStyle = PAL.inkSoft; g.font = "400 18px system-ui,sans-serif";
-      g.fillText(`另有 ${r.errors.length - errs.length} 件，完整记录见游戏内决策日志`, cx + 40, ly + 6);
-      ly += 22;
+      g.fillStyle = PAL.inkSoft; g.font = "400 15px system-ui,sans-serif";
+      g.fillText(`另有 ${r.errors.length - errs.length} 件，完整记录见游戏内决策日志`, cx + 40, ly + 4);
+      ly += 18;
     }
   }else{
-    g.fillStyle = PAL.leaf; g.font = "600 22px system-ui,sans-serif";
+    g.fillStyle = PAL.leaf; g.font = "600 19px system-ui,sans-serif";
     g.fillText("没有安全判定错误。", cx + 40, ly + 10);
-    ly += 30;
+    ly += 24;
   }
-  g.fillStyle = PAL.inkSoft; g.font = "500 18px system-ui,sans-serif";
+  g.fillStyle = PAL.inkSoft; g.font = "500 16px system-ui,sans-serif";
   const tipLines = wrapCanvas(g, "· " + (r.tips[0] || "下一局继续先看外观与已知信息。"), cw - 80);
-  g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 20);
+  g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 12);
 
   posterFoot(g, W, H, accent, { stacked:true });
   drawShareCode(g, W, H, { labelBelow:true });

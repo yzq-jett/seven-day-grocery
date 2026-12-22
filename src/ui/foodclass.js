@@ -919,6 +919,105 @@ function gameHTML(summary){
   </div>`;
 }
 
+/* v4.23 教师报告：班级误区地图（M1–M6 × 前后测错误人数、变化、Top 3 错题、3 条 10 分钟再教学活动）
+   数据来自 buildTeacherReport(r).misconceptionMap；严格沿用 n 分档（n=0 / 1–4 / 5–9 / ≥10），不报 p 值。 */
+function deltaCountText(d){
+  if(d == null) return "—";
+  if(d === 0) return "0 人";
+  return d < 0 ? `−${-d} 人` : `+${d} 人`;
+}
+function deltaCellText(row, mm){
+  const ppl = deltaCountText(row.deltaCount);
+  if(mm.showPpChanges && row.deltaPp != null){
+    const pp = row.deltaPp === 0 ? "0.0 pp" : `${row.deltaPp < 0 ? "−" : "+"}${Math.abs(row.deltaPp).toFixed(1)} pp`;
+    return `${ppl}（${pp}）`;
+  }
+  return ppl;
+}
+function misRateText(wrong, n, showRates, rate){
+  const base = `${wrong}/${n}`;
+  return showRates && rate != null ? `${base}（${rate.toFixed(1)}%）` : base;
+}
+function misActivitiesHTML(mm, notices){
+  const general = mm.tier === "n0" ? "通用活动，不基于本次数据"
+    : (mm.tier === "n1_4" ? "通用活动，不按本次结果排序" : "");
+  const cards = (mm.activities || []).map(a => `<details class="fc-mis-activity" data-activity="${esc(a.id)}" data-matched="${a.matched ? "1" : "0"}"${mm.tier === "n0" ? " open" : ""}>
+      <summary><b>活动 ${esc(a.id)}｜${esc(a.title)}</b><span class="fc-mis-meta">（${esc((a.targets || []).join(" + "))} · ${a.minutes} 分钟）</span>${mm.showTop3 && a.matched ? ` <em class="fc-mis-match">相关</em>` : ""}${general && !mm.showTop3 ? ` <em class="fc-mis-general">${esc(general)}</em>` : ""}</summary>
+      <div class="fc-mis-act-body">
+        <p><b>目标：</b>${esc(a.goal)}</p>
+        <p><b>材料：</b>${esc(a.materials)}</p>
+        <p><b>流程：</b>${esc(a.flow)}</p>
+        <p><b>教师提示：</b>「${esc(a.teacherTip)}」</p>
+        <p><b>对应数据：</b>${esc(a.dataNote)}</p>
+      </div>
+    </details>`).join("");
+  return `<div class="fc-mis-act-wrap">
+    <h4 class="fc-mis-sub">10 分钟再教学活动（3 条）</h4>
+    <p class="fc-report-note">${esc(notices.activitiesNote)}</p>
+    ${cards}
+  </div>`;
+}
+function misMapHTML(r){
+  const mm = r.misconceptionMap;
+  if(!mm) return `<p class="fc-report-note">暂无有效配对，暂不计算班级误区地图。</p>`;
+  const notices = mm.notices || {};
+  const n = mm.n;
+  const banner = `<p class="fc-mis-banner ${mm.tier === "n0" ? "empty" : (mm.tier === "n1_4" ? "tiny" : (mm.tier === "n5_9" ? "warn" : "note"))}" data-tier="${esc(mm.tier)}">${esc(notices.tierBanner || "")}</p>`;
+  if(mm.tier === "n0"){
+    return `${banner}
+      <p class="fc-report-note fc-mis-m6-note"><b>M6 体验观察：</b>未记录。${esc(notices.m6RowNote || "")}</p>
+      ${misActivitiesHTML(mm, notices)}`;
+  }
+  const rowsHTML = mm.rows.map(row => `<tr data-mis="${esc(row.code)}">
+      <td><b>${esc(row.code)}</b> ${esc(row.name)}<small class="fc-mis-desc">${esc(row.itemLabel)} · 口径：${esc(row.errorRule)}</small></td>
+      <td>${misRateText(row.preWrong, n, mm.showRates, row.preRate)}</td>
+      <td>${misRateText(row.postWrong, n, mm.showRates, row.postRate)}</td>
+      <td>${deltaCellText(row, mm)}</td>
+    </tr>`).join("");
+  const m6 = mm.m6;
+  const src = m6.sources || {};
+  const trialText = src.trialObserved > 0 ? `${src.trialWrong}/${src.trialObserved}` : "未记录";
+  const gameText = src.gameObserved > 0 ? `${src.gameWrong}/${src.gameObserved}` : "未记录";
+  const m6Obs = !m6.available
+    ? "未记录"
+    : (m6.observedN >= 5 && m6.wrongRate != null
+      ? `${m6.wrongCount}/${m6.observedN}（${m6.wrongRate.toFixed(1)}%${m6.observedN < 10 ? "，仅体验后小样本" : ""}）`
+      : `${m6.wrongCount}/${m6.observedN}`);
+  const m6Row = `<tr data-mis="M6" class="fc-mis-m6">
+      <td><b>M6</b> 磕碰=坏<small class="fc-mis-desc">体验后观察，无前测/后测基线；试吃关：${esc(trialText)}；游戏日志：${esc(gameText)}</small></td>
+      <td>—</td><td>—</td><td>—</td>
+    </tr>`;
+  const table = `<table class="fc-report-table fc-mis-table">
+      <caption>6 类误区 × 前/后测错误人数（n=${n} 份有效配对）</caption>
+      <thead><tr><th>误区</th><th>前测错误人数</th><th>后测错误人数</th><th>变化</th></tr></thead>
+      <tbody>${rowsHTML}${m6Row}</tbody>
+    </table>
+    <p class="fc-report-note">${esc(notices.tableFootnote || "")}</p>
+    <p class="fc-report-note fc-mis-m6-note"><b>M6 体验观察（无前测/后测基线）：</b>${m6.available ? `遇到磕碰苹果的学生中 ${m6.wrongCount}/${m6.observedN} 选了扔掉（${esc(m6Obs)}）` : "未记录"}；来源：试吃关 ${esc(trialText)}；游戏日志 ${esc(gameText)}。${esc(notices.m6RowNote || "")}</p>`;
+
+  let topBlock;
+  if(mm.showTop3){
+    const top = (mm.topErrors || []).map(e => `<li data-rank="${e.rank}">
+        <b>${e.rank}. ${esc(e.itemLabel)} · ${esc(e.dimensionLabel)}</b>｜前 ${misRateText(e.preWrong, n, true, null)} → 后 ${misRateText(e.postWrong, n, true, e.postRate)}｜变化 ${deltaCountText(e.deltaCount)}｜参考答案：${esc(e.answerKey)}
+      </li>`).join("");
+    topBlock = `<h4 class="fc-mis-sub">Top 3 错题（按后测错误人数；10 个计分点）</h4>
+      ${top ? `<ol class="fc-report-top fc-mis-top">${top}</ol>` : `<p class="fc-report-note">${esc(notices.top3Empty || "")}</p>`}`;
+  }else{
+    const counts = (mm.allItemCounts || []).map(p => `<li>${esc(p.questionId)} ${esc(p.dimensionLabel)}：前 ${p.preWrong}/${n} → 后 ${p.postWrong}/${n}</li>`).join("");
+    topBlock = `<h4 class="fc-mis-sub">Top 3 错题</h4>
+      <p class="fc-report-note">${esc(notices.top3Empty || "")}</p>
+      <h4 class="fc-mis-sub">10 个计分点原始错误人数（不排序）</h4>
+      <ul class="fc-mis-counts">${counts}</ul>`;
+  }
+  const bottomLimit = mm.tier === "n10_plus" && notices.fixedLimitations
+    ? `<p class="fc-report-note fc-mis-limits">${esc(notices.fixedLimitations)}</p>` : "";
+  return `${banner}
+    ${table}
+    ${topBlock}
+    ${misActivitiesHTML(mm, notices)}
+    ${bottomLimit}`;
+}
+
 /* v4.18 教师报告包：A4 可打印报告区（数据来自 buildTeacherReport） */
 function teacherReportHTML(r){
   const meta = r.meta;
@@ -993,6 +1092,11 @@ function teacherReportHTML(r){
   <section class="fc-report-block">
     <h3>前后测均分与提升</h3>
     ${meansHTML}
+  </section>
+  <section class="fc-report-block fc-mis-map" id="fcMisconceptionMap">
+    <h3>班级误区地图</h3>
+    <p class="fc-report-note fc-mis-subtitle">6 类误区 × 前后测错误人数；M6 仅体验后观察，无前测基线。</p>
+    ${misMapHTML(r)}
   </section>
   <section class="fc-report-block">
     <h3>逐题正确率</h3>
@@ -1204,6 +1308,8 @@ function renderResultPage(){
   document.getElementById("fcPrintReport").onclick = () => {
     sfxTap();
     refreshReport();
+    /* A4 打印前展开报告内折叠的再教学活动，保证 3 条活动随报告一起打印 */
+    document.querySelectorAll("#fcReport details").forEach(d => { d.open = true; });
     try{ window.print(); }catch(e){}
   };
   document.getElementById("fcClearData").onclick = () => {

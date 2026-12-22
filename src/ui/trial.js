@@ -11,6 +11,7 @@ import { setS } from "../game/state.js";
 import { getRaw, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, esc } from "./dom.js";
+import { depthPanelHTML } from "./depth.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
@@ -107,6 +108,7 @@ function panelHTML(){
     </div>
   </div>
   <p class="trial-tip trial-lesson">${esc(TRIAL.lesson)}</p>
+  ${depthPanelHTML(r.itemId)}
   <div class="trial-actions">
     <button class="btn trial-go" id="trialGo" type="button">去开店</button>
     <button class="btn ghost trial-again" id="trialAgain" type="button">再走一遍</button>
