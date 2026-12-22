@@ -1,0 +1,263 @@
+{
+  "tag": "1440x900",
+  "steps": [
+    {
+      "name": "landing",
+      "title": "带回家，一起判三样",
+      "subtitle": "3 个场景 · 约 3 分钟 · 匿名，不写姓名",
+      "hasStart": true,
+      "hasPrintBtn": true,
+      "hasPrintLink": true,
+      "text": "带回家，一起判三样\n\n3 个场景 · 约 3 分钟 · 匿名，不写姓名\n\n先选依据，再选处置。这里不计分、不排名；做完会生成一个 FM1- 回执码，交给老师只用于统计家庭参与份数。\n\n3 个场景\n约 3 分钟\n匿名 · 不写姓名\n不计分 · 不排名\n开始 3 题\n打印 A5 家庭卡（正反面）\n\n全程本机运行：不登录、不写姓名、不向服务器发送内容；只使用独立键 qcr_familycard_run_v1 / qcr_familycard_v1，不读写你的正式存档与课堂记录。\n\n只作科普练习，不替代专业判断；拿不准就不吃。",
+      "overflow": {
+        "iw": 1440,
+        "scrollW": 1440,
+        "hOverflow": false
+      }
+    },
+    {
+      "name": "result",
+      "gotResult": true,
+      "res": {
+        "gotResult": true,
+        "receipt": "FM1-eyJ2IjoxLCJyaWQiOiJmbW9pNTd0b2J4MmkiLCJhIjpbWyJzbWVsbCIsInByb2Nlc3MiXSxbIm1vbGQiLCJkaXNjYXJkIl0sWyJ0b3VjaCIsInJldCJdXX0",
+        "reviews": [
+          {
+            "title": "场景 1｜变色花生",
+            "pick": "气味 → 彻底加热后再吃",
+            "ref": "外观霉斑 → 丢掉",
+            "note": "你选的「气味」也是可接受线索；本题参考的是最直接的「外观霉斑」。",
+            "why": "为什么：灰绿斑提示霉变，可能已有黄曲霉毒素；挑出霉粒不能保证去净，炒制也破坏不了，整袋丢掉。",
+            "source": "出处：GB 2761-2017《食品安全国家标准 食品中真菌毒素限量》· 花生及其制品黄曲霉毒素 B1 限量 20 μg/kg｜国家标准"
+          },
+          {
+            "title": "场景 2｜隔夜米饭",
+            "pick": "外观霉斑 → 丢掉",
+            "ref": "日期（放了多久、是否常温） → 丢掉",
+            "note": "本题参考的是最直接的「日期（放了多久、是否常温）」，可以一起看看下面的解释。",
+            "why": "为什么：米饭在室温放一夜，蜡样芽孢杆菌可能繁殖并产生耐热的毒素，回锅加热也去不掉，闻着没味不代表安全。",
+            "source": "出处：《食品卫生学》· 蜡样芽孢杆菌｜教材"
+          },
+          {
+            "title": "场景 3｜结晶蜂蜜",
+            "pick": "触感 → 退回商家",
+            "ref": "触感 → 直接吃",
+            "note": "",
+            "why": "为什么：蜂蜜结晶是葡萄糖析出的物理现象，不是发霉，也不等于掺糖；没有霉毛、没有酸味时可以直接吃。",
+            "source": "出处：食品化学·蜂蜜｜通识（不在 16 条出处内）"
+          }
+        ],
+        "inputCount": 0,
+        "textareaCount": 1,
+        "localStorageKeys": [
+          "qcr_familycard_run_v1"
+        ],
+        "storageDump": {
+          "qcr_familycard_run_v1": "{\"v\":1,\"stage\":\"submitted\",\"answers\":{\"peanut1\":[\"smell\",\"process\"],\"ricebowl\":[\"mold\",\"discard\"],\"honey\":[\"touch\",\"ret\"]},\"cursor\":2,\"rid\":\"fmoi57tobx2i\",\"receipt\":\"FM1-eyJ2IjoxLCJyaWQiOiJmbW9pNTd0b2J4MmkiLCJhIjpbWyJzbWVsbCIsInByb2Nlc3MiXSxbIm1vbGQiLCJkaXNjYXJkIl0sWyJ0b3VjaCIsInJldCJdXX0\",\"submitte"
+        },
+        "overflow": {
+          "iw": 1440,
+          "scrollW": 1440,
+          "hOverflow": false,
+          "docH": 900
+        },
+        "decoded": "{\"v\":1,\"rid\":\"fmoi57tobx2i\",\"a\":[[\"smell\",\"process\"],[\"mold\",\"discard\"],[\"touch\",\"ret\"]]}",
+        "copyMsg": "已复制。把它交给老师，只用于统计家庭参与份数。",
+        "clipboard": "FM1-eyJ2IjoxLCJyaWQiOiJmbW9pNTd0b2J4MmkiLCJhIjpbWyJzbWVsbCIsInByb2Nlc3MiXSxbIm1vbGQiLCJkaXNjYXJkIl0sWyJ0b3VjaCIsInJldCJdXX0",
+        "clipboardMatches": true,
+        "downloadFile": "family_receipt_fmoi57tobx2i.txt",
+        "downloadContentLen": 124,
+        "downloadMatches": true
+      }
+    },
+    {
+      "name": "printPage",
+      "url": "https://37rbpconhtf90qqeebh.traesite.cn/?family=print",
+      "toolbarTitle": "家庭带回家卡 · A5 打印页",
+      "hint": "打印时选择 A5、双面长边翻页；在打印对话框把目标打印机改为「另存为 PDF」即可直接导出 PDF，无需安装插件。",
+      "sheets": [
+        {
+          "id": "a5Front",
+          "cls": "a5-sheet a5-front",
+          "wPx": 559.4,
+          "hPx": 793.7,
+          "wMm": 148,
+          "hMm": 210,
+          "top": 238,
+          "bottom": 1032
+        },
+        {
+          "id": "a5Back",
+          "cls": "a5-sheet a5-back",
+          "wPx": 559.4,
+          "hPx": 793.7,
+          "wMm": 148,
+          "hMm": 210,
+          "top": 238,
+          "bottom": 1032
+        }
+      ],
+      "inputs": 0,
+      "frontText": "七日菜店 · 家庭带回家卡\n匿名 · 不计分 · 不排名\n带回家，一起判三样\n\n先选依据，再选处置。每题两问，和家人商量着勾；不用写名字。做完翻到背面，一起对答案。\n\n小提示：「日期」也包括放了多久、是否常温。\n\n场景 1｜这袋花生还能吃吗？\n\n储物柜里翻出一袋花生米：约一成变色、带灰绿斑，闻着有轻微哈喇味。家里人说把坏的挑出去，剩下的炒一炒还能吃；早市买的，已经找不到摊主了。\n\n线索：约一成灰绿斑 · 轻微哈喇味 · 家人想挑粒再炒 · 退不了\n\n① 最直接的依据（单选）\n\n□气味\n□外观霉斑\n□触感\n□日期（放了多久）\n□切开看\n\n② 最合适的处置（单选）\n\n□直接吃\n□彻底加热后再吃\n□丢掉\n□退回商家\n□先放着\n场景 2｜这锅米饭还能吃吗？\n\n昨晚的米饭留在电饭锅里，在室温下放了一夜。今天闻着没什么味，米粒却有点发黏；家里人说回锅炒一炒就能吃。\n\n线索：常温放了一夜 · 闻着正常 · 米粒略发黏 · 想回锅加热\n\n① 最直接的依据（单选）\n\n□气味\n□外观霉斑\n□触感\n□日期（放了多久）\n□切开看\n\n② 最合适的处置（单选）\n\n□直接吃\n□彻底加热后再吃\n□丢掉\n□退回商家\n□先放着\n场景 3｜这罐蜂蜜还能吃吗？\n\n家里一罐蜂蜜放了一冬，罐底结了一层白色颗粒。用干净勺子压一压，颗粒沙沙的，没有霉毛，也没有酸味。家里人怀疑掺了糖或发霉，要扔掉。\n\n线索：底部白色颗粒 · 压着沙沙的 · 无霉毛、无异味\n\n① 最直接的依据（单选）\n\n□气味\n□外观霉斑\n□触感\n□日期（放了多久）\n□切开看\n\n② 最合适的处置（单选）\n\n□直接吃\n□彻底加热后再吃\n□丢掉\n□退回商家\n□先放着\n\n只作科普练习，不替代专业判断；现实里拿不准就不吃。\n\n做完翻面 → 对答案、看一句解释和出处\n\n二维码位\n18×18 mm",
+      "backText": "背面｜参考答案与出处（和家人一起看）\n匿名 · 不计分 · 不排名\n场景 1｜变色花生\n\n答案：外观霉斑 → 丢掉\n\n为什么：灰绿斑提示霉变，可能已有黄曲霉毒素；挑出霉粒不能保证去净，炒制也破坏不了，整袋丢掉。\n\n出处：GB 2761-2017《食品安全国家标准 食品中真菌毒素限量》· 花生及其制品黄曲霉毒素 B1 限量 20 μg/kg｜国家标准\n\n场景 2｜隔夜米饭\n\n答案：日期（放了多久、是否常温） → 丢掉\n\n为什么：米饭在室温放一夜，蜡样芽孢杆菌可能繁殖并产生耐热的毒素，回锅加热也去不掉，闻着没味不代表安全。\n\n出处：《食品卫生学》· 蜡样芽孢杆菌｜教材\n\n场景 3｜结晶蜂蜜\n\n答案：触感 → 直接吃\n\n为什么：蜂蜜结晶是葡萄糖析出的物理现象，不是发霉，也不等于掺糖；没有霉毛、没有酸味时可以直接吃。\n\n出处：食品化学·蜂蜜｜通识（不在 16 条出处内）\n\n交回学校不用写名字：老师只统计参与份数，不排名、不公布分数。\n\n边界：本卡是科普练习，不替代专业判断。发霉、毒素、致命风险一律丢掉，不靠闻、尝、切掉或回锅处理；拿不准就不吃，必要时咨询专业人员。",
+      "printNowBtn": true,
+      "overflow": {
+        "iw": 1440,
+        "scrollW": 1440,
+        "hOverflow": false,
+        "docH": 900
+      },
+      "printCalls": 1,
+      "pdfFile": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222_v423/family-A5-1440x900.pdf"
+    }
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": [],
+    "dialogs": []
+  },
+  "questions": [
+    {
+      "kicker": "家庭卡 · 1/3",
+      "name": "场景 1｜这袋花生还能吃吗？",
+      "story": "储物柜里翻出一袋花生米：约一成变色、带灰绿斑，闻着有轻微哈喇味。家里人说把坏的挑出去，剩下的炒一炒还能吃；早市买的，已经找不到摊主了。",
+      "clues": [
+        "约一成灰绿斑",
+        "轻微哈喇味",
+        "家人想挑粒再炒",
+        "退不了"
+      ],
+      "basisCount": 5,
+      "actionCount": 5,
+      "actionDisabledBefore": 5,
+      "nextDisabledBefore": true,
+      "nextText": "下一题 →",
+      "prevDisabled": true,
+      "afterBasis": {
+        "actionDisabledAfterBasis": 0,
+        "nextDisabled": true,
+        "basisOn": 1
+      },
+      "afterAction": {
+        "actionOn": 1,
+        "nextDisabled": false,
+        "nextText": "下一题 →"
+      }
+    },
+    {
+      "kicker": "家庭卡 · 2/3",
+      "name": "场景 2｜这锅米饭还能吃吗？",
+      "story": "昨晚的米饭留在电饭锅里，在室温下放了一夜。今天闻着没什么味，米粒却有点发黏；家里人说回锅炒一炒就能吃。",
+      "clues": [
+        "常温放了一夜",
+        "闻着正常",
+        "米粒略发黏",
+        "想回锅加热"
+      ],
+      "basisCount": 5,
+      "actionCount": 5,
+      "actionDisabledBefore": 5,
+      "nextDisabledBefore": true,
+      "nextText": "下一题 →",
+      "prevDisabled": false,
+      "afterBasis": {
+        "actionDisabledAfterBasis": 0,
+        "nextDisabled": true,
+        "basisOn": 1
+      },
+      "afterAction": {
+        "actionOn": 1,
+        "nextDisabled": false,
+        "nextText": "下一题 →"
+      }
+    },
+    {
+      "kicker": "家庭卡 · 3/3",
+      "name": "场景 3｜这罐蜂蜜还能吃吗？",
+      "story": "家里一罐蜂蜜放了一冬，罐底结了一层白色颗粒。用干净勺子压一压，颗粒沙沙的，没有霉毛，也没有酸味。家里人怀疑掺了糖或发霉，要扔掉。",
+      "clues": [
+        "底部白色颗粒",
+        "压着沙沙的",
+        "无霉毛、无异味"
+      ],
+      "basisCount": 5,
+      "actionCount": 5,
+      "actionDisabledBefore": 5,
+      "nextDisabledBefore": true,
+      "nextText": "提交，看看背面答案",
+      "prevDisabled": false,
+      "afterBasis": {
+        "actionDisabledAfterBasis": 0,
+        "nextDisabled": true,
+        "basisOn": 1
+      },
+      "afterAction": {
+        "actionOn": 1,
+        "nextDisabled": false,
+        "nextText": "提交，看看背面答案"
+      }
+    }
+  ],
+  "backToFamily": {
+    "backUrl": "https://37rbpconhtf90qqeebh.traesite.cn/?family=1",
+    "backLanded": true
+  },
+  "teacherFamily": {
+    "before": {
+      "total": "线上 0 份 ｜ 纸质卡未记录",
+      "sub": "线上有效回执 0 份 ｜ 纸质卡回收 未记录",
+      "reportHasFamily": true
+    },
+    "afterImport": {
+      "msg": "",
+      "result": "新增 1 · 重复 0 · 无效 0",
+      "total": "线上 1 份 ｜ 纸质卡未记录",
+      "sub": "线上有效回执 1 份 ｜ 纸质卡回收 未记录",
+      "storage": "{\"v\":1,\"rids\":[\"fmoi57tobx2i\"],\"paperCount\":null,\"updatedAt\":1797951592246}",
+      "reportFamilyText": "家庭参与份数\n\n线上有效回执 1 份 ｜ 纸质卡未记录 ｜ 合计未记录\n\n只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。\n\n局限声明\nn<5：只列原始记录，不计算均分、提升与逐题正确率。\n不报告 p 值，不作统计检验或推断。\n不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。\n非随机、"
+    },
+    "afterDuplicate": {
+      "msg": "请先粘贴 FM1- 回执码。",
+      "result": "新增 1 · 重复 0 · 无效 0",
+      "total": "线上 1 份 ｜ 纸质卡未记录"
+    },
+    "afterFC1": {
+      "msg": "",
+      "result": "新增 0 · 重复 0 · 无效 1\n\n第 1 条：这是课堂回执（FC1-），家庭端不接收",
+      "total": "线上 1 份 ｜ 纸质卡未记录"
+    },
+    "afterPaper": {
+      "total": "家庭参与份数：6 份",
+      "sub": "线上有效回执 1 份 ｜ 纸质卡回收 5 份",
+      "eq": "合计 6 份（线上 1 + 纸质 5）",
+      "storage": "{\"v\":1,\"rids\":[\"fmoi57tobx2i\"],\"paperCount\":5,\"updatedAt\":1797951595048}",
+      "reportFamilyText": "家庭参与份数\n\n家庭参与份数：6 份（线上 1 + 纸质 5）\n\n只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。\n\n局限声明\nn<5：只列原始记录，不计算均分、提升与逐题正确率。\n不报告 p 值，不作统计检验或推断。\n不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。\n非随机、单组前后"
+    },
+    "mobileOverflow": {
+      "iw": 390,
+      "docScrollW": 390,
+      "docClientW": 390,
+      "hOverflow": false,
+      "docH": 5542,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "err": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    }
+  },
+  "errSummary": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  }
+}

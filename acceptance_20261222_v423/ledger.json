@@ -1,0 +1,1051 @@
+{
+  "play": {
+    "ending": true,
+    "steps": 66,
+    "judged": 23,
+    "fallbacks": 0,
+    "wasteDone": 3,
+    "retDone": true,
+    "sellDone": 4,
+    "processDone": 6,
+    "normalDiscard": 9,
+    "actions": [
+      {
+        "day": 1,
+        "name": "磕碰苹果",
+        "truth": "safe",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 1,
+        "name": "结块面粉",
+        "truth": "toxin",
+        "used": "ret",
+        "prefs": "ret",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 1,
+        "name": "受潮大米",
+        "truth": "toxin",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "name": "绿毛橘子",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "name": "断面发红的甘蔗",
+        "truth": "lethal",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "name": "分层酸奶",
+        "truth": "safe",
+        "used": "sell",
+        "prefs": "sell",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "name": "生鸡肉",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "name": "起泡豆浆",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "name": "颜色很白的莲藕",
+        "truth": "toxin",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "name": "土榨花生油",
+        "truth": "toxin",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "name": "涩柿子",
+        "truth": "safe",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "name": "腌了三天的咸菜",
+        "truth": "borderline",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": false
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "name": "裂纹鸡蛋",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "name": "结晶蜂蜜",
+        "truth": "safe",
+        "used": "sell",
+        "prefs": "sell",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "name": "褐色软斑桃",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "name": "光亮苹果",
+        "truth": "safe",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "name": "发芽大蒜",
+        "truth": "safe",
+        "used": "sell",
+        "prefs": "sell",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "name": "四季豆",
+        "truth": "microbe",
+        "used": "process",
+        "prefs": "process",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "name": "白霜葡萄",
+        "truth": "borderline",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "name": "白霜巧克力",
+        "truth": "borderline",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "name": "打蜡苹果",
+        "truth": "safe",
+        "used": "sell",
+        "prefs": "sell",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "name": "不动的螃蟹",
+        "truth": "toxin",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "name": "陈味玉米糁",
+        "truth": "borderline",
+        "used": "discard",
+        "prefs": "discard",
+        "acts": [
+          {
+            "a": "sell",
+            "disabled": false
+          },
+          {
+            "a": "process",
+            "disabled": false
+          },
+          {
+            "a": "discard",
+            "disabled": false
+          },
+          {
+            "a": "ret",
+            "disabled": true
+          },
+          {
+            "a": "keep",
+            "disabled": true
+          }
+        ]
+      }
+    ]
+  },
+  "logStats": {
+    "X": 3,
+    "Y": 1.5,
+    "Z": 3.8,
+    "keys": [
+      "qcr_ach",
+      "qcr_ach_per",
+      "qcr_endings",
+      "qcr_guide",
+      "qcr_history",
+      "qcr_save_v3",
+      "qcr_suppliers",
+      "qcr_trial_done"
+    ],
+    "day": 7,
+    "over": false,
+    "logLen": 23,
+    "wastedSafe": 3,
+    "discardAll": 12,
+    "retAll": 1,
+    "normalDiscard": 9,
+    "safeDiscard": 3,
+    "safeRet": 0,
+    "unsafeRet": 1,
+    "sell": 4,
+    "process": 6,
+    "truthCounts": {
+      "safe": 7,
+      "toxin": 5,
+      "microbe": 6,
+      "lethal": 1,
+      "borderline": 4
+    },
+    "actionCounts": {
+      "discard": 12,
+      "ret": 1,
+      "process": 6,
+      "sell": 4
+    },
+    "sample": [
+      {
+        "day": 1,
+        "idx": 1,
+        "id": "磕碰苹果",
+        "truth": "safe",
+        "intel": [],
+        "action": "discard",
+        "correct": false,
+        "waste": true,
+        "basis": "smell",
+        "basisLabel": "气味",
+        "basisCorrect": true,
+        "guessedRight": false,
+        "aiIntel": null,
+        "delta": {
+          "h": 0,
+          "t": -4,
+          "p": -8
+        },
+        "delayed": 0,
+        "note": "好货被扔，利润与信任都受损；依据对但处置不对",
+        "agent": "多酚氧化酶 · 酶促褐变",
+        "source": "食品化学常识",
+        "result": "你把磕碰苹果扔进袋子，自己都觉得可惜。这一扔，就是八块钱。",
+        "carried": false,
+        "overnightDir": null
+      },
+      {
+        "day": 1,
+        "idx": 2,
+        "id": "结块面粉",
+        "truth": "toxin",
+        "intel": [],
+        "action": "ret",
+        "correct": true,
+        "waste": false,
+        "basis": "smell",
+        "basisLabel": "气味",
+        "basisCorrect": true,
+        "guessedRight": false,
+        "aiIntel": null,
+        "delta": {
+          "h": 0,
+          "t": 0,
+          "p": -6
+        },
+        "delayed": 0,
+        "note": "毒素型没有进入餐桌；退货：利润 −6、供货商信誉 −1；依据与处置都对",
+        "agent": "禾谷镰刀菌 / 呕吐毒素 DON",
+        "source": "GB 2761-2017 · 小麦粉 DON 限量 1000 μg/kg",
+        "result": "退了结块面粉。利润 −6，供货商信誉 −1；钱没回来多少，麻烦倒是省了。（供货商信誉 5 → 4）",
+        "carried": false,
+        "overnightDir": null
+      },
+      {
+        "day": 1,
+        "idx": 3,
+        "id": "受潮大米",
+        "truth": "toxin",
+        "intel": [],
+        "action": "discard",
+        "correct": true,
+        "waste": false,
+        "basis": "smell",
+        "basisLabel": "气味",
+        "basisCorrect": true,
+        "guessedRight": false,
+        "aiIntel": null,
+        "delta": {
+          "h": 0,
+          "t": 0,
+          "p": -8
+        },
+        "delayed": 0,
+        "note": "毒素型没有进入餐桌；依据与处置都对",
+        "agent": "曲霉属毒素风险",
+        "source": "GB 2761-2017 · 大米黄曲霉毒素 B1 限量 10 μg/kg；赭曲霉毒素 A 5.0 μg/kg",
+        "result": "扔得对。这一份，不值得赌。",
+        "carried": false,
+        "overnightDir": null
+      }
+    ]
+  },
+  "ending": {
+    "hasEnding": true,
+    "hasLedgerCard": false,
+    "cardText": "",
+    "btnText": "把账本带回家",
+    "btnRect": [
+      29,
+      821,
+      332,
+      47
+    ]
+  },
+  "ledger": {
+    "url": "https://37rbpconhtf90qqeebh.traesite.cn/?ledger=1",
+    "title": "家庭反浪费账本 · 七日菜店",
+    "chip": "本局 · 已结束",
+    "main": "本局：扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。",
+    "desc": "只统计「还能吃的菜被扔掉」的份数，不含正常丢弃的变质菜与退货。",
+    "cardText": "本局 · 已结束 本局：扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。 只统计「还能吃的菜被扔掉」的份数，不含正常丢弃的变质菜与退货。 生成屏幕分享卡 打印 A5 账本 打印预览里选 A5、纵向；如不需要页眉页脚，请在打印设置里关闭。 返回",
+    "estimate": "估算口径：0.5 kg/份（可食部估算）；2.5 kg CO₂e/kg 食物浪费（FAO，2013）。重量来源为常见市售份量估算；这是估算，不是称重，也不是完整生命周期核算。",
+    "closing": "还能吃的菜，别急着扔；先看依据，再决定扔不扔。",
+    "nums": [
+      "3",
+      "1.5",
+      "3.8"
+    ],
+    "printSheetText": "家庭反浪费账本｜估算 本局 · 已结束 扔掉了 3 份好货， 约 1.5 kg，3.8 kg CO₂e。 怎么算的 0.5 kg/份（可食部估算）； 2.5 kg CO₂e/kg 食物浪费（FAO，2013）； 只统计还能吃的菜被扔掉，不含正常丢弃的变质菜与退货； 这是估算，不是称重，也不是完整生命周期核算。 还能吃的菜，别急着扔。 先看依据，再决定扔不扔。 七日菜店 · 先看依据，再决定扔不扔 本作品为食品安全科普，不构成医疗建议。",
+    "printSheetDisplay": "none",
+    "buttons": [
+      {
+        "id": "lgBackBtn",
+        "text": "← 返回",
+        "rect": {
+          "l": 16,
+          "r": 84,
+          "t": 16,
+          "b": 60,
+          "w": 68,
+          "h": 44
+        }
+      },
+      {
+        "id": "lgShareBtn",
+        "text": "生成屏幕分享卡",
+        "rect": {
+          "l": 37,
+          "r": 353,
+          "t": 306,
+          "b": 352,
+          "w": 316,
+          "h": 46
+        }
+      },
+      {
+        "id": "lgPrintBtn",
+        "text": "打印 A5 账本",
+        "rect": {
+          "l": 37,
+          "r": 353,
+          "t": 372,
+          "b": 418,
+          "w": 316,
+          "h": 46
+        }
+      },
+      {
+        "id": "lgBackBtnBottom",
+        "text": "返回",
+        "rect": {
+          "l": 37,
+          "r": 353,
+          "t": 488,
+          "b": 534,
+          "w": 316,
+          "h": 46
+        }
+      }
+    ],
+    "hasShare": true,
+    "hasPrint": true,
+    "overflow": {
+      "docSW": 390,
+      "iw": 390,
+      "hOverflow": false,
+      "pageSW": 390,
+      "pageCW": 390,
+      "pageSH": 844,
+      "pageCH": 844
+    }
+  },
+  "print": {
+    "printCalls": 1,
+    "file": "ledger-A5-390.pdf",
+    "printCallsAfterModal": 2,
+    "modalDelta": 1
+  },
+  "share": {
+    "modal": {
+      "exists": true,
+      "title": "屏幕分享卡 · 1080×1350",
+      "canvas": {
+        "w": 1080,
+        "h": 1350,
+        "cssW": 324,
+        "cssH": 405,
+        "role": "img",
+        "aria": "家庭反浪费账本屏幕分享卡预览"
+      },
+      "text": "七日菜店 · 家庭反浪费账本（估算）：本局扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。按 0.5 kg/份、2.5 kg CO₂e/kg 食物浪费估算（FAO，2013）；只算误扔好货，不含正常丢弃与退货。还能吃的菜，别急着扔。",
+      "textReadOnly": true,
+      "msg": "",
+      "buttons": [
+        {
+          "id": "lgSavePng",
+          "text": "保存 PNG"
+        },
+        {
+          "id": "lgCopyText",
+          "text": "复制文字"
+        },
+        {
+          "id": "lgPrintFromModal",
+          "text": "打印 A5 账本"
+        },
+        {
+          "id": "lgCloseShare",
+          "text": "关闭"
+        }
+      ],
+      "err": null,
+      "activeCls": "lg-modal-card"
+    },
+    "download": {
+      "file": "七日菜店-反浪费账本-估算.png",
+      "msgAfterSave": "已保存 PNG。",
+      "size": {
+        "width": 1080,
+        "height": 1350,
+        "bytes": 167504
+      }
+    },
+    "esc": {
+      "modal": false,
+      "activeId": "lgShareBtn",
+      "ledger": true
+    }
+  },
+  "copy": {
+    "msg": "已复制分享文字。",
+    "clipboard": "七日菜店 · 家庭反浪费账本（估算）：本局扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。按 0.5 kg/份、2.5 kg CO₂e/kg 食物浪费估算（FAO，2013）；只算误扔好货，不含正常丢弃与退货。还能吃的菜，别急着扔。",
+    "matches": true
+  },
+  "copyFail": {
+    "msg": "复制失败，请长按或全选文字复制",
+    "textareaReadOnly": true,
+    "textLen": 123,
+    "selection": [
+      0,
+      123,
+      123
+    ],
+    "modalStillOpen": true
+  },
+  "layouts": {
+    "320x568": {
+      "vp": [
+        320,
+        568
+      ],
+      "docSW": 320,
+      "hOverflow": false,
+      "page": {
+        "l": 0,
+        "r": 320,
+        "t": 0,
+        "b": 568,
+        "w": 320,
+        "h": 568
+      },
+      "pageSW": 320,
+      "pageCW": 320,
+      "pageSH": 848,
+      "pageCH": 568,
+      "card": {
+        "l": 16,
+        "r": 304,
+        "t": 139,
+        "b": 593,
+        "w": 288,
+        "h": 455
+      },
+      "overflowers": [],
+      "main": "本局：扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。"
+    },
+    "1440x900": {
+      "vp": [
+        1440,
+        900
+      ],
+      "docSW": 1440,
+      "hOverflow": false,
+      "page": {
+        "l": 0,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 1440,
+        "h": 900
+      },
+      "pageSW": 1440,
+      "pageCW": 1440,
+      "pageSH": 900,
+      "pageCH": 900,
+      "card": {
+        "l": 376,
+        "r": 1064,
+        "t": 103,
+        "b": 490,
+        "w": 688,
+        "h": 387
+      },
+      "overflowers": [],
+      "main": "本局：扔掉了 3 份好货，约 1.5 kg，3.8 kg CO₂e。"
+    }
+  },
+  "back": {
+    "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+    "ending": true,
+    "ledger": false,
+    "home": false
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0,
+    "failures": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

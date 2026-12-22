@@ -1,0 +1,110 @@
+{
+  "depth": [
+    {
+      "id": "apple1",
+      "expectedMis": "M6",
+      "item": "apple1",
+      "mis": "M6",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "flour1",
+      "expectedMis": "M5",
+      "item": "flour1",
+      "mis": "M5",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "flour1",
+      "expectedMis": "M5",
+      "item": "flour1",
+      "mis": "M5",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "flour1",
+      "expectedMis": "M5",
+      "item": "flour1",
+      "mis": "M5",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "flour1",
+      "expectedMis": "M5",
+      "item": "flour1",
+      "mis": "M5",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "peanut1",
+      "expectedMis": "M5",
+      "item": "peanut1",
+      "mis": "M5",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "woodear",
+      "expectedMis": "M4",
+      "item": "woodear",
+      "mis": "M4",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "woodear",
+      "expectedMis": "M4",
+      "item": "woodear",
+      "mis": "M4",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "woodear",
+      "expectedMis": "M4",
+      "item": "woodear",
+      "mis": "M4",
+      "n": 5,
+      "ok": true
+    },
+    {
+      "id": "woodear",
+      "expectedMis": "M4",
+      "item": "woodear",
+      "mis": "M4",
+      "n": 5,
+      "ok": true
+    }
+  ],
+  "leaks": 0,
+  "egg": null,
+  "start": {
+    "mode": "daily",
+    "season": "spring",
+    "day": 1,
+    "queue": [
+      "apple1",
+      "yogurt",
+      "flour1"
+    ],
+    "hasEgg": false
+  },
+  "_pending": {
+    "id": "sweetpotato",
+    "name": "黑斑红薯",
+    "truth": "toxin"
+  },
+  "judged": 23,
+  "errors": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  }
+}

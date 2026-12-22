@@ -1,0 +1,41 @@
+{
+  "n3": {
+    "innerW": 320,
+    "docSW": 320,
+    "docCW": 320,
+    "hasTwoCol": false,
+    "hasRaw": true
+  },
+  "n6": {
+    "innerW": 370,
+    "docSW": 370,
+    "docCW": 320,
+    "hasTwoCol": true
+  },
+  "cols": {
+    "gridCols": "339.844px",
+    "twoW": 262,
+    "kids": [
+      {
+        "w": 340,
+        "right": 369,
+        "html": " <h3>逐人变化（匿名编号）</h3> <div class=\"fc-dumb\" aria-label=\"逐人前后测变化（0–100%）\"> <div class=\"fc-legend\"><span><i class=\"fc-lg-pre",
+        "sw": 341,
+        "cw": 340
+      },
+      {
+        "w": 340,
+        "right": 369,
+        "html": " <h3>分题对比</h3> <div class=\"fc-table-wrap\"><table class=\"fc-table\"> <caption>分题前后对比（命中人数 / 样本数，百分比见括号）</caption> <thead><",
+        "sw": 340,
+        "cw": 340
+      }
+    ],
+    "bars": []
+  },
+  "n6at390": {
+    "innerW": 390,
+    "docSW": 390,
+    "docCW": 390
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "empty": {
+    "320x568": {
+      "vp": [
+        320,
+        568
+      ],
+      "title": "家庭反浪费账本 · 七日菜店",
+      "hasPage": true,
+      "pageRect": {
+        "l": 0,
+        "r": 320,
+        "t": 0,
+        "b": 568,
+        "w": 320,
+        "h": 568
+      },
+      "pageScroll": {
+        "sw": 320,
+        "cw": 320,
+        "sh": 568,
+        "ch": 568,
+        "overflowY": "auto"
+      },
+      "doc": {
+        "sw": 320,
+        "cw": 320,
+        "hOverflow": false
+      },
+      "headTitle": "家庭反浪费账本",
+      "sub": "只读本机对局记录，不上传",
+      "estTag": "估算",
+      "stateH": "还没有账本",
+      "stateP": "先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。",
+      "cardRect": {
+        "l": 16,
+        "r": 304,
+        "t": 139,
+        "b": 445,
+        "w": 288,
+        "h": 306
+      },
+      "buttons": [
+        {
+          "id": "lgTryBtn",
+          "text": "看一袋菜",
+          "rect": {
+            "l": 37,
+            "r": 283,
+            "t": 308,
+            "b": 354,
+            "w": 246,
+            "h": 46
+          },
+          "visible": true
+        },
+        {
+          "id": "lgBackBtnBottom",
+          "text": "返回",
+          "rect": {
+            "l": 37,
+            "r": 283,
+            "t": 374,
+            "b": 420,
+            "w": 246,
+            "h": 46
+          },
+          "visible": true
+        }
+      ],
+      "hasLedgerCard": false,
+      "hasPrintSheet": false,
+      "hasShareBtn": false,
+      "hasPrintBtn": false,
+      "disclaimer": "本作品为科普演示，不构成食品安全或医疗建议。",
+      "text": "← 返回 家庭反浪费账本 估算 只读本机对局记录，不上传 还没有账本 先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。 看一袋菜 返回 本作品为科普演示，不构成食品安全或医疗建议。",
+      "afterBack": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": true,
+        "hasTrial": false,
+        "hasHud": false,
+        "hasLedger": false
+      },
+      "afterTry": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": false,
+        "hasTrial": true,
+        "hasHud": false,
+        "hasBasis": false,
+        "hasOpen": false,
+        "hasLedger": false,
+        "bodyStart": "跳到主要内容 ← 回首页 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 1 / 3 第 1 步 · 判断依据 先选一条依据 固定一份教学货，不是随机"
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "390x844": {
+      "vp": [
+        390,
+        844
+      ],
+      "title": "家庭反浪费账本 · 七日菜店",
+      "hasPage": true,
+      "pageRect": {
+        "l": 0,
+        "r": 390,
+        "t": 0,
+        "b": 844,
+        "w": 390,
+        "h": 844
+      },
+      "pageScroll": {
+        "sw": 390,
+        "cw": 390,
+        "sh": 844,
+        "ch": 844,
+        "overflowY": "auto"
+      },
+      "doc": {
+        "sw": 390,
+        "cw": 390,
+        "hOverflow": false
+      },
+      "headTitle": "家庭反浪费账本",
+      "sub": "只读本机对局记录，不上传",
+      "estTag": "估算",
+      "stateH": "还没有账本",
+      "stateP": "先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。",
+      "cardRect": {
+        "l": 16,
+        "r": 374,
+        "t": 101,
+        "b": 380,
+        "w": 358,
+        "h": 280
+      },
+      "buttons": [
+        {
+          "id": "lgTryBtn",
+          "text": "看一袋菜",
+          "rect": {
+            "l": 37,
+            "r": 353,
+            "t": 243,
+            "b": 289,
+            "w": 316,
+            "h": 46
+          },
+          "visible": true
+        },
+        {
+          "id": "lgBackBtnBottom",
+          "text": "返回",
+          "rect": {
+            "l": 37,
+            "r": 353,
+            "t": 309,
+            "b": 355,
+            "w": 316,
+            "h": 46
+          },
+          "visible": true
+        }
+      ],
+      "hasLedgerCard": false,
+      "hasPrintSheet": false,
+      "hasShareBtn": false,
+      "hasPrintBtn": false,
+      "disclaimer": "本作品为科普演示，不构成食品安全或医疗建议。",
+      "text": "← 返回 家庭反浪费账本 估算 只读本机对局记录，不上传 还没有账本 先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。 看一袋菜 返回 本作品为科普演示，不构成食品安全或医疗建议。",
+      "afterBack": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": true,
+        "hasTrial": false,
+        "hasHud": false,
+        "hasLedger": false
+      },
+      "afterTry": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": false,
+        "hasTrial": true,
+        "hasHud": false,
+        "hasBasis": false,
+        "hasOpen": false,
+        "hasLedger": false,
+        "bodyStart": "跳到主要内容 ← 回首页 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 1 / 3 第 1 步 · 判断依据 先选一条依据 固定一份教学"
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "1440x900": {
+      "vp": [
+        1440,
+        900
+      ],
+      "title": "家庭反浪费账本 · 七日菜店",
+      "hasPage": true,
+      "pageRect": {
+        "l": 0,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 1440,
+        "h": 900
+      },
+      "pageScroll": {
+        "sw": 1440,
+        "cw": 1440,
+        "sh": 900,
+        "ch": 900,
+        "overflowY": "auto"
+      },
+      "doc": {
+        "sw": 1440,
+        "cw": 1440,
+        "hOverflow": false
+      },
+      "headTitle": "家庭反浪费账本",
+      "sub": "只读本机对局记录，不上传",
+      "estTag": "估算",
+      "stateH": "还没有账本",
+      "stateP": "先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。",
+      "cardRect": {
+        "l": 376,
+        "r": 1064,
+        "t": 103,
+        "b": 356,
+        "w": 688,
+        "h": 253
+      },
+      "buttons": [
+        {
+          "id": "lgTryBtn",
+          "text": "看一袋菜",
+          "rect": {
+            "l": 397,
+            "r": 1043,
+            "t": 219,
+            "b": 265,
+            "w": 646,
+            "h": 46
+          },
+          "visible": true
+        },
+        {
+          "id": "lgBackBtnBottom",
+          "text": "返回",
+          "rect": {
+            "l": 397,
+            "r": 1043,
+            "t": 285,
+            "b": 331,
+            "w": 646,
+            "h": 46
+          },
+          "visible": true
+        }
+      ],
+      "hasLedgerCard": false,
+      "hasPrintSheet": false,
+      "hasShareBtn": false,
+      "hasPrintBtn": false,
+      "disclaimer": "本作品为科普演示，不构成食品安全或医疗建议。",
+      "text": "← 返回 家庭反浪费账本 估算 只读本机对局记录，不上传 还没有账本 先看一袋菜，或开一局七日经营；有对局记录后，这里会按本机日志估算。 看一袋菜 返回 本作品为科普演示，不构成食品安全或医疗建议。",
+      "afterBack": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": true,
+        "hasTrial": false,
+        "hasHud": false,
+        "hasLedger": false
+      },
+      "afterTry": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/",
+        "hasHome": false,
+        "hasTrial": true,
+        "hasHud": false,
+        "hasBasis": false,
+        "hasOpen": false,
+        "hasLedger": false,
+        "bodyStart": "跳到主要内容 ← 回首页 试吃关 · 约 30 秒 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 1 / 3 第 1 步 · 判断依据 "
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    }
+  },
+  "states": {
+    "saveCreated": {
+      "day": 1,
+      "logLen": 0,
+      "phase": "day",
+      "screen": "game"
+    },
+    "startedEmpty": {
+      "stateH": "本局还没有判断记录",
+      "stateP": "先完成一单，再回来看看这本账。",
+      "chip": "本局 · 进行中",
+      "buttons": [
+        "lgBackBtnBottom:返回"
+      ],
+      "hasLedgerCard": false,
+      "hasPrintSheet": false,
+      "overflow": false
+    },
+    "errState": {
+      "stateH": "暂时读不到账本",
+      "stateP": "本机记录可能暂时不可用，不影响你的对局。可以稍后再看，或先看一袋菜。",
+      "buttons": [
+        "lgTryBtn:看一袋菜",
+        "lgBackBtnBottom:返回"
+      ],
+      "hasLedgerCard": false,
+      "hasPrintSheet": false,
+      "overflow": false
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

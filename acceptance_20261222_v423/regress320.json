@@ -1,0 +1,260 @@
+{
+  "overflow": {
+    "home320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 12,
+      "offenders": [
+        {
+          "tag": "rect",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        },
+        {
+          "tag": "rect",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        },
+        {
+          "tag": "rect",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        },
+        {
+          "tag": "rect",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        },
+        {
+          "tag": "path",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        },
+        {
+          "tag": "g",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "left": -16,
+          "right": 336
+        }
+      ]
+    },
+    "trialStep1_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "trialStep2_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "trialReveal_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "gameItem_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "gameOutcome_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 568,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "teacherN10_320": {
+      "iw": 370,
+      "docScrollW": 370,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 12034,
+      "offenderCount": 184,
+      "offenders": [
+        {
+          "tag": "TABLE",
+          "id": "",
+          "cls": "fc-table fc-raw-table",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "CAPTION",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "cls": "",
+          "left": 371,
+          "right": 435
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "cls": "",
+          "left": 435,
+          "right": 499
+        }
+      ]
+    },
+    "teacherN10_390": {
+      "iw": 390,
+      "docScrollW": 390,
+      "docClientW": 390,
+      "hOverflow": false,
+      "docH": 10892,
+      "offenderCount": 184,
+      "offenders": [
+        {
+          "tag": "TABLE",
+          "id": "",
+          "cls": "fc-table fc-raw-table",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "CAPTION",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "THEAD",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "TR",
+          "id": "",
+          "cls": "",
+          "left": 30,
+          "right": 890
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "cls": "",
+          "left": 371,
+          "right": 435
+        },
+        {
+          "tag": "TH",
+          "id": "",
+          "cls": "",
+          "left": 435,
+          "right": 499
+        }
+      ]
+    },
+    "lessonLanding_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 1006,
+      "offenderCount": 0,
+      "offenders": []
+    },
+    "familyLanding_320": {
+      "iw": 320,
+      "docScrollW": 320,
+      "docClientW": 320,
+      "hOverflow": false,
+      "docH": 601,
+      "offenderCount": 0,
+      "offenders": []
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "logErrors": [],
+    "exceptions": [],
+    "resp4xx": [],
+    "api": []
+  },
+  "trialDepth320": {
+    "rect": [
+      21,
+      555,
+      278,
+      526
+    ],
+    "right": 299,
+    "vw": 320,
+    "clipped": 0
+  },
+  "outcomeDepth320": {
+    "rect": [
+      26,
+      389,
+      269,
+      701
+    ],
+    "right": 295,
+    "vw": 320,
+    "clipped": 0,
+    "steps": 5
+  },
+  "teacher320": {
+    "meta": "本机汇总 · n=10 份有效配对 · 2026-12-22",
+    "rows": 6,
+    "top3": 3,
+    "acts": 3,
+    "m6Note": "M6 体验观察（无前测/后测基线）：未记录；来源：试吃关 未记录；游戏日志 未记录。M6 无前后测题，禁止用 0 或估算值填充前/后测列；没有试吃/游戏观察时显"
+  }
+}

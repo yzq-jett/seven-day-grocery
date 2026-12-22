@@ -1,0 +1,868 @@
+{
+  "stages": {
+    "landing": {
+      "hasStart": true,
+      "hasContinue": false,
+      "hasRestart": false,
+      "text": "跳到主要内容 校园食品安全课（本机课堂版）· 公益课堂 返回首页 先做 5 道题，再开 7 天店。 约 45 分钟：5 题前测 → 30 分钟七日经营 → 5 题后测 → 课堂结果。不是考试，不排名；所有记录只留在这台设备。 约 45 分钟 不需要登录 数据只留本机 不接后端 1 前测 · 约 4 分钟 5 个食品情境，凭直觉选依据和处置；不公布答案。 2 体验 · 约 30 分钟 经营七天、做 23 次判断；固定货单，不调用 AI，不影响你的正式存档。 3 后测与结果 · 约 8 分钟 再做同一组题（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。 开始上课 查看课堂结果 家庭带回家",
+      "overflow": false
+    },
+    "play": {
+      "ending": true,
+      "steps": 72,
+      "judged": 23,
+      "fallbacks": 0
+    },
+    "final": {
+      "text": "跳到主要内容 你的课堂记录 课堂编号 K-2P5P 前测 2 / 10 → 后测 2 / 10 依据 1/5 → 1/5 · 处置 1/5 → 1/5 · 两问都对 0/5 → 0/5 后测「蒙对」：1 题（处置对，依据没选对） 前后测得分相同。 情境题误扔 「白霜巧克力」选「扔掉」：前测 否 → 后测 否 答案与讲解（5 题） 课堂回执 复制回执 下载回执 .txt 只含匿名编号、选项、游戏汇总与 5 题反馈，不含姓名。 复制回执，交给老师 查看课堂结果（本机） 再帮下一位同学 →",
+      "overflow": false,
+      "hasReceipt": true
+    }
+  },
+  "depth": {
+    "before": [
+      {
+        "idx": 1,
+        "name": "磕碰苹果",
+        "id": "apple1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 2,
+        "name": "陈味玉米糁",
+        "id": "corn1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 3,
+        "name": "结块面粉",
+        "id": "flour1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 4,
+        "name": "不动的螃蟹",
+        "id": "deadcrab",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 5,
+        "name": "生白果",
+        "id": "ginkgo",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 6,
+        "name": "白霜葡萄",
+        "id": "grape1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 7,
+        "name": "生鸡肉",
+        "id": "chicken",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 8,
+        "name": "褐色软斑桃",
+        "id": "peach",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 9,
+        "name": "一角发软的生姜",
+        "id": "ginger",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 10,
+        "name": "打蜡苹果",
+        "id": "waxApple",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 11,
+        "name": "裂口番茄",
+        "id": "tomato1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 12,
+        "name": "分层酸奶",
+        "id": "yogurt",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 13,
+        "name": "断面发红的甘蔗",
+        "id": "sugarcane",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 14,
+        "name": "绿毛橘子",
+        "id": "orange1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 15,
+        "name": "一角变褐的苹果",
+        "id": "apple2",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 16,
+        "name": "黑斑香蕉",
+        "id": "banana1",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 17,
+        "name": "生木薯",
+        "id": "cassava",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 18,
+        "name": "黑斑红薯",
+        "id": "sweetpotato",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 19,
+        "name": "土榨花生油",
+        "id": "farmoil",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 20,
+        "name": "结晶蜂蜜",
+        "id": "honey",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 21,
+        "name": "生牛奶",
+        "id": "rawmilk",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 22,
+        "name": "发黏青菜",
+        "id": "greens2",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      },
+      {
+        "idx": 23,
+        "name": "隔夜米饭",
+        "id": "ricebowl",
+        "leak": {
+          "hasDepth": false,
+          "hasWuxi": false,
+          "hasTonglei": false
+        }
+      }
+    ],
+    "game": [
+      {
+        "idx": 1,
+        "item": "apple1",
+        "mis": "M6",
+        "di": {
+          "hasDepth": true,
+          "item": "apple1",
+          "mis": "M6",
+          "n": 5,
+          "steps": [
+            {
+              "s": "basis",
+              "k": "1 · 依据"
+            },
+            {
+              "s": "truth",
+              "k": "2 · 真相"
+            },
+            {
+              "s": "misconception",
+              "k": "3 · 误区"
+            },
+            {
+              "s": "verify",
+              "k": "4 · 同类验证"
+            },
+            {
+              "s": "evidence",
+              "k": "5 · 证据等级"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 2,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 3,
+        "item": "flour1",
+        "mis": "M5",
+        "di": {
+          "hasDepth": true,
+          "item": "flour1",
+          "mis": "M5",
+          "n": 5,
+          "steps": [
+            {
+              "s": "basis",
+              "k": "1 · 依据"
+            },
+            {
+              "s": "truth",
+              "k": "2 · 真相"
+            },
+            {
+              "s": "misconception",
+              "k": "3 · 误区"
+            },
+            {
+              "s": "verify",
+              "k": "4 · 同类验证"
+            },
+            {
+              "s": "evidence",
+              "k": "5 · 证据等级"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 4,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 5,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 6,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 7,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 8,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 9,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 10,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 11,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 12,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 13,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 14,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 15,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 16,
+        "item": "banana1",
+        "mis": "M1",
+        "di": {
+          "hasDepth": true,
+          "item": "banana1",
+          "mis": "M1",
+          "n": 5,
+          "steps": [
+            {
+              "s": "basis",
+              "k": "1 · 依据"
+            },
+            {
+              "s": "truth",
+              "k": "2 · 真相"
+            },
+            {
+              "s": "misconception",
+              "k": "3 · 误区"
+            },
+            {
+              "s": "verify",
+              "k": "4 · 同类验证"
+            },
+            {
+              "s": "evidence",
+              "k": "5 · 证据等级"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 17,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 18,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 19,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 20,
+        "item": "honey",
+        "mis": "M1",
+        "di": {
+          "hasDepth": true,
+          "item": "honey",
+          "mis": "M1",
+          "n": 5,
+          "steps": [
+            {
+              "s": "basis",
+              "k": "1 · 依据"
+            },
+            {
+              "s": "truth",
+              "k": "2 · 真相"
+            },
+            {
+              "s": "misconception",
+              "k": "3 · 误区"
+            },
+            {
+              "s": "verify",
+              "k": "4 · 同类验证"
+            },
+            {
+              "s": "evidence",
+              "k": "5 · 证据等级"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 21,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 22,
+        "item": null,
+        "mis": null,
+        "di": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 23,
+        "item": "ricebowl",
+        "mis": "M4",
+        "di": {
+          "hasDepth": true,
+          "item": "ricebowl",
+          "mis": "M4",
+          "n": 5,
+          "steps": [
+            {
+              "s": "basis",
+              "k": "1 · 依据"
+            },
+            {
+              "s": "truth",
+              "k": "2 · 真相"
+            },
+            {
+              "s": "misconception",
+              "k": "3 · 误区"
+            },
+            {
+              "s": "verify",
+              "k": "4 · 同类验证"
+            },
+            {
+              "s": "evidence",
+              "k": "5 · 证据等级"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "receipt": {
+    "raw": "FC1-eyJ2IjoxLCJhaWQiOiJmY2xfMjAyNjEyMjJfMnA1cF9lNWYwYzYiLCJpZCI6IkstMlA1UCIsImQiOiIyMDI2LTEyLTIyIiwicHJlIjpbWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdXSwicG9zdCI6W1sic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXSxbInNtZWxsIiwic2VsbCJdLFsic21lbGwiLCJzZWxsIl0sWyJzbWVsbCIsInNlbGwiXV0sImZiIjpbMSwyLDMsNCw1XSwiZ2FtZSI6eyJzdGF0dXMiOiJlbmRlZCIsImRheXMiOjcsImoiOjIzLCJiYSI6MjMsImJjIjoyMywiZGMiOjIyLCJib3RoIjoyMiwiZ3Vlc3MiOjAsInNhZmUiOjUsIndhc3RlIjowLCJhY2MiOjEsIkgiOjYyLCJQIjo1MCwiVCI6NzMsImludGVsIjowLCJlbmRpbmciOiJzIiwiZ3JhZGUiOiJTIiwiZWFybHkiOjAsInNlYyI6OSwid3JvbmciOnsic2FmZSI6MCwiYm9yZGVybGluZSI6MSwibWljcm9iZSI6MCwidG94aW4iOjAsImxldGhhbCI6MH0sIm02cyI6MSwibTZ3IjowfX0",
+    "len": 731,
+    "payload": {
+      "v": 1,
+      "aid": "fcl_20261222_2p5p_e5f0c6",
+      "id": "K-2P5P",
+      "d": "2026-12-22",
+      "pre": [
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ]
+      ],
+      "post": [
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ],
+        [
+          "smell",
+          "sell"
+        ]
+      ],
+      "fb": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "game": {
+        "status": "ended",
+        "days": 7,
+        "j": 23,
+        "ba": 23,
+        "bc": 23,
+        "dc": 22,
+        "both": 22,
+        "guess": 0,
+        "safe": 5,
+        "waste": 0,
+        "acc": 1,
+        "H": 62,
+        "P": 50,
+        "T": 73,
+        "intel": 0,
+        "ending": "s",
+        "grade": "S",
+        "early": 0,
+        "sec": 9,
+        "wrong": {
+          "safe": 0,
+          "borderline": 1,
+          "microbe": 0,
+          "toxin": 0,
+          "lethal": 0
+        },
+        "m6s": 1,
+        "m6w": 0
+      }
+    },
+    "gameKeys": [
+      "status",
+      "days",
+      "j",
+      "ba",
+      "bc",
+      "dc",
+      "both",
+      "guess",
+      "safe",
+      "waste",
+      "acc",
+      "H",
+      "P",
+      "T",
+      "intel",
+      "ending",
+      "grade",
+      "early",
+      "sec",
+      "wrong",
+      "m6s",
+      "m6w"
+    ],
+    "hasM6s": true,
+    "hasM6w": true,
+    "m6": {
+      "m6s": 1,
+      "m6w": 0
+    },
+    "pre": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ],
+    "post": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ],
+    "fb": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "aid": "fcl_20261222_2p5p_e5f0c6",
+    "id": "K-2P5P",
+    "d": "2026-12-22"
+  },
+  "errors": {
+    "lesson": {
+      "consoleErrors": [],
+      "logErrors": [],
+      "exceptions": [],
+      "resp4xx": [],
+      "api": []
+    }
+  },
+  "record": {
+    "n": 1,
+    "last": {
+      "keys": [
+        "attemptId",
+        "anonCode",
+        "createdAt",
+        "updatedAt",
+        "source",
+        "dateKey",
+        "pre",
+        "game",
+        "post",
+        "feedback",
+        "importedAt"
+      ],
+      "game": {
+        "startedAt": 1797950863435,
+        "endedAt": 1797950872157,
+        "durationSec": 9,
+        "seed": "foodclass-2026-16",
+        "season": "autumn",
+        "status": "ended",
+        "daysCompleted": 7,
+        "judgments": 23,
+        "endedEarly": false,
+        "endingId": "s",
+        "endingTitle": "这家店的护城河",
+        "grade": "S",
+        "basisAnswered": 23,
+        "basisCorrect": 23,
+        "disposalCorrect": 22,
+        "bothCorrect": 22,
+        "guessedRight": 0,
+        "safeSeen": 5,
+        "wasteSafe": 0,
+        "discarded": 12,
+        "returned": 0,
+        "accidents": 1,
+        "lethalHit": false,
+        "H": 62,
+        "P": 50,
+        "T": 73,
+        "intelUsed": 0,
+        "wrongByType": {
+          "safe": 0,
+          "borderline": 1,
+          "microbe": 0,
+          "toxin": 0,
+          "lethal": 0
+        },
+        "m6AppleSeen": 1,
+        "m6AppleWasted": 0
+      },
+      "source": "local",
+      "pre": {
+        "chocolate": [
+          "smell",
+          "sell"
+        ],
+        "egg": [
+          "smell",
+          "sell"
+        ],
+        "lotus": [
+          "smell",
+          "sell"
+        ],
+        "woodear": [
+          "smell",
+          "sell"
+        ],
+        "flour1": [
+          "smell",
+          "sell"
+        ]
+      },
+      "post": {
+        "lotus": [
+          "smell",
+          "sell"
+        ],
+        "flour1": [
+          "smell",
+          "sell"
+        ],
+        "egg": [
+          "smell",
+          "sell"
+        ],
+        "chocolate": [
+          "smell",
+          "sell"
+        ],
+        "woodear": [
+          "smell",
+          "sell"
+        ]
+      }
+    },
+    "keys": [
+      "qcr_foodclass_run_v1",
+      "qcr_foodclass_v1"
+    ]
+  },
+  "coreSeen": [
+    "apple1",
+    "flour1",
+    "banana1",
+    "honey",
+    "ricebowl"
+  ],
+  "depthViolations": {
+    "beforeLeak": [],
+    "coreBad": [],
+    "nonCoreWithDepth": []
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "home": {
+    "320x568": {
+      "vp": [
+        320,
+        568
+      ],
+      "docSW": 320,
+      "home": [
+        320,
+        320,
+        568,
+        1000
+      ],
+      "scrollbarColor": "rgb(106, 91, 72) rgba(0, 0, 0, 0)",
+      "scrollbarWidth": "thin",
+      "ver": {
+        "display": "none",
+        "w": 0,
+        "right": 0,
+        "clipped": 0
+      },
+      "bar": {
+        "sw": 320,
+        "cw": 320
+      },
+      "heroStrip": 0,
+      "stripInMore": true,
+      "statsInHero": false,
+      "lessonInHero": false,
+      "firstScreen": {
+        "stats": false,
+        "lesson": false,
+        "more": false
+      },
+      "moreTop": 568,
+      "primary": {
+        "rect": [
+          14,
+          408,
+          292,
+          60
+        ],
+        "visible": true,
+        "hit": true,
+        "bg": "linear-gradient(rgb(245, 210, "
+      },
+      "linkCount": 1,
+      "primaryCount": 1,
+      "hOverflow": false,
+      "click": {
+        "trial": true,
+        "trialHome": true
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "390x844": {
+      "vp": [
+        390,
+        844
+      ],
+      "docSW": 390,
+      "home": [
+        390,
+        390,
+        844,
+        1137
+      ],
+      "scrollbarColor": "rgb(106, 91, 72) rgba(0, 0, 0, 0)",
+      "scrollbarWidth": "thin",
+      "ver": {
+        "display": "block",
+        "w": 62,
+        "right": 378,
+        "clipped": 0
+      },
+      "bar": {
+        "sw": 390,
+        "cw": 390
+      },
+      "heroStrip": 0,
+      "stripInMore": true,
+      "statsInHero": false,
+      "lessonInHero": false,
+      "firstScreen": {
+        "stats": false,
+        "lesson": false,
+        "more": false
+      },
+      "moreTop": 844,
+      "primary": {
+        "rect": [
+          14,
+          536,
+          362,
+          60
+        ],
+        "visible": true,
+        "hit": true,
+        "bg": "linear-gradient(rgb(245, 210, "
+      },
+      "linkCount": 1,
+      "primaryCount": 1,
+      "hOverflow": false,
+      "click": {
+        "trial": true,
+        "trialHome": true
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "1440x900": {
+      "vp": [
+        1440,
+        900
+      ],
+      "docSW": 1440,
+      "home": [
+        1430,
+        1430,
+        900,
+        1072
+      ],
+      "scrollbarColor": "rgb(106, 91, 72) rgba(0, 0, 0, 0)",
+      "scrollbarWidth": "thin",
+      "ver": {
+        "display": "block",
+        "w": 62,
+        "right": 1398,
+        "clipped": 0
+      },
+      "bar": {
+        "sw": 1430,
+        "cw": 1430
+      },
+      "heroStrip": 0,
+      "stripInMore": true,
+      "statsInHero": false,
+      "lessonInHero": false,
+      "firstScreen": {
+        "stats": false,
+        "lesson": false,
+        "more": false
+      },
+      "moreTop": 900,
+      "primary": {
+        "rect": [
+          138,
+          518,
+          236,
+          60
+        ],
+        "visible": true,
+        "hit": true,
+        "bg": "linear-gradient(rgb(245, 210, "
+      },
+      "linkCount": 1,
+      "primaryCount": 1,
+      "hOverflow": false,
+      "click": {
+        "trial": true,
+        "trialHome": true
+      },
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    }
+  },
+  "menu": {},
+  "entries": {
+    "390x844": {
+      "def": {
+        "groups": [
+          {
+            "group": "Start",
+            "expanded": "false",
+            "hidden": true,
+            "items": 5
+          },
+          {
+            "group": "Mine",
+            "expanded": "false",
+            "hidden": true,
+            "items": 4
+          },
+          {
+            "group": "Learn",
+            "expanded": "false",
+            "hidden": true,
+            "items": 8
+          },
+          {
+            "group": "Class",
+            "expanded": "false",
+            "hidden": true,
+            "items": 15
+          }
+        ],
+        "visibleItems": 0
+      },
+      "classCount": 15,
+      "newItems": [
+        {
+          "id": "hmFamilyLedger",
+          "text": "家庭反浪费账本",
+          "sub": "本局误扔好货 · 重量与碳排估算",
+          "badge": "本机",
+          "badgeCls": "hm-badge d-badge local"
+        },
+        {
+          "id": "hmElder",
+          "text": "社区大字版",
+          "sub": "大字 · 高对比 · 看一袋菜与今日账本",
+          "badge": "本机",
+          "badgeCls": "hm-badge d-badge local"
+        }
+      ],
+      "ledger": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/?ledger=1",
+        "hasPage": true,
+        "stateH": "还没有账本",
+        "hasLedgerCard": false,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "backHome1": true,
+      "elder": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/?elder=1",
+        "view": "E0",
+        "h1": "七日菜店 · 大字版",
+        "hasMagnet": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "backHome2": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "1440x900": {
+      "def": {
+        "groups": [
+          {
+            "group": "Start",
+            "expanded": "false",
+            "hidden": true,
+            "items": 5
+          },
+          {
+            "group": "Mine",
+            "expanded": "false",
+            "hidden": true,
+            "items": 4
+          },
+          {
+            "group": "Learn",
+            "expanded": "false",
+            "hidden": true,
+            "items": 8
+          },
+          {
+            "group": "Class",
+            "expanded": "false",
+            "hidden": true,
+            "items": 15
+          }
+        ],
+        "visibleItems": 0
+      },
+      "classCount": 15,
+      "newItems": [
+        {
+          "id": "hmFamilyLedger",
+          "text": "家庭反浪费账本",
+          "sub": "本局误扔好货 · 重量与碳排估算",
+          "badge": "本机",
+          "badgeCls": "hm-badge d-badge local"
+        },
+        {
+          "id": "hmElder",
+          "text": "社区大字版",
+          "sub": "大字 · 高对比 · 看一袋菜与今日账本",
+          "badge": "本机",
+          "badgeCls": "hm-badge d-badge local"
+        }
+      ],
+      "ledger": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/?ledger=1",
+        "hasPage": true,
+        "stateH": "还没有账本",
+        "hasLedgerCard": false,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "backHome1": true,
+      "elder": {
+        "url": "https://37rbpconhtf90qqeebh.traesite.cn/?elder=1",
+        "view": "E0",
+        "h1": "七日菜店 · 大字版",
+        "hasMagnet": true,
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "backHome2": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    }
+  },
+  "menu320": {
+    "m320": {
+      "drawer": [
+        0,
+        294,
+        294
+      ],
+      "drawerSW": 293,
+      "drawerCW": 293,
+      "subs": [
+        {
+          "group": "Start",
+          "text": "继续 / 开张 · 试吃 · 每日一局 · 每日挑战",
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "clipped": false
+        },
+        {
+          "group": "Mine",
+          "text": "成就 · 结局图鉴 · 档案馆 · 决策日志",
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "clipped": false
+        },
+        {
+          "group": "Learn",
+          "text": "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商",
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "clipped": false
+        },
+        {
+          "group": "Class",
+          "text": "课堂 · 家庭卡 · 账本 · 大字版 · 设置",
+          "clientH": 35,
+          "scrollH": 35,
+          "clientW": 183,
+          "scrollW": 183,
+          "clipped": false
+        }
+      ],
+      "docSW": 320,
+      "activeId": "drawerClose"
+    },
+    "escRes": {
+      "drawer": false,
+      "activeId": "homeMenuBtn"
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kids": [
+    {
+      "i": 0,
+      "minContent": 154,
+      "rowMc": 154,
+      "wrapMc": 862,
+      "tblMc": 860,
+      "h3": "逐人变化（匿名编号）",
+      "capText": ""
+    },
+    {
+      "i": 1,
+      "minContent": 340,
+      "rowMc": null,
+      "wrapMc": 340,
+      "tblMc": 338,
+      "h3": "分题对比",
+      "capText": "分题前后对比（命中人数 / 样本数，百分比见括号）"
+    }
+  ],
+  "after": {
+    "twoW": 262,
+    "kidW": 262,
+    "docSW": 320,
+    "innerW": 320
+  }
+}

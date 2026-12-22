@@ -1,0 +1,2355 @@
+{
+  "kb": {
+    "startFocus": {
+      "tag": "H1",
+      "id": "elderTitle",
+      "cls": "el-title",
+      "b": "",
+      "a": "",
+      "text": "七日菜店 · 大字版",
+      "focusVisible": true
+    },
+    "steps": [
+      {
+        "act": "E0 initial focus",
+        "tag": "H1",
+        "id": "elderTitle",
+        "cls": "el-title",
+        "b": "",
+        "a": "",
+        "text": "七日菜店 · 大字版",
+        "focusVisible": true
+      },
+      {
+        "act": "Tab",
+        "tag": "BUTTON",
+        "id": "elderPickBtn",
+        "cls": "el-btn el-primary",
+        "b": "",
+        "a": "",
+        "text": "看一袋菜",
+        "focusVisible": true
+      },
+      {
+        "act": "Enter on E0",
+        "view": "E1",
+        "focus": {
+          "tag": "H1",
+          "id": "elderTitle",
+          "cls": "el-title",
+          "b": "",
+          "a": "",
+          "text": "这袋苹果还能吃吗？",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Tab to touch",
+        "seq": [
+          "el-btn el-option|smell",
+          "el-btn el-option|mold",
+          "el-btn el-option|touch"
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "el-btn el-option",
+          "b": "touch",
+          "a": "",
+          "text": "触感 摸一摸、按一按",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Enter on touch",
+        "view": "E2",
+        "focus": {
+          "tag": "H1",
+          "id": "elderTitle",
+          "cls": "el-title",
+          "b": "",
+          "a": "",
+          "text": "这一份，怎么处理？",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Tab to sell",
+        "seq": [
+          "el-btn el-option|sell"
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "el-btn el-option",
+          "b": "",
+          "a": "sell",
+          "text": "直接吃 削掉变色处就能吃",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Enter on sell",
+        "view": "E3",
+        "focus": {
+          "tag": "H1",
+          "id": "elderTitle",
+          "cls": "el-title",
+          "b": "",
+          "a": "",
+          "text": "真实情况：这袋苹果还能吃",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Tab to again",
+        "seq": [
+          "elderAgainBtn|"
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "id": "elderAgainBtn",
+          "cls": "el-btn el-primary",
+          "b": "",
+          "a": "",
+          "text": "再看一遍",
+          "focusVisible": true
+        }
+      },
+      {
+        "act": "Tab to ledger",
+        "seq": [
+          "elderPickBtn|看一袋菜",
+          "elderLedgerBtn|今日账本"
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "id": "elderLedgerBtn",
+          "cls": "el-btn el-secondary",
+          "b": "",
+          "a": "",
+          "text": "今日账本",
+          "focusVisible": true
+        }
+      }
+    ],
+    "again": {
+      "view": "E1",
+      "focus": "elderTitle",
+      "h1": "这袋苹果还能吃吗？"
+    },
+    "backToE0": {
+      "view": "E0",
+      "focus": "elderTitle"
+    },
+    "ledger": {
+      "view": "E4",
+      "focus": {
+        "tag": "H1",
+        "id": "elderTitle",
+        "cls": "el-title",
+        "b": "",
+        "a": "",
+        "text": "今日账本（估算）",
+        "focusVisible": true
+      },
+      "title": "今日账本（估算）",
+      "body": "返回 大字版 · 只读本机记录 今日账本（估算） 还没有账本 先看一袋菜；或请家人打开普通版，开一局七日经营。 看一袋菜 返回 科普演示，不构成食品安全或医疗建议。 还没有账本"
+    }
+  },
+  "views390": {
+    "E0": {
+      "view": "E0",
+      "title": "七日菜店 · 大字版 · 七日菜店",
+      "h1": "七日菜店 · 大字版",
+      "bodyFont": "20px",
+      "bodyText": "七日菜店 · 大字版 慢慢看，不着急。 先看一袋菜，再看今日账本。 看一袋菜 今日账本 返回 先看依据，再决定扔不扔。 这是食品安全科普，不是医疗建议，也不能代替医生或专业机构的判断。 给长辈的冰箱贴 · A5 打印卡 科普演示，不构成食品安全或医疗建议。 大字版首页",
+      "fonts": {
+        "count": 9,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 4,
+        "minW": 358,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderPickBtn",
+            "cls": "el-btn el-primary",
+            "text": "看一袋菜",
+            "w": 358,
+            "h": 64
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderLedgerBtn",
+            "cls": "el-btn el-secondary",
+            "text": "今日账本",
+            "w": 358,
+            "h": 60
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderBackBtn",
+            "cls": "el-btn el-tertiary",
+            "text": "返回",
+            "w": 358,
+            "h": 60
+          },
+          {
+            "tag": "A",
+            "id": "elderMagnetBtn",
+            "cls": "el-magnet-link",
+            "text": "给长辈的冰箱贴 · A5 打印卡",
+            "w": 358,
+            "h": 56
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 9,
+        "min": 9.69,
+        "minEl": "看一袋菜",
+        "minCls": "el-btn el-primary",
+        "minColor": "rgb(255, 255, 255)",
+        "minBg": "rgb(31,77,51)",
+        "minSize": 24,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 844,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "elderTitle",
+      "buttons": [
+        {
+          "id": "elderPickBtn",
+          "cls": "el-btn el-primary",
+          "text": "看一袋菜"
+        },
+        {
+          "id": "elderLedgerBtn",
+          "cls": "el-btn el-secondary",
+          "text": "今日账本"
+        },
+        {
+          "id": "elderBackBtn",
+          "cls": "el-btn el-tertiary",
+          "text": "返回"
+        },
+        {
+          "id": "elderMagnetBtn",
+          "cls": "el-magnet-link",
+          "text": "给长辈的冰箱贴 · A5 打印卡"
+        }
+      ]
+    },
+    "E1": {
+      "view": "E1",
+      "title": "七日菜店 · 大字版 · 七日菜店",
+      "h1": "这袋苹果还能吃吗？",
+      "bodyFont": "20px",
+      "bodyText": "返回 看一袋菜 · 第 1 步，共 3 步 这袋苹果还能吃吗？ 苹果磕了一块，磕碰的地方发褐，摸着还硬，没有霉，也没有酒味。 线索：只有磕碰处变褐 · 摸着硬实 · 没有霉、没有酒味 你凭什么判断？（选一条） 气味 闻一闻 外观霉斑 看表面有没有霉 触感 摸一摸、按一按 日期 看放了多久 切开看 切开看里面 不计时，慢慢选。选一条就进下一步。 科普演示，不构成食品安全或医疗建议。 第 1 步，共 3 步",
+      "fonts": {
+        "count": 18,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 6,
+        "minW": 80,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回",
+            "w": 80,
+            "h": 56
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "气味 闻一闻",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "外观霉斑 看表面有没有霉",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "触感 摸一摸、按一按",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "日期 看放了多久",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "切开看 切开看里面",
+            "w": 358,
+            "h": 85.8
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 18,
+        "min": 12.59,
+        "minEl": "不计时，慢慢选。选一条就进下一步。",
+        "minCls": "el-tip",
+        "minColor": "rgb(60, 48, 36)",
+        "minBg": "rgb(255,253,247)",
+        "minSize": 18,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 1256,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "elderTitle",
+      "buttons": [
+        {
+          "id": "elderBackTop",
+          "cls": "el-btn el-btn-small el-back",
+          "text": "返回"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "气味 闻一闻"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "外观霉斑 看表面有没有霉"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "触感 摸一摸、按一按"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "日期 看放了多久"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "切开看 切开看里面"
+        }
+      ]
+    },
+    "E2": {
+      "view": "E2",
+      "title": "七日菜店 · 大字版 · 七日菜店",
+      "h1": "这一份，怎么处理？",
+      "bodyFont": "20px",
+      "bodyText": "返回 看一袋菜 · 第 2 步，共 3 步 这一份，怎么处理？ 你刚才选的依据：触感。还可以回上一步改。 直接吃 削掉变色处就能吃 彻底加热后再吃 煮透或热透再吃 丢掉 当垃圾扔掉 退回商家 拿回去退换 先放着 留到明天再看 上一步 返回 科普演示，不构成食品安全或医疗建议。 第 2 步，共 3 步",
+      "fonts": {
+        "count": 18,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 8,
+        "minW": 80,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回",
+            "w": 80,
+            "h": 56
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "直接吃 削掉变色处就能吃",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "彻底加热后再吃 煮透或热透再吃",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "丢掉 当垃圾扔掉",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "退回商家 拿回去退换",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "先放着 留到明天再看",
+            "w": 358,
+            "h": 85.8
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderPrevBtn",
+            "cls": "el-btn el-secondary",
+            "text": "上一步",
+            "w": 173,
+            "h": 60
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderBackBottom",
+            "cls": "el-btn el-tertiary",
+            "text": "返回",
+            "w": 173,
+            "h": 60
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 18,
+        "min": 12.59,
+        "minEl": "科普演示，不构成食品安全或医疗建议。",
+        "minCls": "el-boundary",
+        "minColor": "rgb(60, 48, 36)",
+        "minBg": "rgb(255,253,247)",
+        "minSize": 18,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 877,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "elderTitle",
+      "buttons": [
+        {
+          "id": "elderBackTop",
+          "cls": "el-btn el-btn-small el-back",
+          "text": "返回"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "直接吃 削掉变色处就能吃"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "彻底加热后再吃 煮透或热透再吃"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "丢掉 当垃圾扔掉"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "退回商家 拿回去退换"
+        },
+        {
+          "id": "",
+          "cls": "el-btn el-option",
+          "text": "先放着 留到明天再看"
+        },
+        {
+          "id": "elderPrevBtn",
+          "cls": "el-btn el-secondary",
+          "text": "上一步"
+        },
+        {
+          "id": "elderBackBottom",
+          "cls": "el-btn el-tertiary",
+          "text": "返回"
+        }
+      ]
+    },
+    "E3": {
+      "view": "E3",
+      "title": "七日菜店 · 大字版 · 七日菜店",
+      "h1": "真实情况：这袋苹果还能吃",
+      "bodyFont": "20px",
+      "bodyText": "返回 看一袋菜 · 第 3 步，共 3 步 真实情况：这袋苹果还能吃 为什么：苹果磕碰后，里面的酶让颜色变褐，不是细菌或霉菌。摸着硬、没有霉、没有酒味，削掉变色处就能吃。 你选的依据：触感 · 站得住 磕碰处摸着还硬，只是表层变褐，没有软烂。 你选的处理：直接吃 · 合适 这袋苹果还能吃，削掉变色处就行；没有浪费好货。 一句话记住：磕碰变褐不等于发霉；没霉、没酒味、摸着硬，削掉变色处还能吃。 只针对题面这一袋；拿不准就不吃；发霉、有酒味、发软渗水别吃。 再看一遍 返回 科普演示，不构成食品安全或医疗建议。 第 3 步，共 3 步",
+      "fonts": {
+        "count": 17,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 3,
+        "minW": 80,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回",
+            "w": 80,
+            "h": 56
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderAgainBtn",
+            "cls": "el-btn el-primary",
+            "text": "再看一遍",
+            "w": 358,
+            "h": 64
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回",
+            "w": 358,
+            "h": 60
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 17,
+        "min": 7.76,
+        "minEl": "站得住",
+        "minCls": "el-good",
+        "minColor": "rgb(20, 83, 45)",
+        "minBg": "rgb(244,236,221)",
+        "minSize": 20,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 1092,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "elderTitle",
+      "buttons": [
+        {
+          "id": "elderBackTop",
+          "cls": "el-btn el-btn-small el-back",
+          "text": "返回"
+        },
+        {
+          "id": "elderAgainBtn",
+          "cls": "el-btn el-primary",
+          "text": "再看一遍"
+        },
+        {
+          "id": "elderBackBottom",
+          "cls": "el-btn el-secondary",
+          "text": "返回"
+        }
+      ]
+    }
+  },
+  "ledgerEmpty": {},
+  "ledgerData": {
+    "metrics": {
+      "view": "E4",
+      "title": "今日账本 · 大字版 · 七日菜店",
+      "h1": "今日账本（估算）",
+      "bodyFont": "20px",
+      "bodyText": "返回 大字版 · 只读本机记录 今日账本（估算） 最近一局 最近一局，扔掉了 3 份还能吃的菜。 约 1.5 公斤 约 3.8 公斤二氧化碳排放（CO₂e） 每份按 0.5 公斤、每公斤按 2.5 公斤二氧化碳估算（FAO，2013）。这是估算，不是称重。 返回 科普演示，不构成食品安全或医疗建议。 今日账本，最近一局扔掉了 3 份还能吃的菜",
+      "fonts": {
+        "count": 13,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 2,
+        "minW": 80,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回",
+            "w": 80,
+            "h": 56
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回",
+            "w": 358,
+            "h": 60
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 13,
+        "min": 9.52,
+        "minEl": "3",
+        "minCls": "el-ledger-x",
+        "minColor": "rgb(31, 77, 51)",
+        "minBg": "rgb(255,253,247)",
+        "minSize": 44,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 844,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "elderTitle",
+      "buttons": [
+        {
+          "id": "elderBackTop",
+          "cls": "el-btn el-btn-small el-back",
+          "text": "返回"
+        },
+        {
+          "id": "elderBackBottom",
+          "cls": "el-btn el-secondary",
+          "text": "返回"
+        }
+      ]
+    },
+    "check": {
+      "hasX": true,
+      "hasY": true,
+      "hasZ": true,
+      "hasRecent": true,
+      "body": "返回 大字版 · 只读本机记录 今日账本（估算） 最近一局 最近一局，扔掉了 3 份还能吃的菜。 约 1.5 公斤 约 3.8 公斤二氧化碳排放（CO₂e） 每份按 0.5 公斤、每公斤按 2.5 公斤二氧化碳估算（FAO，2013）。这是估算，不是称重。 返回 科普演示，不构成食品安全或医疗建议。 今日账本，最近一局扔掉了 3 份还能吃的菜"
+    }
+  },
+  "magnet": {
+    "metrics": {
+      "view": "magnet",
+      "title": "给长辈的冰箱贴 · 大字版 · 七日菜店",
+      "h1": "给长辈的冰箱贴",
+      "bodyFont": "20px",
+      "bodyText": "返回 打印 A5 冰箱贴 打印预览里选 A5、纵向；A5 竖版 148 × 210 mm 单页，黑白可读。 给长辈的冰箱贴 看着不太对，先别急着吃，也别急着扔。 一看看：有没有霉斑、白毛、怪颜色？ 二闻闻：有没有酸味、酒味、哈喇味？ 三摸摸：是不是发黏、发软、渗水？ 拿不准，就问家里人或专业人员；先别吃。 这三样，直接丢，别回锅： · 发霉的花生、玉米、坚果 · 常温放了一夜的米饭、泡得太久发黏的木耳 · 断面发红的甘蔗 这些别误扔： · 只是磕碰变褐、摸着还硬的苹果：削掉变色处可以吃 · 结出白色颗粒、没有霉毛和异味的蜂蜜：是结晶，可以吃 记住：发霉和毒素，不靠“切掉、洗洗、煮透”解决。 本卡是食品安全科普，不是医疗建议，也不能代替医生的判断。 给长辈的冰箱贴打印卡",
+      "fonts": {
+        "count": 18,
+        "min": 18,
+        "small": [],
+        "smallCount": 0
+      },
+      "targets": {
+        "count": 2,
+        "minW": 358,
+        "minH": 56,
+        "list": [
+          {
+            "tag": "BUTTON",
+            "id": "elderMagnetBack",
+            "cls": "el-btn el-btn-small el-seconda",
+            "text": "返回",
+            "w": 358,
+            "h": 56
+          },
+          {
+            "tag": "BUTTON",
+            "id": "elderMagnetPrint",
+            "cls": "el-btn el-primary",
+            "text": "打印 A5 冰箱贴",
+            "w": 358,
+            "h": 64
+          }
+        ],
+        "small": []
+      },
+      "contrast": {
+        "count": 18,
+        "min": 9.69,
+        "minEl": "打印 A5 冰箱贴",
+        "minCls": "el-btn el-primary",
+        "minColor": "rgb(255, 255, 255)",
+        "minBg": "rgb(31,77,51)",
+        "minSize": 24,
+        "low": [],
+        "lowCount": 0
+      },
+      "anim": {
+        "offenders": [],
+        "count": 0,
+        "webAnimations": 0,
+        "rootAnim": "none",
+        "rootTrans": "0s",
+        "scrollBehavior": "auto"
+      },
+      "overflow": {
+        "iw": 390,
+        "docSW": 390,
+        "hOverflowDoc": false,
+        "rootSW": 390,
+        "rootCW": 390,
+        "rootSH": 1035,
+        "rootCH": 844,
+        "hOverflowRoot": false,
+        "overflowers": []
+      },
+      "focus": "BODY",
+      "buttons": [
+        {
+          "id": "elderMagnetBack",
+          "cls": "el-btn el-btn-small el-seconda",
+          "text": "返回"
+        },
+        {
+          "id": "elderMagnetPrint",
+          "cls": "el-btn el-primary",
+          "text": "打印 A5 冰箱贴"
+        }
+      ]
+    },
+    "info": {
+      "sheetRect": [
+        16,
+        235,
+        358,
+        776
+      ],
+      "sheetText": "给长辈的冰箱贴 看着不太对，先别急着吃，也别急着扔。 一看看：有没有霉斑、白毛、怪颜色？ 二闻闻：有没有酸味、酒味、哈喇味？ 三摸摸：是不是发黏、发软、渗水？ 拿不准，就问家里人或专业人员；先别吃。 这三样，直接丢，别回锅： · 发霉的花生、玉米、坚果 · 常温放了一夜的米饭、泡得太久发黏的木耳 · 断面发红的甘蔗 这些别误扔： · 只是磕碰变褐、摸着还硬的苹果：削掉变色处可以吃 · 结出白色颗粒、没有霉毛和异味的蜂蜜：是结晶，可以吃 记住：发霉和毒素，不靠“切掉、洗洗、煮透”解决。 本卡是食品安全科普，不是医疗建议，也不能代替医生的判断。",
+      "sheetBg": "rgb(255, 255, 255)",
+      "display": "flex",
+      "hint": "打印预览里选 A5、纵向；A5 竖版 148 × 210 mm 单页，黑白可读。",
+      "buttons": [
+        {
+          "id": "elderMagnetBack",
+          "text": "返回"
+        },
+        {
+          "id": "elderMagnetPrint",
+          "text": "打印 A5 冰箱贴"
+        }
+      ]
+    },
+    "printCalls": 1,
+    "back": {
+      "view": "E0",
+      "url": "https://37rbpconhtf90qqeebh.traesite.cn/?elder=1"
+    }
+  },
+  "layouts": {
+    "320x568": {
+      "E0": {
+        "view": "E0",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "七日菜店 · 大字版",
+        "bodyFont": "20px",
+        "bodyText": "七日菜店 · 大字版 慢慢看，不着急。 先看一袋菜，再看今日账本。 看一袋菜 今日账本 返回 先看依据，再决定扔不扔。 这是食品安全科普，不是医疗建议，也不能代替医生或专业机构的判断。 给长辈的冰箱贴 · A5 打印卡 科普演示，不构成食品安全或医疗建议。 大字版首页",
+        "fonts": {
+          "count": 9,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 4,
+          "minW": 288,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderPickBtn",
+              "cls": "el-btn el-primary",
+              "text": "看一袋菜",
+              "w": 288,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderLedgerBtn",
+              "cls": "el-btn el-secondary",
+              "text": "今日账本",
+              "w": 288,
+              "h": 60
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBtn",
+              "cls": "el-btn el-tertiary",
+              "text": "返回",
+              "w": 288,
+              "h": 60
+            },
+            {
+              "tag": "A",
+              "id": "elderMagnetBtn",
+              "cls": "el-magnet-link",
+              "text": "给长辈的冰箱贴 · A5 打印卡",
+              "w": 288,
+              "h": 56
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 9,
+          "min": 9.69,
+          "minEl": "看一袋菜",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 696,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderPickBtn",
+            "cls": "el-btn el-primary",
+            "text": "看一袋菜"
+          },
+          {
+            "id": "elderLedgerBtn",
+            "cls": "el-btn el-secondary",
+            "text": "今日账本"
+          },
+          {
+            "id": "elderBackBtn",
+            "cls": "el-btn el-tertiary",
+            "text": "返回"
+          },
+          {
+            "id": "elderMagnetBtn",
+            "cls": "el-magnet-link",
+            "text": "给长辈的冰箱贴 · A5 打印卡"
+          }
+        ]
+      },
+      "E1": {
+        "view": "E1",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "这袋苹果还能吃吗？",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 1 步，共 3 步 这袋苹果还能吃吗？ 苹果磕了一块，磕碰的地方发褐，摸着还硬，没有霉，也没有酒味。 线索：只有磕碰处变褐 · 摸着硬实 · 没有霉、没有酒味 你凭什么判断？（选一条） 气味 闻一闻 外观霉斑 看表面有没有霉 触感 摸一摸、按一按 日期 看放了多久 切开看 切开看里面 不计时，慢慢选。选一条就进下一步。 科普演示，不构成食品安全或医疗建议。 第 1 步，共 3 步",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 6,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "气味 闻一闻",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "外观霉斑 看表面有没有霉",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "触感 摸一摸、按一按",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "日期 看放了多久",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "切开看 切开看里面",
+              "w": 288,
+              "h": 85.8
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 12.59,
+          "minEl": "不计时，慢慢选。选一条就进下一步。",
+          "minCls": "el-tip",
+          "minColor": "rgb(60, 48, 36)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 18,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 1303,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "气味 闻一闻"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "外观霉斑 看表面有没有霉"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "触感 摸一摸、按一按"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "日期 看放了多久"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "切开看 切开看里面"
+          }
+        ]
+      },
+      "E2": {
+        "view": "E2",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "这一份，怎么处理？",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 2 步，共 3 步 这一份，怎么处理？ 你刚才选的依据：触感。还可以回上一步改。 直接吃 削掉变色处就能吃 彻底加热后再吃 煮透或热透再吃 丢掉 当垃圾扔掉 退回商家 拿回去退换 先放着 留到明天再看 上一步 返回 科普演示，不构成食品安全或医疗建议。 第 2 步，共 3 步",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 8,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "直接吃 削掉变色处就能吃",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "彻底加热后再吃 煮透或热透再吃",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "丢掉 当垃圾扔掉",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "退回商家 拿回去退换",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "先放着 留到明天再看",
+              "w": 288,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderPrevBtn",
+              "cls": "el-btn el-secondary",
+              "text": "上一步",
+              "w": 288,
+              "h": 60
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-tertiary",
+              "text": "返回",
+              "w": 288,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 12.59,
+          "minEl": "科普演示，不构成食品安全或医疗建议。",
+          "minCls": "el-boundary",
+          "minColor": "rgb(60, 48, 36)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 18,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 978,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "直接吃 削掉变色处就能吃"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "彻底加热后再吃 煮透或热透再吃"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "丢掉 当垃圾扔掉"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "退回商家 拿回去退换"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "先放着 留到明天再看"
+          },
+          {
+            "id": "elderPrevBtn",
+            "cls": "el-btn el-secondary",
+            "text": "上一步"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-tertiary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E3": {
+        "view": "E3",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "真实情况：这袋苹果还能吃",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 3 步，共 3 步 真实情况：这袋苹果还能吃 为什么：苹果磕碰后，里面的酶让颜色变褐，不是细菌或霉菌。摸着硬、没有霉、没有酒味，削掉变色处就能吃。 你选的依据：触感 · 站得住 磕碰处摸着还硬，只是表层变褐，没有软烂。 你选的处理：直接吃 · 合适 这袋苹果还能吃，削掉变色处就行；没有浪费好货。 一句话记住：磕碰变褐不等于发霉；没霉、没酒味、摸着硬，削掉变色处还能吃。 只针对题面这一袋；拿不准就不吃；发霉、有酒味、发软渗水别吃。 再看一遍 返回 科普演示，不构成食品安全或医疗建议。 第 3 步，共 3 步",
+        "fonts": {
+          "count": 17,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 3,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderAgainBtn",
+              "cls": "el-btn el-primary",
+              "text": "再看一遍",
+              "w": 288,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 288,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 17,
+          "min": 7.76,
+          "minEl": "站得住",
+          "minCls": "el-good",
+          "minColor": "rgb(20, 83, 45)",
+          "minBg": "rgb(244,236,221)",
+          "minSize": 20,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 1186,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderAgainBtn",
+            "cls": "el-btn el-primary",
+            "text": "再看一遍"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E4empty": {
+        "view": "E4",
+        "title": "今日账本 · 大字版 · 七日菜店",
+        "h1": "今日账本（估算）",
+        "bodyFont": "20px",
+        "bodyText": "返回 大字版 · 只读本机记录 今日账本（估算） 还没有账本 先看一袋菜；或请家人打开普通版，开一局七日经营。 看一袋菜 返回 科普演示，不构成食品安全或医疗建议。 还没有账本",
+        "fonts": {
+          "count": 8,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 3,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderTryBtn",
+              "cls": "el-btn el-primary",
+              "text": "看一袋菜",
+              "w": 288,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 288,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 8,
+          "min": 9.69,
+          "minEl": "看一袋菜",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 568,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderTryBtn",
+            "cls": "el-btn el-primary",
+            "text": "看一袋菜"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E4data": {
+        "view": "E4",
+        "title": "今日账本 · 大字版 · 七日菜店",
+        "h1": "今日账本（估算）",
+        "bodyFont": "20px",
+        "bodyText": "返回 大字版 · 只读本机记录 今日账本（估算） 最近一局 最近一局，扔掉了 3 份还能吃的菜。 约 1.5 公斤 约 3.8 公斤二氧化碳排放（CO₂e） 每份按 0.5 公斤、每公斤按 2.5 公斤二氧化碳估算（FAO，2013）。这是估算，不是称重。 返回 科普演示，不构成食品安全或医疗建议。 今日账本，最近一局扔掉了 3 份还能吃的菜",
+        "fonts": {
+          "count": 13,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 2,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 288,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 13,
+          "min": 9.52,
+          "minEl": "3",
+          "minCls": "el-ledger-x",
+          "minColor": "rgb(31, 77, 51)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 44,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 829,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "magnet": {
+        "view": "magnet",
+        "title": "给长辈的冰箱贴 · 大字版 · 七日菜店",
+        "h1": "给长辈的冰箱贴",
+        "bodyFont": "20px",
+        "bodyText": "返回 打印 A5 冰箱贴 打印预览里选 A5、纵向；A5 竖版 148 × 210 mm 单页，黑白可读。 给长辈的冰箱贴 看着不太对，先别急着吃，也别急着扔。 一看看：有没有霉斑、白毛、怪颜色？ 二闻闻：有没有酸味、酒味、哈喇味？ 三摸摸：是不是发黏、发软、渗水？ 拿不准，就问家里人或专业人员；先别吃。 这三样，直接丢，别回锅： · 发霉的花生、玉米、坚果 · 常温放了一夜的米饭、泡得太久发黏的木耳 · 断面发红的甘蔗 这些别误扔： · 只是磕碰变褐、摸着还硬的苹果：削掉变色处可以吃 · 结出白色颗粒、没有霉毛和异味的蜂蜜：是结晶，可以吃 记住：发霉和毒素，不靠“切掉、洗洗、煮透”解决。 本卡是食品安全科普，不是医疗建议，也不能代替医生的判断。 给长辈的冰箱贴打印卡",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 2,
+          "minW": 288,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderMagnetBack",
+              "cls": "el-btn el-btn-small el-seconda",
+              "text": "返回",
+              "w": 288,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderMagnetPrint",
+              "cls": "el-btn el-primary",
+              "text": "打印 A5 冰箱贴",
+              "w": 288,
+              "h": 64
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 9.69,
+          "minEl": "打印 A5 冰箱贴",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 320,
+          "docSW": 320,
+          "hOverflowDoc": false,
+          "rootSW": 320,
+          "rootCW": 320,
+          "rootSH": 1178,
+          "rootCH": 568,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "BODY",
+        "buttons": [
+          {
+            "id": "elderMagnetBack",
+            "cls": "el-btn el-btn-small el-seconda",
+            "text": "返回"
+          },
+          {
+            "id": "elderMagnetPrint",
+            "cls": "el-btn el-primary",
+            "text": "打印 A5 冰箱贴"
+          }
+        ]
+      }
+    },
+    "1440x900": {
+      "E0": {
+        "view": "E0",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "七日菜店 · 大字版",
+        "bodyFont": "20px",
+        "bodyText": "七日菜店 · 大字版 慢慢看，不着急。 先看一袋菜，再看今日账本。 看一袋菜 今日账本 返回 先看依据，再决定扔不扔。 这是食品安全科普，不是医疗建议，也不能代替医生或专业机构的判断。 给长辈的冰箱贴 · A5 打印卡 科普演示，不构成食品安全或医疗建议。 大字版首页",
+        "fonts": {
+          "count": 9,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 4,
+          "minW": 600,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderPickBtn",
+              "cls": "el-btn el-primary",
+              "text": "看一袋菜",
+              "w": 600,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderLedgerBtn",
+              "cls": "el-btn el-secondary",
+              "text": "今日账本",
+              "w": 600,
+              "h": 60
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBtn",
+              "cls": "el-btn el-tertiary",
+              "text": "返回",
+              "w": 600,
+              "h": 60
+            },
+            {
+              "tag": "A",
+              "id": "elderMagnetBtn",
+              "cls": "el-magnet-link",
+              "text": "给长辈的冰箱贴 · A5 打印卡",
+              "w": 600,
+              "h": 56
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 9,
+          "min": 9.69,
+          "minEl": "看一袋菜",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1440,
+          "hOverflowDoc": false,
+          "rootSW": 1440,
+          "rootCW": 1440,
+          "rootSH": 900,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderPickBtn",
+            "cls": "el-btn el-primary",
+            "text": "看一袋菜"
+          },
+          {
+            "id": "elderLedgerBtn",
+            "cls": "el-btn el-secondary",
+            "text": "今日账本"
+          },
+          {
+            "id": "elderBackBtn",
+            "cls": "el-btn el-tertiary",
+            "text": "返回"
+          },
+          {
+            "id": "elderMagnetBtn",
+            "cls": "el-magnet-link",
+            "text": "给长辈的冰箱贴 · A5 打印卡"
+          }
+        ]
+      },
+      "E1": {
+        "view": "E1",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "这袋苹果还能吃吗？",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 1 步，共 3 步 这袋苹果还能吃吗？ 苹果磕了一块，磕碰的地方发褐，摸着还硬，没有霉，也没有酒味。 线索：只有磕碰处变褐 · 摸着硬实 · 没有霉、没有酒味 你凭什么判断？（选一条） 气味 闻一闻 外观霉斑 看表面有没有霉 触感 摸一摸、按一按 日期 看放了多久 切开看 切开看里面 不计时，慢慢选。选一条就进下一步。 科普演示，不构成食品安全或医疗建议。 第 1 步，共 3 步",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 6,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "气味 闻一闻",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "外观霉斑 看表面有没有霉",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "触感 摸一摸、按一按",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "日期 看放了多久",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "切开看 切开看里面",
+              "w": 600,
+              "h": 85.8
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 12.59,
+          "minEl": "不计时，慢慢选。选一条就进下一步。",
+          "minCls": "el-tip",
+          "minColor": "rgb(60, 48, 36)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 18,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1425,
+          "hOverflowDoc": false,
+          "rootSW": 1415,
+          "rootCW": 1415,
+          "rootSH": 1357,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "气味 闻一闻"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "外观霉斑 看表面有没有霉"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "触感 摸一摸、按一按"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "日期 看放了多久"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "切开看 切开看里面"
+          }
+        ]
+      },
+      "E2": {
+        "view": "E2",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "这一份，怎么处理？",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 2 步，共 3 步 这一份，怎么处理？ 你刚才选的依据：触感。还可以回上一步改。 直接吃 削掉变色处就能吃 彻底加热后再吃 煮透或热透再吃 丢掉 当垃圾扔掉 退回商家 拿回去退换 先放着 留到明天再看 上一步 返回 科普演示，不构成食品安全或医疗建议。 第 2 步，共 3 步",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 8,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "直接吃 削掉变色处就能吃",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "彻底加热后再吃 煮透或热透再吃",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "丢掉 当垃圾扔掉",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "退回商家 拿回去退换",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "",
+              "cls": "el-btn el-option",
+              "text": "先放着 留到明天再看",
+              "w": 600,
+              "h": 85.8
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderPrevBtn",
+              "cls": "el-btn el-secondary",
+              "text": "上一步",
+              "w": 294,
+              "h": 60
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-tertiary",
+              "text": "返回",
+              "w": 294,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 12.59,
+          "minEl": "科普演示，不构成食品安全或医疗建议。",
+          "minCls": "el-boundary",
+          "minColor": "rgb(60, 48, 36)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 18,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1440,
+          "hOverflowDoc": false,
+          "rootSW": 1440,
+          "rootCW": 1440,
+          "rootSH": 900,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "直接吃 削掉变色处就能吃"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "彻底加热后再吃 煮透或热透再吃"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "丢掉 当垃圾扔掉"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "退回商家 拿回去退换"
+          },
+          {
+            "id": "",
+            "cls": "el-btn el-option",
+            "text": "先放着 留到明天再看"
+          },
+          {
+            "id": "elderPrevBtn",
+            "cls": "el-btn el-secondary",
+            "text": "上一步"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-tertiary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E3": {
+        "view": "E3",
+        "title": "七日菜店 · 大字版 · 七日菜店",
+        "h1": "真实情况：这袋苹果还能吃",
+        "bodyFont": "20px",
+        "bodyText": "返回 看一袋菜 · 第 3 步，共 3 步 真实情况：这袋苹果还能吃 为什么：苹果磕碰后，里面的酶让颜色变褐，不是细菌或霉菌。摸着硬、没有霉、没有酒味，削掉变色处就能吃。 你选的依据：触感 · 站得住 磕碰处摸着还硬，只是表层变褐，没有软烂。 你选的处理：直接吃 · 合适 这袋苹果还能吃，削掉变色处就行；没有浪费好货。 一句话记住：磕碰变褐不等于发霉；没霉、没酒味、摸着硬，削掉变色处还能吃。 只针对题面这一袋；拿不准就不吃；发霉、有酒味、发软渗水别吃。 再看一遍 返回 科普演示，不构成食品安全或医疗建议。 第 3 步，共 3 步",
+        "fonts": {
+          "count": 17,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 3,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderAgainBtn",
+              "cls": "el-btn el-primary",
+              "text": "再看一遍",
+              "w": 600,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 600,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 17,
+          "min": 7.76,
+          "minEl": "站得住",
+          "minCls": "el-good",
+          "minColor": "rgb(20, 83, 45)",
+          "minBg": "rgb(244,236,221)",
+          "minSize": 20,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1425,
+          "hOverflowDoc": false,
+          "rootSW": 1415,
+          "rootCW": 1415,
+          "rootSH": 925,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderAgainBtn",
+            "cls": "el-btn el-primary",
+            "text": "再看一遍"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E4empty": {
+        "view": "E4",
+        "title": "今日账本 · 大字版 · 七日菜店",
+        "h1": "今日账本（估算）",
+        "bodyFont": "20px",
+        "bodyText": "返回 大字版 · 只读本机记录 今日账本（估算） 还没有账本 先看一袋菜；或请家人打开普通版，开一局七日经营。 看一袋菜 返回 科普演示，不构成食品安全或医疗建议。 还没有账本",
+        "fonts": {
+          "count": 8,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 3,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderTryBtn",
+              "cls": "el-btn el-primary",
+              "text": "看一袋菜",
+              "w": 600,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 600,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 8,
+          "min": 9.69,
+          "minEl": "看一袋菜",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1440,
+          "hOverflowDoc": false,
+          "rootSW": 1440,
+          "rootCW": 1440,
+          "rootSH": 900,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderTryBtn",
+            "cls": "el-btn el-primary",
+            "text": "看一袋菜"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "E4data": {
+        "view": "E4",
+        "title": "今日账本 · 大字版 · 七日菜店",
+        "h1": "今日账本（估算）",
+        "bodyFont": "20px",
+        "bodyText": "返回 大字版 · 只读本机记录 今日账本（估算） 最近一局 最近一局，扔掉了 3 份还能吃的菜。 约 1.5 公斤 约 3.8 公斤二氧化碳排放（CO₂e） 每份按 0.5 公斤、每公斤按 2.5 公斤二氧化碳估算（FAO，2013）。这是估算，不是称重。 返回 科普演示，不构成食品安全或医疗建议。 今日账本，最近一局扔掉了 3 份还能吃的菜",
+        "fonts": {
+          "count": 13,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 2,
+          "minW": 80,
+          "minH": 56,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderBackTop",
+              "cls": "el-btn el-btn-small el-back",
+              "text": "返回",
+              "w": 80,
+              "h": 56
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderBackBottom",
+              "cls": "el-btn el-secondary",
+              "text": "返回",
+              "w": 600,
+              "h": 60
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 13,
+          "min": 9.52,
+          "minEl": "3",
+          "minCls": "el-ledger-x",
+          "minColor": "rgb(31, 77, 51)",
+          "minBg": "rgb(255,253,247)",
+          "minSize": 44,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1440,
+          "hOverflowDoc": false,
+          "rootSW": 1440,
+          "rootCW": 1440,
+          "rootSH": 900,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "elderTitle",
+        "buttons": [
+          {
+            "id": "elderBackTop",
+            "cls": "el-btn el-btn-small el-back",
+            "text": "返回"
+          },
+          {
+            "id": "elderBackBottom",
+            "cls": "el-btn el-secondary",
+            "text": "返回"
+          }
+        ]
+      },
+      "magnet": {
+        "view": "magnet",
+        "title": "给长辈的冰箱贴 · 大字版 · 七日菜店",
+        "h1": "给长辈的冰箱贴",
+        "bodyFont": "20px",
+        "bodyText": "返回 打印 A5 冰箱贴 打印预览里选 A5、纵向；A5 竖版 148 × 210 mm 单页，黑白可读。 给长辈的冰箱贴 看着不太对，先别急着吃，也别急着扔。 一看看：有没有霉斑、白毛、怪颜色？ 二闻闻：有没有酸味、酒味、哈喇味？ 三摸摸：是不是发黏、发软、渗水？ 拿不准，就问家里人或专业人员；先别吃。 这三样，直接丢，别回锅： · 发霉的花生、玉米、坚果 · 常温放了一夜的米饭、泡得太久发黏的木耳 · 断面发红的甘蔗 这些别误扔： · 只是磕碰变褐、摸着还硬的苹果：削掉变色处可以吃 · 结出白色颗粒、没有霉毛和异味的蜂蜜：是结晶，可以吃 记住：发霉和毒素，不靠“切掉、洗洗、煮透”解决。 本卡是食品安全科普，不是医疗建议，也不能代替医生的判断。 给长辈的冰箱贴打印卡",
+        "fonts": {
+          "count": 18,
+          "min": 18,
+          "small": [],
+          "smallCount": 0
+        },
+        "targets": {
+          "count": 2,
+          "minW": 294,
+          "minH": 64,
+          "list": [
+            {
+              "tag": "BUTTON",
+              "id": "elderMagnetBack",
+              "cls": "el-btn el-btn-small el-seconda",
+              "text": "返回",
+              "w": 294,
+              "h": 64
+            },
+            {
+              "tag": "BUTTON",
+              "id": "elderMagnetPrint",
+              "cls": "el-btn el-primary",
+              "text": "打印 A5 冰箱贴",
+              "w": 294,
+              "h": 64
+            }
+          ],
+          "small": []
+        },
+        "contrast": {
+          "count": 18,
+          "min": 9.69,
+          "minEl": "打印 A5 冰箱贴",
+          "minCls": "el-btn el-primary",
+          "minColor": "rgb(255, 255, 255)",
+          "minBg": "rgb(31,77,51)",
+          "minSize": 24,
+          "low": [],
+          "lowCount": 0
+        },
+        "anim": {
+          "offenders": [],
+          "count": 0,
+          "webAnimations": 0,
+          "rootAnim": "none",
+          "rootTrans": "0s",
+          "scrollBehavior": "auto"
+        },
+        "overflow": {
+          "iw": 1440,
+          "docSW": 1425,
+          "hOverflowDoc": false,
+          "rootSW": 1415,
+          "rootCW": 1415,
+          "rootSH": 955,
+          "rootCH": 900,
+          "hOverflowRoot": false,
+          "overflowers": []
+        },
+        "focus": "BODY",
+        "buttons": [
+          {
+            "id": "elderMagnetBack",
+            "cls": "el-btn el-btn-small el-seconda",
+            "text": "返回"
+          },
+          {
+            "id": "elderMagnetPrint",
+            "cls": "el-btn el-primary",
+            "text": "打印 A5 冰箱贴"
+          }
+        ]
+      }
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0,
+    "failures": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

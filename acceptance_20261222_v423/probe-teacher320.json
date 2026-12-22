@@ -1,0 +1,73 @@
+{
+  "widths": {
+    "n0": {
+      "vw": 320,
+      "docSW": 320,
+      "docCW": 320,
+      "bodySW": 320,
+      "wideCount": 0,
+      "top": [],
+      "scrollWrappers": []
+    },
+    "n10": {
+      "vw": 370,
+      "docSW": 370,
+      "docCW": 320,
+      "bodySW": 370,
+      "wideCount": 184,
+      "top": [],
+      "scrollWrappers": [
+        {
+          "tag": "DIV",
+          "cls": "fc-table-wrap",
+          "sw": 860,
+          "cw": 338
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-table-wrap",
+          "sw": 860,
+          "cw": 264
+        }
+      ]
+    },
+    "w320": {
+      "innerW": 370,
+      "docSW": 370,
+      "docCW": 320,
+      "bodySW": 370
+    },
+    "w340": {
+      "innerW": 370,
+      "docSW": 370,
+      "docCW": 340,
+      "bodySW": 370
+    },
+    "w360": {
+      "innerW": 370,
+      "docSW": 370,
+      "docCW": 360,
+      "bodySW": 370
+    },
+    "w375": {
+      "innerW": 375,
+      "docSW": 375,
+      "docCW": 375,
+      "bodySW": 375
+    },
+    "w390": {
+      "innerW": 390,
+      "docSW": 390,
+      "docCW": 390,
+      "bodySW": 390
+    }
+  },
+  "culprit": {},
+  "err": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  }
+}

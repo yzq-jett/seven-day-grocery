@@ -1,0 +1,463 @@
+{
+  "vw": 370,
+  "docSW": 370,
+  "docCW": 320,
+  "secDetail": [
+    {
+      "head": "核心指标",
+      "sw": 298,
+      "cw": 298,
+      "kids": []
+    },
+    {
+      "head": "前后对比",
+      "sw": 359,
+      "cw": 298,
+      "kids": [
+        {
+          "tag": "DIV",
+          "cls": "",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "H3",
+          "cls": "",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": "逐人变化（匿名编号）"
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-dumb",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-legend",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "SPAN",
+          "cls": "fc-legend-note",
+          "left": 338,
+          "right": 369,
+          "w": 31,
+          "text": "100%"
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-dumb-row",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "SPAN",
+          "cls": "fc-dumb-val",
+          "left": 303,
+          "right": 369,
+          "w": 66,
+          "text": "2/10 → 2/10"
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-dumb-row",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "SPAN",
+          "cls": "fc-dumb-val",
+          "left": 303,
+          "right": 369,
+          "w": 66,
+          "text": "2/10 → 2/10"
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-dumb-row",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        },
+        {
+          "tag": "SPAN",
+          "cls": "fc-dumb-val",
+          "left": 303,
+          "right": 369,
+          "w": 66,
+          "text": "2/10 → 2/10"
+        },
+        {
+          "tag": "DIV",
+          "cls": "fc-dumb-row",
+          "left": 29,
+          "right": 369,
+          "w": 340,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "head": "后测后自报（匿名反馈，n=10/10）",
+      "sw": 298,
+      "cw": 298,
+      "kids": []
+    },
+    {
+      "head": "游戏内表现（仅体验后，无前测基线）",
+      "sw": 298,
+      "cw": 298,
+      "kids": []
+    }
+  ],
+  "secs": [
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "fc-result-head",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 300,
+      "cw": 300,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "P",
+      "id": "",
+      "cls": "fc-flash",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-card fc-settings-card",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "fc-toolbar no-print",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 300,
+      "cw": 300,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "fcReport",
+      "cls": "fc-card fc-report",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "HEADER",
+      "id": "",
+      "cls": "fc-report-head",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "P",
+      "id": "",
+      "cls": "fc-report-declare",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 266,
+      "cw": 266,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "fcMisconceptionMap",
+      "cls": "fc-report-block fc-mis-map",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block fc-report-limits",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-report-block",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "P",
+      "id": "",
+      "cls": "fc-report-foot",
+      "w": 270,
+      "left": 25,
+      "right": 295,
+      "sw": 270,
+      "cw": 270,
+      "ox": "visible",
+      "minW": "0px"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-card fc-import no-print",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-card fc-flow-card",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-section",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-section",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 359,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-section",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-section",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "",
+      "cls": "fc-card fc-data-card",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "SECTION",
+      "id": "fcFamilyBlock",
+      "cls": "fc-card fc-family-card",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 298,
+      "cw": 298,
+      "ox": "visible",
+      "minW": "auto"
+    },
+    {
+      "tag": "P",
+      "id": "",
+      "cls": "fc-disclaimer",
+      "w": 300,
+      "left": 10,
+      "right": 310,
+      "sw": 300,
+      "cw": 300,
+      "ox": "visible",
+      "minW": "auto"
+    }
+  ],
+  "tables": [
+    {
+      "cls": "fc-report-table",
+      "w": 270,
+      "right": 295,
+      "parent": "SECTION.fc-report-block",
+      "parentW": 270,
+      "parentOX": "visible",
+      "parentSW": 270,
+      "parentCW": 270
+    },
+    {
+      "cls": "fc-report-table fc-mis-table",
+      "w": 270,
+      "right": 295,
+      "parent": "SECTION.fc-report-block fc-mis-map",
+      "parentW": 270,
+      "parentOX": "visible",
+      "parentSW": 270,
+      "parentCW": 270
+    },
+    {
+      "cls": "fc-report-table",
+      "w": 270,
+      "right": 295,
+      "parent": "SECTION.fc-report-block",
+      "parentW": 270,
+      "parentOX": "visible",
+      "parentSW": 270,
+      "parentCW": 270
+    }
+  ],
+  "wide": []
+}
