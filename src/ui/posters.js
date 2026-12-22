@@ -341,10 +341,10 @@ function makeResultCard(scope){
   g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 24px " + SERIF;
   g.fillText("6 项判断力 · 本局", kx + 40, ky + 34);
   skills.forEach((s, i) => {
-    const yy = ky + 64 + i * 20;
+    const yy = ky + 64 + i * 21;
     g.textAlign = "left";
     g.fillStyle = s.status === "strong" ? PAL.leaf : (s.status === "practice" ? PAL.clay : PAL.inkSoft);
-    g.font = "700 16px system-ui,sans-serif";
+    g.font = "700 18px system-ui,sans-serif";
     g.fillText(`${s.statusShort}  ${s.name}`, kx + 40, yy, kw - 80);
   });
 
