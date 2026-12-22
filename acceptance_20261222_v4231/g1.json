@@ -1,0 +1,516 @@
+{
+  "widths": {
+    "320": {
+      "m": {
+        "iw": 320,
+        "dw": 320,
+        "sw": 320,
+        "bsw": 320,
+        "vv": {
+          "w": 320,
+          "h": 568,
+          "scale": 1
+        },
+        "twoR": {
+          "x": 29,
+          "y": 7262.2,
+          "w": 262,
+          "h": 1003,
+          "right": 291,
+          "bottom": 8265.2
+        },
+        "grid": "262px",
+        "kids": [
+          {
+            "cls": "",
+            "x": 29,
+            "y": 7262.2,
+            "w": 262,
+            "h": 366,
+            "right": 291,
+            "bottom": 7628.2,
+            "sw": 263,
+            "cw": 262,
+            "minW": "0px"
+          },
+          {
+            "cls": "",
+            "x": 29,
+            "y": 7642.2,
+            "w": 262,
+            "h": 623,
+            "right": 291,
+            "bottom": 8265.2,
+            "sw": 262,
+            "cw": 262,
+            "minW": "0px"
+          }
+        ],
+        "tables": [
+          {
+            "cap": "分项得分率（%）",
+            "tableW": 270,
+            "tableRight": 295,
+            "wrap": null
+          },
+          {
+            "cap": "6 类误区 × 前/后测错误人数（n=10 份有效配对）",
+            "tableW": 270,
+            "tableRight": 295,
+            "wrap": null
+          },
+          {
+            "cap": "正确率 = 依据与处置都答对的人数 ÷ n（n=10）",
+            "tableW": 270,
+            "tableRight": 295,
+            "wrap": null
+          }
+        ],
+        "offenders": [],
+        "pageOffenders": [],
+        "bodyOverflowX": "visible",
+        "docOverflowX": "visible"
+      },
+      "wrapScroll": {
+        "before": {
+          "docSW": 320,
+          "docCW": 320,
+          "iw": 320,
+          "sl": 0,
+          "sw": 338,
+          "cw": 260,
+          "ox": "auto"
+        },
+        "sl2": 78,
+        "after": {
+          "docSW": 320,
+          "docCW": 320,
+          "iw": 320
+        },
+        "wrapRight": 291,
+        "tableW": 337.8,
+        "tableInsideWrapLeft": true,
+        "docSWAfterScroll": 320
+      },
+      "twoCol": null
+    },
+    "360": {
+      "m": {
+        "iw": 360,
+        "dw": 360,
+        "sw": 360,
+        "bsw": 360,
+        "vv": {
+          "w": 360,
+          "h": 640,
+          "scale": 1
+        },
+        "twoR": {
+          "x": 29,
+          "y": 6818.1,
+          "w": 302,
+          "h": 1003,
+          "right": 331,
+          "bottom": 7821.1
+        },
+        "grid": "302px",
+        "kids": [
+          {
+            "cls": "",
+            "x": 29,
+            "y": 6818.1,
+            "w": 302,
+            "h": 366,
+            "right": 331,
+            "bottom": 7184.1,
+            "sw": 303,
+            "cw": 302,
+            "minW": "0px"
+          },
+          {
+            "cls": "",
+            "x": 29,
+            "y": 7198.1,
+            "w": 302,
+            "h": 623,
+            "right": 331,
+            "bottom": 7821.1,
+            "sw": 302,
+            "cw": 302,
+            "minW": "0px"
+          }
+        ],
+        "tables": [
+          {
+            "cap": "分项得分率（%）",
+            "tableW": 310,
+            "tableRight": 335,
+            "wrap": null
+          },
+          {
+            "cap": "6 类误区 × 前/后测错误人数（n=10 份有效配对）",
+            "tableW": 310,
+            "tableRight": 335,
+            "wrap": null
+          },
+          {
+            "cap": "正确率 = 依据与处置都答对的人数 ÷ n（n=10）",
+            "tableW": 310,
+            "tableRight": 335,
+            "wrap": null
+          }
+        ],
+        "offenders": [],
+        "pageOffenders": [],
+        "bodyOverflowX": "visible",
+        "docOverflowX": "visible"
+      },
+      "wrapScroll": {
+        "before": {
+          "docSW": 360,
+          "docCW": 360,
+          "iw": 360,
+          "sl": 0,
+          "sw": 338,
+          "cw": 300,
+          "ox": "auto"
+        },
+        "sl2": 38,
+        "after": {
+          "docSW": 360,
+          "docCW": 360,
+          "iw": 360
+        },
+        "wrapRight": 331,
+        "tableW": 337.8,
+        "tableInsideWrapLeft": true,
+        "docSWAfterScroll": 360
+      },
+      "twoCol": null
+    },
+    "375": {
+      "m": {
+        "iw": 375,
+        "dw": 375,
+        "sw": 375,
+        "bsw": 375,
+        "vv": {
+          "w": 375,
+          "h": 667,
+          "scale": 1
+        },
+        "twoR": {
+          "x": 29,
+          "y": 6672,
+          "w": 317,
+          "h": 1003,
+          "right": 346,
+          "bottom": 7675.1
+        },
+        "grid": "317px",
+        "kids": [
+          {
+            "cls": "",
+            "x": 29,
+            "y": 6672,
+            "w": 317,
+            "h": 366,
+            "right": 346,
+            "bottom": 7038,
+            "sw": 318,
+            "cw": 317,
+            "minW": "0px"
+          },
+          {
+            "cls": "",
+            "x": 29,
+            "y": 7052,
+            "w": 317,
+            "h": 623,
+            "right": 346,
+            "bottom": 7675.1,
+            "sw": 317,
+            "cw": 317,
+            "minW": "0px"
+          }
+        ],
+        "tables": [
+          {
+            "cap": "分项得分率（%）",
+            "tableW": 325,
+            "tableRight": 350,
+            "wrap": null
+          },
+          {
+            "cap": "6 类误区 × 前/后测错误人数（n=10 份有效配对）",
+            "tableW": 325,
+            "tableRight": 350,
+            "wrap": null
+          },
+          {
+            "cap": "正确率 = 依据与处置都答对的人数 ÷ n（n=10）",
+            "tableW": 325,
+            "tableRight": 350,
+            "wrap": null
+          }
+        ],
+        "offenders": [],
+        "pageOffenders": [],
+        "bodyOverflowX": "visible",
+        "docOverflowX": "visible"
+      },
+      "wrapScroll": {
+        "before": {
+          "docSW": 375,
+          "docCW": 375,
+          "iw": 375,
+          "sl": 0,
+          "sw": 338,
+          "cw": 315,
+          "ox": "auto"
+        },
+        "sl2": 23,
+        "after": {
+          "docSW": 375,
+          "docCW": 375,
+          "iw": 375
+        },
+        "wrapRight": 346,
+        "tableW": 337.8,
+        "tableInsideWrapLeft": true,
+        "docSWAfterScroll": 375
+      },
+      "twoCol": null
+    },
+    "390": {
+      "m": {
+        "iw": 390,
+        "dw": 390,
+        "sw": 390,
+        "bsw": 390,
+        "vv": {
+          "w": 390,
+          "h": 844,
+          "scale": 1
+        },
+        "twoR": {
+          "x": 29,
+          "y": 6456.6,
+          "w": 332,
+          "h": 1003,
+          "right": 361,
+          "bottom": 7459.6
+        },
+        "grid": "332px",
+        "kids": [
+          {
+            "cls": "",
+            "x": 29,
+            "y": 6456.6,
+            "w": 332,
+            "h": 366,
+            "right": 361,
+            "bottom": 6822.6,
+            "sw": 333,
+            "cw": 332,
+            "minW": "0px"
+          },
+          {
+            "cls": "",
+            "x": 29,
+            "y": 6836.6,
+            "w": 332,
+            "h": 623,
+            "right": 361,
+            "bottom": 7459.6,
+            "sw": 332,
+            "cw": 332,
+            "minW": "0px"
+          }
+        ],
+        "tables": [
+          {
+            "cap": "分项得分率（%）",
+            "tableW": 340,
+            "tableRight": 365,
+            "wrap": null
+          },
+          {
+            "cap": "6 类误区 × 前/后测错误人数（n=10 份有效配对）",
+            "tableW": 340,
+            "tableRight": 365,
+            "wrap": null
+          },
+          {
+            "cap": "正确率 = 依据与处置都答对的人数 ÷ n（n=10）",
+            "tableW": 340,
+            "tableRight": 365,
+            "wrap": null
+          }
+        ],
+        "offenders": [],
+        "pageOffenders": [],
+        "bodyOverflowX": "visible",
+        "docOverflowX": "visible"
+      },
+      "wrapScroll": {
+        "before": {
+          "docSW": 390,
+          "docCW": 390,
+          "iw": 390,
+          "sl": 0,
+          "sw": 338,
+          "cw": 330,
+          "ox": "auto"
+        },
+        "sl2": 8,
+        "after": {
+          "docSW": 390,
+          "docCW": 390,
+          "iw": 390
+        },
+        "wrapRight": 361,
+        "tableW": 337.8,
+        "tableInsideWrapLeft": true,
+        "docSWAfterScroll": 390
+      },
+      "twoCol": null
+    },
+    "1440": {
+      "m": {
+        "iw": 1440,
+        "dw": 1440,
+        "sw": 1440,
+        "bsw": 1440,
+        "vv": {
+          "w": 1440,
+          "h": 900,
+          "scale": 1
+        },
+        "twoR": {
+          "x": 171.5,
+          "y": 3873.1,
+          "w": 1082,
+          "h": 366,
+          "right": 1253.5,
+          "bottom": 4239.1
+        },
+        "grid": "534px 534px",
+        "kids": [
+          {
+            "cls": "",
+            "x": 171.5,
+            "y": 3873.1,
+            "w": 534,
+            "h": 366,
+            "right": 705.5,
+            "bottom": 4239.1,
+            "sw": 534,
+            "cw": 534,
+            "minW": "0px"
+          },
+          {
+            "cls": "",
+            "x": 719.5,
+            "y": 3873.1,
+            "w": 534,
+            "h": 344.1,
+            "right": 1253.5,
+            "bottom": 4217.3,
+            "sw": 534,
+            "cw": 534,
+            "minW": "0px"
+          }
+        ],
+        "tables": [
+          {
+            "cap": "分项得分率（%）",
+            "tableW": 1066,
+            "tableRight": 1245.5,
+            "wrap": null
+          },
+          {
+            "cap": "6 类误区 × 前/后测错误人数（n=10 份有效配对）",
+            "tableW": 1066,
+            "tableRight": 1245.5,
+            "wrap": null
+          },
+          {
+            "cap": "正确率 = 依据与处置都答对的人数 ÷ n（n=10）",
+            "tableW": 1066,
+            "tableRight": 1245.5,
+            "wrap": null
+          }
+        ],
+        "offenders": [],
+        "pageOffenders": [],
+        "bodyOverflowX": "visible",
+        "docOverflowX": "visible"
+      },
+      "wrapScroll": {
+        "before": {
+          "docSW": 1440,
+          "docCW": 1440,
+          "iw": 1440,
+          "sl": 0,
+          "sw": 532,
+          "cw": 532,
+          "ox": "auto"
+        },
+        "sl2": 0,
+        "after": {
+          "docSW": 1440,
+          "docCW": 1440,
+          "iw": 1440
+        },
+        "wrapRight": 1253.5,
+        "tableW": 532,
+        "tableInsideWrapLeft": true,
+        "docSWAfterScroll": 1440
+      },
+      "twoCol": {
+        "sideBySide": true,
+        "overlapArea": 0,
+        "topDiff": 0,
+        "w0": 534,
+        "w1": 534,
+        "gap": 14,
+        "bothWithin": true
+      }
+    }
+  },
+  "shots": [
+    "g1-n10-320x568-twocol.png",
+    "g1-n10-320x568-wrapscrolled.png",
+    "g1-n10-360x640-twocol.png",
+    "g1-n10-360x640-wrapscrolled.png",
+    "g1-n10-375x667-twocol.png",
+    "g1-n10-375x667-wrapscrolled.png",
+    "g1-n10-390x844-twocol.png",
+    "g1-n10-390x844-wrapscrolled.png",
+    "g1-n10-1440x900-twocol.png"
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "responses4xx5xx": [],
+    "failures": [],
+    "apiRequests": [],
+    "consoleWarnings": []
+  },
+  "verdict": {
+    "w320": true,
+    "w360": true,
+    "w375": true,
+    "w390": true,
+    "w1440": true,
+    "errors": true
+  },
+  "import": {
+    "prev": "识别 10 条：有效 10 条（新增 10、更新 0、重复 0）、无效 0 条",
+    "meta": "课堂 未填 日期 2026-12-22 样本量 n = 10 份有效配对 有效配对 10 份（收到记录 10 条） 实到人数 未记录 设备数 未记录",
+    "hasTwoCol": true,
+    "m6Note": "M6 体验观察（无前测/后测基线）：未记录；来源：试吃关 未记录；游戏日志 未记录。M6 无前后测题，禁止用 0 或估算值填充前/后测列；没有试吃/游戏观察时显示“未记录”。"
+  }
+}

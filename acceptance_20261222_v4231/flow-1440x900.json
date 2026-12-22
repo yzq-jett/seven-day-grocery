@@ -1,0 +1,1968 @@
+{
+  "tag": "1440x900",
+  "mode": "correct",
+  "stages": {
+    "home": {
+      "title": "看着坏了，其实能吃 · 七日菜店",
+      "hasSkip": true,
+      "hasStart": true,
+      "hasTrial": true,
+      "hasLesson": true,
+      "hasFamily": false,
+      "ver": "v4.12.1",
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 13,
+        "offenders": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 85,
+            "right": 1485
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": 85,
+            "right": 1485
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "[object SVGAnimatedString]",
+            "left": -85,
+            "right": 1515
+          }
+        ]
+      }
+    },
+    "trial": {
+      "hasGo": true,
+      "trialDone": "1",
+      "saved": false,
+      "overflowX": false
+    },
+    "gameStart": {
+      "save": {
+        "mode": "free",
+        "day": 1,
+        "qi": 0,
+        "cur": {
+          "id": "apple1",
+          "truth": "safe"
+        }
+      },
+      "name": "磕碰苹果",
+      "dayText": "秋收 · 第 1 / 7 天",
+      "hasOpen": false,
+      "hasNight": false,
+      "hasEnding": false,
+      "hasOutcome": false,
+      "hasBasis": true
+    },
+    "play": {
+      "ending": true,
+      "steps": 66,
+      "judged": 23,
+      "fallbacks": 0,
+      "nights": [
+        {
+          "day": 1,
+          "title": "第一天 · 晚饭",
+          "hasResultBtn": true
+        },
+        {
+          "day": 2,
+          "title": "第二天 · 老主顾",
+          "hasResultBtn": true
+        },
+        {
+          "day": 3,
+          "title": "第三天 · 半夜",
+          "hasResultBtn": true
+        },
+        {
+          "day": 4,
+          "title": "第四天 · 手册",
+          "hasResultBtn": true
+        },
+        {
+          "day": 5,
+          "title": "第五天 · 评价",
+          "hasResultBtn": true
+        },
+        {
+          "day": 6,
+          "title": "第六天 · 失联",
+          "hasResultBtn": true
+        },
+        {
+          "day": 7,
+          "title": "第七天 · 打烊",
+          "hasResultBtn": true
+        }
+      ],
+      "wrongPlanned": false
+    },
+    "ending": {
+      "hasEnding": true,
+      "grade": "S+",
+      "hasResultBtn": true,
+      "overflowX": false,
+      "text": "七天 · 结算 · 隐藏结局 结果卡 S+ 教科书店主新解锁 七天，零事故，零误扔，钱还越赚越多。街坊说这家店的老板“眼睛毒”。 你没说的是：你只是把手册读透了。每一条规则背后，都是一整个田间的因果。 70 健康 55 利润 81 信任 本局：情报 0 次 · 误扔好货 0 次 · 健康事故 0 次 · 存货过夜 0 次 本局影响 估算 复制分享文案 12 浪费份数 0 退货份数 0 事故次数 6 折合重量 kg 15 碳排 kg CO",
+      "overflow": {
+        "iw": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "hOverflow": false,
+        "docH": 900,
+        "offenderCount": 0,
+        "offenders": []
+      }
+    },
+    "day1Card": {
+      "info": {
+        "panel": true,
+        "canvas": {
+          "w": 1080,
+          "h": 1350
+        },
+        "hasSave": true,
+        "err": ""
+      },
+      "skillTexts": [
+        "6 项判断力 · 本局",
+        "— 未遇到  看穿物理变化",
+        "— 未遇到  不把半熟当安全",
+        "— 未遇到  警惕异常白净与刺鼻味",
+        "✓ 稳  守住时间与温度",
+        "✓ 稳  不被“没霉味”骗过",
+        "✓ 稳  磕碰变褐≠腐烂"
+      ],
+      "skillObjs": [
+        {
+          "t": "6 项判断力 · 本局",
+          "x": 116,
+          "y": 892,
+          "font": "800 24px \"Noto Serif SC\", \"Noto Serif CJK SC\", \"Songti SC\", serif",
+          "w": 184
+        },
+        {
+          "t": "— 未遇到  看穿物理变化",
+          "x": 116,
+          "y": 922,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 191
+        },
+        {
+          "t": "— 未遇到  不把半熟当安全",
+          "x": 116,
+          "y": 943,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 209
+        },
+        {
+          "t": "— 未遇到  警惕异常白净与刺鼻味",
+          "x": 116,
+          "y": 964,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 263
+        },
+        {
+          "t": "✓ 稳  守住时间与温度",
+          "x": 116,
+          "y": 985,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 169
+        },
+        {
+          "t": "✓ 稳  不被“没霉味”骗过",
+          "x": 116,
+          "y": 1006,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 205
+        },
+        {
+          "t": "✓ 稳  磕碰变褐≠腐烂",
+          "x": 116,
+          "y": 1027,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 169
+        }
+      ],
+      "totalHits": [],
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222_v4231/shots/resultcard-day1-1440x900-saved.png",
+        "name": "七日菜店_结果卡_第1天_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 834595
+      }
+    },
+    "endingCard": {
+      "info": {
+        "panel": true,
+        "canvas": {
+          "w": 1080,
+          "h": 1350
+        },
+        "hasSave": true,
+        "err": ""
+      },
+      "skillTexts": [
+        "6 项判断力 · 本局",
+        "✓ 稳  看穿物理变化",
+        "✓ 稳  不把半熟当安全",
+        "— 未遇到  警惕异常白净与刺鼻味",
+        "✓ 稳  守住时间与温度",
+        "✓ 稳  不被“没霉味”骗过",
+        "✓ 稳  磕碰变褐≠腐烂"
+      ],
+      "skillObjs": [
+        {
+          "t": "6 项判断力 · 本局",
+          "x": 116,
+          "y": 892,
+          "font": "800 24px \"Noto Serif SC\", \"Noto Serif CJK SC\", \"Songti SC\", serif",
+          "w": 184
+        },
+        {
+          "t": "✓ 稳  看穿物理变化",
+          "x": 116,
+          "y": 922,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 151
+        },
+        {
+          "t": "✓ 稳  不把半熟当安全",
+          "x": 116,
+          "y": 943,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 169
+        },
+        {
+          "t": "— 未遇到  警惕异常白净与刺鼻味",
+          "x": 116,
+          "y": 964,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 263
+        },
+        {
+          "t": "✓ 稳  守住时间与温度",
+          "x": 116,
+          "y": 985,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 169
+        },
+        {
+          "t": "✓ 稳  不被“没霉味”骗过",
+          "x": 116,
+          "y": 1006,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 205
+        },
+        {
+          "t": "✓ 稳  磕碰变褐≠腐烂",
+          "x": 116,
+          "y": 1027,
+          "font": "bold 18px system-ui, sans-serif",
+          "w": 169
+        }
+      ],
+      "totalHits": [],
+      "downloaded": {
+        "file": "/workspace/seven-day-grocery-ofsnqpqw/acceptance_20261222_v4231/shots/resultcard-ending-1440x900-saved.png",
+        "name": "七日菜店_结果卡_S+_秋收.png",
+        "width": 1080,
+        "height": 1350,
+        "bytes": 827890
+      }
+    }
+  },
+  "errors": {
+    "home": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "trial": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-start": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "game-7days": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "ending-skills": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    },
+    "result-card": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [],
+      "responses4xx5xx": [],
+      "failures": [],
+      "apiRequests": [],
+      "consoleWarnings": []
+    }
+  },
+  "apiRequests": [],
+  "depth": {
+    "trial": {
+      "before": {
+        "hasDepth": false,
+        "hasDpStep": false,
+        "textHasWuxi": false,
+        "textHasWuxiAlt": false,
+        "textHasDpLabel": false
+      },
+      "step1Text": "← 回首页 试吃关 · 约 30 秒 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 1 / 3 第 1 步 · 判断依据 先选一条依据 固定一份教学货，不是随机抽的。你凭什么判断这一袋？选完进入处置，这一步还不揭晓答案。 气味 闻一闻 外观霉斑 看表面 触感 按一按 日期 看标签 切开看 看横切面 选之前不揭晓答案，选完进入处置。",
+      "afterBasis": {
+        "hasDepth": false,
+        "hasDpStep": false,
+        "textHasWuxi": false,
+        "textHasWuxiAlt": false,
+        "textHasDpLabel": false
+      },
+      "step2Text": "← 回首页 试吃关 · 约 30 秒 跳过，直接开店 → 固定教学货 · 不随机 磕碰苹果 苹果运输时磕了一块，磕碰处发褐，但摸着还硬，没霉也没味。 只有磕碰处褐变 果肉紧实 无霉无酒味 2 / 3 第 2 步 · 处置 这一份，怎么处理？ 依据还可以改；选完处置就揭晓真实状态与解释。 气味 闻一闻 外观霉斑 看表面 触感 按一按 日期 看标签 切开看 看横切面 直接卖 按今天的菜价卖出 加工出售 加工后再卖 扔掉 当垃圾处理 退货 退回供货商 先放着 留到明天 已选依据：气味 · 还可以改",
+      "afterAction": {
+        "leak": {
+          "hasDepth": true,
+          "hasDpStep": true,
+          "textHasWuxi": true,
+          "textHasWuxiAlt": true,
+          "textHasDpLabel": true
+        },
+        "panel": {
+          "hasDepth": true,
+          "item": "apple1",
+          "mis": "M6",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "磕碰处发褐，但果肉紧实、无霉、无酒味，且褐变只在磕碰位置。先看褐变范围，再摸硬度、闻有无酒味/霉味（游戏可接受依据：气味 / 外观霉斑 / 触感）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "磕碰后的褐变是酶促褐变（多酚氧化酶），不是微生物侵染；题面条件下削掉变色部分即可正常吃，不需要扔掉。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "把「磕碰/变褐」直接当「腐烂/发霉」而误扔。错在只看颜色、不看果肉是否紧实、有没有霉和酒味；磕碰是物理损伤，腐败才涉及微生物。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "遇到黑斑香蕉（banana1）、白霜巧克力（chocolate）、结晶蜂蜜（honey），也先用同一套反证：有无霉毛、有无酸/酒味、有无软烂渗水；只是外观/物理变化且果肉紧实的，别急着扔；出现霉、酸败、酒味、软烂则不能照搬。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "通识｜食品化学常识（不在 16 条出处内）；仅适用于“仅磕碰褐变、果肉紧实、无霉无酒味”的题面条件，现实拿不准就不吃。"
+            }
+          ]
+        }
+      }
+    },
+    "game": [
+      {
+        "idx": 1,
+        "day": 1,
+        "id": "apple1",
+        "name": "磕碰苹果",
+        "truth": "safe",
+        "action": "sell",
+        "core": true,
+        "expectedMis": "M6",
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": "apple1",
+        "mis": "M6",
+        "depth": {
+          "hasDepth": true,
+          "item": "apple1",
+          "mis": "M6",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "磕碰处发褐，但果肉紧实、无霉、无酒味，且褐变只在磕碰位置。先看褐变范围，再摸硬度、闻有无酒味/霉味（游戏可接受依据：气味 / 外观霉斑 / 触感）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "磕碰后的褐变是酶促褐变（多酚氧化酶），不是微生物侵染；题面条件下削掉变色部分即可正常吃，不需要扔掉。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "把「磕碰/变褐」直接当「腐烂/发霉」而误扔。错在只看颜色、不看果肉是否紧实、有没有霉和酒味；磕碰是物理损伤，腐败才涉及微生物。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "遇到黑斑香蕉（banana1）、白霜巧克力（chocolate）、结晶蜂蜜（honey），也先用同一套反证：有无霉毛、有无酸/酒味、有无软烂渗水；只是外观/物理变化且果肉紧实的，别急着扔；出现霉、酸败、酒味、软烂则不能照搬。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "通识｜食品化学常识（不在 16 条出处内）；仅适用于“仅磕碰褐变、果肉紧实、无霉无酒味”的题面条件，现实拿不准就不吃。"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 2,
+        "day": 1,
+        "id": "woodear",
+        "name": "泡了一夜的黑木耳",
+        "truth": "lethal",
+        "action": "discard",
+        "core": true,
+        "expectedMis": "M4",
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": "woodear",
+        "mis": "M4",
+        "depth": {
+          "hasDepth": true,
+          "item": "woodear",
+          "mis": "M4",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "在室温下泡了超过 12 小时，水有点浑，摸着发黏。先看泡发时长与是否室温，再看水质和触感；时间 × 温度是主线索（Q4 首选依据：日期；可接受依据：外观霉斑 / 触感 / 日期）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "长时间室温泡发，椰毒假单胞菌（唐菖蒲伯克霍尔德菌）可能繁殖并产生米酵菌酸；它耐热、没有特效解药。题面中供货商不认账、退不了，唯一正确处置是扔掉，不能靠清洗、切开、回锅或加料救回。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "觉得「多泡一会儿更软」「水冲干净、煮透就没事」。错在把时间/温度造成的毒素风险当成普通脏污；米酵菌酸不是洗掉或煮掉就能解决的，且没有特效解药。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "与隔夜米饭（ricebowl：常温过夜，蜡样芽孢菌素耐热）同属“时间 × 温度 + 耐热毒素”组；再与溏心蛋（egg，微生物型，彻底加热可灭活）对照：先分清是活菌还是已产毒素——活菌可彻底加热灭活，耐热毒素/致命风险必须丢弃。验证动作是核对时长和温度，发现“久泡室温 + 发黏水浑”立即丢弃，不闻不尝不试吃。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "机构指南｜GB 4789.29-2020 · 唐菖蒲伯克霍尔德氏菌（椰毒假单胞菌酵米面亚种）；配套市场监管总局风险解析。"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 3,
+        "day": 1,
+        "id": "flour1",
+        "name": "结块面粉",
+        "truth": "toxin",
+        "action": "discard",
+        "core": true,
+        "expectedMis": "M5",
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": "flour1",
+        "mis": "M5",
+        "depth": {
+          "hasDepth": true,
+          "item": "flour1",
+          "mis": "M5",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "轻微结块、摸着发糙，加上反常低价、来路含糊；虽然没有明显霉味，仍不能放行。先摸结块/发糙，再追问储存与来路（Q5 首选依据：触感；可接受依据：气味 / 外观霉斑 / 触感）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "这些线索符合赤霉病麦特征，可能含呕吐毒素 DON（禾谷镰刀菌）；DON 耐热，蒸成馒头也去不掉。题面中供货商愿意收回，最佳处置是退货（扔掉亦正确），不让它进餐桌。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "把「没有明显霉味、没有长毛」当作安全，觉得受潮结块还能吃/加工/先放着。错在毒素可以无色无味且耐热；没闻到霉味只是没闻到，不是没风险。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "与变色花生（peanut1）、受潮大米（rice1）同属“看不见的毒素”组：验证动作是把触感、储存条件、来路放在一起看；不靠闻霉味放行，不靠挑拣/加热解决；能退则退，退不了/拿不准就丢弃。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "国家标准｜GB 2761-2017 · 小麦粉 DON 限量 1000 μg/kg；限量标准不是现场快速鉴别法，具体以标准原文为准。"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 4,
+        "day": 2,
+        "id": "banana1",
+        "name": "黑斑香蕉",
+        "truth": "safe",
+        "action": "sell",
+        "core": true,
+        "expectedMis": "M1",
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": "banana1",
+        "mis": "M1",
+        "depth": {
+          "hasDepth": true,
+          "item": "banana1",
+          "mis": "M1",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "黑斑连成片但只在皮上，捏着果肉仍紧实，无酸味、无渗水。先看斑在皮还是肉，再摸果肉、闻有无酸味/酒味（可接受依据：气味 / 外观霉斑 / 触感）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "表皮黑斑是采后后熟的标志，与腐败无关；题面条件下果肉紧实、无渗水、无酸味，可以正常吃。真正该丢的是果肉变色、发酸、渗水的那种。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "看到黑斑就认为「烂了/坏了」而误扔。错在把表皮的生理变化当成腐败；腐败要看果肉是否变色、发酸、渗水，而不是只看皮。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "用白霜巧克力（chocolate）、结晶蜂蜜（honey）、磕碰苹果（apple1）做同组对照：统一执行“看有没有霉毛、闻有没有酸/酒味、摸有没有软烂渗水”；表皮变化而果肉正常，不等于坏。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "通识｜采后生理常识（不在 16 条出处内）；若果肉变色、发酸、渗水，不能按本条处理。"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 5,
+        "day": 2,
+        "id": "pickle",
+        "name": "腌了三天的咸菜",
+        "truth": "borderline",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 6,
+        "day": 2,
+        "id": "ricebowl",
+        "name": "隔夜米饭",
+        "truth": "toxin",
+        "action": "discard",
+        "core": true,
+        "expectedMis": "M4",
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": "ricebowl",
+        "mis": "M4",
+        "depth": {
+          "hasDepth": true,
+          "item": "ricebowl",
+          "mis": "M4",
+          "head": "五步解析 依据 / 真相 / 误区 / 同类验证 / 证据等级",
+          "aria": "五步解析",
+          "n": 5,
+          "rows": [
+            {
+              "step": "basis",
+              "k": "1 · 依据",
+              "v": "米饭留在电饭锅里，已经常温放了一夜；闻着没什么味，但米粒略发黏。先查存放时长和是否常温，再闻气味、摸是否发黏（可接受依据：气味 / 触感 / 日期；首选日期）。"
+            },
+            {
+              "step": "truth",
+              "k": "2 · 真相",
+              "v": "米饭常温久放，蜡样芽孢杆菌会繁殖并产生耐热的蜡样芽孢菌素（炒饭综合征），回锅炒饭或再加热也去不掉；应丢弃，不让它上桌。"
+            },
+            {
+              "step": "misconception",
+              "k": "3 · 误区",
+              "v": "觉得「闻着没味」「回锅炒一炒就杀菌了」，于是直接吃、加热后吃或先放着。错在气味正常不代表安全；蜡样芽孢菌素耐热，加热不能把已经产生的毒素去掉。"
+            },
+            {
+              "step": "verify",
+              "k": "4 · 同类验证",
+              "v": "与泡发木耳（woodear）、久泡银耳（tremella1）同属 M4；验证动作固定为“先问放了多久、是否常温”，再决定是否丢弃。与溏心蛋（egg，微生物型：彻底加热可灭活）对照，理解为什么同样是“没熟/放久了”，一个可能加热救回，一个必须丢弃。"
+            },
+            {
+              "step": "evidence",
+              "k": "5 · 证据等级",
+              "v": "教材｜《食品卫生学》· 蜡样芽孢杆菌。"
+            }
+          ]
+        }
+      },
+      {
+        "idx": 7,
+        "day": 3,
+        "id": "ginger",
+        "name": "一角发软的生姜",
+        "truth": "toxin",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 8,
+        "day": 3,
+        "id": "cassava",
+        "name": "生木薯",
+        "truth": "lethal",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 9,
+        "day": 3,
+        "id": "apple3",
+        "name": "光亮苹果",
+        "truth": "safe",
+        "action": "sell",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 10,
+        "day": 4,
+        "id": "farmoil",
+        "name": "土榨花生油",
+        "truth": "toxin",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 11,
+        "day": 4,
+        "id": "yogurt",
+        "name": "分层酸奶",
+        "truth": "safe",
+        "action": "sell",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 12,
+        "day": 4,
+        "id": "persimmon",
+        "name": "涩柿子",
+        "truth": "safe",
+        "action": "sell",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 13,
+        "day": 5,
+        "id": "rawmilk",
+        "name": "生牛奶",
+        "truth": "microbe",
+        "action": "process",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 14,
+        "day": 5,
+        "id": "ginkgo",
+        "name": "生白果",
+        "truth": "lethal",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 15,
+        "day": 5,
+        "id": "greens2",
+        "name": "发黏青菜",
+        "truth": "microbe",
+        "action": "process",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 16,
+        "day": 6,
+        "id": "sweetpotato",
+        "name": "黑斑红薯",
+        "truth": "toxin",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 17,
+        "day": 6,
+        "id": "corn1",
+        "name": "陈味玉米糁",
+        "truth": "borderline",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 18,
+        "day": 6,
+        "id": "greens1",
+        "name": "发蔫青菜",
+        "truth": "safe",
+        "action": "sell",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 19,
+        "day": 7,
+        "id": "soymilk",
+        "name": "起泡豆浆",
+        "truth": "microbe",
+        "action": "process",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 20,
+        "day": 7,
+        "id": "grape2",
+        "name": "裂果葡萄",
+        "truth": "microbe",
+        "action": "process",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 21,
+        "day": 7,
+        "id": "peach",
+        "name": "褐色软斑桃",
+        "truth": "microbe",
+        "action": "process",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 22,
+        "day": 7,
+        "id": "deadcrab",
+        "name": "不动的螃蟹",
+        "truth": "toxin",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      },
+      {
+        "idx": 23,
+        "day": 7,
+        "id": "peanut2",
+        "name": "发芽花生",
+        "truth": "toxin",
+        "action": "discard",
+        "core": false,
+        "expectedMis": null,
+        "leakBefore": {
+          "hasDepth": false,
+          "hasDpStep": false,
+          "textHasWuxi": false,
+          "textHasWuxiAlt": false,
+          "textHasDpLabel": false
+        },
+        "item": null,
+        "mis": null,
+        "depth": {
+          "hasDepth": false
+        }
+      }
+    ]
+  },
+  "skills": {
+    "displayed": {
+      "exists": true,
+      "schema": "A1-A6",
+      "head": "6 项判断力 · 本局",
+      "sub": "只照本局遇到的东西算；没遇到的不勉强，不是考试分数。",
+      "note": "仅统计本局日志中遇到的货品；未遇到不评价。现实拿不准就不吃，本模块不构成医疗建议。",
+      "cardText": "6 项判断力 · 本局 只照本局遇到的东西算；没遇到的不勉强，不是考试分数。 ✓ 稳 看穿物理变化 白霜、结晶、黑斑没骗过你 ✓ 稳 不把半熟当安全 没让半熟/未加热的货蒙混过关 — 本局未遇到 警惕异常白净与刺鼻味 本局未遇到这类漂白/残留风险货 ✓ 稳 守住时间与温度 久泡、隔夜的时间红线守住了 ✓ 稳 不被“没霉味”骗过 没被“无霉味”放行有毒风险 ✓ 稳 磕碰变褐≠腐烂 磕碰苹果没有误扔 仅统计本局日志中遇到的货品；未遇到不评价。现实拿不准就不吃，本模块不构成医疗建议。",
+      "rows": [
+        {
+          "skill": "A1",
+          "status": "strong",
+          "badge": "✓ 稳",
+          "name": "看穿物理变化",
+          "hint": "白霜、结晶、黑斑没骗过你"
+        },
+        {
+          "skill": "A2",
+          "status": "strong",
+          "badge": "✓ 稳",
+          "name": "不把半熟当安全",
+          "hint": "没让半熟/未加热的货蒙混过关"
+        },
+        {
+          "skill": "A3",
+          "status": "not_seen",
+          "badge": "— 本局未遇到",
+          "name": "警惕异常白净与刺鼻味",
+          "hint": "本局未遇到这类漂白/残留风险货"
+        },
+        {
+          "skill": "A4",
+          "status": "strong",
+          "badge": "✓ 稳",
+          "name": "守住时间与温度",
+          "hint": "久泡、隔夜的时间红线守住了"
+        },
+        {
+          "skill": "A5",
+          "status": "strong",
+          "badge": "✓ 稳",
+          "name": "不被“没霉味”骗过",
+          "hint": "没被“无霉味”放行有毒风险"
+        },
+        {
+          "skill": "A6",
+          "status": "strong",
+          "badge": "✓ 稳",
+          "name": "磕碰变褐≠腐烂",
+          "hint": "磕碰苹果没有误扔"
+        }
+      ]
+    },
+    "saveRaw": {
+      "hasSave": true,
+      "saveLogLen": 23,
+      "histLen": 1,
+      "lastLogLen": 23,
+      "lastLog": [
+        {
+          "day": 1,
+          "idx": 1,
+          "id": "磕碰苹果",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "多酚氧化酶 · 酶促褐变",
+          "source": "食品化学常识",
+          "result": "这一单稳。磕碰苹果没出岔子，你也没多废话——主打一个专业。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 1,
+          "idx": 2,
+          "id": "泡了一夜的黑木耳",
+          "truth": "lethal",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "mold",
+          "basisLabel": "外观霉斑",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "致命货被拦下；依据与处置都对",
+          "agent": "唐菖蒲伯克霍尔德菌 / 米酵菌酸",
+          "source": "GB 4789.29-2020 · 唐菖蒲伯克霍尔德氏菌（椰毒假单胞菌酵米面亚种）",
+          "result": "扔得对。这一份，不值得赌。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 1,
+          "idx": 3,
+          "id": "结块面粉",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "禾谷镰刀菌 / 呕吐毒素 DON",
+          "source": "GB 2761-2017 · 小麦粉 DON 限量 1000 μg/kg",
+          "result": "扔掉结块面粉的时候有点心疼，但你知道这是对的。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 2,
+          "idx": 1,
+          "id": "黑斑香蕉",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "采后生理 · 后熟",
+          "source": "采后生理常识",
+          "result": "黑斑香蕉卖得挺顺。熟客拎走时说了句“你家东西我闭眼买”。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 2,
+          "idx": 2,
+          "id": "腌了三天的咸菜",
+          "truth": "borderline",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "touch",
+          "basisLabel": "触感",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "临界货没有继续流通；依据与处置都对",
+          "agent": "亚硝酸盐",
+          "source": "食品化学·腌制蔬菜",
+          "result": "扔了一份也许还能吃的货。稳妥，但成本是真的。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 2,
+          "idx": 3,
+          "id": "隔夜米饭",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "蜡样芽孢杆菌 / 蜡样芽孢菌素",
+          "source": "《食品卫生学》（教材）· 蜡样芽孢杆菌",
+          "result": "扔得对。这一份，不值得赌。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 3,
+          "idx": 1,
+          "id": "一角发软的生姜",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "黄樟素 / 腐烂变质",
+          "source": "科普中国·科学辟谣（黄樟素致癌说法被夸大）；仍建议丢弃",
+          "result": "一角发软的生姜扔了。隔壁摊主看了一眼，没说什么。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 3,
+          "idx": 2,
+          "id": "生木薯",
+          "truth": "lethal",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "mold",
+          "basisLabel": "外观霉斑",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "致命货被拦下；依据与处置都对",
+          "agent": "氰苷（亚麻苦苷）",
+          "source": "《食品卫生学》（教材）· 木薯氰苷",
+          "result": "生木薯扔了。隔壁摊主看了一眼，没说什么。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 3,
+          "idx": 3,
+          "id": "光亮苹果",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "—",
+          "source": "—",
+          "result": "光亮苹果卖空了。街坊撂下一句“你家菜吃着不烧心”，走了。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 4,
+          "idx": 1,
+          "id": "土榨花生油",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "黄曲霉毒素",
+          "source": "食品安全·食用植物油",
+          "result": "扔掉土榨花生油的时候有点心疼，但你知道这是对的。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 4,
+          "idx": 2,
+          "id": "分层酸奶",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "乳清析出",
+          "source": "食品化学·发酵乳",
+          "result": "一位阿姨拿了两份分层酸奶，说回去给孩子做沙拉。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 4,
+          "idx": 3,
+          "id": "涩柿子",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "单宁（鞣酸）",
+          "source": "食品化学 · 柿单宁（教材通识）",
+          "result": "常来的小姑娘专门问涩柿子还有没有，说上次买的甜。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 5,
+          "idx": 1,
+          "id": "生牛奶",
+          "truth": "microbe",
+          "intel": [],
+          "action": "process",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "加热或丢弃切断了活菌；依据与处置都对",
+          "agent": "李斯特菌 / 布鲁氏菌",
+          "source": "食品微生物学·乳制品",
+          "result": "高温加工灭活了微生物，生牛奶这份货算是救回来了。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 5,
+          "idx": 2,
+          "id": "生白果",
+          "truth": "lethal",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "date",
+          "basisLabel": "日期",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "致命货被拦下；依据与处置都对",
+          "agent": "银杏酸 / 氰苷",
+          "source": "《食品卫生学》（教材）· 白果（银杏）中毒",
+          "result": "生白果进了垃圾袋。你系紧袋口，像在处理什么证据。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 5,
+          "idx": 3,
+          "id": "发黏青菜",
+          "truth": "microbe",
+          "intel": [],
+          "action": "process",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "加热或丢弃切断了活菌；依据与处置都对",
+          "agent": "细菌腐败",
+          "source": "暂无专项权威来源 · 黏液+酸味按腐败保守处理",
+          "result": "高温加工灭活了微生物，发黏青菜这份货算是救回来了。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 6,
+          "idx": 1,
+          "id": "黑斑红薯",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "甘薯长喙壳菌 / 甘薯酮",
+          "source": "植物病理学·甘薯黑斑病",
+          "result": "扔掉黑斑红薯的时候有点心疼，但你知道这是对的。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 6,
+          "idx": 2,
+          "id": "陈味玉米糁",
+          "truth": "borderline",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "临界货没有继续流通；依据与处置都对",
+          "agent": "储粮霉变风险",
+          "source": "GB 2761-2017 · 玉米制品 DON 1000、黄曲霉毒素 B1 20 μg/kg",
+          "result": "扔了一份也许还能吃的货。稳妥，但成本是真的。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 6,
+          "idx": 3,
+          "id": "发蔫青菜",
+          "truth": "safe",
+          "intel": [],
+          "action": "sell",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "安全货正常流通；依据与处置都对",
+          "agent": "采后生理 · 失水",
+          "source": "采后生理常识",
+          "result": "下班那阵发蔫青菜走得快，最后一份被隔壁便利店老板带走了。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 7,
+          "idx": 1,
+          "id": "起泡豆浆",
+          "truth": "microbe",
+          "intel": [],
+          "action": "process",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "加热或丢弃切断了活菌；依据与处置都对",
+          "agent": "大豆皂苷 / 假沸现象",
+          "source": "食品卫生学·豆制品加工",
+          "result": "起泡豆浆加工后没出问题。手册上说加热能灭活——这次信手册。",
+          "carried": true,
+          "overnightDir": "和昨天一样"
+        },
+        {
+          "day": 7,
+          "idx": 2,
+          "id": "裂果葡萄",
+          "truth": "microbe",
+          "intel": [],
+          "action": "process",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "加热或丢弃切断了活菌；依据与处置都对",
+          "agent": "伤口继发感染 / 灰霉",
+          "source": "暂无专项权威来源 · 按伤口继发感染保守表述（参见 UC IPM 灰霉病）",
+          "result": "裂果葡萄加工后没出问题。手册上说加热能灭活——这次信手册。",
+          "carried": true,
+          "overnightDir": "和昨天一样"
+        },
+        {
+          "day": 7,
+          "idx": 3,
+          "id": "褐色软斑桃",
+          "truth": "microbe",
+          "intel": [],
+          "action": "process",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": 0
+          },
+          "delayed": 0,
+          "note": "加热或丢弃切断了活菌；依据与处置都对",
+          "agent": "褐腐病 / 链核盘菌",
+          "source": "UC IPM《Brown Rot of Peach and Nectarine》",
+          "result": "高温加工灭活了微生物，褐色软斑桃这份货算是救回来了。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 7,
+          "idx": 4,
+          "id": "不动的螃蟹",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "组胺",
+          "source": "赤峰市市场监管局（引上海海洋大学研究）· 死蟹组胺风险与死亡时间/温度相关",
+          "result": "不动的螃蟹进了垃圾袋。你系紧袋口，像在处理什么证据。",
+          "carried": false,
+          "overnightDir": null
+        },
+        {
+          "day": 7,
+          "idx": 5,
+          "id": "发芽花生",
+          "truth": "toxin",
+          "intel": [],
+          "action": "discard",
+          "correct": true,
+          "waste": false,
+          "basis": "smell",
+          "basisLabel": "气味",
+          "basisCorrect": true,
+          "guessedRight": false,
+          "aiIntel": null,
+          "delta": {
+            "h": 0,
+            "t": 0,
+            "p": -8
+          },
+          "delayed": 0,
+          "note": "毒素型没有进入餐桌；依据与处置都对",
+          "agent": "黄曲霉 / 黄曲霉毒素 B1",
+          "source": "GB 2761-2017 · 花生及其制品黄曲霉毒素 B1 限量 20 μg/kg",
+          "result": "扔掉发芽花生的时候有点心疼，但你知道这是对的。",
+          "carried": false,
+          "overnightDir": null
+        }
+      ],
+      "keys": [
+        "qcr_ach",
+        "qcr_ach_per",
+        "qcr_endings",
+        "qcr_guide",
+        "qcr_history",
+        "qcr_save_v3",
+        "qcr_trial_done"
+      ]
+    },
+    "expected": {
+      "A1": {
+        "name": "看穿物理变化",
+        "status": "strong",
+        "badge": "✓ 稳",
+        "short": "✓ 稳",
+        "seen": 1,
+        "scored": 1,
+        "oldData": false,
+        "entries": [
+          {
+            "id": "黑斑香蕉",
+            "action": "sell",
+            "correct": true,
+            "basisCorrect": true
+          }
+        ]
+      },
+      "A2": {
+        "name": "不把半熟当安全",
+        "status": "strong",
+        "badge": "✓ 稳",
+        "short": "✓ 稳",
+        "seen": 2,
+        "scored": 2,
+        "oldData": false,
+        "entries": [
+          {
+            "id": "生牛奶",
+            "action": "process",
+            "correct": true,
+            "basisCorrect": true
+          },
+          {
+            "id": "起泡豆浆",
+            "action": "process",
+            "correct": true,
+            "basisCorrect": true
+          }
+        ]
+      },
+      "A3": {
+        "name": "警惕异常白净与刺鼻味",
+        "status": "not_seen",
+        "badge": "— 本局未遇到",
+        "short": "— 未遇到",
+        "seen": 0,
+        "scored": 0,
+        "oldData": false,
+        "entries": []
+      },
+      "A4": {
+        "name": "守住时间与温度",
+        "status": "strong",
+        "badge": "✓ 稳",
+        "short": "✓ 稳",
+        "seen": 2,
+        "scored": 2,
+        "oldData": false,
+        "entries": [
+          {
+            "id": "泡了一夜的黑木耳",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          },
+          {
+            "id": "隔夜米饭",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          }
+        ]
+      },
+      "A5": {
+        "name": "不被“没霉味”骗过",
+        "status": "strong",
+        "badge": "✓ 稳",
+        "short": "✓ 稳",
+        "seen": 4,
+        "scored": 4,
+        "oldData": false,
+        "entries": [
+          {
+            "id": "结块面粉",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          },
+          {
+            "id": "土榨花生油",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          },
+          {
+            "id": "黑斑红薯",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          },
+          {
+            "id": "发芽花生",
+            "action": "discard",
+            "correct": true,
+            "basisCorrect": true
+          }
+        ]
+      },
+      "A6": {
+        "name": "磕碰变褐≠腐烂",
+        "status": "strong",
+        "badge": "✓ 稳",
+        "short": "✓ 稳",
+        "seen": 1,
+        "scored": 1,
+        "oldData": false,
+        "entries": [
+          {
+            "id": "磕碰苹果",
+            "action": "sell",
+            "correct": true,
+            "basisCorrect": true
+          }
+        ]
+      }
+    },
+    "logLen": 23,
+    "match": [
+      {
+        "skill": "A1",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      },
+      {
+        "skill": "A2",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      },
+      {
+        "skill": "A3",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      },
+      {
+        "skill": "A4",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      },
+      {
+        "skill": "A5",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      },
+      {
+        "skill": "A6",
+        "okStatus": true,
+        "okBadge": true,
+        "okName": true,
+        "okHint": true
+      }
+    ],
+    "noComposite": {
+      "hasTotal": true,
+      "hasScorePattern": false,
+      "text": "6 项判断力 · 本局 只照本局遇到的东西算；没遇到的不勉强，不是考试分数。 ✓ 稳 看穿物理变化 白霜、结晶、黑斑没骗过你 ✓ 稳 不把半熟当安全 没让半熟/未加热的货蒙混过关 — 本局未遇到 警惕异常白净与刺鼻味 本局未遇到这类漂白/残留风险货 ✓ 稳 守住时间与温度 久泡、隔夜的时间红线守住了 ✓ 稳 不被“没霉味”骗过 没被“无霉味”放行有毒风险 ✓ 稳 磕碰变褐≠腐烂 磕碰苹果没有误扔 仅统计本局日志中遇到的货品；未遇到不评价。现实拿不准就不吃，本模块不构成医疗建议。"
+    }
+  },
+  "sceneSummary": {}
+}

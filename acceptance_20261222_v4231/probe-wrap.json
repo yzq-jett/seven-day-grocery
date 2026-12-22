@@ -1,0 +1,49 @@
+{
+  "wraps": [
+    {
+      "i": 0,
+      "sw": 860,
+      "cw": 260,
+      "sl": 0,
+      "x": 29,
+      "right": 291,
+      "y": 374,
+      "h": 382,
+      "tblW": 860,
+      "inDetails": true,
+      "detailsOpen": false,
+      "cap": "",
+      "prevText": "前测\n后测\n0%\n100%\nK-A2JS"
+    },
+    {
+      "i": 1,
+      "sw": 338,
+      "cw": 260,
+      "sl": 0,
+      "x": 29,
+      "right": 291,
+      "y": 407,
+      "h": 596,
+      "tblW": 338,
+      "inDetails": false,
+      "detailsOpen": null,
+      "cap": "分题前后对比（命中人数 / 样本数，百分",
+      "prevText": "逐人变化（匿名编号）\n前测\n后测\n0%\n"
+    }
+  ],
+  "scrolled": {
+    "sl": 78,
+    "max": 78,
+    "docSW": 320,
+    "iw": 320,
+    "dw": 320,
+    "wrap": [
+      29,
+      291
+    ],
+    "tbl": [
+      -48,
+      290
+    ]
+  }
+}
