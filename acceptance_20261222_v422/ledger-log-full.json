@@ -1,0 +1,31 @@
+{
+  "ending": "亏本关店",
+  "grade": "✕",
+  "day": 6,
+  "logLen": 17,
+  "wastedSafe": 3,
+  "discardAll": 11,
+  "normalDiscard": 8,
+  "retAll": 1,
+  "safeDiscard": 3,
+  "sell": 2,
+  "process": 3,
+  "formula": {
+    "X": 3,
+    "Y": 1.5,
+    "Z": 3.8
+  },
+  "actionCounts": {
+    "discard": 11,
+    "ret": 1,
+    "sell": 2,
+    "process": 3
+  },
+  "truthCounts": {
+    "safe": 5,
+    "toxin": 5,
+    "microbe": 3,
+    "lethal": 3,
+    "borderline": 1
+  }
+}
