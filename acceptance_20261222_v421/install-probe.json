@@ -1,0 +1,23 @@
+{
+  "before": {
+    "bip": {
+      "fired": true,
+      "promptCalls": 0,
+      "outcome": null
+    },
+    "regs": 1,
+    "controller": true,
+    "manifest": "https://37r90fo4d2amknj3fzc.traesite.cn/manifest.webmanifest"
+  },
+  "after": {
+    "bip": {
+      "fired": true,
+      "promptCalls": 1,
+      "outcome": null
+    },
+    "drawers": [],
+    "masks": 0,
+    "toast": [],
+    "home": true
+  }
+}

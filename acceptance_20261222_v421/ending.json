@@ -1,0 +1,1437 @@
+{
+  "vps": {
+    "1024x768": {
+      "base": {
+        "vp": [
+          1024,
+          768
+        ],
+        "docSW": 1024,
+        "overlay": {
+          "l": 0,
+          "r": 1024,
+          "t": 0,
+          "b": 768,
+          "w": 1024,
+          "h": 768
+        },
+        "card": {
+          "l": 24,
+          "r": 1000,
+          "t": 16,
+          "b": 752,
+          "w": 976,
+          "h": 736
+        },
+        "cols": {
+          "l": 47,
+          "r": 977,
+          "t": 35,
+          "b": 580,
+          "w": 930,
+          "h": 545
+        },
+        "foot": {
+          "l": 47,
+          "r": 977,
+          "t": 588,
+          "b": 737,
+          "w": 930,
+          "h": 149
+        },
+        "colsStyle": {
+          "display": "flex",
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "gridCols": "none",
+          "gridRows": "none",
+          "scrollbarColor": "rgb(150, 134, 109) rgba(0, 0, 0, 0)",
+          "scrollbarWidth": "thin",
+          "overscroll": "contain",
+          "paddingRight": "6px",
+          "scrollH": 949,
+          "clientH": 545,
+          "scrollW": 920,
+          "clientW": 920,
+          "scrollTop": 0
+        },
+        "cardStyle": {
+          "overflow": "hidden",
+          "display": "flex",
+          "flexDir": "column"
+        },
+        "footStyle": {
+          "position": "relative",
+          "flex": "0 0 auto"
+        },
+        "colRects": [
+          {
+            "cls": "ending-col ending-main",
+            "rect": {
+              "l": 47,
+              "r": 961,
+              "t": 35,
+              "b": 327.4,
+              "w": 914,
+              "h": 292.4
+            },
+            "overflowY": "visible",
+            "height": "292.406px",
+            "scrollH": 760,
+            "clientH": 292,
+            "lastChildBottom": 795,
+            "childCount": 8
+          },
+          {
+            "cls": "ending-col ending-side",
+            "rect": {
+              "l": 47,
+              "r": 961,
+              "t": 327.4,
+              "b": 580,
+              "w": 914,
+              "h": 252.6
+            },
+            "overflowY": "visible",
+            "height": "252.594px",
+            "scrollH": 656,
+            "clientH": 253,
+            "lastChildBottom": 984,
+            "childCount": 4
+          }
+        ],
+        "pathList": {
+          "overflowY": "visible",
+          "maxH": "none",
+          "scrollH": 2735,
+          "clientH": 2735
+        },
+        "scrollables": [
+          {
+            "tag": "DIV",
+            "cls": "ending-cols",
+            "id": "",
+            "scrollH": 949,
+            "clientH": 545
+          }
+        ],
+        "hiddenClipped": [],
+        "footButtons": [
+          {
+            "id": "mine",
+            "text": "🖼 分享图 · 本局",
+            "rect": [
+              47,
+              597,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "all",
+            "text": "🖼 分享图 · 档案",
+            "rect": [
+              281,
+              597,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "review",
+            "text": "复盘图",
+            "rect": [
+              515,
+              597,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "week",
+            "text": "经营周报",
+            "rect": [
+              749,
+              597,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "resultCardBtn",
+            "text": "生成结果卡 · 1080×1350 PNG",
+            "rect": [
+              47,
+              639,
+              930,
+              50
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "coachBtn",
+            "text": "诊断",
+            "rect": [
+              47,
+              697,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "againBtn",
+            "text": "再开一局",
+            "rect": [
+              360,
+              697,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "homeBtn",
+            "text": "回到首页",
+            "rect": [
+              672,
+              697,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "hOverflow": false,
+        "textLen": 765,
+        "overlap": {
+          "colsDisplay": "flex",
+          "maxMainChildBottom": 795,
+          "minSideChildTop": 341,
+          "childOverlapPx": 453,
+          "mainScrollOverflow": 468,
+          "sideScrollOverflow": 403
+        }
+      },
+      "mid": {
+        "scrollTop": 160,
+        "cols": [
+          47,
+          35,
+          930,
+          545
+        ],
+        "foot": [
+          588,
+          737
+        ],
+        "footButtons": [
+          [
+            "mine",
+            597,
+            633
+          ],
+          [
+            "all",
+            597,
+            633
+          ],
+          [
+            "review",
+            597,
+            633
+          ],
+          [
+            "week",
+            597,
+            633
+          ],
+          [
+            "resultCardBtn",
+            639,
+            689
+          ],
+          [
+            "coachBtn",
+            697,
+            737
+          ],
+          [
+            "againBtn",
+            697,
+            737
+          ],
+          [
+            "homeBtn",
+            697,
+            737
+          ]
+        ]
+      },
+      "bottom": {
+        "scrollTop": 404,
+        "maxScroll": 404,
+        "cols": [
+          {
+            "cls": "ending-col ending-main",
+            "lastBottom": 391,
+            "lastVisible": true,
+            "colBottom": -77,
+            "colTop": -369
+          },
+          {
+            "cls": "ending-col ending-side",
+            "lastBottom": 580,
+            "lastVisible": true,
+            "colBottom": 176,
+            "colTop": -77
+          }
+        ],
+        "foot": [
+          588,
+          737
+        ],
+        "footButtonsHit": [
+          {
+            "id": "mine",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "all",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "review",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "week",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "resultCardBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "coachBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "againBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "homeBtn",
+            "hit": true,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "1024x1366": {
+      "base": {
+        "vp": [
+          1024,
+          1366
+        ],
+        "docSW": 1024,
+        "overlay": {
+          "l": 0,
+          "r": 1024,
+          "t": 0,
+          "b": 1366,
+          "w": 1024,
+          "h": 1366
+        },
+        "card": {
+          "l": 24,
+          "r": 1000,
+          "t": 16,
+          "b": 1350,
+          "w": 976,
+          "h": 1334
+        },
+        "cols": {
+          "l": 47,
+          "r": 977,
+          "t": 35,
+          "b": 1178,
+          "w": 930,
+          "h": 1143
+        },
+        "foot": {
+          "l": 47,
+          "r": 977,
+          "t": 1186,
+          "b": 1335,
+          "w": 930,
+          "h": 149
+        },
+        "colsStyle": {
+          "display": "flex",
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "gridCols": "none",
+          "gridRows": "none",
+          "scrollbarColor": "rgb(150, 134, 109) rgba(0, 0, 0, 0)",
+          "scrollbarWidth": "thin",
+          "overscroll": "contain",
+          "paddingRight": "6px",
+          "scrollH": 1269,
+          "clientH": 1143,
+          "scrollW": 920,
+          "clientW": 920,
+          "scrollTop": 0
+        },
+        "cardStyle": {
+          "overflow": "hidden",
+          "display": "flex",
+          "flexDir": "column"
+        },
+        "footStyle": {
+          "position": "relative",
+          "flex": "0 0 auto"
+        },
+        "colRects": [
+          {
+            "cls": "ending-col ending-main",
+            "rect": {
+              "l": 47,
+              "r": 961,
+              "t": 35,
+              "b": 648.3,
+              "w": 914,
+              "h": 613.3
+            },
+            "overflowY": "visible",
+            "height": "613.25px",
+            "scrollH": 760,
+            "clientH": 613,
+            "lastChildBottom": 795,
+            "childCount": 8
+          },
+          {
+            "cls": "ending-col ending-side",
+            "rect": {
+              "l": 47,
+              "r": 961,
+              "t": 648.3,
+              "b": 1178,
+              "w": 914,
+              "h": 529.8
+            },
+            "overflowY": "visible",
+            "height": "529.75px",
+            "scrollH": 656,
+            "clientH": 530,
+            "lastChildBottom": 1304,
+            "childCount": 4
+          }
+        ],
+        "pathList": {
+          "overflowY": "visible",
+          "maxH": "none",
+          "scrollH": 2735,
+          "clientH": 2735
+        },
+        "scrollables": [
+          {
+            "tag": "DIV",
+            "cls": "ending-cols",
+            "id": "",
+            "scrollH": 1269,
+            "clientH": 1143
+          }
+        ],
+        "hiddenClipped": [],
+        "footButtons": [
+          {
+            "id": "mine",
+            "text": "🖼 分享图 · 本局",
+            "rect": [
+              47,
+              1195,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "all",
+            "text": "🖼 分享图 · 档案",
+            "rect": [
+              281,
+              1195,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "review",
+            "text": "复盘图",
+            "rect": [
+              515,
+              1195,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "week",
+            "text": "经营周报",
+            "rect": [
+              749,
+              1195,
+              228,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "resultCardBtn",
+            "text": "生成结果卡 · 1080×1350 PNG",
+            "rect": [
+              47,
+              1237,
+              930,
+              50
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "coachBtn",
+            "text": "诊断",
+            "rect": [
+              47,
+              1295,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "againBtn",
+            "text": "再开一局",
+            "rect": [
+              360,
+              1295,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "homeBtn",
+            "text": "回到首页",
+            "rect": [
+              672,
+              1295,
+              305,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "hOverflow": false,
+        "textLen": 765,
+        "overlap": {
+          "colsDisplay": "flex",
+          "maxMainChildBottom": 795,
+          "minSideChildTop": 662,
+          "childOverlapPx": 132,
+          "mainScrollOverflow": 147,
+          "sideScrollOverflow": 126
+        }
+      },
+      "mid": {
+        "scrollTop": 126,
+        "cols": [
+          47,
+          35,
+          930,
+          1143
+        ],
+        "foot": [
+          1186,
+          1335
+        ],
+        "footButtons": [
+          [
+            "mine",
+            1195,
+            1231
+          ],
+          [
+            "all",
+            1195,
+            1231
+          ],
+          [
+            "review",
+            1195,
+            1231
+          ],
+          [
+            "week",
+            1195,
+            1231
+          ],
+          [
+            "resultCardBtn",
+            1237,
+            1287
+          ],
+          [
+            "coachBtn",
+            1295,
+            1335
+          ],
+          [
+            "againBtn",
+            1295,
+            1335
+          ],
+          [
+            "homeBtn",
+            1295,
+            1335
+          ]
+        ]
+      },
+      "bottom": {
+        "scrollTop": 126,
+        "maxScroll": 126,
+        "cols": [
+          {
+            "cls": "ending-col ending-main",
+            "lastBottom": 669,
+            "lastVisible": true,
+            "colBottom": 522,
+            "colTop": -91
+          },
+          {
+            "cls": "ending-col ending-side",
+            "lastBottom": 1178,
+            "lastVisible": true,
+            "colBottom": 1052,
+            "colTop": 522
+          }
+        ],
+        "foot": [
+          1186,
+          1335
+        ],
+        "footButtonsHit": [
+          {
+            "id": "mine",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "all",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "review",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "week",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "resultCardBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "coachBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "againBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "homeBtn",
+            "hit": true,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "1280x800": {
+      "base": {
+        "vp": [
+          1280,
+          800
+        ],
+        "docSW": 1280,
+        "overlay": {
+          "l": 0,
+          "r": 1280,
+          "t": 0,
+          "b": 800,
+          "w": 1280,
+          "h": 800
+        },
+        "card": {
+          "l": 24,
+          "r": 1256,
+          "t": 16,
+          "b": 784,
+          "w": 1232,
+          "h": 768
+        },
+        "cols": {
+          "l": 47,
+          "r": 1233,
+          "t": 35,
+          "b": 612,
+          "w": 1186,
+          "h": 577
+        },
+        "foot": {
+          "l": 47,
+          "r": 1233,
+          "t": 620,
+          "b": 769,
+          "w": 1186,
+          "h": 149
+        },
+        "colsStyle": {
+          "display": "grid",
+          "overflowY": "auto",
+          "overflowX": "hidden",
+          "gridCols": "527.156px 618.844px",
+          "gridRows": "577px",
+          "scrollbarColor": "rgb(150, 134, 109) rgba(0, 0, 0, 0)",
+          "scrollbarWidth": "thin",
+          "overscroll": "contain",
+          "paddingRight": "8px",
+          "scrollH": 778,
+          "clientH": 577,
+          "scrollW": 1176,
+          "clientW": 1176,
+          "scrollTop": 0
+        },
+        "cardStyle": {
+          "overflow": "hidden",
+          "display": "flex",
+          "flexDir": "column"
+        },
+        "footStyle": {
+          "position": "relative",
+          "flex": "0 0 auto"
+        },
+        "colRects": [
+          {
+            "cls": "ending-col ending-main",
+            "rect": {
+              "l": 47,
+              "r": 574.2,
+              "t": 35,
+              "b": 612,
+              "w": 527.2,
+              "h": 577
+            },
+            "overflowY": "visible",
+            "height": "577px",
+            "scrollH": 778,
+            "clientH": 577,
+            "lastChildBottom": 813,
+            "childCount": 8
+          },
+          {
+            "cls": "ending-col ending-side",
+            "rect": {
+              "l": 596.2,
+              "r": 1215,
+              "t": 35,
+              "b": 612,
+              "w": 618.8,
+              "h": 577
+            },
+            "overflowY": "visible",
+            "height": "577px",
+            "scrollH": 689,
+            "clientH": 577,
+            "lastChildBottom": 724,
+            "childCount": 4
+          }
+        ],
+        "pathList": {
+          "overflowY": "visible",
+          "maxH": "none",
+          "scrollH": 2735,
+          "clientH": 2735
+        },
+        "scrollables": [
+          {
+            "tag": "DIV",
+            "cls": "ending-cols",
+            "id": "",
+            "scrollH": 778,
+            "clientH": 577
+          }
+        ],
+        "hiddenClipped": [],
+        "footButtons": [
+          {
+            "id": "mine",
+            "text": "🖼 分享图 · 本局",
+            "rect": [
+              47,
+              629,
+              292,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "all",
+            "text": "🖼 分享图 · 档案",
+            "rect": [
+              345,
+              629,
+              292,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "review",
+            "text": "复盘图",
+            "rect": [
+              643,
+              629,
+              292,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "week",
+            "text": "经营周报",
+            "rect": [
+              941,
+              629,
+              292,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "resultCardBtn",
+            "text": "生成结果卡 · 1080×1350 PNG",
+            "rect": [
+              47,
+              671,
+              1186,
+              50
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "coachBtn",
+            "text": "诊断",
+            "rect": [
+              47,
+              729,
+              390,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "againBtn",
+            "text": "再开一局",
+            "rect": [
+              445,
+              729,
+              390,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "homeBtn",
+            "text": "回到首页",
+            "rect": [
+              843,
+              729,
+              390,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "hOverflow": false,
+        "textLen": 765,
+        "overlap": {
+          "colsDisplay": "grid",
+          "maxMainChildBottom": 813,
+          "minSideChildTop": 35,
+          "childOverlapPx": 778,
+          "mainScrollOverflow": 201,
+          "sideScrollOverflow": 112
+        }
+      },
+      "mid": {
+        "scrollTop": 160,
+        "cols": [
+          47,
+          35,
+          1186,
+          577
+        ],
+        "foot": [
+          620,
+          769
+        ],
+        "footButtons": [
+          [
+            "mine",
+            629,
+            665
+          ],
+          [
+            "all",
+            629,
+            665
+          ],
+          [
+            "review",
+            629,
+            665
+          ],
+          [
+            "week",
+            629,
+            665
+          ],
+          [
+            "resultCardBtn",
+            671,
+            721
+          ],
+          [
+            "coachBtn",
+            729,
+            769
+          ],
+          [
+            "againBtn",
+            729,
+            769
+          ],
+          [
+            "homeBtn",
+            729,
+            769
+          ]
+        ]
+      },
+      "bottom": {
+        "scrollTop": 201,
+        "maxScroll": 201,
+        "cols": [
+          {
+            "cls": "ending-col ending-main",
+            "lastBottom": 612,
+            "lastVisible": true,
+            "colBottom": 411,
+            "colTop": -166
+          },
+          {
+            "cls": "ending-col ending-side",
+            "lastBottom": 523,
+            "lastVisible": true,
+            "colBottom": 411,
+            "colTop": -166
+          }
+        ],
+        "foot": [
+          620,
+          769
+        ],
+        "footButtonsHit": [
+          {
+            "id": "mine",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "all",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "review",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "week",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "resultCardBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "coachBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "againBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "homeBtn",
+            "hit": true,
+            "visible": true
+          }
+        ]
+      }
+    },
+    "1440x900": {
+      "base": {
+        "vp": [
+          1440,
+          900
+        ],
+        "docSW": 1440,
+        "overlay": {
+          "l": 0,
+          "r": 1440,
+          "t": 0,
+          "b": 900,
+          "w": 1440,
+          "h": 900
+        },
+        "card": {
+          "l": 60,
+          "r": 1380,
+          "t": 16,
+          "b": 884,
+          "w": 1320,
+          "h": 868
+        },
+        "cols": {
+          "l": 83,
+          "r": 1357,
+          "t": 35,
+          "b": 712,
+          "w": 1274,
+          "h": 677
+        },
+        "foot": {
+          "l": 83,
+          "r": 1357,
+          "t": 720,
+          "b": 869,
+          "w": 1274,
+          "h": 149
+        },
+        "colsStyle": {
+          "display": "grid",
+          "overflowY": "auto",
+          "overflowX": "hidden",
+          "gridCols": "567.625px 666.375px",
+          "gridRows": "677px",
+          "scrollbarColor": "rgb(150, 134, 109) rgba(0, 0, 0, 0)",
+          "scrollbarWidth": "thin",
+          "overscroll": "contain",
+          "paddingRight": "8px",
+          "scrollH": 760,
+          "clientH": 677,
+          "scrollW": 1264,
+          "clientW": 1264,
+          "scrollTop": 0
+        },
+        "cardStyle": {
+          "overflow": "hidden",
+          "display": "flex",
+          "flexDir": "column"
+        },
+        "footStyle": {
+          "position": "relative",
+          "flex": "0 0 auto"
+        },
+        "colRects": [
+          {
+            "cls": "ending-col ending-main",
+            "rect": {
+              "l": 83,
+              "r": 650.6,
+              "t": 35,
+              "b": 712,
+              "w": 567.6,
+              "h": 677
+            },
+            "overflowY": "visible",
+            "height": "677px",
+            "scrollH": 760,
+            "clientH": 677,
+            "lastChildBottom": 795,
+            "childCount": 8
+          },
+          {
+            "cls": "ending-col ending-side",
+            "rect": {
+              "l": 672.6,
+              "r": 1339,
+              "t": 35,
+              "b": 712,
+              "w": 666.4,
+              "h": 677
+            },
+            "overflowY": "visible",
+            "height": "677px",
+            "scrollH": 689,
+            "clientH": 677,
+            "lastChildBottom": 724,
+            "childCount": 4
+          }
+        ],
+        "pathList": {
+          "overflowY": "visible",
+          "maxH": "none",
+          "scrollH": 2735,
+          "clientH": 2735
+        },
+        "scrollables": [
+          {
+            "tag": "DIV",
+            "cls": "ending-cols",
+            "id": "",
+            "scrollH": 760,
+            "clientH": 677
+          }
+        ],
+        "hiddenClipped": [],
+        "footButtons": [
+          {
+            "id": "mine",
+            "text": "🖼 分享图 · 本局",
+            "rect": [
+              83,
+              729,
+              314,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "all",
+            "text": "🖼 分享图 · 档案",
+            "rect": [
+              403,
+              729,
+              314,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "review",
+            "text": "复盘图",
+            "rect": [
+              723,
+              729,
+              314,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "week",
+            "text": "经营周报",
+            "rect": [
+              1043,
+              729,
+              314,
+              36
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "resultCardBtn",
+            "text": "生成结果卡 · 1080×1350 PNG",
+            "rect": [
+              83,
+              771,
+              1274,
+              50
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "coachBtn",
+            "text": "诊断",
+            "rect": [
+              83,
+              829,
+              419,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "againBtn",
+            "text": "再开一局",
+            "rect": [
+              510,
+              829,
+              419,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          },
+          {
+            "id": "homeBtn",
+            "text": "回到首页",
+            "rect": [
+              938,
+              829,
+              419,
+              40
+            ],
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "hOverflow": false,
+        "textLen": 765,
+        "overlap": {
+          "colsDisplay": "grid",
+          "maxMainChildBottom": 795,
+          "minSideChildTop": 35,
+          "childOverlapPx": 760,
+          "mainScrollOverflow": 83,
+          "sideScrollOverflow": 12
+        }
+      },
+      "mid": {
+        "scrollTop": 83,
+        "cols": [
+          83,
+          35,
+          1274,
+          677
+        ],
+        "foot": [
+          720,
+          869
+        ],
+        "footButtons": [
+          [
+            "mine",
+            729,
+            765
+          ],
+          [
+            "all",
+            729,
+            765
+          ],
+          [
+            "review",
+            729,
+            765
+          ],
+          [
+            "week",
+            729,
+            765
+          ],
+          [
+            "resultCardBtn",
+            771,
+            821
+          ],
+          [
+            "coachBtn",
+            829,
+            869
+          ],
+          [
+            "againBtn",
+            829,
+            869
+          ],
+          [
+            "homeBtn",
+            829,
+            869
+          ]
+        ]
+      },
+      "bottom": {
+        "scrollTop": 83,
+        "maxScroll": 83,
+        "cols": [
+          {
+            "cls": "ending-col ending-main",
+            "lastBottom": 712,
+            "lastVisible": true,
+            "colBottom": 629,
+            "colTop": -48
+          },
+          {
+            "cls": "ending-col ending-side",
+            "lastBottom": 641,
+            "lastVisible": true,
+            "colBottom": 629,
+            "colTop": -48
+          }
+        ],
+        "foot": [
+          720,
+          869
+        ],
+        "footButtonsHit": [
+          {
+            "id": "mine",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "all",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "review",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "week",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "resultCardBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "coachBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "againBtn",
+            "hit": true,
+            "visible": true
+          },
+          {
+            "id": "homeBtn",
+            "hit": true,
+            "visible": true
+          }
+        ]
+      }
+    }
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  },
+  "play": {
+    "ending": true,
+    "steps": 66,
+    "judged": 23,
+    "fallbacks": 0
+  },
+  "footActions": {
+    "coach": {
+      "drawer": [
+        "诊断教练"
+      ],
+      "hasCoach": true
+    },
+    "afterEsc": {
+      "drawer": false,
+      "ending": true,
+      "activeId": "app"
+    },
+    "homeAfter": {
+      "home": true,
+      "ending": false,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/"
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  }
+}

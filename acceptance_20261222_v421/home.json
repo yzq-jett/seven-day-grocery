@@ -1,0 +1,2147 @@
+{
+  "vps": [
+    {
+      "tag": "320x568",
+      "info": {
+        "vp": [
+          320,
+          568
+        ],
+        "doc": {
+          "sw": 320,
+          "cw": 320,
+          "sh": 568,
+          "bodySW": 320
+        },
+        "home": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 568,
+          "w": 320,
+          "h": 568,
+          "clientH": 568,
+          "scrollH": 928,
+          "scrollW": 320,
+          "clientW": 320,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 568,
+          "w": 320,
+          "h": 568
+        },
+        "bar": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 54,
+          "w": 320,
+          "h": 54
+        },
+        "stage": {
+          "l": 0,
+          "r": 320,
+          "t": 0,
+          "b": 506,
+          "w": 320,
+          "h": 506
+        },
+        "sheet": {
+          "l": 26,
+          "r": 318,
+          "t": 71.8,
+          "b": 140.2,
+          "w": 292,
+          "h": 68.4
+        },
+        "bag": {
+          "l": 14,
+          "r": 306,
+          "t": 240.2,
+          "b": 364.7,
+          "w": 292,
+          "h": 124.6
+        },
+        "actions": {
+          "l": 14,
+          "r": 306,
+          "t": 376.7,
+          "b": 488.2,
+          "w": 292,
+          "h": 111.5
+        },
+        "primary": {
+          "l": 14,
+          "r": 306,
+          "t": 376.7,
+          "b": 436.2,
+          "w": 292,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 444.2,
+          "b": 488.2,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 320,
+          "t": 506,
+          "b": 568,
+          "w": 320,
+          "h": 62
+        },
+        "stats": {
+          "l": 14,
+          "r": 184,
+          "t": 512,
+          "b": 529,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 14,
+          "r": 186.2,
+          "t": 531,
+          "b": 563,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 320,
+          "t": 568,
+          "b": 928.2,
+          "w": 320,
+          "h": 360.2
+        },
+        "rail": {
+          "l": 16,
+          "r": 304,
+          "t": 585,
+          "b": 829,
+          "w": 288,
+          "h": 244
+        },
+        "footer": {
+          "l": 16,
+          "r": 304,
+          "t": 841,
+          "b": 902.2,
+          "w": 288,
+          "h": 61.2
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 377,
+              "b": 436,
+              "l": 14,
+              "r": 306
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 444,
+              "b": 488,
+              "l": 14,
+              "r": 172
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SPAN#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -7,
+            "r": 295
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -7,
+            "r": 219
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -1,
+            "r": 225
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -1,
+            "r": 225
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -16,
+            "r": 336
+          }
+        ],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 360,
+        "more": {
+          "t": 208,
+          "b": 568,
+          "visible": true
+        },
+        "rail": {
+          "t": 225,
+          "b": 469,
+          "visible": true
+        },
+        "footer": {
+          "t": 481,
+          "b": 542,
+          "visible": true
+        },
+        "stats": {
+          "t": 152,
+          "b": 169,
+          "visible": true
+        },
+        "lesson": {
+          "t": 171,
+          "b": 203,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tag": "360x640",
+      "info": {
+        "vp": [
+          360,
+          640
+        ],
+        "doc": {
+          "sw": 360,
+          "cw": 360,
+          "sh": 640,
+          "bodySW": 360
+        },
+        "home": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 640,
+          "w": 360,
+          "h": 640,
+          "clientH": 640,
+          "scrollH": 900,
+          "scrollW": 360,
+          "clientW": 360,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 640,
+          "w": 360,
+          "h": 640
+        },
+        "bar": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 54,
+          "w": 360,
+          "h": 54
+        },
+        "stage": {
+          "l": 0,
+          "r": 360,
+          "t": 0,
+          "b": 578,
+          "w": 360,
+          "h": 578
+        },
+        "sheet": {
+          "l": 26,
+          "r": 358,
+          "t": 119.8,
+          "b": 188.7,
+          "w": 332,
+          "h": 68.9
+        },
+        "bag": {
+          "l": 14,
+          "r": 346,
+          "t": 288.7,
+          "b": 388.7,
+          "w": 332,
+          "h": 100
+        },
+        "actions": {
+          "l": 14,
+          "r": 346,
+          "t": 400.7,
+          "b": 512.2,
+          "w": 332,
+          "h": 111.5
+        },
+        "primary": {
+          "l": 14,
+          "r": 346,
+          "t": 400.7,
+          "b": 460.2,
+          "w": 332,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 468.2,
+          "b": 512.2,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 360,
+          "t": 578,
+          "b": 640,
+          "w": 360,
+          "h": 62
+        },
+        "stats": {
+          "l": 14,
+          "r": 184,
+          "t": 584,
+          "b": 601,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 14,
+          "r": 186.2,
+          "t": 603,
+          "b": 635,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 360,
+          "t": 640,
+          "b": 900.2,
+          "w": 360,
+          "h": 260.2
+        },
+        "rail": {
+          "l": 16,
+          "r": 344,
+          "t": 657,
+          "b": 801,
+          "w": 328,
+          "h": 144
+        },
+        "footer": {
+          "l": 16,
+          "r": 344,
+          "t": 813,
+          "b": 874.2,
+          "w": 328,
+          "h": 61.2
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 401,
+              "b": 460,
+              "l": 14,
+              "r": 346
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 468,
+              "b": 512,
+              "l": 14,
+              "r": 172
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SPAN#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -9,
+            "r": 332
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -8,
+            "r": 247
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -2,
+            "r": 253
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -2,
+            "r": 253
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -18,
+            "r": 378
+          }
+        ],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 260,
+        "more": {
+          "t": 380,
+          "b": 640,
+          "visible": true
+        },
+        "rail": {
+          "t": 397,
+          "b": 541,
+          "visible": true
+        },
+        "footer": {
+          "t": 553,
+          "b": 614,
+          "visible": true
+        },
+        "stats": {
+          "t": 324,
+          "b": 341,
+          "visible": true
+        },
+        "lesson": {
+          "t": 343,
+          "b": 375,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tag": "390x844",
+      "info": {
+        "vp": [
+          390,
+          844
+        ],
+        "doc": {
+          "sw": 390,
+          "cw": 390,
+          "sh": 844,
+          "bodySW": 390
+        },
+        "home": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 844,
+          "w": 390,
+          "h": 844,
+          "clientH": 844,
+          "scrollH": 1084,
+          "scrollW": 390,
+          "clientW": 390,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 844,
+          "w": 390,
+          "h": 844
+        },
+        "bar": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 54,
+          "w": 390,
+          "h": 54
+        },
+        "stage": {
+          "l": 0,
+          "r": 390,
+          "t": 0,
+          "b": 801,
+          "w": 390,
+          "h": 801
+        },
+        "sheet": {
+          "l": 26,
+          "r": 388,
+          "t": 229.4,
+          "b": 304.1,
+          "w": 362,
+          "h": 74.7
+        },
+        "bag": {
+          "l": 14,
+          "r": 376,
+          "t": 402.1,
+          "b": 502.1,
+          "w": 362,
+          "h": 100
+        },
+        "actions": {
+          "l": 14,
+          "r": 376,
+          "t": 514.1,
+          "b": 625.6,
+          "w": 362,
+          "h": 111.5
+        },
+        "primary": {
+          "l": 14,
+          "r": 376,
+          "t": 514.1,
+          "b": 573.6,
+          "w": 362,
+          "h": 59.5
+        },
+        "link": {
+          "l": 14,
+          "r": 172.3,
+          "t": 581.6,
+          "b": 625.6,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 390,
+          "t": 801,
+          "b": 844,
+          "w": 390,
+          "h": 43
+        },
+        "stats": {
+          "l": 14,
+          "r": 184,
+          "t": 814.5,
+          "b": 831.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 203.8,
+          "r": 376,
+          "t": 807,
+          "b": 839,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 390,
+          "t": 844,
+          "b": 1083.8,
+          "w": 390,
+          "h": 239.8
+        },
+        "rail": {
+          "l": 16,
+          "r": 374,
+          "t": 861,
+          "b": 1005,
+          "w": 358,
+          "h": 144
+        },
+        "footer": {
+          "l": 16,
+          "r": 374,
+          "t": 1017,
+          "b": 1057.8,
+          "w": 358,
+          "h": 40.8
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 514,
+              "b": 574,
+              "l": 14,
+              "r": 376
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 582,
+              "b": 626,
+              "l": 14,
+              "r": 172
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SPAN#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": 9,
+            "r": 414
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": 9,
+            "r": 414
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": 77,
+            "r": 423
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -67,
+            "r": 457
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -54,
+            "r": 396
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -53,
+            "r": 283
+          }
+        ],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 240,
+        "more": {
+          "t": 604,
+          "b": 844,
+          "visible": true
+        },
+        "rail": {
+          "t": 621,
+          "b": 765,
+          "visible": true
+        },
+        "footer": {
+          "t": 777,
+          "b": 818,
+          "visible": true
+        },
+        "stats": {
+          "t": 575,
+          "b": 592,
+          "visible": true
+        },
+        "lesson": {
+          "t": 567,
+          "b": 599,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tag": "414x896",
+      "info": {
+        "vp": [
+          414,
+          896
+        ],
+        "doc": {
+          "sw": 414,
+          "cw": 414,
+          "sh": 896,
+          "bodySW": 414
+        },
+        "home": {
+          "l": 0,
+          "r": 414,
+          "t": 0,
+          "b": 896,
+          "w": 414,
+          "h": 896,
+          "clientH": 896,
+          "scrollH": 1136,
+          "scrollW": 414,
+          "clientW": 414,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 414,
+          "t": 0,
+          "b": 896,
+          "w": 414,
+          "h": 896
+        },
+        "bar": {
+          "l": 0,
+          "r": 414,
+          "t": 0,
+          "b": 54,
+          "w": 414,
+          "h": 54
+        },
+        "stage": {
+          "l": 0,
+          "r": 414,
+          "t": 0,
+          "b": 853,
+          "w": 414,
+          "h": 853
+        },
+        "sheet": {
+          "l": 26,
+          "r": 412,
+          "t": 271.6,
+          "b": 350.9,
+          "w": 386,
+          "h": 79.3
+        },
+        "bag": {
+          "l": 14,
+          "r": 400,
+          "t": 448.9,
+          "b": 548.9,
+          "w": 386,
+          "h": 100
+        },
+        "actions": {
+          "l": 14,
+          "r": 400,
+          "t": 560.9,
+          "b": 635.4,
+          "w": 386,
+          "h": 74.5
+        },
+        "primary": {
+          "l": 14,
+          "r": 227.7,
+          "t": 560.9,
+          "b": 635.4,
+          "w": 213.7,
+          "h": 74.5
+        },
+        "link": {
+          "l": 241.7,
+          "r": 400,
+          "t": 576.1,
+          "b": 620.1,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 414,
+          "t": 853,
+          "b": 896,
+          "w": 414,
+          "h": 43
+        },
+        "stats": {
+          "l": 14,
+          "r": 184,
+          "t": 866.5,
+          "b": 883.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 227.8,
+          "r": 400,
+          "t": 859,
+          "b": 891,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 414,
+          "t": 896,
+          "b": 1135.8,
+          "w": 414,
+          "h": 239.8
+        },
+        "rail": {
+          "l": 16,
+          "r": 398,
+          "t": 913,
+          "b": 1057,
+          "w": 382,
+          "h": 144
+        },
+        "footer": {
+          "l": 16,
+          "r": 398,
+          "t": 1069,
+          "b": 1109.8,
+          "w": 382,
+          "h": 40.8
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 561,
+              "b": 635,
+              "l": 14,
+              "r": 228
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 576,
+              "b": 620,
+              "l": 242,
+              "r": 400
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SMALL#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": 10,
+            "r": 440
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": 10,
+            "r": 440
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": 82,
+            "r": 449
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -71,
+            "r": 485
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -57,
+            "r": 420
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -57,
+            "r": 301
+          }
+        ],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 240,
+        "more": {
+          "t": 656,
+          "b": 896,
+          "visible": true
+        },
+        "rail": {
+          "t": 673,
+          "b": 817,
+          "visible": true
+        },
+        "footer": {
+          "t": 829,
+          "b": 870,
+          "visible": true
+        },
+        "stats": {
+          "t": 627,
+          "b": 644,
+          "visible": true
+        },
+        "lesson": {
+          "t": 619,
+          "b": 651,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tag": "768x1024",
+      "info": {
+        "vp": [
+          768,
+          1024
+        ],
+        "doc": {
+          "sw": 768,
+          "cw": 768,
+          "sh": 1024,
+          "bodySW": 768
+        },
+        "home": {
+          "l": 0,
+          "r": 768,
+          "t": 0,
+          "b": 1024,
+          "w": 768,
+          "h": 1024,
+          "clientH": 1024,
+          "scrollH": 1193,
+          "scrollW": 753,
+          "clientW": 753,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 753,
+          "t": 0,
+          "b": 1024,
+          "w": 753,
+          "h": 1024
+        },
+        "bar": {
+          "l": 0,
+          "r": 753,
+          "t": 0,
+          "b": 54,
+          "w": 753,
+          "h": 54
+        },
+        "stage": {
+          "l": 76.5,
+          "r": 676.5,
+          "t": 0,
+          "b": 981,
+          "w": 600,
+          "h": 981
+        },
+        "sheet": {
+          "l": 102.5,
+          "r": 674.5,
+          "t": 337.2,
+          "b": 428.3,
+          "w": 572,
+          "h": 91.2
+        },
+        "bag": {
+          "l": 90.5,
+          "r": 662.5,
+          "t": 526.3,
+          "b": 626.3,
+          "w": 572,
+          "h": 100
+        },
+        "actions": {
+          "l": 90.5,
+          "r": 662.5,
+          "t": 638.3,
+          "b": 697.8,
+          "w": 572,
+          "h": 59.5
+        },
+        "primary": {
+          "l": 90.5,
+          "r": 490.2,
+          "t": 638.3,
+          "b": 697.8,
+          "w": 399.7,
+          "h": 59.5
+        },
+        "link": {
+          "l": 504.2,
+          "r": 662.5,
+          "t": 646.1,
+          "b": 690.1,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 753,
+          "t": 981,
+          "b": 1024,
+          "w": 753,
+          "h": 43
+        },
+        "stats": {
+          "l": 14,
+          "r": 184,
+          "t": 994.5,
+          "b": 1011.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 566.8,
+          "r": 739,
+          "t": 987,
+          "b": 1019,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 753,
+          "t": 1024,
+          "b": 1193.4,
+          "w": 753,
+          "h": 169.4
+        },
+        "rail": {
+          "l": 16,
+          "r": 737,
+          "t": 1041,
+          "b": 1135,
+          "w": 721,
+          "h": 94
+        },
+        "footer": {
+          "l": 16,
+          "r": 737,
+          "t": 1147,
+          "b": 1167.4,
+          "w": 721,
+          "h": 20.4
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 638,
+              "b": 698,
+              "l": 91,
+              "r": 490
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 646,
+              "b": 690,
+              "l": 504,
+              "r": 663
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SPAN#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 169,
+        "more": {
+          "t": 855,
+          "b": 1024,
+          "visible": true
+        },
+        "rail": {
+          "t": 872,
+          "b": 966,
+          "visible": true
+        },
+        "footer": {
+          "t": 978,
+          "b": 998,
+          "visible": true
+        },
+        "stats": {
+          "t": 826,
+          "b": 843,
+          "visible": true
+        },
+        "lesson": {
+          "t": 818,
+          "b": 850,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tag": "1440x900",
+      "info": {
+        "vp": [
+          1440,
+          900
+        ],
+        "doc": {
+          "sw": 1440,
+          "cw": 1440,
+          "sh": 900,
+          "bodySW": 1440
+        },
+        "home": {
+          "l": 0,
+          "r": 1440,
+          "t": 0,
+          "b": 900,
+          "w": 1440,
+          "h": 900,
+          "clientH": 900,
+          "scrollH": 1019,
+          "scrollW": 1425,
+          "clientW": 1425,
+          "scrollbarColor": "auto",
+          "scrollbarWidth": "auto",
+          "overflowX": "hidden",
+          "overflowY": "auto"
+        },
+        "hero": {
+          "l": 0,
+          "r": 1425,
+          "t": 0,
+          "b": 900,
+          "w": 1425,
+          "h": 900
+        },
+        "bar": {
+          "l": 0,
+          "r": 1425,
+          "t": 0,
+          "b": 68,
+          "w": 1425,
+          "h": 68
+        },
+        "stage": {
+          "l": 72.5,
+          "r": 1352.5,
+          "t": 0,
+          "b": 857,
+          "w": 1280,
+          "h": 857
+        },
+        "sheet": {
+          "l": 135.9,
+          "r": 841.1,
+          "t": 368.7,
+          "b": 482.8,
+          "w": 705.3,
+          "h": 114
+        },
+        "bag": {
+          "l": 869.1,
+          "r": 1289.1,
+          "t": 318,
+          "b": 606.9,
+          "w": 420,
+          "h": 288.9
+        },
+        "actions": {
+          "l": 135.9,
+          "r": 841.1,
+          "t": 496.8,
+          "b": 556.3,
+          "w": 705.3,
+          "h": 59.5
+        },
+        "primary": {
+          "l": 135.9,
+          "r": 371.9,
+          "t": 496.8,
+          "b": 556.3,
+          "w": 236,
+          "h": 59.5
+        },
+        "link": {
+          "l": 385.9,
+          "r": 544.1,
+          "t": 504.5,
+          "b": 548.5,
+          "w": 158.3,
+          "h": 44
+        },
+        "strip": {
+          "l": 0,
+          "r": 1425,
+          "t": 857,
+          "b": 900,
+          "w": 1425,
+          "h": 43
+        },
+        "stats": {
+          "l": 63.4,
+          "r": 233.3,
+          "t": 870.5,
+          "b": 887.5,
+          "w": 170,
+          "h": 17
+        },
+        "lesson": {
+          "l": 1189.5,
+          "r": 1361.6,
+          "t": 863,
+          "b": 895,
+          "w": 172.2,
+          "h": 32
+        },
+        "more": {
+          "l": 0,
+          "r": 1425,
+          "t": 900,
+          "b": 1018.5,
+          "w": 1425,
+          "h": 118.5
+        },
+        "rail": {
+          "l": 232.5,
+          "r": 1192.5,
+          "t": 917,
+          "b": 961,
+          "w": 960,
+          "h": 44
+        },
+        "footer": {
+          "l": 232.5,
+          "r": 1192.5,
+          "t": 973,
+          "b": 992.5,
+          "w": 960,
+          "h": 19.5
+        },
+        "texts": {
+          "h1": "看着坏了， 其实能吃。",
+          "bagKicker": "今日一袋 · 试吃固定货",
+          "bagLine": "表皮有磕碰，果肉没坏",
+          "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+          "link": "跳过试吃，直接开张 →",
+          "stats": "59 份货 · 13 结局 · 科普演示",
+          "lesson": "教师入口 · 校园食品安全课 →",
+          "footer": "本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。",
+          "railItems": [
+            "每日一局 12.22 可开",
+            "每日挑战 今日 5 题 · 同题",
+            "今日小报 便条指向一件货",
+            "市场行情 菜价与季节预告",
+            "训练模式 只练一类"
+          ]
+        },
+        "counts": {
+          "primary": 1,
+          "link": 1,
+          "rail": 5,
+          "stageInteractive": 2,
+          "solidPrimaryInStage": 1
+        },
+        "stageInteractive": [
+          {
+            "id": "trialBtn",
+            "cls": "home-primary",
+            "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+            "rect": {
+              "t": 497,
+              "b": 556,
+              "l": 136,
+              "r": 372
+            }
+          },
+          {
+            "id": "startBtn",
+            "cls": "home-link",
+            "text": "跳过试吃，直接开张 →",
+            "rect": {
+              "t": 505,
+              "b": 549,
+              "l": 386,
+              "r": 544
+            }
+          }
+        ],
+        "primaryStyle": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "bgImage": "linear-gradient(rgb(245, 210, 142), rgb(217, 162, 76))",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 22, 7)",
+          "fontSize": "18px",
+          "disabled": false,
+          "hitIsPrimary": true,
+          "hitTag": "SPAN#"
+        },
+        "primaryInViewport": true,
+        "stripInViewport": true,
+        "moreBelowFold": true,
+        "footerInMore": true,
+        "statsInHero": true,
+        "overflowers": [
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": 83,
+            "r": 1483
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": 83,
+            "r": 1483
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "path",
+            "id": "",
+            "cls": "",
+            "l": -87,
+            "r": 1513
+          },
+          {
+            "tag": "g",
+            "id": "",
+            "cls": "",
+            "l": -47,
+            "r": 313
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -47,
+            "r": 143
+          },
+          {
+            "tag": "rect",
+            "id": "",
+            "cls": "",
+            "l": -47,
+            "r": 143
+          }
+        ],
+        "hOverflowDoc": false,
+        "hOverflowHome": false,
+        "click": {
+          "hasTrial": true,
+          "hasTrialHome": true,
+          "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+          "hasStart": false,
+          "err": {
+            "cErr": 0,
+            "logErr": 0,
+            "exc": 0,
+            "r4": 0,
+            "api": 0
+          }
+        }
+      },
+      "second": {
+        "scrollTop": 119,
+        "more": {
+          "t": 781,
+          "b": 900,
+          "visible": true
+        },
+        "rail": {
+          "t": 798,
+          "b": 842,
+          "visible": true
+        },
+        "footer": {
+          "t": 854,
+          "b": 874,
+          "visible": true
+        },
+        "stats": {
+          "t": 752,
+          "b": 769,
+          "visible": true
+        },
+        "lesson": {
+          "t": 744,
+          "b": 776,
+          "visible": true
+        },
+        "railItems": [
+          {
+            "text": "每日一局 12.22 可开",
+            "visible": true
+          },
+          {
+            "text": "每日挑战 今日 5 题 · 同题",
+            "visible": true
+          },
+          {
+            "text": "今日小报 便条指向一件货",
+            "visible": true
+          },
+          {
+            "text": "市场行情 菜价与季节预告",
+            "visible": true
+          },
+          {
+            "text": "训练模式 只练一类",
+            "visible": true
+          }
+        ]
+      }
+    }
+  ],
+  "entries": {
+    "390x844": {
+      "lesson": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=1",
+        "hasStart": true,
+        "title": "先做 5 道题，再开 7 天店。",
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "family": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?family=1",
+        "hasStart": true,
+        "title": "带回家，一起判三样",
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    },
+    "1440x900": {
+      "lesson": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=1",
+        "hasStart": true,
+        "title": "先做 5 道题，再开 7 天店。",
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      },
+      "family": {
+        "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?family=1",
+        "hasStart": true,
+        "title": "带回家，一起判三样",
+        "err": {
+          "cErr": 0,
+          "logErr": 0,
+          "exc": 0,
+          "r4": 0,
+          "api": 0
+        }
+      }
+    }
+  },
+  "errSummary": {
+    "consoleErrors": 0,
+    "logErrors": 0,
+    "exceptions": 0,
+    "resp4xx": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}

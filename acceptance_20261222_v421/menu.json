@@ -1,0 +1,1568 @@
+{
+  "structure": {
+    "drawerBase": {
+      "role": "dialog",
+      "ariaModal": "true",
+      "ariaLabel": "菜单",
+      "w": 400,
+      "h": 900,
+      "title": "菜单",
+      "sub": "四组入口 · 点开一组再选；本机能力与需服务端能力已分开标注。",
+      "activeId": "drawerClose",
+      "visibleItems": 0,
+      "groupHeads": 4,
+      "maskAria": "true"
+    },
+    "defaultSnap": [
+      {
+        "group": "Start",
+        "headId": "hmGroupStart",
+        "headText": "开始 继续 / 开张 · 试吃 · 每日一局 · 每日挑战 ▾",
+        "expanded": "false",
+        "controls": "hmPanelStart",
+        "panelId": "hmPanelStart",
+        "panelHidden": true,
+        "panelVisible": false,
+        "items": [
+          {
+            "id": "hmStart",
+            "text": "开张",
+            "sub": "7 天 · 23 次判断",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmTrial",
+            "text": "试吃关",
+            "sub": "固定教学货 · 30 秒 · 不写存档",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmDaily",
+            "text": "每日一局",
+            "sub": "按日期播种 · 同一批货",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmChallenge",
+            "text": "每日挑战",
+            "sub": "今日 5 题短局 · 不写正式存档",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmNews",
+            "text": "今日小报",
+            "sub": "一张便条 · 指向一件货",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          }
+        ]
+      },
+      {
+        "group": "Mine",
+        "headId": "hmGroupMine",
+        "headText": "我的 成就 · 结局图鉴 · 档案馆 · 决策日志 ▾",
+        "expanded": "false",
+        "controls": "hmPanelMine",
+        "panelId": "hmPanelMine",
+        "panelHidden": true,
+        "panelVisible": false,
+        "items": [
+          {
+            "id": "hmAch",
+            "text": "成就",
+            "sub": "行为 · 收集 · 隐藏",
+            "badge": "0/13",
+            "badgeCls": "hm-badge d-badge",
+            "visible": false
+          },
+          {
+            "id": "hmGal",
+            "text": "结局图鉴",
+            "sub": "完成一局后解锁",
+            "badge": "",
+            "badgeCls": "",
+            "visible": false
+          },
+          {
+            "id": "hmArchive",
+            "text": "店史档案馆",
+            "sub": "病害 · 结局 · 成就 · 战绩",
+            "badge": "0",
+            "badgeCls": "hm-badge d-badge",
+            "visible": false
+          },
+          {
+            "id": "hmLog",
+            "text": "决策日志",
+            "sub": "上一局每一单怎么走的",
+            "badge": "",
+            "badgeCls": "",
+            "visible": false
+          }
+        ]
+      },
+      {
+        "group": "Learn",
+        "headId": "hmGroupLearn",
+        "headText": "学习 训练 · 诊断教练 · 科普依据 · 病害档案 · 行情与供货商 ▾",
+        "expanded": "false",
+        "controls": "hmPanelLearn",
+        "panelId": "hmPanelLearn",
+        "panelHidden": true,
+        "panelVisible": false,
+        "items": [
+          {
+            "id": "hmTrain",
+            "text": "训练模式",
+            "sub": "真菌 / 毒素 / 农残 · 只练一类",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmCoach",
+            "text": "诊断教练",
+            "sub": "本机规则诊断 + 一个追问",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmSrc",
+            "text": "科普依据",
+            "sub": "16 条出处与证据等级",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmDos",
+            "text": "病害档案",
+            "sub": "送检一次，收录一种",
+            "badge": "0/57",
+            "badgeCls": "hm-badge d-badge",
+            "visible": false
+          },
+          {
+            "id": "hmMarket",
+            "text": "市场行情",
+            "sub": "菜价走势 · 季节预告",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmSup",
+            "text": "供货商档案",
+            "sub": "信誉 · 履约 · 专属货源",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmRule",
+            "text": "规则手册",
+            "sub": "四种状态与每天解锁的规则",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmPhoto",
+            "text": "拍照辅助",
+            "sub": "未配视觉模型时手动选货与症状",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          }
+        ]
+      },
+      {
+        "group": "Class",
+        "headId": "hmGroupClass",
+        "headText": "课堂与设置 课堂 · 家庭卡 · 教师端 · 联网榜 · 音效 / AI / 日志 / 免责 ▾",
+        "expanded": "false",
+        "controls": "hmPanelClass",
+        "panelId": "hmPanelClass",
+        "panelHidden": true,
+        "panelVisible": false,
+        "items": [
+          {
+            "id": "hmFoodClass",
+            "text": "校园食品安全课（本机课堂版）",
+            "sub": "45 分钟 · 前测 + 七日体验 + 后测",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmFamily",
+            "text": "家庭带回家卡",
+            "sub": "3 个生活场景 · 约 3 分钟 · 不计分",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmTeacher",
+            "text": "教师端（结果与打印报告）",
+            "sub": "汇总 FC1- 回执 · A4 打印报告",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmClass",
+            "text": "联网班级",
+            "sub": "班级码 · 完成率与卡点",
+            "badge": "需服务端",
+            "badgeCls": "hm-badge d-badge server",
+            "visible": false
+          },
+          {
+            "id": "hmClassBoard",
+            "text": "联网班级榜",
+            "sub": "班级 14 天挑战榜",
+            "badge": "需服务端",
+            "badgeCls": "hm-badge d-badge server",
+            "visible": false
+          },
+          {
+            "id": "hmBoard",
+            "text": "每日榜",
+            "sub": "前 20 名与我的名次",
+            "badge": "需服务端",
+            "badgeCls": "hm-badge d-badge server",
+            "visible": false
+          },
+          {
+            "id": "hmMute",
+            "text": "音效",
+            "sub": "已开启 · 点一下切换",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmAiUsage",
+            "text": "AI 使用情况",
+            "sub": "当前模式 · 模型名 · 会话次数",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmAiToggle",
+            "text": "AI 店长入口",
+            "sub": "本机模式 · 当前已显示",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmAiIntelToggle",
+            "text": "AI 情报（第 4 渠道）",
+            "sub": "本地规则 · 未调用模型 · 关闭时不显示入口",
+            "badge": "默认关闭",
+            "badgeCls": "hm-badge d-badge off",
+            "visible": false
+          },
+          {
+            "id": "hmUpd",
+            "text": "更新日志",
+            "sub": "当前版本 v4.12.1",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmInstall",
+            "text": "添加到桌面",
+            "sub": "离线也能打开",
+            "badge": "本机",
+            "badgeCls": "hm-badge d-badge local",
+            "visible": false
+          },
+          {
+            "id": "hmDisclaimer",
+            "text": "免责声明",
+            "sub": "科普演示 · 不构成食品安全或医疗建议",
+            "badge": "",
+            "badgeCls": "",
+            "visible": false
+          }
+        ]
+      }
+    ],
+    "expandSeq": [
+      {
+        "clicked": "Start",
+        "expanded": [
+          "Start"
+        ],
+        "visiblePanels": [
+          "Start"
+        ],
+        "visibleItems": 5
+      },
+      {
+        "clicked": "Mine",
+        "expanded": [
+          "Mine"
+        ],
+        "visiblePanels": [
+          "Mine"
+        ],
+        "visibleItems": 4
+      },
+      {
+        "clicked": "Learn",
+        "expanded": [
+          "Learn"
+        ],
+        "visiblePanels": [
+          "Learn"
+        ],
+        "visibleItems": 8
+      },
+      {
+        "clicked": "Class",
+        "expanded": [
+          "Class"
+        ],
+        "visiblePanels": [
+          "Class"
+        ],
+        "visibleItems": 13
+      },
+      {
+        "clicked": "Start(while Class open)",
+        "expanded": [
+          "Start"
+        ],
+        "visiblePanels": [
+          "Start"
+        ]
+      },
+      {
+        "clicked": "Start(again)",
+        "expanded": [],
+        "visiblePanels": []
+      }
+    ],
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "keyboard": {
+    "kbOpen": {
+      "role": "dialog",
+      "ariaModal": "true",
+      "ariaLabel": "菜单",
+      "activeId": "drawerClose",
+      "closeRect": [
+        44,
+        44
+      ],
+      "closeRing": true
+    },
+    "tabAllInside": true,
+    "tabSeqSample": [
+      {
+        "id": "hmGroupStart",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupMine",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupLearn",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupClass",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "drawerClose",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupStart",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupStart",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupMine",
+        "tag": "BUTTON",
+        "inside": true
+      },
+      {
+        "id": "hmGroupLearn",
+        "tag": "BUTTON",
+        "inside": true
+      }
+    ],
+    "shiftWrap": {
+      "id": "hmGroupClass",
+      "inside": true
+    },
+    "kbStart": {
+      "expanded": "true",
+      "hidden": false,
+      "controls": "hmPanelStart",
+      "panelId": "hmPanelStart",
+      "focusOnHead": true,
+      "visibleItems": 5
+    },
+    "kbMine": {
+      "startExpanded": "false",
+      "mineExpanded": "true",
+      "startHidden": true,
+      "mineHidden": false,
+      "focusOnMine": true
+    },
+    "discOpen": {
+      "expanded": "true",
+      "controls": "hmLegal",
+      "hidden": false,
+      "visible": true,
+      "text": "本作品为科普演示，不构成食品安全、医疗或经营建议。具体判断请以权威标准与专业机构意见为准；逐条依据见「科普依据」。"
+    },
+    "discClose": {
+      "expanded": "false",
+      "hidden": true
+    },
+    "kbClosed": {
+      "drawerExists": false,
+      "activeId": "homeMenuBtn",
+      "activeTag": "BUTTON",
+      "bodyClass": ""
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "entries": {
+    "hmStart": {
+      "group": "Start",
+      "label": "开张",
+      "sub": "7 天 · 23 次判断",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": false,
+      "hud": true,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "app",
+      "bodyLen": 434,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmTrial": {
+      "group": "Start",
+      "label": "试吃关",
+      "sub": "固定教学货 · 30 秒 · 不写存档",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": false,
+      "hud": false,
+      "trial": true,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "app",
+      "bodyLen": 232,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmDaily": {
+      "group": "Start",
+      "label": "每日一局",
+      "sub": "按日期播种 · 同一批货",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "每日一局",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 536,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmChallenge": {
+      "group": "Start",
+      "label": "每日挑战",
+      "sub": "今日 5 题短局 · 不写正式存档",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "每日挑战 · 12.22",
+          "cls": "drawer mod-drawer ch-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 576,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmNews": {
+      "group": "Start",
+      "label": "今日小报",
+      "sub": "一张便条 · 指向一件货",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "今日小报",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 506,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmAch": {
+      "group": "Mine",
+      "label": "成就",
+      "sub": "行为 · 收集 · 隐藏",
+      "badge": "0/13",
+      "badgeCls": "hm-badge d-badge",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "成就",
+          "cls": "drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 906,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmGal": {
+      "group": "Mine",
+      "label": "结局图鉴",
+      "sub": "完成一局后解锁",
+      "badge": "",
+      "badgeCls": "",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "结局图鉴",
+          "cls": "drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 502,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmArchive": {
+      "group": "Mine",
+      "label": "店史档案馆",
+      "sub": "病害 · 结局 · 成就 · 战绩",
+      "badge": "0",
+      "badgeCls": "hm-badge d-badge",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "店史",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 660,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmLog": {
+      "group": "Mine",
+      "label": "决策日志",
+      "sub": "上一局每一单怎么走的",
+      "badge": "",
+      "badgeCls": "",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "决策日志",
+          "cls": "drawer log-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 454,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmTrain": {
+      "group": "Learn",
+      "label": "训练模式",
+      "sub": "真菌 / 毒素 / 农残 · 只练一类",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "训练模式",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 561,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmCoach": {
+      "group": "Learn",
+      "label": "诊断教练",
+      "sub": "本机规则诊断 + 一个追问",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "诊断教练",
+          "cls": "drawer mod-drawer coach-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 603,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmSrc": {
+      "group": "Learn",
+      "label": "科普依据",
+      "sub": "16 条出处与证据等级",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "科普依据",
+          "cls": "drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 2432,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmDos": {
+      "group": "Learn",
+      "label": "病害档案",
+      "sub": "送检一次，收录一种",
+      "badge": "0/57",
+      "badgeCls": "hm-badge d-badge",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "病害档案",
+          "cls": "drawer dossier-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 1065,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmMarket": {
+      "group": "Learn",
+      "label": "市场行情",
+      "sub": "菜价走势 · 季节预告",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "市场行情",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 427,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmSup": {
+      "group": "Learn",
+      "label": "供货商档案",
+      "sub": "信誉 · 履约 · 专属货源",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "供货商档案",
+          "cls": "drawer mod-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 1074,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmRule": {
+      "group": "Learn",
+      "label": "规则手册",
+      "sub": "四种状态与每天解锁的规则",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "规则手册",
+          "cls": "drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 751,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmPhoto": {
+      "group": "Learn",
+      "label": "拍照辅助",
+      "sub": "未配视觉模型时手动选货与症状",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "拍照辅助（手动兜底）",
+          "cls": "drawer mod-drawer coach-drawer photo-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 1172,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmFoodClass": {
+      "group": "Class",
+      "label": "校园食品安全课（本机课堂版）",
+      "sub": "45 分钟 · 前测 + 七日体验 + 后测",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=1",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": false,
+      "hud": false,
+      "trial": false,
+      "lesson": true,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "",
+      "bodyLen": 441,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmFamily": {
+      "group": "Class",
+      "label": "家庭带回家卡",
+      "sub": "3 个生活场景 · 约 3 分钟 · 不计分",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?family=1",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": false,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": true,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "",
+      "bodyLen": 294,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmTeacher": {
+      "group": "Class",
+      "label": "教师端（结果与打印报告）",
+      "sub": "汇总 FC1- 回执 · A4 打印报告",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/?lesson=result",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": false,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": true,
+      "legalVisible": false,
+      "activeId": "",
+      "bodyLen": 2089,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmClass": {
+      "group": "Class",
+      "label": "联网班级",
+      "sub": "班级码 · 完成率与卡点",
+      "badge": "需服务端",
+      "badgeCls": "hm-badge d-badge server",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "联网班级（需服务端）",
+          "cls": "drawer mod-drawer cm-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 526,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmClassBoard": {
+      "group": "Class",
+      "label": "联网班级榜",
+      "sub": "班级 14 天挑战榜",
+      "badge": "需服务端",
+      "badgeCls": "hm-badge d-badge server",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "联网班级榜（需服务端）",
+          "cls": "drawer mod-drawer cm-drawer cb-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 585,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmBoard": {
+      "group": "Class",
+      "label": "每日榜",
+      "sub": "前 20 名与我的名次",
+      "badge": "需服务端",
+      "badgeCls": "hm-badge d-badge server",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "每日榜（需服务端）",
+          "cls": "drawer mod-drawer cm-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 581,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmMute": {
+      "group": "Class",
+      "label": "音效",
+      "sub": "已开启 · 点一下切换",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "菜单",
+          "cls": "drawer left home-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 515,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmAiUsage": {
+      "group": "Class",
+      "label": "AI 使用情况",
+      "sub": "当前模式 · 模型名 · 会话次数",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "AI 使用情况",
+          "cls": "drawer mod-drawer ai-usage-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 608,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmAiToggle": {
+      "group": "Class",
+      "label": "AI 店长入口",
+      "sub": "本机模式 · 当前已显示",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [
+        "AI 店长入口已隐藏（本机模式）"
+      ],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "",
+      "bodyLen": 335,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmAiIntelToggle": {
+      "group": "Class",
+      "label": "AI 情报（第 4 渠道）",
+      "sub": "本地规则 · 未调用模型 · 关闭时不显示入口",
+      "badge": "默认关闭",
+      "badgeCls": "hm-badge d-badge off",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [
+        "AI 情报已开启（默认关闭）"
+      ],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "",
+      "bodyLen": 344,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmUpd": {
+      "group": "Class",
+      "label": "更新日志",
+      "sub": "当前版本 v4.12.1",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "更新日志",
+          "cls": "drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "drawerClose",
+      "bodyLen": 25135,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmInstall": {
+      "group": "Class",
+      "label": "添加到桌面",
+      "sub": "离线也能打开",
+      "badge": "本机",
+      "badgeCls": "hm-badge d-badge local",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": false,
+      "activeId": "homeMenuBtn",
+      "bodyLen": 328,
+      "responded": false,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    },
+    "hmDisclaimer": {
+      "group": "Class",
+      "label": "免责声明",
+      "sub": "科普演示 · 不构成食品安全或医疗建议",
+      "badge": "",
+      "badgeCls": "",
+      "hit": true,
+      "url": "https://37r90fo4d2amknj3fzc.traesite.cn/",
+      "drawers": [
+        {
+          "title": "菜单",
+          "cls": "drawer left home-drawer"
+        }
+      ],
+      "overlays": [],
+      "toasts": [],
+      "home": true,
+      "hud": false,
+      "trial": false,
+      "lesson": false,
+      "family": false,
+      "teacher": false,
+      "legalVisible": true,
+      "activeId": "hmDisclaimer",
+      "bodyLen": 927,
+      "responded": true,
+      "err": {
+        "cErr": 0,
+        "logErr": 0,
+        "exc": 0,
+        "r4": 0,
+        "api": 0
+      }
+    }
+  },
+  "restart": {
+    "savedAfterStart": true,
+    "homeSavedLabel": "继续营业 第 1 天 · 今日 3 份",
+    "classCountSaved": 14,
+    "classItemsSaved": [
+      "hmFoodClass",
+      "hmFamily",
+      "hmTeacher",
+      "hmClass",
+      "hmClassBoard",
+      "hmBoard",
+      "hmMute",
+      "hmAiUsage",
+      "hmAiToggle",
+      "hmAiIntelToggle",
+      "hmUpd",
+      "hmInstall",
+      "hmRestart",
+      "hmDisclaimer"
+    ],
+    "restartExists": true,
+    "restartRes": {
+      "save": null,
+      "home": true,
+      "drawer": false,
+      "primary": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI"
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "mobile": {
+    "mobDefault": [
+      {
+        "group": "Start",
+        "items": 5
+      },
+      {
+        "group": "Mine",
+        "items": 4
+      },
+      {
+        "group": "Learn",
+        "items": 8
+      },
+      {
+        "group": "Class",
+        "items": 13
+      }
+    ],
+    "mobBase": {
+      "vw": 390,
+      "drawer": [
+        0,
+        359,
+        359,
+        844
+      ],
+      "drawerSW": 358,
+      "drawerCW": 358,
+      "drawerSH": 844,
+      "drawerCH": 844,
+      "docSW": 390,
+      "homeSW": 390,
+      "visibleItems": 0
+    },
+    "mobClass": {
+      "drawer": [
+        0,
+        359,
+        359
+      ],
+      "drawerSW": 358,
+      "drawerCW": 358,
+      "clipped": [],
+      "truncated": [
+        "训练 · 诊断教练 · 科普依据 · 病害档案 ",
+        "课堂 · 家庭卡 · 教师端 · 联网榜 · 音",
+        "本地规则 · 未调用模型 · 关闭时不显示入口"
+      ],
+      "truncCount": 3
+    },
+    "err": {
+      "cErr": 0,
+      "logErr": 0,
+      "exc": 0,
+      "r4": 0,
+      "api": 0
+    }
+  },
+  "errSummary": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  },
+  "errors": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [],
+    "resp4xx": [],
+    "api": []
+  }
+}
