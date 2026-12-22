@@ -2,9 +2,9 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前发布版本：`v4.21.1`**（2026-12-22，v4.21 修复轮：结局页 1024–1279 单列防重叠 + 首页首屏收口 + 菜单细节；发布记录见 [`docs/releases/v4.21.1.md`](docs/releases/v4.21.1.md)，功能发布见 [`docs/releases/v4.21.md`](docs/releases/v4.21.md)）
+**当前发布版本：`v4.22`**（2026-12-22，家庭反浪费账本 + 社区/老年大字版；发布记录见 [`docs/releases/v4.22.md`](docs/releases/v4.22.md)，前置修复见 [`docs/releases/v4.21.1.md`](docs/releases/v4.21.1.md)，功能发布见 [`docs/releases/v4.21.md`](docs/releases/v4.21.md)）
 
-> 版本说明：应用内版本角标、`package.json` / `package-lock.json` 与更新日志首条仍为 **`v4.12.1`**——`tools/validate.js` 固定校验版本常量，按团队约束本轮不升级版本常量；`v4.13`–`v4.21.1` 是同一分支上的功能迭代与修复，发布文档以 `v4.21.1` 为当前口径（`v4.20` 为最终发布文档）。应用内「更新日志」已补至 v4.19，开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+> 版本说明：应用内版本角标、`package.json` / `package-lock.json` 与更新日志首条仍为 **`v4.12.1`**——`tools/validate.js` 固定校验版本常量，按团队约束本轮不升级版本常量；`v4.13`–`v4.22` 是同一分支上的功能迭代与修复，发布文档以 `v4.22` 为当前口径（`v4.20` 曾为最终发布文档）。应用内「更新日志」已补至 v4.19，开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
 >
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
@@ -36,16 +36,22 @@
 | `?lesson=result` | 教师端结果页（含 A4 打印报告） | 本机查看课堂结果：批量粘贴 / 导入 `FC1-` 回执并两步确认、按匿名编号去重合并、样本分档（n=0 空态、n<5 只列原始记录、5–9 小样本）、前后测均分与提升 pp、逐题正确率、Top 3 错题、家庭参与份数、局限声明与 3 条下一步教学建议。点「打印报告」按 A4 纵向只打印报告区（`#fcReport`），不打印导航、按钮、输入框与粘贴框。数据只存本机、匿名、不排名、不报告 p 值、不称因果。 |
 | `?family=1` | 家庭带回家卡 | 3 个生活场景（变色花生 / 隔夜米饭 / 结晶蜂蜜），约 3 分钟，无分数、无正确率、无排名；提交后生成 `FM1-` 回执（可复制 / 下载），背面逐景对照参考判断、解释与出处。只使用独立键 `qcr_familycard_v1` / `qcr_familycard_run_v1`，不读写正式存档、课堂记录与成就，零 `/api`。 |
 | `?family=print` | 家庭卡 A5 打印页 | A5 竖版（148 × 210 mm）正反面两页：正面 3 景选项（不设姓名栏、黑白可辨、含 18×18 mm 二维码预留位），背面参考判断、解释、出处与回收声明；用浏览器打印或「另存为 PDF」。也可从家庭卡落地页、结果页与教师端家庭参与区块进入。 |
+| `?ledger=1` | 家庭反浪费账本（L0） | 只读本机当前 / 最近一局日志：只统计误扔好货 `X = wastedSafe`，`Y = round1(X × 0.5) kg`、`Z = round1(Y × 2.5) kg CO₂e`（复用 `impact.js` 口径与 FAO 2013，标注「估算」）；不含正常丢弃的变质菜与退货。支持复制文字、下载文案、1080×1350 分享 PNG、A5 打印；无对局 / 无判断 / 读取失败有空态与失败态，不显示假数字、不写存储、零 `/api`。也可从菜单「课堂与设置 → 家庭反浪费账本」或结局页「把账本带回家」进入。 |
+| `?elder=1` | 社区大字版（E0–E4） | 独立大字壳层：首屏只有「看一袋菜 / 今日账本 / 返回」三个主行动；复用试吃关固定教学货 `apple1` 与 `judgeTrial` 判定与家庭化措辞，不显示经营数值 / 分数 / 排名；正文 ≥18px、点击区 ≥56px、高对比（实测 ≥7:1）、默认减少动效；E4 今日账本复用同一 X/Y/Z 口径；明确「食品安全科普，不是医疗建议」边界。只写既有 `qcr_trial_done` 完成标记，不新增存储键、零 `/api`。 |
+| `?elder=1&ledger=1` | 大字版「今日账本」（E4） | 直达大字版账本页（非零显示约 Y 公斤、约 Z 公斤二氧化碳排放；零份与空态 / 失败态按大字版文案）；「返回」回 E0。 |
+| `?elder=1&magnet=1` | 给长辈的冰箱贴（A5） | A5 竖版单页黑白可读打印卡，正文 ≥14pt，含三看三问、三类直接丢、两类别误扔与「不是医疗建议」边界；不印二维码或短链。 |
 
-### 首页与菜单（v4.21 / v4.21.1）
+### 首页与菜单（v4.21 / v4.21.1 / v4.22）
 
 - **首页「一屏一件事」**：首屏只保留一句品牌句「看着坏了，其实能吃。」、一张「今日一袋」卡（试吃关固定货品图，只写问题面「表皮有磕碰，果肉没坏」，不泄露真实状态）、一个实心主按钮、一个文字链次入口。底部细带「59 份货 · 13 结局 · 科普演示」与「教师入口 · 校园食品安全课」文字链、数据签、`#rail*` 快捷入口与免责声明全部位于第二屏 `.home-more`（v4.21.1 起不再占首屏）。
 - **320 窄屏顶栏**：`≤340px` 隐藏版本号角标并收紧间距，菜单键 / AI 按钮 / 品牌点完整显示不被裁切；`360px` 及以上保持版本号可见。
 - **三态主/次入口**：首次 = 主按钮「30 秒判断这袋菜」`#trialBtn` / 文字链「跳过试吃，直接开张 →」`#startBtn`；已试吃 = 主按钮「开张」/ 文字链「再看一遍试吃 →」；进行中 = 主按钮「继续营业」/ 文字链「开张新的一局 →」（新 `runId`、第 1 天）。保留 `#trialBtn`、`#startBtn` 与试吃关逻辑。
-- **左侧菜单四组手风琴**：默认只显示 4 个组头，点开一组再显示条目（一次只开一组）——**开始**（继续/开张、试吃关、每日一局、每日挑战、今日小报）、**我的**（成就、结局图鉴、店史档案馆、决策日志）、**学习**（训练模式、诊断教练、科普依据、病害档案、市场行情、供货商档案、规则手册、拍照辅助）、**课堂与设置**（校园食品安全课、家庭带回家卡、教师端、联网班级、联网班级榜、每日榜、音效、AI 使用情况 / AI 店长入口 / AI 情报、更新日志、添加到桌面、重新开始、免责声明）。每项一行标题 + 一行小字，状态统一用「本机 / 需服务端 / 默认关闭（开启后为已开启）」小标签（「我的」组全部为「本机」，计数并入小字）；组副标题最多两行不截半字；服务端依赖项归入「课堂与设置」并标「需服务端」，本地课堂 / 家庭卡 / 教师端放该组最前。全部既有 `#hm*`、`#rail*`、`#lessonEntry` ID 与 v4.19 焦点陷阱 / Esc 关闭 / aria 保留；结局页抽屉 Esc 关闭后焦点回到触发按钮。
+- **左侧菜单四组手风琴**：默认只显示 4 个组头，点开一组再显示条目（一次只开一组）——**开始**（继续/开张、试吃关、每日一局、每日挑战、今日小报）、**我的**（成就、结局图鉴、店史档案馆、决策日志）、**学习**（训练模式、诊断教练、科普依据、病害档案、市场行情、供货商档案、规则手册、拍照辅助）、**课堂与设置**（校园食品安全课、家庭带回家卡、教师端、**家庭反浪费账本 `#hmFamilyLedger`**、**社区大字版 `#hmElder`**、联网班级、联网班级榜、每日榜、音效、AI 使用情况 / AI 店长入口 / AI 情报、更新日志、添加到桌面、重新开始、免责声明）。每项一行标题 + 一行小字，状态统一用「本机 / 需服务端 / 默认关闭（开启后为已开启）」小标签（「我的」组全部为「本机」，计数并入小字）；组副标题最多两行不截半字；服务端依赖项归入「课堂与设置」并标「需服务端」，本地课堂 / 家庭卡 / 教师端 / 账本 / 大字版放该组前部。全部既有 `#hm*`、`#rail*`、`#lessonEntry` ID 与 v4.19 焦点陷阱 / Esc 关闭 / aria 保留；结局页抽屉 Esc 关闭后焦点回到触发按钮。
 - **结局页桌面滚动与布局**：`1024–1279px` 为单列纵向布局（`.ending-main` 与 `.ending-side` 上下排列、不收缩不重叠）；`≥1280px` 为两栏 grid；两种宽度都以 `.ending-cols` 为唯一滚动容器（判断路径 `.path-list` 不再内层滚动），滚动条为同色系细条（`thin` + 透明轨道 + `--c-ink-300` 滑块）；手机端仍为整页滚动。首页内层滚动同样使用同色系细滚动条（`--c-ink-500` 滑块、透明轨道）。
 
 首页第二屏教师入口 `#lessonEntry` 与菜单「课堂与设置 → 校园食品安全课」进入 `?lesson=1`；课堂落地页可进入「查看课堂结果」（`?lesson=result`）与「家庭带回家卡」（`?family=1`）；家庭卡落地页、结果页与教师端家庭参与区块可进入 A5 打印页（`?family=print`），四个页面也可通过 URL 参数直达。试吃关为固定教学货、不写正式存档、不调 AI。
+
+**v4.22 新入口**：结局页主栏影响账单后有「把账本带回家」`#endingLedgerBtn`，关闭结果卡后以应用内路由打开账本并保留内存对局；菜单「课堂与设置」组的 `#hmFamilyLedger` 打开账本 L0，`#hmElder` 进入大字版 E0。账本 `?ledger=1`、大字版 `?elder=1` / `?elder=1&ledger=1` / `?elder=1&magnet=1` 可在无 `?d/s/h/class` 业务参数时直达；`elder=1` 优先于 `ledger=1`；未知参数与 `elder=0` 走普通首页；既有分享 / 班级参数存在时新入口不抢占。
 
 ### 当前真实规模（取自代码与数据）
 
@@ -75,7 +81,7 @@
 
 补充：菜单 → 课堂与设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
-### v4.13–v4.21.1 新增能力
+### v4.13–v4.22 新增能力
 
 | 版本 | 内容 |
 |---|---|
@@ -89,6 +95,7 @@
 | v4.20 | 最终发布：更新 README / SUBMISSION_KIT 与发布记录，统一入口、部署形态与版本口径；不改业务代码。 |
 | v4.21 | **首页「一屏一件事」**（品牌句 + 今日一袋卡 + 实心主按钮 + 文字链 + 底部细带，三态保留）、**菜单四组手风琴**（开始 / 我的 / 学习 / 课堂与设置，本机 / 需服务端 / 默认关闭标签）、**结局页桌面单滚动容器与同色系细滚动条**；不改判定 / 存档 / 课堂逻辑。 |
 | v4.21.1 | 修复 **1024–1279 结局页两列重叠**（改为单列纵向布局）；**首页首屏收口**（数据签 / 教师入口移至第二屏 `.home-more`）；**320 顶栏版本号**不再裁切；菜单副标题两行不截半字、状态标签统一「本机」；首页内层滚动条同色系细条；结局页抽屉 Esc 焦点归还触发按钮。 |
+| v4.22 | **家庭反浪费账本**（`?ledger=1` / 菜单 `#hmFamilyLedger` / 结局页「把账本带回家」）：只算误扔好货 X/Y/Z（0.5 kg/份、2.5 kg CO₂e/kg、FAO 2013 估算），空态 / 无判断 / 读取失败、复制 / 下载、1080×1350 分享 PNG、A5 打印；**社区/老年大字版**（`?elder=1`、`?elder=1&ledger=1`、`?elder=1&magnet=1` / 菜单 `#hmElder`）：首屏三个主行动、复用 `apple1` 试吃判定、正文 ≥18px / 点击区 56px / 高对比 ≥7:1 / 默认减少动效、今日账本、给长辈的 A5 冰箱贴；不新增后端、判定或 `qcr_*` 键。 |
 
 ## 快速开始
 
@@ -111,7 +118,7 @@ npm run test:smoke                  # 无头 Chrome 冒烟（含移动端矩阵�
 
 | 形态 | 构建 / 启动 | 能力与边界 |
 |---|---|---|
-| **静态站** | `VITE_STATIC_MODE=1 npm run build`，把 `dist/` 放到任意静态托管（如 Netlify / 对象存储 / Nginx） | 没有 `/api`：正式对局、试吃关、结果卡、课堂版 `?lesson=1`、教师端 `?lesson=result`、家庭卡 `?family=1` / `?family=print`、存档与 PWA 离线全部在本机可用；每日榜、班级榜、联网班级与云端 AI 增强如实显示本机模式并本地降级，不写假数据。**推荐带 `VITE_STATIC_MODE=1` 构建**：`src/services/api.js` 在构建期固定进入本机模式，一次 `/api` 请求都不发（控制台无 404 噪音）；不带该变量时也会在首次探测到 404 / 200-HTML 后写入 `sessionStorage` 并短路后续请求，但推荐显式声明。 |
+| **静态站** | `VITE_STATIC_MODE=1 npm run build`，把 `dist/` 放到任意静态托管（如 Netlify / 对象存储 / Nginx） | 没有 `/api`：正式对局、试吃关、结果卡、课堂版 `?lesson=1`、教师端 `?lesson=result`、家庭卡 `?family=1` / `?family=print`、家庭反浪费账本 `?ledger=1`、社区大字版 `?elder=1` / `?elder=1&ledger=1` / `?elder=1&magnet=1`、存档与 PWA 离线全部在本机可用；每日榜、班级榜、联网班级与云端 AI 增强如实显示本机模式并本地降级，不写假数据。**推荐带 `VITE_STATIC_MODE=1` 构建**：`src/services/api.js` 在构建期固定进入本机模式，一次 `/api` 请求都不发（控制台无 404 噪音）；不带该变量时也会在首次探测到 404 / 200-HTML 后写入 `sessionStorage` 并短路后续请求，但推荐显式声明。 |
 | **Node 服务端** | `npm run build && npm start`（同源托管 `dist/` 与 `/api`，默认 `0.0.0.0:8080`）；或 `npm run build:deploy` / `sh build.sh && sh run.sh` 启动固定目录 `deploy-node/` 单进程单端口 | 由同一个 Node 进程同时提供静态页与 `/api`。**不要**用 `VITE_STATIC_MODE=1` 构建，否则前端固定走本机模式，榜单与 AI 不会请求服务端。配置 `QCR_KV_REST_URL` + `QCR_KV_REST_TOKEN` 后才启用云端每日榜 / 班级榜 / 课堂挑战榜持久化与 AI 缓存；同时配置 `QCR_AI_BASE_URL` + `QCR_AI_API_KEY` 后才启用模型增强。未配置 KV 或模型 Key 时仍可启动，服务端能力逐项本机降级并在界面如实标注。 |
 
 ```bash
@@ -131,15 +138,15 @@ sh run.sh
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 **v4.21.1 实测（2026-12-22，结局页 1024–1279 修复 + 首页首屏收口 + 菜单细节）**：
+无聚合 `npm test`，按需执行。以下为 **v4.22 实测（2026-12-22，家庭反浪费账本 + 社区/老年大字版）**：
 
 ```bash
-npm run validate      # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 22 个文件 / 990,354 字节
-npm run build         # 通过：Vite 8，86 modules，dist/ 22 个文件 / 990,354 字节（CSS 275.38 kB、data 114.19 kB、core 207.84 kB、ui 269.81 kB）
+npm run validate      # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 22 个文件 / 1,041,805 字节
+npm run build         # 通过：Vite 8，90 modules，dist/ 22 个文件 / 1,041,805 字节（CSS 293.07 kB、data 118.41 kB、core 209.61 kB、ui 297.30 kB）
 npm run test:smoke    # 233/233 通过（无头 Chrome，含 360×640 / 390×844 / 412×915 / 768×1024 / 844×390 / 1440×900 / 1536×864 / 1366×768）
 ```
 
-v4.21.1 专项检查（无头 Chrome，自测脚本）**66/66 通过**：首页 7 档尺寸（320 / 360 / 390 / 414 / 768 / 844×390 / 1440）首屏仅品牌句 / 今日一袋卡 / 主按钮 / 文字链，数据签与教师入口位于第二屏；首页三态与全部 ID；320 顶栏版本号隐藏、360+ 可见不裁切；首页内层滚动条同色细条；菜单 4 档尺寸副标题两行不截半字、状态标签统一、手风琴、`#hm*` ID 与无障碍；结局页 `1024×768` / `1024×1366` / `1100×800` / `1200×900` / `1279×800` / `1280×800` / `1440×900` 无重叠 / 单滚动容器 / 细滚动条 / 可滚到底 / 吸底固定；手机结局 `390×844` 不受影响；结局页抽屉 Esc 焦点归位（键盘 / 鼠标 / 图鉴项）；全程无页面异常。
+v4.22 专项检查（无头 Chrome，自测脚本）**96/96 通过**：菜单 `#hmFamilyLedger` / `#hmElder` 新增且既有 `#hm*` / `#rail*` ID、四组手风琴、焦点陷阱、Esc 与 aria 保留；`?ledger=1`、`?elder=1`、`?elder=1&ledger=1`、`?elder=1&magnet=1`、`elder=0`、未知参数与 `?d=` / `?class=` 并存路由；账本取数顺序与状态标签、X/Y/Z 公式、零误扔、旧字段附注、空态 / 无判断 / 读取失败 / JSON 损坏；页面 / 复制 / 分享 / 打印口径与 FAO；1080×1350 分享 PNG 尺寸与下载 / 文件名递增 / 复制 / 失败降级；A5 打印 CSS 与无头 Chrome 实际 PDF 单页 A5（账本与冰箱贴各 1 页 420×594.96 pts）；结局页「把账本带回家」保留内存对局；大字版 E0 仅三个主按钮、无经营数值 / 分数 / 排名、E1–E3 判定与五处置映射、E4 与普通账本一致；320 / 360 / 390 / 414 / 768 / 1440 与 180px（200% 缩放等效）无横向溢出；`h1` 30–36px、关键数字 40–48px、正文 ≥18px、按钮 ≥56px 且间距 ≥12px、对比度实测全部 ≥7:1（最低约 7.76:1）、无 animation / transition、键盘焦点环与 `aria-live`；全程 `/api` 请求 0、外部请求 0、控制台 0。另纯逻辑检查（Node）**8/8 通过**（`ledgerFromLogs` 只计 `discard && waste`、不混入退货 / 正常丢弃、0 份与舍入边界、旧字段标记）。v4.21.1 回归专项 **66/66 通过**（首页 7 档尺寸首屏 / 第二屏与三态、320 / 360+ 顶栏版本号、菜单副标题 / 标签 / 手风琴 / 无障碍、结局页 7 档尺寸含 1024–1279 单列无重叠 / 单滚动 / 吸底固定、手机结局、抽屉 Esc 焦点归位）。
 
 v4.19 代码基线（`f5f3876`）的专项与回归记录：课堂 UI 138 项、课堂纯逻辑 32 项、家庭卡 UI fails=0 / 纯逻辑 40 项、v4.14 UI 139 项、v4.16 布局 111 项、v4.17 修复 45 项、v4.18 教师报告 34 项、v4.19 可访问性 58 项 + 溢出/焦点环 34 项，均通过；控制台 0 错误、`/api` 请求 0。v4.20 为纯文档发布。
 
@@ -157,7 +164,7 @@ npm run test:v411     # 26/27 通过（已知旧 ASCII CO2e 断言与当前 CO�
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.21.1 实测）：`dist/` 22 个文件 / 990,354 字节（CSS 275.38 kB、data 114.19 kB、core 207.84 kB、ui 269.81 kB）；本轮未重建 `dist-single/` 与 `deploy-node/`，需要时按上方命令生成（原 `deploy-node/` 运行时 `src` 13 个模块由 `server/` 相对 import 递归收集）。
+构建产物（v4.22 实测）：`dist/` 22 个文件 / 1,041,805 字节（CSS 293.07 kB、data 118.41 kB、core 209.61 kB、ui 297.30 kB）；本轮未重建 `dist-single/` 与 `deploy-node/`，需要时按上方命令生成（原 `deploy-node/` 运行时 `src` 13 个模块由 `server/` 相对 import 递归收集）。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`validate`、`simulate`、`build`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
@@ -171,14 +178,14 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 │   ├── config.js              版本号（读 package.json）
 │   ├── game/                  纯逻辑：session / rules / pricing / market / seed / share / ending /
 │   │                          knowledge / photo / review / radar / manager / ai-intel / challenge /
-│   │                          impact / trial / foodclass / family / training / v410 / v411 …
+│   │                          impact / trial / foodclass / family / ledger / training / v410 / v411 …
 │   ├── ui/                    视图：home / hero / game / ending / posters / trial / foodclass /
-│   │                          lesson-guide / family / coach / manager / challenge / classboard /
+│   │                          lesson-guide / family / ledger / elder / coach / manager / challenge / classboard /
 │   │                          impact / drawers / scenes / ai-usage-ui …
 │   ├── data/                  静态数据：items.json、sources、endings、days、notes、achievements、
-│   │                          trial、foodclass、family、changelog …
+│   │                          trial、foodclass、family、elder、changelog …
 │   ├── services/              storage / api / ai-usage / pwa / sound
-│   └── styles/                CSS tokens 与各版本样式（index.css 汇总，含 v44–v412 与 v413–v421）
+│   └── styles/                CSS tokens 与各版本样式（index.css 汇总，含 v44–v412 与 v413–v422）
 ├── server/                    Node 服务端（零第三方运行时依赖）：index / app / store / validate /
 │                              ai / ai-prompts / ai-cache / challenge-board
 ├── public/                    manifest.webmanifest、sw.js、icons/、art/scenes/（10 张增强场景 SVG）
@@ -189,7 +196,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 ├── art/                       素材源文件：icon.html / poster.html / pwa-icon.html、architecture.mmd/.svg
 ├── build.sh / run.sh          FunctionWeb 构建与启动脚本（固定输出 deploy-node/，单进程单端口）
 ├── docs/screenshots/          界面截图（10 张；源码 ZIP 不打包）
-├── docs/releases/             发布记录：v4.13 · v4.14 · v4.15 · v4.16 · v4.17 · v4.18 · v4.19 · v4.20 · v4.21 · v4.21.1
+├── docs/releases/             发布记录：v4.13 · v4.14 · v4.15 · v4.16 · v4.17 · v4.18 · v4.19 · v4.20 · v4.21 · v4.21.1 · v4.22
 ├── .github/workflows/ci.yml   质量门禁
 ├── netlify.toml               Netlify 静态部署配置
 ├── vite.config.js / vite.config.single.js
@@ -207,7 +214,8 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`DEV_GUIDE.md`](DEV_GUIDE.md)：开发约定、目录、测试与发布检查
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
-- [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.21.1：入口、素材占位、版本说明与 v4.13→v4.21.1 迭代简表）
+- [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.22：入口、素材占位、版本说明与 v4.13→v4.22 迭代简表）
+- [`docs/releases/v4.22.md`](docs/releases/v4.22.md)：v4.22 发布记录（家庭反浪费账本 X/Y/Z 与空态、社区/老年大字版与冰箱贴、A5 打印与 1080×1350 分享卡、无障碍实测、验证与完整 bundle）
 - [`docs/releases/v4.21.1.md`](docs/releases/v4.21.1.md)：v4.21.1 修复记录（结局页 1024–1279 单列防重叠、首页首屏收口、320 顶栏与菜单细节、抽屉焦点归还、完整 bundle）
 - [`docs/releases/v4.21.md`](docs/releases/v4.21.md)：v4.21 功能发布记录（首页「一屏一件事」、菜单四组重构、结局页双栏滚动条修复）
 - [`docs/releases/v4.20.md`](docs/releases/v4.20.md)：v4.20 最终发布记录（含 v4.13–v4.19 历史记录同目录）
@@ -218,6 +226,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 ## 隐私与免责声明
 
 - 单机进度存 `localStorage`（如 `qcr_save_v3`、`qcr_daily`、`qcr_challenge_v48`、`qcr_ach`、`qcr_class`、`qcr_train`、`qcr_ai_intel_on`、`qcr_trial_done` 等）；课堂版使用 `qcr_foodclass_v1` / `qcr_foodclass_run_v1`，家庭卡使用 `qcr_familycard_v1` / `qcr_familycard_run_v1`，均与正式存档隔离；无账号、无登录、无第三方统计脚本。
+- 家庭反浪费账本只读本机当前 / 最近一局日志（`qcr_save_v3` / `qcr_history`），不写回、不清空、不上传；大字版复用既有 `qcr_trial_done`，不新增偏好或账号存储。两者均不调用 `/api` 或 AI，分享卡、打印卡与复制文案都在浏览器本地生成。
 - 课堂版 `?lesson=1`、教师端 `?lesson=result` 与家庭卡 `?family=1` / `?family=print` 全程零 `/api`、不调用 AI：学生以匿名编号出现，不收集姓名、手机号或学校，教师端只汇总本机已导入的匿名回执；教师报告声明「数据只存本机、匿名、不排名」，不报告 p 值、不称因果。
 - 服务端只在启用时保存昵称、每日榜 / 挑战榜成绩、班级码与教师密钥哈希，不保存真实姓名、手机号、学校、设备标识或图片；教师密钥服务端只存 SHA-256。未配置外部 REST KV 时本地 JSON 仅当前实例有效、重新部署即清空，界面不声称已持久化。
 - 配置模型后，只有用户主动提问、点击视觉识别或进入日终复盘时才把页面可见信息 / 图片转发给所配置的 OpenAI 兼容服务商；服务端按白名单裁剪，不发送隐藏真实状态、结局表与成就条件；图片不落盘、不写日志。模型回答与复盘缓存按接口约定处理（配置 KV 时写 KV，否则仅进程内存）。

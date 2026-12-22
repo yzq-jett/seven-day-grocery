@@ -14,6 +14,8 @@ import { renderHome } from "./ui/home.js";
 import { openDaily } from "./ui/modules.js";
 import { bootLesson } from "./ui/foodclass.js";
 import { bootFamily } from "./ui/family.js";
+import { bootLedger } from "./ui/ledger.js";
+import { bootElder } from "./ui/elder.js";
 
 /* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
 app.addEventListener("click", e => {
@@ -90,6 +92,12 @@ if(!document.querySelector('meta[name="qcr-single"]') && "serviceWorker" in navi
     if(document.visibilityState === "visible" && swReg) swReg.update().catch(function(){});
   });
 }
+/* v4.22：从结局页 / 首页以 pushState 打开账本后，浏览器返回时恢复进入前的画面 */
+window.addEventListener("popstate", function(){
+  if(!document.querySelector(".lg-page")) return;
+  if(S) route(); else renderHome();
+});
+
 /* 把界面能力注入游戏逻辑层（game/ 不再反向 import ui/） */
 hooks.route = route;
 hooks.toast = showAchieveToast;
@@ -114,6 +122,13 @@ function shareToast(text){
   if(bootFamily()) return;
   /* 校园食品安全课：?lesson=1 / ?lesson=result 直达；不读取、不清除正式对局与分享参数 */
   if(bootLesson()) return;
+  /* v4.22 家庭反浪费账本 / 社区大字版：只在没有分享与班级业务参数时识别新入口 */
+  const nq = new URLSearchParams(location.search);
+  const hasBiz = nq.has("d") || nq.has("s") || nq.has("h") || nq.has("class");
+  if(!hasBiz){
+    if(nq.get("elder") === "1" && bootElder()) return;
+    if(nq.get("ledger") === "1" && bootLedger()) return;
+  }
   const shared = readShare();
   if(!shared){ renderHome(); return; }
   clearShareUrl();

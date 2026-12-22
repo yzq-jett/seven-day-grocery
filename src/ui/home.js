@@ -29,6 +29,7 @@ import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
+import { openLedger } from "./ledger.js";
 import { openTrial, trialDone } from "./trial.js";
 import { trialItem } from "../game/trial.js";
 import { sceneSVG } from "./scenes.js";
@@ -212,6 +213,8 @@ function openHomeMenu(picked){
     item("hmFoodClass", "book", "校园食品安全课（本机课堂版）", "45 分钟 · 前测 + 七日体验 + 后测", "本机", "local"),
     item("hmFamily", "share", "家庭带回家卡", "3 个生活场景 · 约 3 分钟 · 不计分", "本机", "local"),
     item("hmTeacher", "file", "教师端（结果与打印报告）", "汇总 FC1- 回执 · A4 打印报告", "本机", "local"),
+    item("hmFamilyLedger", "scale", "家庭反浪费账本", "本局误扔好货 · 重量与碳排估算", "本机", "local"),
+    item("hmElder", "book", "社区大字版", "大字 · 高对比 · 看一袋菜与今日账本", "本机", "local"),
     item("hmClass", "target", "联网班级", "班级码 · 完成率与卡点", "需服务端", "server"),
     item("hmClassBoard", "trophy", "联网班级榜", "班级 14 天挑战榜", "需服务端", "server"),
     item("hmBoard", "receipt", "每日榜", "前 20 名与我的名次", "需服务端", "server"),
@@ -234,7 +237,7 @@ function openHomeMenu(picked){
       ${group("Start", "target", "开始", "继续 / 开张 · 试吃 · 每日一局 · 每日挑战", startBody)}
       ${group("Mine", "archive", "我的", "成就 · 结局图鉴 · 档案馆 · 决策日志", mineBody)}
       ${group("Learn", "book", "学习", "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商", learnBody)}
-      ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 教师端 · 联网榜 · 设置", classBody)}
+      ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 账本 · 大字版 · 设置", classBody)}
     </div>
   </div>`;
   document.body.appendChild(wrap);
@@ -272,6 +275,8 @@ function openHomeMenu(picked){
   go("#hmFoodClass", () => { location.href = location.pathname + "?lesson=1"; });
   go("#hmFamily", () => { location.href = location.pathname + "?family=1"; });
   go("#hmTeacher", () => { location.href = location.pathname + "?lesson=result"; });
+  go("#hmFamilyLedger", () => { openLedger({ fromApp:true }); });
+  go("#hmElder", () => { location.href = location.pathname + "?elder=1"; });
   go("#hmDaily", openDaily);
   go("#hmChallenge", () => openChallenge());
   go("#hmNews", openNotice);

@@ -68,6 +68,22 @@ export function getRaw(key){ return storage.get(key); }
 export function setRaw(key, value){ storage.set(key, value); }
 export function removeKey(key){ storage.remove(key); }
 
+/* v4.22 只读账本用：需要区分「没有记录」与「本机存储不可用 / JSON 损坏」，
+   不让底层 catch 吞掉异常；不写任何键。 */
+export function readRawStrict(key){
+  try{
+    if(typeof localStorage === "undefined") return { ok:false };
+    return { ok:true, raw: localStorage.getItem(key) };
+  }catch(e){ return { ok:false }; }
+}
+export function readJSONStrict(key){
+  const r = readRawStrict(key);
+  if(!r.ok) return { ok:false };
+  if(r.raw == null) return { ok:true, value:null };
+  try{ return { ok:true, value: JSON.parse(r.raw) }; }
+  catch(e){ return { ok:false }; }
+}
+
 /* ---------- schemaVersion 与迁移 ---------- */
 /* 迁移步骤表：键为「从哪个版本升」，值为函数 (data) => data。
    旧存档没有 __v 字段，一律视为 v2，先补到 v3，再走 v4。

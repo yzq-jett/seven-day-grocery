@@ -24,6 +24,7 @@ import { openBoard } from "./community.js";
 import { closePoster, makePoster, makeResultCard, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
 import { radarHTML } from "./radar.js";
 import { route } from "./router.js";
+import { openLedger } from "./ledger.js";
 
 function renderEnding(){
   const e = ending();
@@ -68,6 +69,10 @@ function renderEnding(){
           </div>
           <p style="font-size:12px;color:var(--c-ink-muted-paper);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
           ${impactBillHTML(runImp, "run")}
+          <div class="ending-ledger-entry">
+            <button class="btn ghost" id="endingLedgerBtn" type="button">把账本带回家</button>
+            <small>只算误扔好货 · 可打印 A5 账本 / 保存屏幕分享卡</small>
+          </div>
           ${S.late ? `<p style="font-size:12px;color:var(--c-clay-ink-paper);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
           ${(S.log && S.log.length) ? reviewHTML(S.log) : ((filterSoldMistakes(S.mistakes).length) ? `<div class="review">
             <div class="rv-h">复盘 · 你放出去的坏货 ${filterSoldMistakes(S.mistakes).length} 份</div>
@@ -108,6 +113,12 @@ function renderEnding(){
   </div>`;
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
   bindImpactCopy(runImp, "run");
+  const endingLedgerBtn = document.getElementById("endingLedgerBtn");
+  if(endingLedgerBtn) endingLedgerBtn.onclick = () => {
+    sfxTap();
+    try{ closePoster(); }catch(err){}
+    openLedger({ fromApp:true });
+  };
   document.querySelectorAll("[data-poster]").forEach(btn => {
     btn.onclick = () => {
       const kind = btn.dataset.poster;
