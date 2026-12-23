@@ -1,4 +1,4 @@
-# 服务端部署说明（v4.12.1 · FunctionWeb 单进程单端口）
+# 服务端部署说明（v4.23.3 · FunctionWeb 单进程单端口）
 
 > 目标：按平台 **FunctionWeb** 规范部署——**1 个 Node.js 20 进程、1 个端口**，同一个进程同时托管 `dist/` 静态页与 `/api/*`（每日榜 / 每日挑战榜 / 班级异步榜 / 课堂 / 教练 / 拍照辅助 / AI 店长 / 日终复盘）。
 > 不部署服务端也能玩：`dist/` 直接放静态托管即可，只是没有云端每日榜、课堂统计与模型能力。
@@ -93,7 +93,7 @@ curl -sS "https://<your-domain>/api/health"
 ```
 
 - `GET /api/health` 返回 `{ ok, version, storage, persistent, aiCache, aiCachePersistent, dateKey, seed, time }`：
-  - `version` **只从 `package.json` 读取**（单一来源，当前为 `v4.12.1`），代码里不再写第二份版本号。
+  - `version` **只从 `package.json` 读取**（单一来源，当前为 `v4.23.3`），代码里不再写第二份版本号。
   - `storage` 为 `file` / `kv` / `memory`；`persistent` 仅外部 REST KV 为 `true`；本地 JSON 与内存均为 `false`。`aiCache` 为 `kv` / `memory`，`aiCachePersistent` 表示 AI 缓存是否写入外部 KV（v4.8）。
 - `GET /api/ai/status` 返回 `{ ok, mode, configured, chat, vision, manager, review, model, visionModel, provider, cacheMode, cachePersistent, cacheTtlSeconds, cacheNote, usage, sessionLimit }`；无 Key 时 `mode:"local"` 且四项能力均为 `false`。
 - 非 `/api` 路径（前端路由）回落到 `dist/index.html`；未知 `/api` 路径返回 JSON 404 `{ ok:false, error:"not_found", message:"没有这个接口" }`，不会返回 HTML。

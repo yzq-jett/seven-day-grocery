@@ -1,4 +1,4 @@
-# 七日菜店 · 接口文档（v4.12.1）
+# 七日菜店 · 接口文档（v4.23.3）
 
 > 基地址：与静态站点同源（默认 `/api`）。
 > 内容类型：请求与响应均为 `application/json;charset=utf-8`。
@@ -52,7 +52,7 @@
 ```json
 {
   "ok": true,
-  "version": "v4.12.1",
+  "version": "v4.23.3",
   "storage": "file",
   "persistent": false,
   "aiCache": "memory",

@@ -1,4 +1,4 @@
-# AI 真实调用 Runbook + 拍照辅助现状（v4.4–v4.12.1 / FunctionWeb 部署包 deploy-node）
+# AI 真实调用 Runbook + 拍照辅助现状（v4.4–v4.23.3 / FunctionWeb 部署包 deploy-node）
 
 > 依据：只读核对 `server/ai.js`、`server/app.js`、`server/ai-prompts.js`、`server/ai-cache.js`、`server/challenge-board.js`、`server/index.js`、`server/store.js`、`tools/deploy-node-README.md`、`src/services/api.js`、`src/services/ai-usage.js`、`src/ui/coach.js`、`src/ui/manager.js`、`src/game/knowledge.js`、`src/game/photo.js`、`src/game/manager.js`、`src/game/ai-intel.js`、`tools/test-api.js`、`tools/test-mock-ai.js`、`tools/eval-coach.js`。
 > 本文只给命令与字段说明，**不包含任何真实 Key**；没有 Key 的环境不要执行「真实调用」小节里的请求（只会得到 503，不会发外部请求）。
@@ -79,7 +79,7 @@ curl -sS http://127.0.0.1:8080/api/health
 期望（本地文件存储，非持久：重新部署即清空）：HTTP 200，形如
 
 ```json
-{"ok":true,"version":"v4.12.1","storage":"file","persistent":false,"aiCache":"memory","aiCachePersistent":false,"dateKey":"2026-12-21","seed":3603247202,"time":"2026-12-21T15:00:00.000Z"}
+{"ok":true,"version":"v4.23.3","storage":"file","persistent":false,"aiCache":"memory","aiCachePersistent":false,"dateKey":"2026-12-21","seed":3603247202,"time":"2026-12-21T15:00:00.000Z"}
 ```
 
 - `version` 只从 `package.json` 读取（单一来源）；`storage` 为 `file` / `kv` / `memory`；`aiCache` 为 `kv` / `memory`（v4.8）。
