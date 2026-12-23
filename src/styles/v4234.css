@@ -1,0 +1,143 @@
+/* v4.23.4：桌面课堂/对局判定后右栏可读性修复
+   问题：≥1080 两栏 1.6fr/.8fr 且总宽受视口高度公式压缩，1280×800 下右栏仅约 329px，
+   .outcome p 又以更高优先级把 .dp-v 覆盖为 13px，五步解析展开后文字仅约 213px 宽、
+   结果容器高 1146px 超出视口并被 #app 裁切；1024–1079 则被收成 512px 单栏，两侧大片留白。
+   约束：只改桌面布局与字号；不改判定、存档、课堂统计、qcr_*、tools/ 与 public/sw.js；
+   ≤767px 五步解析折叠与底部 sticky 保持原样。 */
+
+/* ≥1080：放宽总宽并提高右栏占比（普通对局与课堂共用） */
+@media (min-width:1080px){
+  .board{
+    max-width:min(1280px, 100%);
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+  }
+}
+
+/* ≥1024：判定后（结果页）统一两栏，右栏独立纵向滚动，五步解析完整收在右栏内 */
+@media (min-width:1024px){
+  .board:has(> .decide.has-out){
+    display:grid !important;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+    grid-template-rows:minmax(0,1fr) !important;
+    column-gap:20px;
+    width:100%;
+    max-width:min(1280px, 100%) !important;
+    margin:0 auto;
+    padding:0 12px 8px;
+    box-sizing:border-box;
+    overflow:hidden !important;
+    align-items:stretch;
+  }
+  .board:has(> .decide.has-out) > .game-left{
+    grid-column:1;
+    grid-row:1;
+    width:auto !important;
+    max-width:none !important;
+    margin:0 !important;
+    flex:1 1 auto !important;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .board:has(> .decide.has-out) > .game-left > .evidence{
+    flex:0 0 auto;
+    min-width:0;
+    min-height:0;
+    overflow:visible;
+    display:flex;
+    flex-direction:column;
+    padding:10px 12px 8px;
+    border-right:0;
+  }
+  .board:has(> .decide.has-out) > .decide{
+    grid-column:2;
+    grid-row:1;
+    position:static !important;
+    align-self:stretch !important;
+    display:flex !important;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    width:auto !important;
+    max-width:none !important;
+    height:100% !important;
+    max-height:100% !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    gap:0;
+    padding:0 6px 4px 4px;
+    border-left:0;
+    background:transparent;
+  }
+  .board:has(> .decide.has-out) > .decide > .outcome{
+    grid-column:auto;
+    grid-row:auto;
+    flex:0 0 auto;
+    min-width:0;
+    height:auto;
+    max-height:none;
+    overflow:visible;
+    padding:4px 0;
+    align-self:stretch;
+  }
+
+  /* 右栏正文字号与换行：覆盖 .outcome p 对 .dp-v 的字号覆盖 */
+  .board > .decide.has-out .outcome p{
+    font-size:14px;
+    line-height:1.75;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .board > .decide.has-out .outcome .dp-v{
+    font-size:14px;
+    line-height:1.75;
+    color:var(--c-ink-700);
+    min-width:0;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .board > .decide.has-out .outcome .dp-k{
+    font-size:12px;
+    line-height:1.65;
+    color:#8A5A12;
+  }
+  .board > .decide.has-out .outcome .dp-step.dp-evidence .dp-k{color:var(--c-leaf-600);}
+  .board > .decide.has-out .outcome .dp-step.dp-misconception .dp-k{color:var(--c-clay-500);}
+  .board > .decide.has-out .outcome .dp-head b{font-size:12.5px;color:var(--c-leaf-600);}
+  .board > .decide.has-out .outcome .dp-head span{font-size:11.5px;line-height:1.5;color:var(--c-ink-500);}
+  .board > .decide.has-out .outcome .depth-panel{
+    min-width:0;
+    padding:12px 14px;
+    background:rgba(63,139,99,.05);
+    border-color:rgba(58,46,36,.16);
+  }
+  .board > .decide.has-out .outcome .dp-steps{min-width:0;}
+  .board > .decide.has-out .outcome .dp-step{
+    grid-template-columns:88px minmax(0,1fr);
+    gap:10px;
+    min-width:0;
+    border-top-color:rgba(58,46,36,.14);
+  }
+  .board > .decide.has-out .outcome .oc-know p{font-size:14px;line-height:1.75;}
+  .board > .decide.has-out .outcome .oc-src{font-size:12px;}
+  .board > .decide.has-out .outcome .oc-note{font-size:12.5px;line-height:1.65;}
+
+  /* 试吃关共用五步解析：桌面同步放大正文，右栏自身可滚动 */
+  .trial-right .dp-v{
+    font-size:14px;
+    line-height:1.75;
+    min-width:0;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .trial-right .dp-k{font-size:12px;line-height:1.65;}
+  .trial-right .dp-head b{font-size:12.5px;}
+  .trial-right .dp-head span{font-size:11.5px;line-height:1.5;}
+  .trial-right .depth-panel{min-width:0;padding:12px 14px;}
+  .trial-right .dp-step{grid-template-columns:88px minmax(0,1fr);gap:10px;min-width:0;}
+}
