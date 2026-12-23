@@ -28,3 +28,52 @@
 @media (max-width:340px){
   .v421-home .home-weather{font-size:12px;letter-spacing:.01em;}
 }
+
+/* v4.23.3：≤767px 前测/后测「下一题」底部 sticky；桌面与平板保持原布局 */
+@media (max-width:767px){
+  .fc-quiz-page .fc-qcard{
+    /* 内容底部预留按钮区高度，滚到底时正文不会被按钮压住 */
+    padding-bottom:16px;
+  }
+  .fc-quiz-page .fc-quiz-nav{
+    position:sticky;
+    bottom:0;
+    z-index:6;
+    margin:10px -16px -16px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:var(--c-paper-50);
+    border-top:1px solid var(--c-paper-line);
+    border-radius:0 0 14px 14px;
+    box-shadow:0 -12px 24px -16px rgba(0,0,0,.45);
+  }
+  .fc-quiz-page .fc-quiz-nav .btn{min-height:46px;}
+}
+@media (min-width:641px) and (max-width:767px){
+  .fc-quiz-page .fc-quiz-nav{
+    margin-left:-24px;
+    margin-right:-24px;
+    margin-bottom:-16px;
+    padding-left:24px;
+    padding-right:24px;
+  }
+}
+
+/* v4.23.3：≤767px 日终「继续下一天 / 睡到明天」常驻夜晚卡片底部 sticky，
+   不遮挡本日影响、流水与判断明细：按钮在文档流末尾占位，滚到底时明细完整露出 */
+@media (max-width:767px){
+  .night-overlay{
+    /* 键盘聚焦 / scrollIntoView 时为底部 sticky 按钮留出空间 */
+    scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  }
+  .night-overlay .night-cta{
+    position:sticky;
+    bottom:0;
+    z-index:5;
+    margin:8px -18px 0;
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+    background:#26332C;
+    border-top:1px solid rgba(255,255,255,.1);
+    box-shadow:0 -14px 26px -18px rgba(0,0,0,.85);
+  }
+  .night-overlay .night-cta .btn{min-height:48px;}
+}
