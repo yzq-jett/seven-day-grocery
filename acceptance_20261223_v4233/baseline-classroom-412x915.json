@@ -1,0 +1,689 @@
+{
+  "tag": "412x915",
+  "base": "https://37rbpconhtf90qqeebh.traesite.cn/",
+  "home": {
+    "exists": false,
+    "homeOverflow": {
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "scrollY": 0
+    },
+    "homePrimary": {
+      "exists": true,
+      "sel": "#trialBtn, #startBtn",
+      "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+      "rect": {
+        "x": 14,
+        "y": 591.7,
+        "w": 211.7,
+        "h": 74.5,
+        "right": 225.7,
+        "bottom": 666.2
+      },
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "18px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "SMALL",
+        "id": "",
+        "cls": "",
+        "text": "不写正式存档 · 不计成就 · 不调 AI",
+        "chain": [
+          "SMALL.",
+          "BUTTON#trialBtn.home-primary",
+          "DIV.hero-actions",
+          "DIV.hero-stage"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": null
+    }
+  },
+  "pre": [
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 998.9,
+        "w": 174,
+        "h": 44,
+        "right": 385,
+        "bottom": 1042.9
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 988.9,
+          "bottom": 1042.9,
+          "h": 54
+        },
+        "inViewport": false
+      },
+      "q": 1,
+      "kicker": "前测 · 1 / 5"
+    },
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 998.9,
+        "w": 174,
+        "h": 44,
+        "right": 385,
+        "bottom": 1042.9
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 988.9,
+          "bottom": 1042.9,
+          "h": 54
+        },
+        "inViewport": false
+      },
+      "q": 2,
+      "kicker": "前测 · 2 / 5"
+    }
+  ],
+  "nights": [
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1168.9,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1217.9
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1158.9,
+          "bottom": 1217.9,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 1 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1254,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1168.9,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1217.9
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1158.9,
+          "bottom": 1217.9,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 2 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1254,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1121,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1170
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1111,
+          "bottom": 1170,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 3 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1206,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1148.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1197.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1138.7,
+          "bottom": 1197.7,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 4 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1234,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1190.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1239.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1180.7,
+          "bottom": 1239.7,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 5 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1276,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 1247.4,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1296.4
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1237.4,
+          "bottom": 1296.4,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 6 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1333,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "看看这七天的结局",
+      "rect": {
+        "x": 31,
+        "y": 1265.6,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 1314.6
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1255.6,
+          "bottom": 1314.6,
+          "h": 59
+        },
+        "inViewport": false
+      },
+      "dayKicker": "第 7 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1351,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    }
+  ],
+  "post": [
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 1023.4,
+        "w": 174,
+        "h": 44,
+        "right": 385,
+        "bottom": 1067.4
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1013.4,
+          "bottom": 1067.4,
+          "h": 54
+        },
+        "inViewport": false
+      },
+      "q": 1,
+      "kicker": "后测 · 1 / 5"
+    },
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 1078.7,
+        "w": 174,
+        "h": 44,
+        "right": 385,
+        "bottom": 1122.7
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": false,
+      "hitSelf": false,
+      "hitInfo": null,
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "static",
+        "bottom": "auto",
+        "rect": {
+          "top": 1068.7,
+          "bottom": 1122.7,
+          "h": 54
+        },
+        "inViewport": false
+      },
+      "q": 2,
+      "kicker": "后测 · 2 / 5"
+    }
+  ],
+  "receipt": {
+    "len": 732,
+    "prefix": "FC1-",
+    "valid": true,
+    "hasReceipt": true,
+    "gameKeys": [
+      "status",
+      "days",
+      "j",
+      "ba",
+      "bc",
+      "dc",
+      "both",
+      "guess",
+      "safe",
+      "waste",
+      "acc",
+      "H",
+      "P",
+      "T",
+      "intel",
+      "ending",
+      "grade",
+      "early",
+      "sec",
+      "wrong",
+      "m6s",
+      "m6w"
+    ],
+    "m6": {
+      "m6s": 1,
+      "m6w": 0
+    },
+    "pre": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ],
+    "post": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ]
+  },
+  "resultPage": {
+    "url": "https://37rbpconhtf90qqeebh.traesite.cn/?lesson=result",
+    "hasReport": true,
+    "meta": "本机汇总 · n=1 份有效配对 · 2026-12-23",
+    "n": 6,
+    "docSW": 412,
+    "iw": 412
+  },
+  "errors": {
+    "home": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "pre": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "game": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "post-receipt": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "result-page": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    }
+  },
+  "verdict": {
+    "weatherVisible": false,
+    "preNext": false,
+    "postNext": false,
+    "nightContinue": false,
+    "flow": true,
+    "errors": true
+  },
+  "play": {
+    "ending": true,
+    "judged": 23,
+    "fallbacks": 0
+  }
+}

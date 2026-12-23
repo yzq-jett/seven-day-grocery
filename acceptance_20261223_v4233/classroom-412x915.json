@@ -1,0 +1,847 @@
+{
+  "tag": "412x915",
+  "base": "https://37r3hb2iavj1n44uijd.traesite.cn/",
+  "home": {
+    "exists": true,
+    "sel": "#homeWeather",
+    "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+    "rect": {
+      "x": 14,
+      "y": 661.3,
+      "w": 384,
+      "h": 18.8,
+      "right": 398,
+      "bottom": 680.1
+    },
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "position": "static",
+    "fontSize": "12.5px",
+    "pointerEvents": "auto",
+    "disabled": false,
+    "inViewport": true,
+    "hitSelf": true,
+    "hitInfo": {
+      "tag": "SPAN",
+      "id": "",
+      "cls": "",
+      "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+      "chain": [
+        "SPAN.",
+        "P#homeWeather.home-weather",
+        "DIV.hero-actions",
+        "DIV.hero-stage"
+      ]
+    },
+    "scrollY": 0,
+    "iw": 412,
+    "ih": 915,
+    "docSW": 412,
+    "docCW": 412,
+    "nav": null,
+    "homeOverflow": {
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "scrollY": 0
+    },
+    "homePrimary": {
+      "exists": true,
+      "sel": "#trialBtn, #startBtn",
+      "text": "30 秒判断这袋菜 不写正式存档 · 不计成就 · 不调 AI",
+      "rect": {
+        "x": 14,
+        "y": 577.8,
+        "w": 211.7,
+        "h": 74.5,
+        "right": 225.7,
+        "bottom": 652.3
+      },
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "18px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "SMALL",
+        "id": "",
+        "cls": "",
+        "text": "不写正式存档 · 不计成就 · 不调 AI",
+        "chain": [
+          "SMALL.",
+          "BUTTON#trialBtn.home-primary",
+          "DIV.hero-actions",
+          "DIV.hero-stage"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": null
+    }
+  },
+  "pre": [
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 859,
+        "w": 174,
+        "h": 46,
+        "right": 385,
+        "bottom": 905
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "fcNext",
+        "cls": "btn fc-primary",
+        "text": "下一题 →",
+        "chain": [
+          "BUTTON#fcNext.btn.fc-primary",
+          "DIV.fc-quiz-nav",
+          "SECTION.fc-card.fc-acard",
+          "DIV.fc-quiz-grid"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 838,
+          "bottom": 915,
+          "h": 77
+        },
+        "inViewport": true
+      },
+      "q": 1,
+      "kicker": "前测 · 1 / 5"
+    },
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 859,
+        "w": 174,
+        "h": 46,
+        "right": 385,
+        "bottom": 905
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "fcNext",
+        "cls": "btn fc-primary",
+        "text": "下一题 →",
+        "chain": [
+          "BUTTON#fcNext.btn.fc-primary",
+          "DIV.fc-quiz-nav",
+          "SECTION.fc-card.fc-acard",
+          "DIV.fc-quiz-grid"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 838,
+          "bottom": 915,
+          "h": 77
+        },
+        "inViewport": true
+      },
+      "q": 2,
+      "kicker": "前测 · 2 / 5"
+    }
+  ],
+  "nights": [
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.7,
+          "bottom": 899.7,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 1 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1281,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.9,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.9
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.9,
+          "bottom": 899.9,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 2 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1281,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.9,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.9
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.9,
+          "bottom": 899.9,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 3 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1233,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.7,
+          "bottom": 899.7,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 4 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1261,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.7,
+          "bottom": 899.7,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 5 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1303,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "继续下一天",
+      "rect": {
+        "x": 31,
+        "y": 840.1,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.1
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "继续下一天",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.1,
+          "bottom": 899.1,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 6 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1360,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    },
+    {
+      "exists": true,
+      "sel": "#nightBtn",
+      "text": "看看这七天的结局",
+      "rect": {
+        "x": 31,
+        "y": 840.7,
+        "w": 350,
+        "h": 49,
+        "right": 381,
+        "bottom": 889.7
+      },
+      "display": "inline-block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "15px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "nightBtn",
+        "cls": "btn",
+        "text": "看看这七天的结局",
+        "chain": [
+          "BUTTON#nightBtn.btn",
+          "DIV.night-cta",
+          "ASIDE.night-side",
+          "DIV.night-cols"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "night-cta",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 819.7,
+          "bottom": 899.7,
+          "h": 80
+        },
+        "inViewport": true
+      },
+      "dayKicker": "第 7 天 · 夜",
+      "overlay": {
+        "scrollTop": 0,
+        "scrollHeight": 1378,
+        "clientHeight": 915,
+        "overflowY": "auto",
+        "position": "fixed"
+      }
+    }
+  ],
+  "post": [
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 859,
+        "w": 174,
+        "h": 46,
+        "right": 385,
+        "bottom": 905
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "fcNext",
+        "cls": "btn fc-primary",
+        "text": "下一题 →",
+        "chain": [
+          "BUTTON#fcNext.btn.fc-primary",
+          "DIV.fc-quiz-nav",
+          "SECTION.fc-card.fc-acard",
+          "DIV.fc-quiz-grid"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 838,
+          "bottom": 915,
+          "h": 77
+        },
+        "inViewport": true
+      },
+      "q": 1,
+      "kicker": "后测 · 1 / 5"
+    },
+    {
+      "exists": true,
+      "sel": "#fcNext",
+      "text": "下一题 →",
+      "rect": {
+        "x": 211,
+        "y": 859,
+        "w": 174,
+        "h": 46,
+        "right": 385,
+        "bottom": 905
+      },
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "static",
+      "fontSize": "13.5px",
+      "pointerEvents": "auto",
+      "disabled": false,
+      "inViewport": true,
+      "hitSelf": true,
+      "hitInfo": {
+        "tag": "BUTTON",
+        "id": "fcNext",
+        "cls": "btn fc-primary",
+        "text": "下一题 →",
+        "chain": [
+          "BUTTON#fcNext.btn.fc-primary",
+          "DIV.fc-quiz-nav",
+          "SECTION.fc-card.fc-acard",
+          "DIV.fc-quiz-grid"
+        ]
+      },
+      "scrollY": 0,
+      "iw": 412,
+      "ih": 915,
+      "docSW": 412,
+      "docCW": 412,
+      "nav": {
+        "cls": "fc-quiz-nav",
+        "position": "sticky",
+        "bottom": "0px",
+        "rect": {
+          "top": 838,
+          "bottom": 915,
+          "h": 77
+        },
+        "inViewport": true
+      },
+      "q": 2,
+      "kicker": "后测 · 2 / 5"
+    }
+  ],
+  "receipt": {
+    "len": 732,
+    "prefix": "FC1-",
+    "valid": true,
+    "hasReceipt": true,
+    "gameKeys": [
+      "status",
+      "days",
+      "j",
+      "ba",
+      "bc",
+      "dc",
+      "both",
+      "guess",
+      "safe",
+      "waste",
+      "acc",
+      "H",
+      "P",
+      "T",
+      "intel",
+      "ending",
+      "grade",
+      "early",
+      "sec",
+      "wrong",
+      "m6s",
+      "m6w"
+    ],
+    "m6": {
+      "m6s": 1,
+      "m6w": 0
+    },
+    "pre": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ],
+    "post": [
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ],
+      [
+        "smell",
+        "sell"
+      ]
+    ]
+  },
+  "resultPage": {
+    "url": "https://37r3hb2iavj1n44uijd.traesite.cn/?lesson=result",
+    "hasReport": true,
+    "meta": "本机汇总 · n=1 份有效配对 · 2026-12-23",
+    "n": 6,
+    "docSW": 412,
+    "iw": 412
+  },
+  "errors": {
+    "home": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "pre": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "game": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "post-receipt": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    },
+    "result-page": {
+      "consoleErrors": 0,
+      "logErrors": 0,
+      "exceptions": 0,
+      "resp4xx": 0,
+      "api": 0
+    }
+  },
+  "verdict": {
+    "weatherVisible": true,
+    "preNext": true,
+    "postNext": true,
+    "nightContinue": true,
+    "flow": true,
+    "errors": true
+  },
+  "play": {
+    "ending": true,
+    "judged": 23,
+    "fallbacks": 0
+  }
+}

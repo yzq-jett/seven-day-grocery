@@ -1,0 +1,520 @@
+{
+  "黑斑香蕉": {
+    "id": "banana1",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "结块面粉": {
+    "id": "flour1",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "磕碰苹果": {
+    "id": "apple1",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "长毛草莓": {
+    "id": "strawberry1",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "发蔫青菜": {
+    "id": "greens1",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "裂口番茄": {
+    "id": "tomato1",
+    "truth": "borderline",
+    "bases": [
+      "mold",
+      "touch",
+      "cut"
+    ]
+  },
+  "发芽土豆": {
+    "id": "potato1",
+    "truth": "toxin",
+    "bases": [
+      "mold"
+    ]
+  },
+  "隔夜西瓜": {
+    "id": "watermelon1",
+    "truth": "borderline",
+    "bases": [
+      "touch",
+      "date",
+      "cut"
+    ]
+  },
+  "一角变褐的苹果": {
+    "id": "apple2",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "绿毛橘子": {
+    "id": "orange1",
+    "truth": "microbe",
+    "bases": [
+      "mold",
+      "cut"
+    ]
+  },
+  "受潮大米": {
+    "id": "rice1",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "发芽大蒜": {
+    "id": "garlic1",
+    "truth": "safe",
+    "bases": [
+      "mold",
+      "touch"
+    ]
+  },
+  "变色花生": {
+    "id": "peanut1",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold"
+    ]
+  },
+  "陈味玉米糁": {
+    "id": "corn1",
+    "truth": "borderline",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "久泡银耳": {
+    "id": "tremella1",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "压伤草莓": {
+    "id": "strawberry2",
+    "truth": "borderline",
+    "bases": [
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "新米": {
+    "id": "rice2",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "touch"
+    ]
+  },
+  "发黏青菜": {
+    "id": "greens2",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "touch"
+    ]
+  },
+  "发软橘子": {
+    "id": "orange2",
+    "truth": "borderline",
+    "bases": [
+      "mold",
+      "touch"
+    ]
+  },
+  "全黑香蕉": {
+    "id": "banana2",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "cut"
+    ]
+  },
+  "光亮苹果": {
+    "id": "apple3",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "打蜡苹果": {
+    "id": "waxApple",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "冷藏番茄": {
+    "id": "coldTomato",
+    "truth": "safe",
+    "bases": [
+      "touch",
+      "date",
+      "cut"
+    ]
+  },
+  "断面发红的甘蔗": {
+    "id": "sugarcane",
+    "truth": "lethal",
+    "bases": [
+      "smell",
+      "cut"
+    ]
+  },
+  "黑斑红薯": {
+    "id": "sweetpotato",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "cut"
+    ]
+  },
+  "起泡豆浆": {
+    "id": "soymilk",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "四季豆": {
+    "id": "greenbean",
+    "truth": "microbe",
+    "bases": [
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "鲜黄花菜": {
+    "id": "daylily",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "date"
+    ]
+  },
+  "腌了三天的咸菜": {
+    "id": "pickle",
+    "truth": "borderline",
+    "bases": [
+      "touch",
+      "date"
+    ]
+  },
+  "泡了一夜的黑木耳": {
+    "id": "woodear",
+    "truth": "lethal",
+    "bases": [
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "溏心蛋": {
+    "id": "egg",
+    "truth": "microbe",
+    "bases": [
+      "mold",
+      "date",
+      "cut"
+    ]
+  },
+  "生牛奶": {
+    "id": "rawmilk",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "date"
+    ]
+  },
+  "土榨花生油": {
+    "id": "farmoil",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "青番茄": {
+    "id": "greentomato",
+    "truth": "toxin",
+    "bases": [
+      "mold",
+      "touch"
+    ]
+  },
+  "苦杏仁": {
+    "id": "almond",
+    "truth": "lethal",
+    "bases": [
+      "smell",
+      "mold"
+    ]
+  },
+  "一角发软的生姜": {
+    "id": "ginger",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "不动的螃蟹": {
+    "id": "deadcrab",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "touch",
+      "date"
+    ]
+  },
+  "结晶蜂蜜": {
+    "id": "honey",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "白霜巧克力": {
+    "id": "chocolate",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold"
+    ]
+  },
+  "分层酸奶": {
+    "id": "yogurt",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "蓝斑韭菜": {
+    "id": "chive",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "虫眼豇豆": {
+    "id": "cowpea",
+    "truth": "toxin",
+    "bases": [
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "白霜葡萄": {
+    "id": "grape1",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "裂果葡萄": {
+    "id": "grape2",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "cut"
+    ]
+  },
+  "褐色软斑桃": {
+    "id": "peach",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "苦黄瓜": {
+    "id": "cucumber",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "开封金针菇": {
+    "id": "mushroom",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "颜色很白的莲藕": {
+    "id": "lotus",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "cut"
+    ]
+  },
+  "刺鼻味荔枝": {
+    "id": "lychee",
+    "truth": "borderline",
+    "bases": [
+      "smell",
+      "mold",
+      "date"
+    ]
+  },
+  "裂纹鸡蛋": {
+    "id": "egg2",
+    "truth": "microbe",
+    "bases": [
+      "mold",
+      "date"
+    ]
+  },
+  "生鸡肉": {
+    "id": "chicken",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "隔夜米饭": {
+    "id": "ricebowl",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "touch",
+      "date"
+    ]
+  },
+  "常温凉拌菜": {
+    "id": "salad",
+    "truth": "microbe",
+    "bases": [
+      "smell",
+      "touch",
+      "date"
+    ]
+  },
+  "发芽花生": {
+    "id": "peanut2",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "mold",
+      "touch",
+      "date"
+    ]
+  },
+  "涩柿子": {
+    "id": "persimmon",
+    "truth": "safe",
+    "bases": [
+      "smell",
+      "mold",
+      "touch"
+    ]
+  },
+  "生白果": {
+    "id": "ginkgo",
+    "truth": "lethal",
+    "bases": [
+      "date",
+      "cut"
+    ]
+  },
+  "生木薯": {
+    "id": "cassava",
+    "truth": "lethal",
+    "bases": [
+      "mold",
+      "date",
+      "cut"
+    ]
+  },
+  "鲜蕨菜": {
+    "id": "fern",
+    "truth": "toxin",
+    "bases": [
+      "smell",
+      "date"
+    ]
+  },
+  "无根豆芽": {
+    "id": "sprout",
+    "truth": "borderline",
+    "bases": [
+      "mold",
+      "date"
+    ]
+  }
+}

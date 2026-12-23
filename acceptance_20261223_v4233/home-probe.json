@@ -1,0 +1,795 @@
+{
+  "widths": {
+    "320": {
+      "w": 320,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 559.2,
+        "w": 292,
+        "h": 59.5,
+        "right": 306,
+        "bottom": 618.7
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 626.7,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 670.7
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 679.7,
+        "w": 292,
+        "h": 18,
+        "right": 306,
+        "bottom": 697.7,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 320,
+      "docCW": 320,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 292,
+        "children": [
+          "BUTTON.home-primary:292",
+          "BUTTON.home-link:158",
+          "P.home-weather:292"
+        ]
+      }
+    },
+    "340": {
+      "w": 340,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 546.9,
+        "w": 312,
+        "h": 59.5,
+        "right": 326,
+        "bottom": 606.4
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 614.4,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 658.4
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 667.4,
+        "w": 312,
+        "h": 18,
+        "right": 326,
+        "bottom": 685.4,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 340,
+      "docCW": 340,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 312,
+        "children": [
+          "BUTTON.home-primary:312",
+          "BUTTON.home-link:158",
+          "P.home-weather:312"
+        ]
+      }
+    },
+    "360": {
+      "w": 360,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 546.8,
+        "w": 332,
+        "h": 59.5,
+        "right": 346,
+        "bottom": 606.3
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 614.3,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 658.3
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 667.3,
+        "w": 332,
+        "h": 18.8,
+        "right": 346,
+        "bottom": 686.1,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 360,
+      "docCW": 360,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 332,
+        "children": [
+          "BUTTON.home-primary:332",
+          "BUTTON.home-link:158",
+          "P.home-weather:332"
+        ]
+      }
+    },
+    "375": {
+      "w": 375,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 548.3,
+        "w": 347,
+        "h": 59.5,
+        "right": 361,
+        "bottom": 607.8
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 615.8,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 659.8
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 668.8,
+        "w": 347,
+        "h": 18.8,
+        "right": 361,
+        "bottom": 687.5,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 375,
+      "docCW": 375,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 347,
+        "children": [
+          "BUTTON.home-primary:347",
+          "BUTTON.home-link:158",
+          "P.home-weather:347"
+        ]
+      }
+    },
+    "390": {
+      "w": 390,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 549.7,
+        "w": 362,
+        "h": 59.5,
+        "right": 376,
+        "bottom": 609.2
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 617.2,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 661.2
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 670.2,
+        "w": 362,
+        "h": 18.8,
+        "right": 376,
+        "bottom": 689,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 390,
+      "docCW": 390,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 362,
+        "children": [
+          "BUTTON.home-primary:362",
+          "BUTTON.home-link:158",
+          "P.home-weather:362"
+        ]
+      }
+    },
+    "400": {
+      "w": 400,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 550.7,
+        "w": 372,
+        "h": 59.5,
+        "right": 386,
+        "bottom": 610.2
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 14,
+        "y": 618.2,
+        "w": 158.3,
+        "h": 44,
+        "right": 172.3,
+        "bottom": 662.2
+      },
+      "overlap": {
+        "ix": 158.3,
+        "iy": 0,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 671.2,
+        "w": 372,
+        "h": 18.8,
+        "right": 386,
+        "bottom": 689.9,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 400,
+      "docCW": 400,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 372,
+        "children": [
+          "BUTTON.home-primary:372",
+          "BUTTON.home-link:158",
+          "P.home-weather:372"
+        ]
+      }
+    },
+    "412": {
+      "w": 412,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 570.3,
+        "w": 211.7,
+        "h": 74.5,
+        "right": 225.7,
+        "bottom": 644.8
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 239.7,
+        "y": 585.6,
+        "w": 158.3,
+        "h": 44,
+        "right": 398,
+        "bottom": 629.6
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 653.8,
+        "w": 384,
+        "h": 18.8,
+        "right": 398,
+        "bottom": 672.6,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 412,
+      "docCW": 412,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 384,
+        "children": [
+          "BUTTON.home-primary:212",
+          "BUTTON.home-link:158",
+          "P.home-weather:384"
+        ]
+      }
+    },
+    "414": {
+      "w": 414,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 570.5,
+        "w": 213.7,
+        "h": 74.5,
+        "right": 227.7,
+        "bottom": 645
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 241.7,
+        "y": 585.8,
+        "w": 158.3,
+        "h": 44,
+        "right": 400,
+        "bottom": 629.8
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 654,
+        "w": 386,
+        "h": 18.8,
+        "right": 400,
+        "bottom": 672.8,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 414,
+      "docCW": 414,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 386,
+        "children": [
+          "BUTTON.home-primary:214",
+          "BUTTON.home-link:158",
+          "P.home-weather:386"
+        ]
+      }
+    },
+    "430": {
+      "w": 430,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 572,
+        "w": 229.7,
+        "h": 74.5,
+        "right": 243.7,
+        "bottom": 646.5
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 257.7,
+        "y": 587.3,
+        "w": 158.3,
+        "h": 44,
+        "right": 416,
+        "bottom": 631.3
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 655.5,
+        "w": 402,
+        "h": 18.8,
+        "right": 416,
+        "bottom": 674.3,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 430,
+      "docCW": 430,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 402,
+        "children": [
+          "BUTTON.home-primary:230",
+          "BUTTON.home-link:158",
+          "P.home-weather:402"
+        ]
+      }
+    },
+    "480": {
+      "w": 480,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 584,
+        "w": 279.7,
+        "h": 59.5,
+        "right": 293.7,
+        "bottom": 643.5
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 307.7,
+        "y": 591.7,
+        "w": 158.3,
+        "h": 44,
+        "right": 466,
+        "bottom": 635.7
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 652.5,
+        "w": 452,
+        "h": 18.8,
+        "right": 466,
+        "bottom": 671.2,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 480,
+      "docCW": 480,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 452,
+        "children": [
+          "BUTTON.home-primary:280",
+          "BUTTON.home-link:158",
+          "P.home-weather:452"
+        ]
+      }
+    },
+    "600": {
+      "w": 600,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 14,
+        "y": 584,
+        "w": 399.7,
+        "h": 59.5,
+        "right": 413.7,
+        "bottom": 643.5
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 427.7,
+        "y": 591.7,
+        "w": 158.3,
+        "h": 44,
+        "right": 586,
+        "bottom": 635.7
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 14,
+        "y": 652.5,
+        "w": 572,
+        "h": 18.8,
+        "right": 586,
+        "bottom": 671.2,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 600,
+      "docCW": 600,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 572,
+        "children": [
+          "BUTTON.home-primary:400",
+          "BUTTON.home-link:158",
+          "P.home-weather:572"
+        ]
+      }
+    },
+    "768": {
+      "w": 768,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 93,
+        "y": 584,
+        "w": 399.7,
+        "h": 59.5,
+        "right": 492.7,
+        "bottom": 643.5
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 506.7,
+        "y": 591.7,
+        "w": 158.3,
+        "h": 44,
+        "right": 665,
+        "bottom": 635.7
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 93,
+        "y": 652.5,
+        "w": 572,
+        "h": 18.8,
+        "right": 665,
+        "bottom": 671.2,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 768,
+      "docCW": 768,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 572,
+        "children": [
+          "BUTTON.home-primary:400",
+          "BUTTON.home-link:158",
+          "P.home-weather:572"
+        ]
+      }
+    },
+    "1024": {
+      "w": 1024,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 45,
+        "y": 493.5,
+        "w": 236,
+        "h": 59.5,
+        "right": 281,
+        "bottom": 553
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 295,
+        "y": 501.3,
+        "w": 158.3,
+        "h": 44,
+        "right": 453.3,
+        "bottom": 545.3
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 45,
+        "y": 562,
+        "w": 506.8,
+        "h": 18.8,
+        "right": 551.8,
+        "bottom": 580.8,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 1024,
+      "docCW": 1024,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 507,
+        "children": [
+          "BUTTON.home-primary:236",
+          "BUTTON.home-link:158",
+          "P.home-weather:507"
+        ]
+      }
+    },
+    "1440": {
+      "w": 1440,
+      "ih": 900,
+      "a": {
+        "id": "trialBtn",
+        "x": 138.4,
+        "y": 504.4,
+        "w": 236,
+        "h": 59.5,
+        "right": 374.4,
+        "bottom": 563.9
+      },
+      "b": {
+        "id": "startBtn",
+        "text": "跳过试吃，直接开张 →",
+        "x": 388.4,
+        "y": 512.1,
+        "w": 158.3,
+        "h": 44,
+        "right": 546.6,
+        "bottom": 556.1
+      },
+      "overlap": {
+        "ix": 0,
+        "iy": 44,
+        "area": 0
+      },
+      "hit": {
+        "tag": "BUTTON",
+        "id": "startBtn",
+        "cls": "home-link",
+        "isLink": true
+      },
+      "weather": {
+        "x": 138.4,
+        "y": 572.9,
+        "w": 705.3,
+        "h": 18.8,
+        "right": 843.6,
+        "bottom": 591.6,
+        "text": "秋收 · 第 1 天 · 20–26°C · 干燥",
+        "inViewport": true
+      },
+      "docSW": 1440,
+      "docCW": 1440,
+      "actions": {
+        "display": "flex",
+        "flexWrap": "wrap",
+        "w": 705,
+        "children": [
+          "BUTTON.home-primary:236",
+          "BUTTON.home-link:158",
+          "P.home-weather:705"
+        ]
+      }
+    }
+  },
+  "err": {
+    "cErr": 0,
+    "logErr": 0,
+    "exc": 0,
+    "r4": 0,
+    "api": 0
+  }
+}
