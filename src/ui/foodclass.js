@@ -1070,6 +1070,9 @@ function teacherReportHTML(r){
       </li>`).join("")}</ol>`
     : `<p class="fc-report-note">${r.empty ? "暂无有效配对" : "n<5：只列原始记录"}，暂不列出 Top 3 错题。</p>`;
 
+  /* v4.23.2：≥1024px 两栏（左：前后测变化 / 右：误区或建议）；≤1023px 单栏，
+     逐题与 Top 3、家庭参与与局限等次要说明默认折叠（details 由 syncResultFolds 按宽度控制）。
+     保留原始章节顺序与 #fcMisconceptionMap / #fcReportTitle，打印时恢复单栏。 */
   return `<header class="fc-report-head">
     <div>
       <p class="fc-report-kicker">校园食品安全课（本机课堂版）· 教师报告</p>
@@ -1078,7 +1081,7 @@ function teacherReportHTML(r){
     <p class="fc-report-stamp">A4 纵向 · 仅打印本报告</p>
   </header>
   <p class="fc-report-declare"><b>数据声明：</b>数据只存本机、匿名、不排名。记录只保存在本机浏览器（localStorage），学生以匿名编号出现，不收集真实姓名，不上传服务器，不做个人或班级排名。</p>
-  <section class="fc-report-block">
+  <section class="fc-report-block fc-rb-info">
     <h3>课堂信息</h3>
     <dl class="fc-report-meta">
       <div><dt>课堂</dt><dd>${esc(meta.className)}</dd></div>
@@ -1089,36 +1092,44 @@ function teacherReportHTML(r){
       <div><dt>设备数</dt><dd>${esc(meta.deviceText)}</dd></div>
     </dl>
   </section>
-  <section class="fc-report-block">
-    <h3>前后测均分与提升</h3>
-    ${meansHTML}
-  </section>
-  <section class="fc-report-block fc-mis-map" id="fcMisconceptionMap">
-    <h3>班级误区地图</h3>
-    <p class="fc-report-note fc-mis-subtitle">6 类误区 × 前后测错误人数；M6 仅体验后观察，无前测基线。</p>
-    ${misMapHTML(r)}
-  </section>
-  <section class="fc-report-block">
-    <h3>逐题正确率</h3>
-    ${perQHTML}
-  </section>
-  <section class="fc-report-block">
-    <h3>Top 3 错题（按后测错误人数排序）</h3>
-    ${topHTML}
-  </section>
-  <section class="fc-report-block">
-    <h3>家庭参与份数</h3>
-    <p class="fc-report-family">${esc(meta.familyLine)}</p>
-    <p class="fc-report-note">只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。</p>
-  </section>
-  <section class="fc-report-block fc-report-limits">
-    <h3>局限声明</h3>
-    <ul>${r.limits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-  </section>
-  <section class="fc-report-block">
-    <h3>下一步教学建议（3 条）</h3>
-    <ol class="fc-report-advice">${r.advice.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
-  </section>
+  <div class="fc-report-cols">
+    <section class="fc-report-block fc-rb-means">
+      <h3>前后测均分与提升</h3>
+      ${meansHTML}
+    </section>
+    <section class="fc-report-block fc-mis-map" id="fcMisconceptionMap">
+      <h3>班级误区地图</h3>
+      <p class="fc-report-note fc-mis-subtitle">6 类误区 × 前后测错误人数；M6 仅体验后观察，无前测基线。</p>
+      ${misMapHTML(r)}
+    </section>
+    <details class="fc-report-block fc-rb-perq fc-rfold" id="fcPerqFold">
+      <summary><h3>逐题正确率与 Top 3 错题</h3><span class="fc-rfold-hint">点开查看</span></summary>
+      <div class="fc-rfold-body">
+        <h4 class="fc-mis-sub">逐题正确率</h4>
+        ${perQHTML}
+        <h4 class="fc-mis-sub">Top 3 错题（按后测错误人数排序）</h4>
+        ${topHTML}
+      </div>
+    </details>
+    <details class="fc-report-block fc-rb-extra fc-rfold" id="fcExtraFold">
+      <summary><h3>家庭参与与局限说明</h3><span class="fc-rfold-hint">点开查看</span></summary>
+      <div class="fc-rfold-body">
+        <div class="fc-rb-subblock">
+          <h4 class="fc-mis-sub">家庭参与份数</h4>
+          <p class="fc-report-family">${esc(meta.familyLine)}</p>
+          <p class="fc-report-note">只计回收份数，不是参与率或效果指标；匿名自报，未核验；与课堂前后测分开统计。</p>
+        </div>
+        <div class="fc-rb-subblock fc-report-limits">
+          <h4 class="fc-mis-sub">局限声明</h4>
+          <ul>${r.limits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </details>
+    <section class="fc-report-block fc-rb-advice">
+      <h3>下一步教学建议（3 条）</h3>
+      <ol class="fc-report-advice">${r.advice.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    </section>
+  </div>
   <p class="fc-report-foot">数据只存本机 · 匿名 · 不排名 ｜ 不报告 p 值 · 不称因果 ｜ 校园食品安全课（本机课堂版）</p>`;
 }
 
@@ -1134,6 +1145,12 @@ const LIMITS_HTML = `<section class="fc-limits" aria-label="数据说明与局�
     <li>本作品为科普演示，不构成食品安全或医疗建议；游戏结论只对应题面条件，不替代专业机构、监管标准与检测。</li>
   </ul>
 </section>`;
+
+/* v4.23.2：结果页次要说明默认折叠仅作用于 ≤1023px；桌面 ≥1024px 默认展开（两栏完整视图） */
+function syncResultFolds(){
+  const wide = typeof window !== "undefined" && window.innerWidth >= 1024;
+  document.querySelectorAll("#fcReport details.fc-rfold").forEach(d => { d.open = wide; });
+}
 
 function renderResultPage(){
   const store = loadStore();
@@ -1245,6 +1262,7 @@ function renderResultPage(){
     </main>
   </div>`;
 
+  syncResultFolds();
   document.getElementById("fcResultLanding").onclick = () => { sfxTap(); location.href = lessonLandingUrl(); };
 
   const refreshReport = () => {
@@ -1253,6 +1271,7 @@ function renderResultPage(){
     const s = loadStore();
     const sm = summarizeClassroom(s.records);
     el.innerHTML = teacherReportHTML(buildTeacherReport(sm, s.settings, familyCountsNow(), dateKey()));
+    syncResultFolds();
   };
   const famBlock = document.getElementById("fcFamilyBlock");
   if(famBlock) famBlock.addEventListener("qcr:family-updated", refreshReport);

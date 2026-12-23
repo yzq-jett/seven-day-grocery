@@ -11,7 +11,7 @@ import { setS } from "../game/state.js";
 import { getRaw, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, esc } from "./dom.js";
-import { depthPanelHTML } from "./depth.js";
+import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
@@ -108,7 +108,7 @@ function panelHTML(){
     </div>
   </div>
   <p class="trial-tip trial-lesson">${esc(TRIAL.lesson)}</p>
-  ${depthPanelHTML(r.itemId)}
+  ${depthPanelHTML(r.itemId, { basis: basisLabel, action: actionLabel, verdict: r.basisOk ? "依据站得住" : "依据站不住" })}
   <div class="trial-actions">
     <button class="btn trial-go" id="trialGo" type="button">去开店</button>
     <button class="btn ghost trial-again" id="trialAgain" type="button">再走一遍</button>
@@ -169,6 +169,7 @@ function paint(){
     T.step = 1; T.basis = null; T.action = null; T.result = null;
     paint();
   };
+  bindDepthPanels(app);
   /* v4.19：试吃关换步后焦点回到主要内容容器，下一次 Tab 从当前步骤控件开始 */
   try{ app.focus({ preventScroll:true }); }catch(_e) {}
 }

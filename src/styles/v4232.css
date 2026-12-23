@@ -1,0 +1,90 @@
+/* v4.23.2：课堂移动端五步解析默认折叠 + 教师结果页两栏/次要说明折叠
+   约束：不改判定、课堂统计、存档键；桌面 ≥1024px 五步解析保持展开，结果页两栏；手机不并排。 */
+
+/* ---------- 五步解析：移动端只显示「你的判断」+「真相」+ 展开按钮 ---------- */
+.dp-judge,.dp-toggle{display:none}
+.dp-toggle{
+  align-items:center;justify-content:center;width:100%;min-height:44px;
+  margin-top:8px;padding:8px 12px;border-radius:10px;
+  border:1px solid rgba(240,226,199,.3);background:rgba(255,253,247,.07);
+  color:#F1D08F;font-size:13px;font-weight:800;line-height:1.4;text-align:center;cursor:pointer;
+}
+.dp-toggle:hover{background:rgba(255,253,247,.12)}
+.dp-judge{
+  flex-wrap:wrap;align-items:baseline;gap:4px 8px;
+  margin:0 0 7px;padding:7px 9px;border-radius:9px;
+  background:rgba(240,226,199,.08);border:1px solid rgba(240,226,199,.16);
+  font-size:12px;line-height:1.55;color:#E8DCC6;word-break:break-word;
+}
+.dp-judge b{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--c-lamp-300)}
+
+@media (max-width:767px){
+  .dp-judge{display:flex}
+  .dp-toggle{display:flex}
+  .depth-panel:not(.is-open) .dp-step:not(.dp-truth){display:none}
+  .depth-panel:not(.is-open) .dp-steps{gap:0}
+  .depth-panel:not(.is-open) .dp-step.dp-truth{border-top:0;padding-top:0}
+  .depth-panel.is-open .dp-step{display:grid}
+}
+@media (min-width:768px){
+  .dp-judge,.dp-toggle{display:none!important}
+  .depth-panel .dp-step{display:grid!important}
+}
+
+/* ---------- 教师结果页：≥1024px 两栏（前后测变化 / 误区或建议） ---------- */
+.fc-report-cols{display:flex;flex-direction:column}
+.fc-rfold{margin-top:16px}
+.fc-rfold>summary{
+  display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+  min-height:32px;
+}
+.fc-rfold>summary::-webkit-details-marker{display:none}
+.fc-rfold>summary h3{flex:1 1 auto;margin:0;padding-bottom:4px;border-bottom:1px solid #C9BBA1;font-size:15px;color:#14382A;font-weight:900}
+.fc-rfold-hint{font-size:11.5px;font-weight:700;color:#5E5546;white-space:nowrap}
+.fc-rfold-body{padding-top:8px}
+.fc-rfold-body .fc-mis-sub:first-child{margin-top:0}
+.fc-rb-subblock + .fc-rb-subblock{margin-top:12px}
+
+@media (min-width:1024px){
+  .fc-report-cols{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:
+      "means map"
+      "perq map"
+      "extra advice";
+    gap:0 24px;align-items:start;
+  }
+  .fc-rb-means{grid-area:means}
+  .fc-mis-map{grid-area:map}
+  .fc-rb-perq{grid-area:perq}
+  .fc-rb-extra{grid-area:extra}
+  .fc-rb-advice{grid-area:advice}
+  .fc-rfold-hint{display:none}
+}
+
+@media (max-width:1023px){
+  .fc-report-cols{display:flex;flex-direction:column}
+  .fc-rfold{margin-top:12px}
+  .fc-rfold>summary{
+    background:#F3ECDD;border:1px solid #D8CCB3;border-radius:9px;
+    padding:9px 11px;min-height:44px;
+  }
+  .fc-rfold>summary h3{border-bottom:0;margin:0;padding:0;font-size:14px}
+  .fc-rfold-hint{font-size:11px}
+  .fc-rfold[open]>summary{margin-bottom:6px}
+}
+
+/* ---------- A4 打印：报告恢复单栏原始阅读顺序，fold 全部展开 ---------- */
+@media print{
+  #fcReport .fc-report-cols{display:block!important}
+  #fcReport .fc-rfold{display:block!important;margin-top:10pt}
+  #fcReport .fc-rfold>summary{
+    display:block;list-style:none;min-height:0;padding:0;border:0;background:none;
+  }
+  #fcReport .fc-rfold>summary h3{
+    font-size:11.5pt!important;color:#111!important;
+    border-bottom:.75pt solid #777!important;margin:0 0 5pt!important;padding-bottom:2pt!important;
+  }
+  #fcReport .fc-rfold-hint{display:none!important}
+  #fcReport .fc-rfold-body{padding-top:0}
+}

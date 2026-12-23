@@ -7,7 +7,7 @@ import { aiIntelEnabled } from "../game/ai-intel-settings.js";
 import { buildDayReview } from "../game/manager.js";
 import { buildDayImpact } from "../game/impact.js";
 import { pick } from "../game/random.js";
-import { testMethod } from "../game/rules.js";
+import { testMethod, actionLabel } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
 import { V410 } from "../game/v410.js";
 import { BASES } from "../game/v411.js";
@@ -25,7 +25,7 @@ import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openMa
 import { openLessonGuide } from "./lesson-guide.js";
 import { openMarket, openNotice } from "./modules.js";
 import { closePoster, makeResultCard, posterError } from "./posters.js";
-import { depthPanelHTML } from "./depth.js";
+import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
@@ -189,6 +189,7 @@ function renderGame(){
       resolve(b.dataset.a); route();
     });
   }
+  bindDepthPanels(app);
   if(outcome) playDelta(); else maybeGuide();
 }
 
@@ -324,7 +325,7 @@ function renderOutcome(o){
     <p>${esc(o.text)}</p>
     ${pickLabel ? `<p class="basis basis-pick"><b>判断依据</b>${esc(pickLabel)}${pickNote ? ` · ${pickNote}` : ""}${rec && rec.guessedRight ? " · 处置对但依据不对（蒙对）" : rec && !rec.correct && rec.basisCorrect ? " · 依据对但处置不对" : ""}</p>` : ``}
     ${dep.mech ? `<div class="oc-know"><b>知识点</b><p>${esc(dep.mech)}</p></div>` : ``}
-    ${depthPanelHTML(cur().id)}
+    ${depthPanelHTML(cur().id, { basis: pickLabel, action: rec ? actionLabel(rec.action) : "", verdict: verdict ? verdict.t : "" })}
     ${o.basis ? `<p class="basis"><b>依据</b>${esc(o.basis)}</p>` : ``}
     ${rec && rec.note ? `<p class="oc-note">${esc(rec.note)}</p>` : ``}
     ${sourceStrip(curItem())}
