@@ -22,6 +22,10 @@
     "test:mock": "node tools/test-mock-ai.js",
     "test:v410": "node tools/test-v410.js",
     "test:v411": "node tools/test-v411.js",
+    "test:foodclass": "node tools/test-foodclass.js",
+    "test:family-ledger": "node tools/test-family-ledger.js",
+    "test:elder": "node tools/test-elder.js",
+    "test:depth": "node tools/test-depth.js",
     "eval:coach": "node tools/eval-coach.js"
   },
   "devDependencies": {

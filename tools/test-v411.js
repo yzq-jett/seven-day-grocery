@@ -174,7 +174,7 @@ check("v4.11 账单标注估算、写明假设与来源名、分享文案可复�
   /估算/.test(imp.shareText) && /估算/.test(imp.assumptionsText)
   && imp.assumptionsText.includes("中国食物成分表") && imp.assumptionsText.includes("FAO")
   && imp.shareText.includes("浪费 2 份") && imp.shareText.includes("退货 1 份")
-  && imp.shareText.includes("事故 1 次") && imp.shareText.includes("1.5 kg") && imp.shareText.includes("3.8 kg CO2e"),
+  && imp.shareText.includes("事故 1 次") && imp.shareText.includes("1.5 kg") && imp.shareText.includes("3.8 kg CO₂e"),
   imp.shareText);
 const runImp = buildRunImpact(dayLogs);
 check("v4.11 本局账单聚合全部日志且与逐日口径一致",
