@@ -691,7 +691,7 @@ function makeWeekReport(){
   g.textAlign = "left"; g.fillStyle = PAL.cream; g.font = "800 24px " + SERIF;
   g.fillText("能力雷达", rx + 22, ry + 34);
   g.textAlign = "right"; g.fillStyle = PAL.lampLight; g.font = "700 22px system-ui,sans-serif";
-  g.fillText(rr.overall == null ? "样本不足" : "总分 " + rr.overall, rx + rw - 22, ry + 34);
+  g.fillText(rr.overall == null ? "样本不足" : "均分参考 " + rr.overall, rx + rw - 22, ry + 34);
   g.restore();
   drawRadarCanvas(g, rx + rw / 2 - 8, ry + 148, 56, rr);
 

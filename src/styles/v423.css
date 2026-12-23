@@ -1,5 +1,12 @@
 /* v4.23 深度版：五步解析 / 6 项判断力 / 教师班级误区地图 */
 
+/* v4.23.3：试吃关当次选择记录提示 */
+.trial-record-note{
+  margin:2px 0 8px;padding:6px 9px;border-radius:9px;
+  background:rgba(63,139,99,.10);border:1px solid rgba(63,139,99,.28);
+  font-size:11.5px;line-height:1.55;color:#CDE7D6;word-break:break-word;
+}
+
 /* ---------- 判定后五步解析（对局结果、试吃关共用；暗底语境） ---------- */
 .depth-panel{
   margin:10px 0 9px;padding:11px 12px;border-radius:12px;
@@ -81,6 +88,29 @@
   .depth-panel{padding:9px 10px;margin:8px 0}
   .fc-mis-counts{columns:1}
   .fc-mis-map .fc-mis-table td{white-space:normal!important}
+}
+
+/* v4.23.3：390 宽下误区地图四列表格改为逐行卡片，列名用 data-label 显示 */
+@media screen and (max-width:480px){
+  .fc-mis-map .fc-mis-table{display:block;border-collapse:separate;border:0;table-layout:auto;margin-top:6px}
+  .fc-mis-map .fc-mis-table caption,
+  .fc-mis-map .fc-mis-table tbody,
+  .fc-mis-map .fc-mis-table tr,
+  .fc-mis-map .fc-mis-table td{display:block;width:auto!important}
+  .fc-mis-map .fc-mis-table thead{display:none}
+  .fc-mis-map .fc-mis-table tr{
+    border:1px solid #CFC3AA;border-radius:9px;background:#FFFDF7;
+    margin:6px 0;padding:6px 8px;break-inside:avoid;
+  }
+  .fc-mis-map .fc-mis-table td{
+    border:0;padding:2px 0;white-space:normal!important;
+    display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:start;
+  }
+  .fc-mis-map .fc-mis-table td::before{
+    content:attr(data-label);font-size:11px;font-weight:800;color:#5E5546;
+  }
+  .fc-mis-map .fc-mis-table td:first-child{display:block}
+  .fc-mis-map .fc-mis-table td:first-child::before{display:none}
 }
 
 /* ---------- A4 打印：班级误区地图随 #fcReport 一起打印 ---------- */
