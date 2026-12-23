@@ -1,0 +1,30 @@
+/* v4.23.3：首页天气/季节签（只动首页展示；不改对局、存档、课堂统计） */
+.v421-home .home-weather{
+  flex:1 0 100%;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  margin:1px 0 0;
+  font-family:var(--font-sans,inherit);
+  font-size:12.5px;
+  line-height:1.5;
+  font-weight:600;
+  letter-spacing:.03em;
+  color:#E8DCC6;
+  text-shadow:0 2px 10px rgba(0,0,0,.55);
+  white-space:nowrap;
+}
+.v421-home .home-weather .hw-dot{
+  flex:0 0 7px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--sw,var(--c-lamp-400));
+  box-shadow:0 0 0 2px rgba(255,255,255,.12);
+}
+.v421-home .home-weather span{min-width:0;}
+
+@media (max-width:340px){
+  .v421-home .home-weather{font-size:12px;letter-spacing:.01em;}
+}

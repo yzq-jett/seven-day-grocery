@@ -45,6 +45,10 @@ function renderHome(){
   /* v4.21 首页「一屏一件事」：一句品牌句 + 今日一袋卡 + 实心主按钮 + 文字链次入口 + 底部细带 */
   const sk = (sv && SEASONS[sv.season]) ? sv.season : savedSeason;
   const day = (sv && sv.day) ? sv.day : 1;
+  /* v4.23.3：首页天气/季节签，只复用 copy.js 的季节名与温度文案，不新增数据源 */
+  const seasonMeta = SEASONS[sk] || SEASONS.autumn;
+  const weatherTemp = String(seasonMeta.temp || "").replace(/℃/g, "°C");
+  const weatherText = `${seasonMeta.name} · 第 ${day} 天 · ${weatherTemp}`;
   const todayN = (sv && Array.isArray(sv.queue) && sv.queue.length) ? sv.queue.length : (DAYS[day - 1] || DAYS[0]).length;
   const carriedN = (sv && Array.isArray(sv.carried)) ? sv.carried.length : 0;
   const dk = dateKey();
@@ -93,6 +97,7 @@ function renderHome(){
         <div class="hero-actions">
           ${primaryHTML}
           ${secondaryHTML}
+          <p class="home-weather" id="homeWeather" data-season="${esc(sk)}" data-day="${day}"><i class="hw-dot" style="--sw:${SEASON_COLOR[sk] || SEASON_COLOR.autumn}" aria-hidden="true"></i><span>${esc(weatherText)}</span></p>
         </div>
       </div>
     </section>
