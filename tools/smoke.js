@@ -14,6 +14,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { QUESTIONS } from "../src/data/foodclass.js";
+import { buildLocalRecord } from "../src/game/foodclass.js";
 
 const ROOT = path.resolve("dist");
 /* 注意：/usr/local/bin/google-chrome 在本环境是个只接收 URL 的包装脚本，
@@ -1381,6 +1383,182 @@ async function main(){
         && !!intelM.intelList && intelM.intelList.ovfY === "auto",
         `noticeOpen=${baseM.noticeOpen} intelHead=${intelM.intelHead} ovfY=${intelM.intelList && intelM.intelList.ovfY} maxH=${intelM.intelList && intelM.intelList.maxH}`);
     }
+
+    /* ================================================================
+       v4.23–v4.23.3 深度版 / 课堂 / 家庭 / 账本 / 大字版 / 试吃关 M6：
+       最小关键 UI 路径（移动 390 与桌面 1440），不扩成全量回归矩阵。
+    ================================================================ */
+    const fcAnswers = {};
+    QUESTIONS.forEach(q => { fcAnswers[q.itemId] = [q.basis, q.actions[0]]; });
+    const seedRecord = buildLocalRecord({
+      attemptId: "fcl_20261223_smoke_000001",
+      anonCode: "K-SMOKE1",
+      createdAt: Date.now(),
+      dateKey: "2026-12-23",
+      pre: { answers: fcAnswers },
+      post: { answers: fcAnswers },
+      feedback: { q1:5, q2:2, q3:4, q4:4, q5:1, submittedAt: Date.now() },
+      gameSummary: {
+        status:"ended", daysCompleted:7, judgments:23, basisAnswered:23, basisCorrect:20,
+        disposalCorrect:21, bothCorrect:19, guessedRight:2, safeSeen:3, wasteSafe:1, accidents:1,
+        H:10, P:20, T:30, intelUsed:2, endingId:"steady", endingTitle:"稳", grade:"A",
+        endedEarly:false, durationSec:1500, wrongByType:{ safe:1, borderline:0, microbe:1, toxin:0, lethal:0 }
+      }
+    }, Date.now(), { m6TrialSeen:1, m6TrialWrong:1 });
+
+    /* 1) 课堂：?lesson=1 落地 + ?lesson=result 误区地图（含 390 四列折叠） */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:1, mobile:true });
+    await page.send("Page.navigate", { url: base + "?lesson=1" }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base + "?lesson=1" }); await sleep(850);
+    const lessonLanding = await page.evaluate(`(() => ({
+      ok: !!document.getElementById("fcStartBtn"),
+      entry: !!document.getElementById("fcResultBtn") && !!document.getElementById("fcFamilyEntryBtn"),
+      hScroll: document.documentElement.scrollWidth > innerWidth + 1
+    }))()`);
+    check("390x844 v4.23.3 课堂入口与家庭卡入口", lessonLanding.ok && lessonLanding.entry && !lessonLanding.hScroll, JSON.stringify(lessonLanding));
+    await page.evaluate(`(() => {
+      localStorage.setItem("qcr_foodclass_v1", JSON.stringify({ v:1, settings:{ className:"冒烟班", presentCount:1, deviceCount:1, testDate:"2026-12-23" }, records: ${JSON.stringify([seedRecord])} }));
+      return true;
+    })()`);
+    await page.send("Page.navigate", { url: base + "?lesson=result" }); await sleep(950);
+    const lessonResult390 = await page.evaluate(`(() => {
+      const map = document.getElementById("fcMisconceptionMap");
+      const table = map ? map.querySelector(".fc-mis-table") : null;
+      const thead = table ? table.querySelector("thead") : null;
+      const rows = table ? [...table.querySelectorAll("tbody tr")] : [];
+      const cells = table ? [...table.querySelectorAll("tbody td")] : [];
+      const m6 = table ? table.querySelector('tr[data-mis="M6"]') : null;
+      return {
+        ok: !!map && !!table && rows.length === 6,
+        hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+        tableDisplay: table ? getComputedStyle(table).display : "",
+        theadDisplay: thead ? getComputedStyle(thead).display : "",
+        labeled: cells.length > 0 && cells.every(td => !!td.getAttribute("data-label")),
+        m6Trial: m6 ? /试吃关/.test(m6.textContent) && /1/.test(m6.textContent) : false,
+        allText: map ? map.textContent : ""
+      };
+    })()`);
+    check("390x844 v4.23.3 课堂误区地图", lessonResult390.ok && !lessonResult390.hScroll && lessonResult390.m6Trial,
+      `rows=${lessonResult390.ok} hScroll=${lessonResult390.hScroll} m6=${lessonResult390.m6Trial}`);
+    check("390x844 v4.23.3 教师报告四列折叠",
+      lessonResult390.tableDisplay === "block" && lessonResult390.theadDisplay === "none" && lessonResult390.labeled,
+      `table=${lessonResult390.tableDisplay} thead=${lessonResult390.theadDisplay} labeled=${lessonResult390.labeled}`);
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base + "?lesson=result" }); await sleep(900);
+    const lessonResult1440 = await page.evaluate(`(() => {
+      const map = document.getElementById("fcMisconceptionMap");
+      const table = map ? map.querySelector(".fc-mis-table") : null;
+      const thead = table ? table.querySelector("thead") : null;
+      const side = map ? map.closest(".fc-report-cols") : null;
+      const cols = side ? getComputedStyle(side).gridTemplateColumns.split(" ").filter(Boolean).length : 0;
+      return {
+        ok: !!map && !!table && document.documentElement.scrollWidth <= innerWidth + 1,
+        tableDisplay: table ? getComputedStyle(table).display : "",
+        theadDisplay: thead ? getComputedStyle(thead).display : "none",
+        cols
+      };
+    })()`);
+    check("1440x900 v4.23.3 教师报告两栏与常规表格",
+      lessonResult1440.ok && lessonResult1440.tableDisplay === "table" && lessonResult1440.theadDisplay !== "none" && lessonResult1440.cols === 2,
+      `table=${lessonResult1440.tableDisplay} cols=${lessonResult1440.cols}`);
+
+    /* 2) 家庭卡：落地 → 开始 → 选依据/处置 → 下一题可点 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:1, mobile:true });
+    await page.send("Page.navigate", { url: base + "?family=1" }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base + "?family=1" }); await sleep(850);
+    const famLanding = await page.evaluate(`(() => ({
+      ok: !!document.getElementById("fmStartBtn") && !!document.getElementById("fmPrintBtn"),
+      hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+      text: document.body.textContent
+    }))()`);
+    await page.evaluate(`document.getElementById("fmStartBtn").click()`); await sleep(350);
+    await page.evaluate(`(() => { const b=document.querySelector(".fm-basis-opts .fm-opt"); if(b) b.click(); return true; })()`); await sleep(120);
+    await page.evaluate(`(() => { const a=document.querySelector(".fm-action-opts .fm-opt"); if(a) a.click(); return true; })()`); await sleep(150);
+    const famQuiz = await page.evaluate(`(() => ({
+      nBasis: document.querySelectorAll(".fm-basis-opts .fm-opt").length,
+      nAction: document.querySelectorAll(".fm-action-opts .fm-opt").length,
+      nextOn: !document.getElementById("fmNext").disabled,
+      hScroll: document.documentElement.scrollWidth > innerWidth + 1
+    }))()`);
+    check("390x844 v4.23.3 家庭卡关键路径",
+      famLanding.ok && /家庭版/.test(famLanding.text) && !famLanding.hScroll
+      && famQuiz.nBasis === 5 && famQuiz.nAction === 5 && famQuiz.nextOn && !famQuiz.hScroll,
+      `basis=${famQuiz.nBasis} action=${famQuiz.nAction} next=${famQuiz.nextOn}`);
+
+    /* 3) 账本：空态 + 注入历史后显示 X/Y/Z */
+    await page.send("Page.navigate", { url: base + "?ledger=1" }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base + "?ledger=1" }); await sleep(800);
+    const ledgerEmpty = await page.evaluate(`(() => ({
+      ok: !!document.getElementById("ledgerPage") && /还没有账本/.test(document.body.textContent),
+      hScroll: document.documentElement.scrollWidth > innerWidth + 1
+    }))()`);
+    await page.evaluate(`localStorage.setItem("qcr_history", JSON.stringify([{ day:7, log:[{ id:"apple1", action:"discard", waste:true }, { id:"apple2", action:"discard", waste:true }] }])); true`);
+    await page.send("Page.navigate", { url: base + "?ledger=1" }); await sleep(850);
+    const ledgerData = await page.evaluate(`(() => {
+      const card = document.getElementById("ledgerCard");
+      return { ok: !!card, hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+        text: card ? card.textContent : "", hasShare: !!document.getElementById("lgShareBtn"), hasPrint: !!document.getElementById("lgPrintBtn") };
+    })()`);
+    check("390x844 v4.23.3 账本关键路径",
+      ledgerEmpty.ok && !ledgerEmpty.hScroll && ledgerData.ok && !ledgerData.hScroll
+      && ledgerData.hasShare && ledgerData.hasPrint && /2/.test(ledgerData.text) && /kg/.test(ledgerData.text),
+      `empty=${ledgerEmpty.ok} has=${ledgerData.ok} share=${ledgerData.hasShare}`);
+
+    /* 4) 大字版：首屏三主行动 → 看一袋菜 → 选择 → 揭晓；E4 账本入口 */
+    await page.send("Page.navigate", { url: base + "?elder=1" }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base + "?elder=1" }); await sleep(850);
+    const elderHome = await page.evaluate(`(() => {
+      const btns = [...document.querySelectorAll(".el-main-actions .el-btn")];
+      return { ok: !!document.getElementById("elderApp"), n: btns.length,
+        minH: Math.min(...btns.map(b => b.getBoundingClientRect().height)),
+        magnet: !!document.getElementById("elderMagnetBtn"),
+        hScroll: document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    await page.evaluate(`document.getElementById("elderPickBtn").click()`); await sleep(320);
+    await page.evaluate(`(() => { const b=document.querySelector('.el-options .el-option[data-b="touch"]'); if(b) b.click(); return true; })()`); await sleep(250);
+    await page.evaluate(`(() => { const a=document.querySelector('.el-options .el-option[data-a="discard"]'); if(a) a.click(); return true; })()`); await sleep(320);
+    const elderReveal = await page.evaluate(`(() => ({
+      ok: !!document.getElementById("elderAgainBtn"),
+      text: document.getElementById("elderApp") ? document.getElementById("elderApp").textContent : "",
+      hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+      trialDone: localStorage.getItem("qcr_trial_done") || ""
+    }))()`);
+    const elderTrial = (() => { try { return JSON.parse(elderReveal.trialDone); } catch(e){ return null; } })();
+    check("390x844 v4.23.3 大字版关键路径",
+      elderHome.ok && elderHome.n === 3 && elderHome.minH >= 56 && elderHome.magnet && !elderHome.hScroll
+      && elderReveal.ok && !elderReveal.hScroll && /站得住|不太准/.test(elderReveal.text)
+      && !!elderTrial && elderTrial.action === "discard" && elderTrial.wrong === 1,
+      `n=${elderHome.n} minH=${elderHome.minH} reveal=${elderReveal.ok} record=${elderReveal.trialDone}`);
+
+    /* 5) 试吃关：记录当次选择并显示已记录提示（旧档 "1" 仍可读） */
+    await page.send("Page.navigate", { url: base }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    await page.evaluate(`document.getElementById("trialBtn").click()`); await sleep(350);
+    await page.evaluate(`(() => { const b=document.querySelector('.trial-bchip[data-b="touch"]'); if(b) b.click(); return true; })()`); await sleep(220);
+    await page.evaluate(`(() => { const a=document.querySelector('.trial-act[data-a="discard"]'); if(a) a.click(); return true; })()`); await sleep(320);
+    const trialReveal = await page.evaluate(`(() => {
+      const note = document.getElementById("trialRecordNote");
+      const done = localStorage.getItem("qcr_trial_done") || "";
+      return { ok: !!note && /已记录本次判断/.test(note.textContent) && /误扔/.test(note.textContent),
+        done, hScroll: document.documentElement.scrollWidth > innerWidth + 1,
+        depth: !!document.querySelector(".depth-panel") };
+    })()`);
+    const trialRec = (() => { try { return JSON.parse(trialReveal.done); } catch(e){ return null; } })();
+    check("390x844 v4.23.3 试吃关 M6 记录",
+      trialReveal.ok && !trialReveal.hScroll && trialReveal.depth
+      && !!trialRec && trialRec.done === true && trialRec.basis === "touch"
+      && trialRec.action === "discard" && trialRec.wrong === 1,
+      `record=${trialReveal.done}`);
+    await page.evaluate(`localStorage.setItem("qcr_trial_done", "1"); true`);
+    await page.send("Page.navigate", { url: base }); await sleep(800);
+    const legacyTrial = await page.evaluate(`(() => ({ trialBtn: !!document.getElementById("trialBtn"), text: document.body.textContent }))()`);
+    check("390x844 v4.23.3 试吃关旧档 \"1\" 可读",
+      legacyTrial.trialBtn && /试吃/.test(legacyTrial.text));
 
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
