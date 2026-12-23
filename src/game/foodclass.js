@@ -173,7 +173,7 @@ function buildGameSummary(S, e, opts){
     H: S ? S.H : null, P: S ? S.P : null, T: S ? S.T : null,
     intelUsed: (S && S.stats && S.stats.intel) || 0,
     wrongByType: countWrongByType(log),
-    /* v4.23：M6 体验观察派生值（只读；按中文名映射 apple1，试吃关未接入） */
+    /* v4.23：M6 体验观察派生值（只读；按中文名映射 apple1；试吃关来源见 v4.23.3 记录字段） */
     ...m6FromLog(log)
   };
 }
@@ -271,7 +271,7 @@ function buildReceiptPayload(record){
   const fb = hasCompleteFeedback(record && record.feedback)
     ? FEEDBACK_QUESTIONS.map(q => Number(record.feedback[q.id]))
     : null;
-  return {
+  const out = {
     v: 1,
     aid: record.attemptId,
     id: record.anonCode,
@@ -281,6 +281,12 @@ function buildReceiptPayload(record){
     fb,
     game: record.game ? gameToShort(record.game) : null
   };
+  /* v4.23.3 试吃关 M6 可选观察字段（旧记录缺省合法，不补 0） */
+  if(record && (record.m6TrialSeen === 0 || record.m6TrialSeen === 1)){
+    out.m6ts = record.m6TrialSeen;
+    out.m6tw = record.m6TrialWrong === 1 ? 1 : 0;
+  }
+  return out;
 }
 
 function buildReceipt(record){
@@ -292,7 +298,7 @@ function buildReceipt(record){
 
 function receiptFingerprint(record){
   const p = buildReceiptPayload(record);
-  return JSON.stringify({ aid:p.aid, id:p.id, pre:p.pre, post:p.post, fb:p.fb, game:p.game });
+  return JSON.stringify({ aid:p.aid, id:p.id, pre:p.pre, post:p.post, fb:p.fb, game:p.game, m6ts:p.m6ts, m6tw:p.m6tw });
 }
 
 function asInt(v, min, max){
@@ -319,6 +325,10 @@ function validatePayload(p){
   if(p.fb !== null){
     if(!Array.isArray(p.fb) || p.fb.length !== 5 || !p.fb.every(v => asInt(v, 1, 5))) return "反馈选项非法";
   }
+  /* v4.23.3 试吃关 M6 可选观察字段：旧回执缺省合法 */
+  if(p.m6ts !== undefined && !(p.m6ts === 0 || p.m6ts === 1)) return "M6 试吃关字段非法";
+  if(p.m6tw !== undefined && !(p.m6tw === 0 || p.m6tw === 1)) return "M6 试吃关字段非法";
+  if(p.m6tw === 1 && p.m6ts !== 1) return "M6 试吃关字段非法";
   if(p.game !== null){
     const g = p.game;
     if(!g || typeof g !== "object" || Array.isArray(g)) return "游戏摘要非法";
@@ -367,7 +377,7 @@ function recordFromPayload(p, now){
   const feedback = Array.isArray(p.fb)
     ? { q1:p.fb[0], q2:p.fb[1], q3:p.fb[2], q4:p.fb[3], q5:p.fb[4], submittedAt:null }
     : null;
-  return {
+  const rec = {
     attemptId: p.aid,
     anonCode: p.id,
     createdAt: ts,
@@ -380,6 +390,11 @@ function recordFromPayload(p, now){
     feedback,
     importedAt: ts
   };
+  if(p.m6ts === 0 || p.m6ts === 1){
+    rec.m6TrialSeen = p.m6ts;
+    rec.m6TrialWrong = p.m6tw === 1 ? 1 : 0;
+  }
+  return rec;
 }
 
 /* ---------- 完整性 / 去重导入 ---------- */
@@ -407,6 +422,11 @@ function mergeRecord(existing, incoming, now){
   pick("game", v => v ? 1 : 0);
   pick("post", v => isAnswersComplete(v && v.answers) ? 1 : 0);
   pick("feedback", v => hasCompleteFeedback(v) ? 1 : 0);
+  /* v4.23.3：后续回执补上试吃关 M6 观察时合并进来，不覆盖已有值 */
+  if(out.m6TrialSeen == null && (incoming.m6TrialSeen === 0 || incoming.m6TrialSeen === 1)){
+    out.m6TrialSeen = incoming.m6TrialSeen;
+    out.m6TrialWrong = incoming.m6TrialWrong === 1 ? 1 : 0;
+  }
   out.updatedAt = now;
   out.importedAt = existing.importedAt || incoming.importedAt || now;
   out.dateKey = existing.dateKey || incoming.dateKey;
@@ -427,7 +447,9 @@ function mergeReceipts(newRecords, existingRecords, now){
     }
     const ex = records[i];
     if(receiptFingerprint(ex) === receiptFingerprint(nr)){ duplicate++; continue; }
-    if(completenessScore(nr) > completenessScore(ex)){
+    const exHasTrial = ex.m6TrialSeen === 0 || ex.m6TrialSeen === 1;
+    const nrHasTrial = nr.m6TrialSeen === 0 || nr.m6TrialSeen === 1;
+    if(completenessScore(nr) > completenessScore(ex) || (!exHasTrial && nrHasTrial)){
       records[i] = mergeRecord(ex, nr, ts);
       updated++;
     } else {
@@ -529,14 +551,14 @@ function upsertRecord(store, record){
   return s;
 }
 
-function buildLocalRecord(run, now){
+function buildLocalRecord(run, now, trialObs){
   if(!run || !run.attemptId) return null;
   const ts = now == null ? Date.now() : now;
   const pre = run.pre || {}, post = run.post || {};
   const fb = hasCompleteFeedback(run.feedback)
     ? { q1:run.feedback.q1, q2:run.feedback.q2, q3:run.feedback.q3, q4:run.feedback.q4, q5:run.feedback.q5, submittedAt:run.feedback.submittedAt || ts }
     : null;
-  return {
+  const rec = {
     attemptId: run.attemptId,
     anonCode: run.anonCode,
     createdAt: run.createdAt || ts,
@@ -559,6 +581,12 @@ function buildLocalRecord(run, now){
     feedback: fb,
     importedAt: null
   };
+  /* v4.23.3：本机试吃关有当次选择时附带 M6 体验观察（旧档缺省不补 0） */
+  if(trialObs && (trialObs.m6TrialSeen === 0 || trialObs.m6TrialSeen === 1)){
+    rec.m6TrialSeen = trialObs.m6TrialSeen;
+    rec.m6TrialWrong = trialObs.m6TrialWrong === 1 ? 1 : 0;
+  }
+  return rec;
 }
 
 /* ---------- 统计 ---------- */

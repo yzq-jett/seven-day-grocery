@@ -6,7 +6,7 @@
    - 正文 ≥18px、点击区 ≥56px、高对比、默认关闭非必要动效、键盘可访问。 */
 import { ELDER } from "../data/elder.js";
 import { fmtNum, ledgerData } from "../game/ledger.js";
-import { judgeTrial, trialActions, trialBases, trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, trialActions, trialBases, trialItem } from "../game/trial.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { setRaw } from "../services/storage.js";
 import { app, esc } from "./dom.js";
@@ -20,8 +20,8 @@ function setTitle(t){
 function syncUrl(search){
   try{ history.replaceState({}, "", location.pathname + (search || "")); }catch(e){}
 }
-function markTrialDone(){
-  try{ setRaw("qcr_trial_done", "1"); }catch(e){}
+function markTrialDone(basis, action){
+  try{ setRaw(TRIAL_DONE_KEY, buildTrialDoneRecord(basis, action) || "1"); }catch(e){}
 }
 function basisMeta(id){
   const b = trialBases().find(x => x.id === id);
@@ -188,7 +188,7 @@ function renderE2(){
       if(!r){ renderMissingPractice(); return; }
       E.action = actionId;
       E.result = r;
-      markTrialDone();
+      markTrialDone(E.basis, actionId);
       renderE3();
     };
   });

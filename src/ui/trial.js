@@ -5,7 +5,7 @@
    - 选择前不渲染真实状态、理由与病原名；
    - 只写 qcr_trial_done，不写 qcr_save_v3、不计成就、不调 AI。 */
 import { TRIAL } from "../data/trial.js";
-import { judgeTrial, trialActions, trialBases, trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, parseTrialDone, trialActions, trialBases, trialItem } from "../game/trial.js";
 import { hasSave, load, newGame, save } from "../game/session.js";
 import { setS } from "../game/state.js";
 import { getRaw, setRaw } from "../services/storage.js";
@@ -16,14 +16,17 @@ import { icon } from "./icons.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 
-const TRIAL_KEY = "qcr_trial_done";
+const TRIAL_KEY = TRIAL_DONE_KEY;
 let T = null;
 
 function trialDone(){
-  try{ return getRaw(TRIAL_KEY) === "1"; }catch(e){ return false; }
+  try{ return parseTrialDone(getRaw(TRIAL_KEY)).done; }catch(e){ return false; }
 }
-function markTrialDone(){
-  try{ setRaw(TRIAL_KEY, "1"); }catch(e){}
+function markTrialDone(basis, action){
+  try{
+    const rec = buildTrialDoneRecord(basis, action);
+    setRaw(TRIAL_KEY, rec || "1");
+  }catch(e){}
 }
 
 function openTrial(opts){
@@ -108,6 +111,7 @@ function panelHTML(){
     </div>
   </div>
   <p class="trial-tip trial-lesson">${esc(TRIAL.lesson)}</p>
+  <p class="trial-record-note" id="trialRecordNote">已记录本次判断：${esc(actionLabel)}${T.action === "discard" ? "（误扔了磕碰苹果，M6 体验观察会如实计入）" : "（没有误扔磕碰苹果，M6 体验观察会如实计入）"}</p>
   ${depthPanelHTML(r.itemId, { basis: basisLabel, action: actionLabel, verdict: r.basisOk ? "依据站得住" : "依据站不住" })}
   <div class="trial-actions">
     <button class="btn trial-go" id="trialGo" type="button">去开店</button>
@@ -157,7 +161,7 @@ function paint(){
       T.action = btn.dataset.a;
       T.result = judgeTrial(T.basis, T.action);
       T.step = 3;
-      markTrialDone();
+      markTrialDone(T.basis, T.action);
       paint();
     };
   });

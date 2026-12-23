@@ -132,7 +132,7 @@ function buildMisconceptionMap(summary){
     };
   });
 
-  /* M6：仅体验后观察（游戏日志派生字段；试吃关当前未记录） */
+  /* M6：仅体验后观察（游戏日志派生字段 + v4.23.3 试吃关当次选择派生字段；旧记录缺省不补 0） */
   let trialObserved = 0, trialWrong = 0, gameObserved = 0, gameWrong = 0;
   let observedN = 0, wrongCount = 0;
   rows.forEach(r => {

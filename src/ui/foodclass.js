@@ -13,6 +13,8 @@ import { newGame, resumeLesson, save } from "../game/session.js";
 import { S, setS } from "../game/state.js";
 import { dateKey } from "../game/seed.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
+import { getRaw } from "../services/storage.js";
+import { TRIAL_DONE_KEY, trialM6Observation } from "../game/trial.js";
 import { app, downloadData, esc } from "./dom.js";
 import { clockText } from "./hud.js";
 import { icon } from "./icons.js";
@@ -639,8 +641,12 @@ function renderFeedback(){
   };
 }
 
+function localTrialM6(){
+  try{ return trialM6Observation(getRaw(TRIAL_DONE_KEY)); }catch(e){ return null; }
+}
+
 function finalizeRun(run){
-  const record = buildLocalRecord(run, Date.now());
+  const record = buildLocalRecord(run, Date.now(), localTrialM6());
   const store = loadStore();
   upsertRecord(store, record);
   const saved = saveStore(store);
@@ -659,7 +665,7 @@ function renderSummary(run, opts){
   setPageTitle("你的课堂记录");
   const o = opts || {};
   const store = loadStore();
-  const record = store.records.find(r => r && r.attemptId === run.attemptId) || buildLocalRecord(run, Date.now());
+  const record = store.records.find(r => r && r.attemptId === run.attemptId) || buildLocalRecord(run, Date.now(), localTrialM6());
   const pre = scoreAnswers(record.pre && record.pre.answers);
   const post = scoreAnswers(record.post && record.post.answers);
   const receipt = buildReceipt(record);
@@ -969,10 +975,10 @@ function misMapHTML(r){
       ${misActivitiesHTML(mm, notices)}`;
   }
   const rowsHTML = mm.rows.map(row => `<tr data-mis="${esc(row.code)}">
-      <td><b>${esc(row.code)}</b> ${esc(row.name)}<small class="fc-mis-desc">${esc(row.itemLabel)} · 口径：${esc(row.errorRule)}</small></td>
-      <td>${misRateText(row.preWrong, n, mm.showRates, row.preRate)}</td>
-      <td>${misRateText(row.postWrong, n, mm.showRates, row.postRate)}</td>
-      <td>${deltaCellText(row, mm)}</td>
+      <td data-label="误区"><b>${esc(row.code)}</b> ${esc(row.name)}<small class="fc-mis-desc">${esc(row.itemLabel)} · 口径：${esc(row.errorRule)}</small></td>
+      <td data-label="前测错误人数">${misRateText(row.preWrong, n, mm.showRates, row.preRate)}</td>
+      <td data-label="后测错误人数">${misRateText(row.postWrong, n, mm.showRates, row.postRate)}</td>
+      <td data-label="变化">${deltaCellText(row, mm)}</td>
     </tr>`).join("");
   const m6 = mm.m6;
   const src = m6.sources || {};
@@ -984,8 +990,8 @@ function misMapHTML(r){
       ? `${m6.wrongCount}/${m6.observedN}（${m6.wrongRate.toFixed(1)}%${m6.observedN < 10 ? "，仅体验后小样本" : ""}）`
       : `${m6.wrongCount}/${m6.observedN}`);
   const m6Row = `<tr data-mis="M6" class="fc-mis-m6">
-      <td><b>M6</b> 磕碰=坏<small class="fc-mis-desc">体验后观察，无前测/后测基线；试吃关：${esc(trialText)}；游戏日志：${esc(gameText)}</small></td>
-      <td>—</td><td>—</td><td>—</td>
+      <td data-label="误区"><b>M6</b> 磕碰=坏<small class="fc-mis-desc">体验后观察，无前测/后测基线；试吃关：${esc(trialText)}；游戏日志：${esc(gameText)}</small></td>
+      <td data-label="前测错误人数">—</td><td data-label="后测错误人数">—</td><td data-label="变化">—</td>
     </tr>`;
   const table = `<table class="fc-report-table fc-mis-table">
       <caption>6 类误区 × 前/后测错误人数（n=${n} 份有效配对）</caption>
