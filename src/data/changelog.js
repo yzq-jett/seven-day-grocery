@@ -1,5 +1,12 @@
 
 const CHANGELOG = [
+  { v:"v4.24.0", date:"2026-12-23", title:"30 秒复核台 · 别扔错别吃错", items:[
+    "新增独立复核台（?rescue=1 / 首页次级卡 #railRescue / 菜单 #hmRescue）：白霜巧克力、泡发过久黑木耳、磕碰褐变苹果三个本地预置场景，零 Key、加载后断网可跑；内联 SVG 示意图与「本地演示 · 预置 AI 观察文本，未调用大模型」角标。",
+    "新增纯规则 src/game/rescue-rules.js：危险一票否决（久泡 / 霉斑 / 异味 / 黏液）→ 气味或久泡不确定 → 局部褐变 trim_then_eat → 均匀白霜 can_eat → 其余 unknown；只读标签与人工单选，不读模型文本结论；discard 依据按触发原因分为 R-02 木耳久泡、R-02b 霉斑与异味红线、R-01 通用高风险。",
+    "处置卡支持大字、3 条行动、观察摘要、规则编号 / 名、依据、标语、底部两行小字与打印 / 复制 / 再复核；#rescuePrintSheet 打印只输出当前一张卡（A4/A5 纵向一页、黑白可读）。",
+    "BYOK 折叠实验默认收起：OpenAI 兼容 Base URL / 模型 / 仅内存 Key 与照片、20s AbortController、严格 JSON 过滤只取 observation/tags/risk_flags；自定义图默认气味与久泡不确定，确认前不出 can_eat / trim_then_eat，失败保留照片并标注纯人工核对。",
+    "独立存储 qcr_rescue_v1（不存 Key/照片、不读写既有 qcr_* 键与课堂/家庭/正式存档）；新增 tools/test-rescue.js 与 smoke v4.24 断言、CI 步骤；实测口径保持「计划 2 场 × 15 人，实测分数尚未录入」，版本统一到 4.24.0。"
+  ] },
   { v:"v4.23.3", date:"2026-12-23", title:"收口版 · 版本 / 文档 / 测试 / 遗留", items:[
     "版本单一来源统一到 4.23.3：package.json / package-lock.json、/api/health、validate 版本守卫、README / SUBMISSION_KIT / 部署文档与更新日志首条保持一致。",
     "更新日志补齐 v4.14–v4.23.3（每版 1 条）；README 能力表、目录索引与测试实测数字同步到当前分支。",

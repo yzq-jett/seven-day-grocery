@@ -1560,6 +1560,130 @@ async function main(){
     check("390x844 v4.23.3 试吃关旧档 \"1\" 可读",
       legacyTrial.trialBtn && /试吃/.test(legacyTrial.text));
 
+    /* ================================================================
+       v4.24 30 秒复核台：首页入口 / 三场景 / 气味不确定 / 打印根 / 375 / 隔离
+    ================================================================ */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    await page.send("Page.navigate", { url: base }); await sleep(500);
+    await page.evaluate(`localStorage.clear(); true`);
+    await page.send("Page.navigate", { url: base }); await sleep(900);
+    const rescueHome = await page.evaluate(`(() => {
+      const b = document.getElementById("railRescue");
+      const menu = !!document.getElementById("homeMenuBtn");
+      return { ok: !!b, text: b ? b.textContent : "", tag: b ? b.tagName : "", hScroll: document.documentElement.scrollWidth > innerWidth + 1, menu };
+    })()`);
+    check("1440x900 v4.24 首页复核入口", rescueHome.ok && rescueHome.tag === "BUTTON" && /30 秒复核/.test(rescueHome.text) && /别扔错别吃错/.test(rescueHome.text) && /AI 只做观察，规则来判定/.test(rescueHome.text) && !rescueHome.hScroll, rescueHome.text.trim().slice(0, 40));
+    await page.evaluate(`(() => { localStorage.setItem("qcr_foodclass_v1", JSON.stringify({ v:1, records:[] })); localStorage.setItem("qcr_save_v3", JSON.stringify({ sentinel:true })); document.getElementById("railRescue").click(); return true; })()`);
+    await sleep(900);
+    const rescuePage = await page.evaluate(`(() => {
+      const page = document.querySelector(".rs-page");
+      const scenes = [...document.querySelectorAll("[data-rs-scenario]")];
+      const badge = document.querySelector(".rs-badge");
+      const source = document.getElementById("rescueSource");
+      const card = document.querySelector("#rescueResult .rs-card");
+      const printRoot = document.getElementById("rescuePrintSheet");
+      const live = document.getElementById("rescueLive");
+      return {
+        url: location.search, page: !!page, nScenes: scenes.length, badge: badge ? badge.textContent : "",
+        source: source ? source.textContent : "", card: card ? card.textContent : "",
+        printRoot: !!printRoot, printClass: printRoot ? printRoot.className : "",
+        printCards: printRoot ? printRoot.querySelectorAll(".rs-card").length : 0,
+        live: !!live && live.getAttribute("aria-live") === "polite",
+        obs: (document.getElementById("rescueObservation") || {}).textContent || "",
+        hScroll: document.documentElement.scrollWidth > innerWidth + 1
+      };
+    })()`);
+    check("1440x900 v4.24 复核台三场景", rescuePage.page && rescuePage.url.includes("rescue=1") && rescuePage.nScenes === 3 && rescuePage.badge === "本地演示 · 预置 AI 观察文本，未调用大模型" && /表面覆盖一层均匀白色粉末/.test(rescuePage.obs) && /可以吃/.test(rescuePage.card) && /R-05/.test(rescuePage.card), `scenes=${rescuePage.nScenes}`);
+    check("1440x900 v4.24 打印根", rescuePage.printRoot && rescuePage.printClass.includes("rescue-print-sheet") && rescuePage.printCards === 1 && rescuePage.live, `printCards=${rescuePage.printCards}`);
+
+    /* 木耳久泡 → discard / R-02；巧克力 smell 不确定 → unknown */
+    await page.evaluate(`document.querySelector('[data-rs-scenario="woodear"]').click()`); await sleep(450);
+    const woodCard = await page.evaluate(`(() => ({
+      card: (document.querySelector("#rescueResult .rs-card") || {}).textContent || "",
+      note: document.body.textContent.includes("闻着没异味不代表安全")
+    }))()`);
+    check("1440x900 v4.24 木耳久泡 → discard / R-02", /直接丢弃/.test(woodCard.card) && /R-02/.test(woodCard.card) && /米酵菌酸/.test(woodCard.card) && woodCard.note);
+    await page.evaluate(`document.querySelector('[data-rs-scenario="white_chocolate"]').click()`); await sleep(400);
+    const chocNone = await page.evaluate(`(() => ({
+      card: (document.querySelector("#rescueResult .rs-card") || {}).textContent || ""
+    }))()`);
+    await page.evaluate(`(() => { const r=document.querySelector('input[name="rsSmell"][value="不确定"]'); r.click(); document.getElementById("rescueRejudge").click(); return true; })()`); await sleep(300);
+    const chocUnknown = await page.evaluate(`(() => ({
+      card: (document.querySelector("#rescueResult .rs-card") || {}).textContent || "",
+      live: (document.getElementById("rescueLive") || {}).textContent || "",
+      stored: localStorage.getItem("qcr_rescue_v1") || "",
+      keys: Object.keys(localStorage).sort(),
+      fc: localStorage.getItem("qcr_foodclass_v1"),
+      save: localStorage.getItem("qcr_save_v3")
+    }))()`);
+    check("1440x900 v4.24 复核台气味不确定", /可以吃/.test(chocNone.card) && /先别下结论/.test(chocUnknown.card) && /R-03/.test(chocUnknown.card), `none=${/可以吃/.test(chocNone.card)} unknown=${/先别下结论/.test(chocUnknown.card)}`);
+    check("1440x900 v4.24 存储隔离",
+      chocUnknown.keys.includes("qcr_rescue_v1") && chocUnknown.keys.includes("qcr_foodclass_v1") && chocUnknown.keys.includes("qcr_save_v3")
+      && chocUnknown.fc === JSON.stringify({ v:1, records:[] })
+      && chocUnknown.save === JSON.stringify({ sentinel:true })
+      && !/apiKey|data:image|photoDataUrl/.test(chocUnknown.stored),
+      `keys=${chocUnknown.keys.join(",")}`);
+
+    /* 打印媒体下只显示打印根一张卡 */
+    await page.send("Emulation.setEmulatedMedia", { media: "print" }); await sleep(180);
+    const printView = await page.evaluate(`(() => {
+      const sheet = document.getElementById("rescuePrintSheet");
+      const top = document.querySelector(".rs-top");
+      const wrap = document.querySelector(".rs-wrap");
+      const btns = sheet ? sheet.querySelector(".rs-card-btns") : null;
+      return {
+        sheetDisplay: sheet ? getComputedStyle(sheet).display : "",
+        topDisplay: top ? getComputedStyle(top).display : "",
+        wrapDisplay: wrap ? getComputedStyle(wrap).display : "",
+        btnDisplay: btns ? getComputedStyle(btns).display : "none",
+        sheetCards: sheet ? sheet.querySelectorAll(".rs-card").length : 0
+      };
+    })()`);
+    check("1440x900 v4.24 打印只输出一张卡", printView.sheetDisplay !== "none" && printView.topDisplay === "none" && printView.wrapDisplay === "none" && printView.btnDisplay === "none" && printView.sheetCards === 1, JSON.stringify(printView));
+    await page.send("Emulation.setEmulatedMedia", { media: "" }); await sleep(120);
+
+    /* 复制不含 Key；自定义图默认不确定 */
+    await page.evaluate(`(() => {
+      const d = document.querySelector(".rs-byok-details"); if(d) d.open = true;
+      const k = document.getElementById("rsKey"); k.value = "sk-test-secret-key"; k.dispatchEvent(new Event("input", { bubbles:true }));
+      document.getElementById("rescueCopy").click(); return true;
+    })()`); await sleep(250);
+    const copyInfo = await page.evaluate(`(() => ({ text: window.__lastRescueCopy || "", live: (document.getElementById("rescueLive") || {}).textContent || "" }))()`);
+    check("1440x900 v4.24 复制不含 Key", copyInfo.text.length > 30 && !copyInfo.text.includes("sk-test-secret-key") && /来源：/.test(copyInfo.text) && /已复制/.test(copyInfo.live));
+    await page.evaluate(`(() => {
+      const f = new File([new Uint8Array([137,80,78,71,13,10,26,10])], "custom.png", { type:"image/png" });
+      const dt = new DataTransfer(); dt.items.add(f);
+      const input = document.getElementById("rsPhoto"); input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles:true }));
+      return true;
+    })()`); await sleep(500);
+    const customState = await page.evaluate(`(() => {
+      const smell = document.querySelector('input[name="rsSmell"]:checked');
+      const soak = document.querySelector('input[name="rsSoak"]:checked');
+      return {
+        smell: smell ? smell.value : "", soak: soak ? soak.value : "",
+        card: (document.querySelector("#rescueResult .rs-card") || {}).textContent || "",
+        source: (document.getElementById("rescueSource") || {}).textContent || "",
+        hasPreview: !!document.querySelector(".rs-photo-preview"),
+        stored: localStorage.getItem("qcr_rescue_v1") || ""
+      };
+    })()`);
+    check("1440x900 v4.24 自定义图默认不确定", customState.smell === "不确定" && customState.soak === "不确定" && /先别下结论/.test(customState.card) && /R-03/.test(customState.card) && customState.hasPreview && !/data:image/.test(customState.stored), `smell=${customState.smell} soak=${customState.soak}`);
+    check("1440x900 v4.24 键盘可达与 aria-live", await page.evaluate(`(() => {
+      const home = document.getElementById("rescueHome"), re = document.getElementById("rescueRejudge");
+      return !!home && home.tabIndex >= 0 && !!re && re.tabIndex >= 0
+        && !!document.querySelector('[aria-live="polite"]')
+        && !!document.querySelector(".rs-checks input[type=checkbox]")
+        && !!document.querySelector('input[name="rsSmell"]');
+    })()`));
+
+    /* 375px 无横向滚动 */
+    await page.send("Emulation.setDeviceMetricsOverride", { width:375, height:812, deviceScaleFactor:1, mobile:true });
+    await page.send("Page.navigate", { url: base }); await sleep(850);
+    const mHome = await page.evaluate(`(() => ({ ok: !!document.getElementById("railRescue"), h: document.documentElement.scrollWidth > innerWidth + 1 }))()`);
+    await page.send("Page.navigate", { url: base + "?rescue=1" }); await sleep(850);
+    const mRescue = await page.evaluate(`(() => ({ ok: !!document.querySelector(".rs-page"), h: document.documentElement.scrollWidth > innerWidth + 1, card: !!document.querySelector(".rs-card") }))()`);
+    check("375x812 v4.24 375 无横向滚动", mHome.ok && !mHome.h && mRescue.ok && !mRescue.h && mRescue.card, `homeH=${mHome.h} rescueH=${mRescue.h}`);
+
     const errors = page.events.filter(e =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")

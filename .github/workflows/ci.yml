@@ -41,7 +41,7 @@ jobs:
       - name: Balance simulation
         run: npm run simulate
 
-      - name: Module tests (v4.10 / v4.11 / v4.14–v4.23.3)
+      - name: Module tests (v4.10 / v4.11 / v4.14–v4.24.0)
         run: |
           npm run test:v410
           npm run test:v411
@@ -49,6 +49,7 @@ jobs:
           npm run test:family-ledger
           npm run test:elder
           npm run test:depth
+          npm run test:rescue
 
       - name: Build (multi-file, PWA)
         run: npm run build

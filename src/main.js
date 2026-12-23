@@ -16,6 +16,7 @@ import { bootLesson } from "./ui/foodclass.js";
 import { bootFamily } from "./ui/family.js";
 import { bootLedger } from "./ui/ledger.js";
 import { bootElder } from "./ui/elder.js";
+import { bootRescue } from "./ui/rescue.js";
 
 /* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
 app.addEventListener("click", e => {
@@ -128,6 +129,8 @@ function shareToast(text){
   if(!hasBiz){
     if(nq.get("elder") === "1" && bootElder()) return;
     if(nq.get("ledger") === "1" && bootLedger()) return;
+    /* v4.24 30 秒复核台：?rescue=1 独立渲染完整 #app，不依赖首页 DOM，不写 S/save()/wipe() */
+    if(nq.get("rescue") === "1" && bootRescue()) return;
   }
   const shared = readShare();
   if(!shared){ renderHome(); return; }

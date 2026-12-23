@@ -101,6 +101,13 @@ function renderHome(){
         <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
         <button class="strip-link" id="lessonEntry" type="button" aria-label="教师入口 · 校园食品安全课（本机课堂版）">教师入口 · 校园食品安全课 →</button>
       </div>
+      <section class="home-extra" aria-label="新处置复核入口">
+        <button class="rail-item home-extra-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
+          ${icon("target")}
+          <b>30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定</b>
+          <small>3 个生活场景 · 本地默认零 Key · 处置卡可打印</small>
+        </button>
+      </section>
       <nav class="home-rail" aria-label="今日与档案">
         <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
         <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
@@ -129,6 +136,11 @@ function renderHome(){
   if(lessonEntry) lessonEntry.onclick = () => {
     sfxTap();
     location.href = location.pathname + "?lesson=1";
+  };
+  const rescueEntry = document.getElementById("railRescue");
+  if(rescueEntry) rescueEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?rescue=1";
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
   const aiBtn = document.getElementById("aiManagerBtn");
@@ -215,6 +227,7 @@ function openHomeMenu(picked){
     item("hmTeacher", "file", "教师端（结果与打印报告）", "汇总 FC1- 回执 · A4 打印报告", "本机", "local"),
     item("hmFamilyLedger", "scale", "家庭反浪费账本", "本局误扔好货 · 重量与碳排估算", "本机", "local"),
     item("hmElder", "book", "社区大字版", "大字 · 高对比 · 看一袋菜与今日账本", "本机", "local"),
+    item("hmRescue", "target", "30 秒复核台", "别扔错别吃错 · AI 只做观察，规则来判定", "本机", "local"),
     item("hmClass", "target", "联网班级", "班级码 · 完成率与卡点", "需服务端", "server"),
     item("hmClassBoard", "trophy", "联网班级榜", "班级 14 天挑战榜", "需服务端", "server"),
     item("hmBoard", "receipt", "每日榜", "前 20 名与我的名次", "需服务端", "server"),
@@ -277,6 +290,7 @@ function openHomeMenu(picked){
   go("#hmTeacher", () => { location.href = location.pathname + "?lesson=result"; });
   go("#hmFamilyLedger", () => { openLedger({ fromApp:true }); });
   go("#hmElder", () => { location.href = location.pathname + "?elder=1"; });
+  go("#hmRescue", () => { location.href = location.pathname + "?rescue=1"; });
   go("#hmDaily", openDaily);
   go("#hmChallenge", () => openChallenge());
   go("#hmNews", openNotice);
