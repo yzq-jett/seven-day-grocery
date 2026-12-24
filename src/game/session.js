@@ -171,9 +171,20 @@ function startDay(){
   // ---- 抽检机制替换：信任 < 50 时每天 5% 概率被查 ----
   if(S.T < 50 && rnd() < 0.05){
     S.inspected = true;
-    // 从 mistakes（之前卖过的坏货）里随机挑 1 份，如果当天真卖了且被挑中 → 直接封店
-    const badSoldToday = S.queue.filter(x => x.action === "sell" && (x.truth === "microbe" || x.truth === "toxin" || x.truth === "lethal" || x.truth === "borderline" && x.truthOutcome !== "ok"));
-    if(badSoldToday.length > 0){
+    /* 清晨抽检时当天还没开始卖货，S.queue 上也没有 action；
+       读取上一日已结算的错误售出记录：优先 S.mistakes（resolve 只记错误售出），
+       旧存档缺 mistakes 时回退到 S.log 用同一套判定，不新增随机数调用。 */
+    const prevDay = S.day - 1;
+    const isBadSoldLog = x => x && (x.action === "sell" || x.action === "process") && (
+      (x.truth === "microbe" && x.action === "sell") ||
+      ((x.truth === "toxin" || x.truth === "lethal") && (x.action === "sell" || x.action === "process")) ||
+      (x.truth === "borderline" && x.action === "sell")
+    );
+    const mistakes = Array.isArray(S.mistakes) ? S.mistakes : [];
+    const logs = Array.isArray(S.log) ? S.log : [];
+    const badSoldToday = mistakes.some(m => m && m.day === prevDay)
+      || logs.some(x => x && x.day === prevDay && isBadSoldLog(x));
+    if(badSoldToday){
       S.T = Math.max(0, S.T - 15);
       S.morningFx.push({ h:0, t:-15, p:0, inspectEv:true,
         text:"市场监管例行抽检——刚好抽到你今天刚卖出去的那份有问题的货。直接封店。" });

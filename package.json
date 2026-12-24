@@ -27,6 +27,7 @@
     "test:elder": "node tools/test-elder.js",
     "test:depth": "node tools/test-depth.js",
     "test:rescue": "node tools/test-rescue.js",
+    "test:inspect": "node tools/test-inspect.js",
     "eval:coach": "node tools/eval-coach.js"
   },
   "devDependencies": {
