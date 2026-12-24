@@ -17,20 +17,17 @@ import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
 import { save } from "../game/session.js";
 import { app, esc } from "./dom.js";
 import { openAchievements, openDrawer } from "./drawers.js";
-import { renderEnding } from "./ending.js";
 import { hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
-import { aiDayReviewHTML, aiEntryHidden, bindDayReview, hydrateDayReview, openManager } from "./manager.js";
-import { openLessonGuide } from "./lesson-guide.js";
-import { openMarket, openNotice } from "./modules.js";
-import { closePoster, makeResultCard, posterError } from "./posters.js";
+import { aiEntryHidden } from "../services/ai-entry-settings.js";
 import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
+import { withLazy } from "./loading.js";
 
-function renderGame(){
+async function renderGame(){
   if(S.phase === "morning") return renderMorning();
   if(S.phase === "night") return renderNight();
 
@@ -133,7 +130,10 @@ function renderGame(){
 
   bindGameHud();
   const askBtn = document.getElementById("askManagerBtn");
-  if(askBtn) askBtn.onclick = () => { openManager({ from:"game" }); };
+  if(askBtn) askBtn.onclick = async () => {
+    const m = await withLazy("问店长", () => import("./manager.js"));
+    m.openManager({ from:"game" });
+  };
   if(outcome){
     app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
       if(app.classList.contains("fading")) return;
@@ -235,9 +235,9 @@ function showBasisHint(){
 /* 顶栏上的 v4.1 入口：行情 / 今日便条 */
 function bindHud(){
   const mb = document.getElementById("marketBtn");
-  if(mb) mb.onclick = () => { sfxTap(); openMarket(); };
+  if(mb) mb.onclick = async () => { sfxTap(); const m = await withLazy("市场行情", () => import("./modules.js")); m.openMarket(); };
   const nb = document.getElementById("noticeBtn");
-  if(nb) nb.onclick = () => { sfxTap(); openNotice(); };
+  if(nb) nb.onclick = async () => { sfxTap(); const m = await withLazy("今日小报", () => import("./modules.js")); m.openNotice(); };
 }
 /* 常规顶栏与课堂顶栏的按钮绑定（课堂模式不显示成就/规则/日志/行情） */
 function bindGameHud(){
@@ -246,7 +246,7 @@ function bindGameHud(){
   const achBtn = document.getElementById("achBtn");
   if(achBtn) achBtn.onclick = () => { sfxTap(); openAchievements(); };
   const lg = document.getElementById("lessonGuideBtn");
-  if(lg) lg.onclick = () => openLessonGuide({
+  if(lg) lg.onclick = async () => (await withLazy("课堂说明", () => import("./lesson-guide.js"))).openLessonGuide({
     onExit: () => {
       if(!S || S.mode !== "lesson") return;
       save();
@@ -376,12 +376,14 @@ function renderMorning(){
 }
 
 /* ---------- 夜晚 ---------- */
-function renderNight(){
+async function renderNight(){
   const n = S.night;
   const lesson = S.mode === "lesson";
   const dayImp = buildDayImpact(S.day, S.log, S.ledger);
   const quote = SIGNOFF[(Math.max(1, S.day) - 1) % SIGNOFF.length];
-  closePoster();
+  const { aiDayReviewHTML, bindDayReview, hydrateDayReview } = await import("./manager.js");
+  const { closePoster, makeResultCard, posterError } = await import("./posters.js");
+  if(document.querySelector(".poster-panel")) closePoster();
   app.innerHTML = `
   <main class="overlay night-overlay">
     <h1 class="sr-only">第 ${S.day} 天 · 夜晚结算</h1>
@@ -450,10 +452,12 @@ function renderReplay(i){
         ${i >= REPLAY.steps.length - 1 ? "看完了" : "然后 →"}</button>
     </div>
   </div>`;
-  document.getElementById("repNext").onclick = () => {
+  document.getElementById("repNext").onclick = async () => {
     sfxTap();
-    if(i >= REPLAY.steps.length - 1) renderEnding();
-    else renderReplay(i + 1);
+    if(i >= REPLAY.steps.length - 1){
+      const { renderEnding } = await import("./ending.js");
+      renderEnding();
+    }else renderReplay(i + 1);
   };
 }
 

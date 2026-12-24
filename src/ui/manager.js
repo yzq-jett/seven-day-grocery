@@ -8,22 +8,14 @@ import { itemFacts, managerBriefing, managerReply, managerContext, reviewContext
 import { S } from "../game/state.js";
 import { api, aiStatus } from "../services/api.js";
 import { aiUsageHTML, getAiStatus } from "../services/ai-usage.js";
-import { getRaw, removeKey, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
+import { aiEntryHidden, setAiEntryHidden } from "../services/ai-entry-settings.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
 
-const HIDE_KEY = "qcr_ai_entry_hidden";
 const AI_FALLBACK_NOTE = "AI 暂不可用，已回退本地检索。";
 const AI_REVIEW_FALLBACK_NOTE = "AI 暂不可用，已回退本地复盘。";
-
-function aiEntryHidden(){
-  try{ return getRaw(HIDE_KEY) === "1"; }catch(e){ return false; }
-}
-function setAiEntryHidden(v){
-  try{ if(v) setRaw(HIDE_KEY, "1"); else removeKey(HIDE_KEY); }catch(e){}
-}
 
 function citeHTML(c){
   return `<button class="coach-cite" data-src="${c.sourceIndex}" title="打开这条依据">

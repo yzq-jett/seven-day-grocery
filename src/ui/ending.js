@@ -18,14 +18,19 @@ import { renderReplay } from "./game.js";
 import { renderHome } from "./home.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
-import { copyText } from "./modules.js";
-import { openCoach } from "./coach.js";
-import { openBoard } from "./community.js";
-import { closePoster, makePoster, makeResultCard, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
+import { withLazy } from "./loading.js";
 import { radarHTML } from "./radar.js";
 import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
-import { openLedger } from "./ledger.js";
+
+let postersPromise = null;
+function getPosters(){
+  if(!postersPromise) postersPromise = withLazy("结果卡", () => import("./posters.js"));
+  return postersPromise;
+}
+function closePosterIfLoaded(){
+  if(postersPromise) postersPromise.then(m => m.closePoster()).catch(() => {});
+}
 
 function renderEnding(){
   const e = ending();
@@ -49,7 +54,7 @@ function renderEnding(){
   sfxSettle();
   sfxGrade(e.grade);
   if(S.lethalHit) setTimeout(sfxTaunt, 260);
-  closePoster();
+  closePosterIfLoaded();
   const runImp = buildRunImpact(S.log);
   app.innerHTML = `
   <main class="overlay ending-overlay">
@@ -117,49 +122,61 @@ function renderEnding(){
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
   bindImpactCopy(runImp, "run");
   const endingLedgerBtn = document.getElementById("endingLedgerBtn");
-  if(endingLedgerBtn) endingLedgerBtn.onclick = () => {
+  if(endingLedgerBtn) endingLedgerBtn.onclick = async () => {
     sfxTap();
-    try{ closePoster(); }catch(err){}
-    openLedger({ fromApp:true });
+    closePosterIfLoaded();
+    const m = await withLazy("家庭反浪费账本", () => import("./ledger.js"));
+    m.openLedger({ fromApp:true });
   };
   document.querySelectorAll("[data-poster]").forEach(btn => {
-    btn.onclick = () => {
+    btn.onclick = async () => {
       const kind = btn.dataset.poster;
-      if(posterKind() === kind){ closePoster(); return; }
+      const pm = await getPosters();
+      if(pm.posterKind() === kind){ pm.closePoster(); return; }
       sfxTap();
       try{
         let ok = true;
-        if(kind === "mine") ok = makePoster(e, "mine");
-        else if(kind === "all") ok = makePoster(e, "all");
-        else if(kind === "review") ok = makeReviewPoster();
-        else if(kind === "week") ok = makeWeekReport();
-        if(ok === false) posterError(kind);
-      }catch(err){ posterError(kind); }
+        if(kind === "mine") ok = pm.makePoster(e, "mine");
+        else if(kind === "all") ok = pm.makePoster(e, "all");
+        else if(kind === "review") ok = pm.makeReviewPoster();
+        else if(kind === "week") ok = pm.makeWeekReport();
+        if(ok === false) pm.posterError(kind);
+      }catch(err){ pm.posterError(kind); }
     };
   });
   const ds = document.getElementById("dailyShare");
-  if(ds) ds.onclick = () => {
+  if(ds) ds.onclick = async () => {
     sfxTap();
-    copyText(shareText(dailyRecord(S.dateKey))).then(ok => {
+    const m = await withLazy("复制战绩", () => import("./modules.js"));
+    m.copyText(shareText(dailyRecord(S.dateKey))).then(ok => {
       ds.innerHTML = ok ? `${icon("check")} 已复制` : `${icon("share")} 复制失败`;
     });
   };
-  document.getElementById("coachBtn").onclick = () => { sfxTap(); openCoach(); };
+  document.getElementById("coachBtn").onclick = async () => {
+    sfxTap();
+    const m = await withLazy("诊断教练", () => import("./coach.js"));
+    m.openCoach();
+  };
   const rcb = document.getElementById("resultCardBtn");
-  if(rcb) rcb.onclick = () => {
-    try{ if(makeResultCard("ending") === false) posterError("result", "本局还没有判断记录，先经营一局再生成结果卡。"); }
-    catch(err){ posterError("result"); }
+  if(rcb) rcb.onclick = async () => {
+    const pm = await getPosters();
+    try{ if(pm.makeResultCard("ending") === false) pm.posterError("result", "本局还没有判断记录，先经营一局再生成结果卡。"); }
+    catch(err){ pm.posterError("result"); }
   };
   /* v4.13.1：结局页顶部也有一个结果卡入口，不必滚到页尾的分段按钮区 */
   const erj = document.getElementById("endingResultJump");
   if(erj) erj.onclick = () => { if(rcb) rcb.click(); };
   const bb = document.getElementById("boardBtn");
-  if(bb) bb.onclick = () => { sfxTap(); openBoard(); };
+  if(bb) bb.onclick = async () => {
+    sfxTap();
+    const m = await withLazy("每日榜", () => import("./community.js"));
+    m.openBoard();
+  };
   const pj = document.getElementById("pathJson"), pt = document.getElementById("pathTxt");
   if(pj) pj.onclick = () => { sfxTap(); downloadData(JSON.stringify(logPayload(S.log, logMeta()), null, 2), `七日菜店_决策日志_${S.season}_${Date.now()}.json`, "application/json;charset=utf-8"); };
   if(pt) pt.onclick = () => { sfxTap(); downloadData(logToText(S.log, logMeta()), `七日菜店_决策日志_${S.season}_${Date.now()}.txt`, "text/plain;charset=utf-8"); };
-  document.getElementById("againBtn").onclick = () => { closePoster(); wipe(); newGame(); save(); route(); };
-  document.getElementById("homeBtn").onclick = () => { closePoster(); wipe(); setS(null); renderHome(); };
+  document.getElementById("againBtn").onclick = () => { closePosterIfLoaded(); wipe(); newGame(); save(); route(); };
+  document.getElementById("homeBtn").onclick = () => { closePosterIfLoaded(); wipe(); setS(null); renderHome(); };
 
   // --- 成就触发：结局结算时（gameEnd + endingUnlock） ---
   const newEnding = checkAchievements("endingUnlock", S);

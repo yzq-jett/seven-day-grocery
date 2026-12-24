@@ -79,6 +79,39 @@ body{color:var(--k-ink);}
   outline:2px solid var(--k-red);
   outline-offset:2px;
 }
+/* v4.26 路由按需加载：牛皮纸加载态 / 失败兜底 / 延迟提示 */
+.boot-loading{
+  min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background-color:var(--k-paper);
+  background-image:var(--k-grain);
+  color:var(--k-ink);
+}
+.boot-card{
+  width:min(440px,100%);
+  padding:22px 24px;
+  background-color:var(--k-card);
+  background-image:var(--k-grain);
+  border:2px solid var(--k-wood);
+  border-radius:var(--k-r-l);
+  box-shadow:var(--k-sh-lg);
+  text-align:center;
+}
+.boot-kicker{font-family:var(--k-font-kai);font-size:12px;letter-spacing:.12em;color:var(--k-red);}
+.boot-card h1{margin:6px 0 8px;font-family:var(--k-font-sans);font-weight:900;letter-spacing:-.02em;font-size:24px;color:var(--k-ink);}
+.boot-card p{margin:0;font-size:13.5px;line-height:1.75;color:var(--k-ink-2);}
+.boot-actions{display:flex;gap:10px;justify-content:center;margin-top:14px !important;}
+.boot-actions .btn{width:auto;min-width:112px;padding:8px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+.lazy-toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:120;
+  padding:8px 14px;
+  background:var(--k-wood);color:var(--k-card);
+  border:2px solid var(--k-ink);border-radius:var(--k-r-s);
+  box-shadow:var(--k-sh);
+  font-family:var(--k-font-kai);font-size:13px;letter-spacing:.04em;
+}
 .sr-only{
   position:absolute !important;
   width:1px;height:1px;

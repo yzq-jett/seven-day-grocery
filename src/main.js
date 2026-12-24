@@ -11,12 +11,7 @@ import { icon } from "./ui/icons.js";
 import { openDecisionLog, openEndingDetail, openSources, showAchieveToast } from "./ui/drawers.js";
 import { route } from "./ui/router.js";
 import { renderHome } from "./ui/home.js";
-import { openDaily } from "./ui/modules.js";
-import { bootLesson } from "./ui/foodclass.js";
-import { bootFamily } from "./ui/family.js";
-import { bootLedger } from "./ui/ledger.js";
-import { bootElder } from "./ui/elder.js";
-import { bootRescue } from "./ui/rescue.js";
+import { showBootLoading, showBootError } from "./ui/loading.js";
 
 /* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
 app.addEventListener("click", e => {
@@ -118,19 +113,43 @@ function shareToast(text){
   document.body.appendChild(d);
   setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 420); }, 4200);
 }
-(function bootShare(){
-  /* 家庭带回家卡：?family=1 / ?family=print 直达；不读取、不清除正式对局与分享参数 */
-  if(bootFamily()) return;
-  /* 校园食品安全课：?lesson=1 / ?lesson=result 直达；不读取、不清除正式对局与分享参数 */
-  if(bootLesson()) return;
-  /* v4.22 家庭反浪费账本 / 社区大字版：只在没有分享与班级业务参数时识别新入口 */
+/* v4.26 性能：课堂 / 复核台 / 家庭卡 / 大字版 / 账本等路由入口按需 import()，
+   首屏只加载首页关键路径；加载时给出牛皮纸加载态，离线或 chunk 失败时给可重试兜底。 */
+async function bootLazyEntry(label, importer, run){
+  showBootLoading(label);
+  try{
+    const m = await importer();
+    if(run(m)) return true;
+    return false;
+  }catch(e){
+    console.error(e);
+    showBootError();
+    return true;
+  }
+}
+(async function bootShare(){
   const nq = new URLSearchParams(location.search);
   const hasBiz = nq.has("d") || nq.has("s") || nq.has("h") || nq.has("class");
+  /* 家庭带回家卡：?family=1 / ?family=print 直达；不读取、不清除正式对局与分享参数 */
+  if(nq.has("family")){
+    if(await bootLazyEntry("家庭带回家卡", () => import("./ui/family.js"), m => m.bootFamily())) return;
+  }
+  /* 校园食品安全课：?lesson=1 / ?lesson=result 直达；不读取、不清除正式对局与分享参数 */
+  if(nq.has("lesson")){
+    if(await bootLazyEntry("校园食品安全课", () => import("./ui/foodclass.js"), m => m.bootLesson())) return;
+  }
+  /* v4.22 家庭反浪费账本 / 社区大字版：只在没有分享与班级业务参数时识别新入口 */
   if(!hasBiz){
-    if(nq.get("elder") === "1" && bootElder()) return;
-    if(nq.get("ledger") === "1" && bootLedger()) return;
+    if(nq.get("elder") === "1"){
+      if(await bootLazyEntry("社区大字版", () => import("./ui/elder.js"), m => m.bootElder())) return;
+    }
+    if(nq.get("ledger") === "1"){
+      if(await bootLazyEntry("家庭反浪费账本", () => import("./ui/ledger.js"), m => m.bootLedger())) return;
+    }
     /* v4.24 30 秒复核台：?rescue=1 独立渲染完整 #app，不依赖首页 DOM，不写 S/save()/wipe() */
-    if(nq.get("rescue") === "1" && bootRescue()) return;
+    if(nq.get("rescue") === "1"){
+      if(await bootLazyEntry("30 秒复核台", () => import("./ui/rescue.js"), m => m.bootRescue())) return;
+    }
   }
   const shared = readShare();
   if(!shared){ renderHome(); return; }
@@ -144,16 +163,20 @@ function shareToast(text){
   if(!cur){
     newGame(null, { mode:"daily", dateKey:shared.key, fromShare:true });
     save();
-    route();
+    await route();
     shareToast(`已进入 ${shared.key} 的每日一局：和当天所有人同一批货。`);
     return;
   }
   if(cur.mode === "daily" && cur.dateKey === shared.key && !dailyDone(shared.key)){
     load();
-    route();
+    await route();
     return;
   }
   renderHome();
   shareToast(`分享的是 ${shared.key} 的每日一局，点「每日一局」继续。`);
-  setTimeout(() => { if(!document.querySelector(".drawer")) openDaily(shared.key, { fromShare:true }); }, 140);
+  setTimeout(async () => {
+    if(document.querySelector(".drawer")) return;
+    const { openDaily } = await import("./ui/modules.js");
+    if(!document.querySelector(".drawer")) openDaily(shared.key, { fromShare:true });
+  }, 140);
 })();

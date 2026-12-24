@@ -23,9 +23,6 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes("/src/")) return;
           if (id.includes("/src/data/changelog.js")) return "changelog";
-          if (id.includes("/src/data/")) return "data";
-          if (id.includes("/src/game/") || id.includes("/src/services/")) return "core";
-          if (id.includes("/src/ui/")) return "ui";
           return;
         },
         chunkFileNames: "assets/[name]-[hash].js",

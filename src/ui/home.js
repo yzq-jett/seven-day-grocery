@@ -19,20 +19,18 @@ import { app, esc } from "./dom.js";
 import { closeAllDrawers, galleryHTML, openAchievements, openChangelog, openDecisionLog, openDossier, openDrawer, openSources } from "./drawers.js";
 import { heroArt, heroTall } from "./hero.js";
 import { icon } from "./icons.js";
-import { openArchive, openDaily, openMarket, openNotice, openSuppliers, openTraining } from "./modules.js";
-import { openCoach, openPhotoAssist } from "./coach.js";
-import { openAiUsage } from "./ai-usage-ui.js";
-import { openBoard, openClassroom } from "./community.js";
-import { openChallenge } from "./challenge.js";
-import { openClassBoard } from "./classboard.js";
+import { withLazy } from "./loading.js";
 import { challengeRecord } from "../game/challenge.js";
-import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
+import { aiEntryHidden, setAiEntryHidden } from "../services/ai-entry-settings.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
-import { openLedger } from "./ledger.js";
-import { openTrial, trialDone } from "./trial.js";
-import { trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, parseTrialDone, trialItem } from "../game/trial.js";
+import { getRaw } from "../services/storage.js";
 import { sceneSVG } from "./scenes.js";
+
+function trialDone(){
+  try{ return parseTrialDone(getRaw(TRIAL_DONE_KEY)).done; }catch(e){ return false; }
+}
 
 function renderHome(){
   let sv = readSave();
@@ -145,12 +143,13 @@ function renderHome(){
     if(state === "saved" && hasSave && load()) route();
     else { newGame(picked); save(); route(); }
   };
-  document.getElementById("trialBtn").onclick = () => {
+  document.getElementById("trialBtn").onclick = async () => {
     sfxTap();
     if(state === "saved"){
       wipe(); setS(null); newGame(picked); save(); route();
     }else{
-      openTrial({ season: picked });
+      const m = await withLazy("试吃关", () => import("./trial.js"));
+      m.openTrial({ season: picked });
     }
   };
   const lessonEntry = document.getElementById("lessonEntry");
@@ -182,16 +181,23 @@ function renderHome(){
     moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
   };
   const aiBtn = document.getElementById("aiManagerBtn");
-  if(aiBtn) aiBtn.onclick = () => { openManager({ from:"home" }); };
-  const rail = (id, fn) => {
-    const b = document.getElementById(id);
-    if(b) b.onclick = () => { sfxTap(); fn(); };
+  if(aiBtn) aiBtn.onclick = async () => {
+    const m = await withLazy("AI 店长", () => import("./manager.js"));
+    m.openManager({ from:"home" });
   };
-  rail("railDaily", openDaily);
-  rail("railChallenge", () => openChallenge());
-  rail("railNews", openNotice);
-  rail("railMarket", openMarket);
-  rail("railTrain", () => openTraining());
+  const rail = (id, label, loader, fn) => {
+    const b = document.getElementById(id);
+    if(b) b.onclick = async () => {
+      sfxTap();
+      const m = await withLazy(label, loader);
+      fn(m);
+    };
+  };
+  rail("railDaily", "每日一局", () => import("./modules.js"), m => m.openDaily());
+  rail("railChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
+  rail("railNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
+  rail("railMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
+  rail("railTrain", "训练模式", () => import("./modules.js"), m => m.openTraining());
 }
 
 /* 首页左侧菜单：次要入口全部收在这里，带数量角标 */
@@ -313,8 +319,14 @@ function openHomeMenu(picked){
     const b = wrap.querySelector(sel);
     if(b) b.onclick = () => { closeAllDrawers(); fn(); };
   };
+  const goLazy = (sel, label, loader, fn) => {
+    go(sel, async () => {
+      const m = await withLazy(label, loader);
+      fn(m);
+    });
+  };
   go("#hmStart", () => { if(saved && load()) route(); else { newGame(picked); save(); route(); } });
-  go("#hmTrial", () => openTrial({ season:picked }));
+  goLazy("#hmTrial", "试吃关", () => import("./trial.js"), m => m.openTrial({ season:picked }));
   go("#hmRule", openDrawer);
   go("#hmAch", openAchievements);
   go("#hmDos", openDossier);
@@ -326,22 +338,22 @@ function openHomeMenu(picked){
   go("#hmFoodClass", () => { location.href = location.pathname + "?lesson=1"; });
   go("#hmFamily", () => { location.href = location.pathname + "?family=1"; });
   go("#hmTeacher", () => { location.href = location.pathname + "?lesson=result"; });
-  go("#hmFamilyLedger", () => { openLedger({ fromApp:true }); });
+  goLazy("#hmFamilyLedger", "家庭反浪费账本", () => import("./ledger.js"), m => m.openLedger({ fromApp:true }));
   go("#hmElder", () => { location.href = location.pathname + "?elder=1"; });
   go("#hmRescue", () => { location.href = location.pathname + "?rescue=1"; });
-  go("#hmDaily", openDaily);
-  go("#hmChallenge", () => openChallenge());
-  go("#hmNews", openNotice);
-  go("#hmMarket", openMarket);
-  go("#hmSup", openSuppliers);
-  go("#hmBoard", () => openBoard());
-  go("#hmClass", () => openClassroom());
-  go("#hmClassBoard", () => openClassBoard());
-  go("#hmArchive", openArchive);
-  go("#hmTrain", () => openTraining());
-  go("#hmCoach", openCoach);
-  go("#hmPhoto", openPhotoAssist);
-  go("#hmAiUsage", openAiUsage);
+  goLazy("#hmDaily", "每日一局", () => import("./modules.js"), m => m.openDaily());
+  goLazy("#hmChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
+  goLazy("#hmNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
+  goLazy("#hmMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
+  goLazy("#hmSup", "供货商档案", () => import("./modules.js"), m => m.openSuppliers());
+  goLazy("#hmBoard", "每日榜", () => import("./community.js"), m => m.openBoard());
+  goLazy("#hmClass", "联网班级", () => import("./community.js"), m => m.openClassroom());
+  goLazy("#hmClassBoard", "班级榜", () => import("./classboard.js"), m => m.openClassBoard());
+  goLazy("#hmArchive", "店史档案馆", () => import("./modules.js"), m => m.openArchive());
+  goLazy("#hmTrain", "训练模式", () => import("./modules.js"), m => m.openTraining());
+  goLazy("#hmCoach", "诊断教练", () => import("./coach.js"), m => m.openCoach());
+  goLazy("#hmPhoto", "拍照辅助", () => import("./coach.js"), m => m.openPhotoAssist());
+  goLazy("#hmAiUsage", "AI 使用情况", () => import("./ai-usage-ui.js"), m => m.openAiUsage());
   const mb = wrap.querySelector("#hmMute");
   if(mb) mb.onclick = () => { setMute(!MUTED); closeAllDrawers(); openHomeMenu(picked); };
   const at = wrap.querySelector("#hmAiToggle");
