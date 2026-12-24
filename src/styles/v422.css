@@ -492,10 +492,14 @@
   box-sizing:border-box;
   -webkit-text-size-adjust:100%;
   scrollbar-width:thin;
-  scrollbar-color:#3C3024 transparent;
+  scrollbar-color:#3C3024 #FFFDF7;
   animation:none !important;
   transition:none !important;
 }
+/* v4.25：大字版白底页（E0–E4 / 冰箱贴）避免 #app 深色底与滚动条轨道在底部露出黑带 */
+html:has(.el-page),
+body:has(.el-page),
+#app:has(.el-page){background:#FFFDF7;}
 .el-page *,
 .el-page *::before,
 .el-page *::after{
@@ -505,7 +509,7 @@
   box-sizing:border-box;
 }
 .el-page::-webkit-scrollbar{width:10px;height:10px;}
-.el-page::-webkit-scrollbar-track{background:transparent;}
+.el-page::-webkit-scrollbar-track{background:#FFFDF7;}
 .el-page::-webkit-scrollbar-thumb{background:#3C3024;border-radius:999px;border:2px solid transparent;background-clip:padding-box;}
 @media (max-width:1023px){
   .el-page{min-height:100dvh;}
@@ -797,6 +801,23 @@
   font-size:19px;
   font-weight:700;
   line-height:1.65;
+  overflow-wrap:anywhere;
+}
+/* v4.25：大字版首页「今天看三样」普通提示（不占主行动按钮） */
+.el-hint{
+  margin:0 0 4px;
+  font-size:19px;
+  font-weight:700;
+  line-height:1.65;
+  color:var(--el-soft);
+  overflow-wrap:anywhere;
+}
+/* v4.25：第 2、3 袋揭晓页底部说明 */
+.el-note{
+  margin:12px 0 0;
+  font-size:18px;
+  line-height:1.65;
+  color:var(--el-soft);
   overflow-wrap:anywhere;
 }
 

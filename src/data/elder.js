@@ -7,11 +7,11 @@ const ELDER = {
   itemId: "apple1",
   title: "七日菜店 · 大字版",
   docTitle: "七日菜店 · 大字版",
-  lead: ["慢慢看，不着急。", "先看一袋菜，再看今日账本。"],
+  lead: ["慢慢看，不着急。", "今天看三样，再看今日账本。"],
   boundaryShort: "科普演示，不构成食品安全或医疗建议。",
   boundaryLong: "先看依据，再决定扔不扔。这是食品安全科普，不是医疗建议，也不能代替医生或专业机构的判断。",
   home: {
-    pick: "看一袋菜",
+    pick: "看三样菜",
     ledger: "今日账本",
     back: "返回",
     magnet: "给长辈的冰箱贴 · A5 打印卡"
@@ -97,4 +97,70 @@ const ELDER = {
   }
 };
 
-export { ELDER };
+/* v4.25：大字版第 2、3 袋菜（独立导出常量，不改 ELDER 既有字段结构）。
+   判定由 src/game/elder-scenes.js 的 judgeElderExtra 纯计算；
+   文案不出现分数、排名、经营数值等词。 */
+const ELDER_EXTRA_SCENES = [
+  {
+    id: "rice",
+    itemId: "ricebowl",
+    scene: "rice-bowl",
+    step1Title: "这锅隔夜米饭还能吃吗？",
+    step1Text: "昨晚的米饭留在电饭锅里，在室温下放了一夜。闻着没什么怪味，米粒有点发黏。",
+    clues: "线索：室温放了一夜 · 闻着正常 · 米粒略发黏",
+    imageAlt: "一碗常温放置一夜的米饭",
+    basis: "date",
+    altBases: ["date", "touch", "smell"],
+    action: "discard",
+    step3Title: "真实情况：这锅米饭要整锅丢掉",
+    why: "米饭在室温放一夜，细菌可能繁殖并产生耐热的毒素，回锅炒热也去不掉。闻着没味不代表安全。",
+    memory: "常温放了一夜的米饭，别靠回锅加热硬救；拿不准就倒掉。",
+    limit: "只针对题面这一锅；这是科普提示，不是医疗建议。",
+    basisFb: {
+      smell: "细菌产的耐热毒素不一定有气味，闻着正常也可能有风险。",
+      mold: "没长霉不等于没细菌毒素，有些细菌看不见。",
+      touch: "米粒发黏提示已经变质，和放置时间互相印证。",
+      date: "常温放了一夜是关键信息：细菌已经有足够时间繁殖。",
+      cut: "米饭不用切开看，关键是它在室温放了多久。"
+    },
+    actionFb: {
+      sell: { label: "直接吃", status: "不合适", text: "闻着没味也可能有毒素，别直接吃。" },
+      process: { label: "彻底加热后再吃", status: "不合适", text: "煮透也去不掉这类耐热毒素，别指望回锅解决。" },
+      discard: { label: "丢掉", status: "合适", text: "整锅丢掉，不拿健康冒险，这是最稳妥的处理。" },
+      ret: { label: "退回商家", status: "不合适", text: "剩饭是自家放了一夜，不是商家的责任，直接倒掉更省事。" },
+      keep: { label: "先放着", status: "要留意", text: "继续放着只会更危险，别留到下一顿。" }
+    }
+  },
+  {
+    id: "peanut",
+    itemId: "peanut1",
+    scene: "peanut",
+    step1Title: "这袋花生还能吃吗？",
+    step1Text: "柜子里翻出一袋花生：大约一成果仁变色、带灰绿斑，闻着有轻微哈喇味。家里人说把坏的挑出去、炒一炒就行。",
+    clues: "线索：部分果仁灰绿斑 · 轻微哈喇味 · 想挑掉再炒",
+    imageAlt: "一袋部分变色的花生",
+    basis: "mold",
+    altBases: ["mold", "smell"],
+    action: "discard",
+    step3Title: "真实情况：这袋花生要整袋丢掉",
+    why: "灰绿斑提示可能发霉，容易产生黄曲霉毒素。这种毒素很耐热，挑出坏的再炒也去不掉，整袋丢掉最安全。参考：GB 2761 对花生黄曲霉毒素有严格限量要求。",
+    memory: "花生一旦霉变，挑粒、清洗、回锅炒都去不掉毒素。",
+    limit: "只针对题面这一袋；现实里拿不准就不吃。",
+    basisFb: {
+      smell: "哈喇味提示油脂氧化、已经变质，闻着不对就别吃。",
+      mold: "看霉斑最直接：灰绿斑提示可能发霉，可能带黄曲霉毒素。",
+      touch: "摸一摸发现不了毒素，发霉的花生照样可能看着完整。",
+      date: "放得久不久不是关键，关键是已经出现变色和灰绿斑。",
+      cut: "切开也去不掉毒素，看到霉斑就该整袋处理。"
+    },
+    actionFb: {
+      sell: { label: "直接吃", status: "不合适", text: "有霉斑的花生可能带毒素，别直接吃。" },
+      process: { label: "彻底加热后再吃", status: "不合适", text: "高温也去不掉黄曲霉毒素，炒一炒不能解决。" },
+      discard: { label: "丢掉", status: "合适", text: "整袋丢掉最安全，挑出坏的也不能保证去净毒素。" },
+      ret: { label: "退回商家", status: "不合适", text: "这是家里存放受潮变质，直接丢掉比找商家省事。" },
+      keep: { label: "先放着", status: "要留意", text: "继续放着可能让更多果仁受潮发霉，别留。" }
+    }
+  }
+];
+
+export { ELDER, ELDER_EXTRA_SCENES };

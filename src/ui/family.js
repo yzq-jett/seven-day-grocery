@@ -7,6 +7,7 @@
 import {
   FAMILY, FAMILY_BASIS_OPTIONS, FAMILY_ACTION_OPTIONS, FAMILY_QUESTIONS, FAMILY_CARD
 } from "../data/family.js";
+import { ITEMS } from "../data/items.js";
 import {
   answersComplete, parseReceipt, createReceipt,
   loadStore, saveStore, clearStore,
@@ -17,6 +18,7 @@ import { S, setS } from "../game/state.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, downloadData, esc } from "./dom.js";
 import { copyText } from "./modules.js";
+import { sceneSVG } from "./scenes.js";
 
 let familyRunSaved = true;
 let teacherReport = null;
@@ -90,7 +92,7 @@ function renderFamilyLanding(run){
           : `<button class="btn fc-primary" id="fmStartBtn" type="button">开始 3 题</button>`}
         <button class="btn ghost" id="fmPrintBtn" type="button">打印 A5 家庭卡（正反面）</button>
       </div>
-      <p class="fc-privacy">全程本机运行：不登录、不写姓名、不向服务器发送内容；只使用独立键 <code>qcr_familycard_run_v1</code> / <code>qcr_familycard_v1</code>，不读写你的正式存档与课堂记录。</p>
+      <p class="fc-privacy">全程在本机完成：不用登录、不写姓名、不上传任何内容，也不会影响你的游戏存档和课堂记录。</p>
       <p class="fc-disclaimer">只作科普练习，不替代专业判断；拿不准就不吃。</p>
     </main>
   </div>`;
@@ -133,6 +135,8 @@ function renderQuestion(run){
   }).join("");
 
   /* 注意：答题 DOM 不出现真实状态、答案键、解释、出处、得分 */
+  const sceneKey = ITEMS[q.itemId] && ITEMS[q.itemId].scene;
+  const art = sceneKey ? sceneSVG(sceneKey) : "";
   app.innerHTML = `<div class="fc-page fm-page fm-quiz-page">
     <div class="fc-topbar">
       <span class="fc-kicker">家庭卡 · ${cursor + 1}/3</span>
@@ -143,6 +147,7 @@ function renderQuestion(run){
     <main class="fm-quiz-wrap">
       <section class="fc-card fm-scene-card">
         <span class="fc-tag">${esc(q.num)}</span>
+        ${art ? `<div class="fm-art" aria-hidden="true">${art}</div>` : ""}
         <h2 class="fc-qname">${esc(q.num)}｜${esc(q.title)}</h2>
         <p class="fm-story">${esc(q.story)}</p>
         <p class="fm-clues"><b>线索：</b></p>
@@ -258,6 +263,7 @@ function renderFamilyResult(run){
       <div class="fm-reviews">${reviews}</div>
       <section class="fm-receipt-box">
         <h3>你的家庭回执码</h3>
+        <p class="fc-receipt-explain">把这串代码复制发给老师，老师粘贴后只会统计家庭参与了多少份，不会公开你家的选择。</p>
         <textarea id="fmReceiptCode" class="fc-receipt-code fm-receipt-code" readonly rows="4" aria-label="家庭回执码">${esc(run.receipt)}</textarea>
         <div class="fm-receipt-tools">
           <button class="btn fc-primary" id="fmCopyReceipt" type="button">复制回执码</button>
@@ -265,6 +271,13 @@ function renderFamilyResult(run){
         </div>
         <p class="fc-receipt-note">只含 3 题选项与随机编号，不含姓名、学校、班级或设备信息；老师只统计份数，不排名、不公布分数。</p>
         <p class="fc-copy-msg" id="fmCopyMsg" role="status" aria-live="polite"></p>
+      </section>
+      <section class="fc-card fm-next-card">
+        <h3>带回家接着做（二选一）</h3>
+        <div class="fm-next-actions">
+          <button class="btn fc-primary" id="fmElderBtn" type="button">和家人再练 3 样（大字版）→</button>
+          <button class="btn ghost" id="fmMagnetBtn" type="button">打印厨房冰箱贴小卡</button>
+        </div>
       </section>
       <div class="fc-actions">
         <button class="btn ghost" id="fmAgainBtn" type="button">再填一份</button>
@@ -303,6 +316,8 @@ function renderFamilyResult(run){
     renderQuestion(nr);
   };
   document.getElementById("fmResultPrintBtn").onclick = () => { sfxTap(); location.href = printUrl(); };
+  document.getElementById("fmElderBtn").onclick = () => { sfxTap(); location.href = location.pathname + "?elder=1"; };
+  document.getElementById("fmMagnetBtn").onclick = () => { sfxTap(); location.href = location.pathname + "?elder=1&magnet=1"; };
   document.getElementById("fmResultHome").onclick = () => {
     sfxTap();
     clearRun();

@@ -371,9 +371,9 @@ if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(b
 if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
 if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
 const pkgJson = JSON.parse(read("package.json"));
-if (pkgJson.version !== "4.24.0") errors.push(`package.json 版本应为 4.24.0，实际 ${pkgJson.version}`);
+if (pkgJson.version !== "4.25.0") errors.push(`package.json 版本应为 4.25.0，实际 ${pkgJson.version}`);
 const lockJson = JSON.parse(read("package-lock.json"));
-if (lockJson.version !== "4.24.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.24.0")) errors.push("package-lock.json 版本应为 4.24.0");
+if (lockJson.version !== "4.25.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.25.0")) errors.push("package-lock.json 版本应为 4.25.0");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.1"')) errors.push("更新日志缺少 v4.12.1 条目");
 if (!read("src", "data", "changelog.js").includes("对比度热修") || !read("src", "data", "changelog.js").includes("桌面右栏收纳")) errors.push("v4.12.1 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.0"')) errors.push("更新日志缺少 v4.12.0 条目");

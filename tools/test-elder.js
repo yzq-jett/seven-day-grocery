@@ -11,7 +11,8 @@ globalThis.localStorage = {
   get length(){ return raw.size; }
 };
 
-const { ELDER } = await import("../src/data/elder.js");
+const { ELDER, ELDER_EXTRA_SCENES } = await import("../src/data/elder.js");
+const { judgeElderExtra } = await import("../src/game/elder-scenes.js");
 const { ITEMS } = await import("../src/data/items.js");
 const { TRIAL } = await import("../src/data/trial.js");
 const { trialItem, trialActions, trialBases, judgeTrial, parseTrialDone, buildTrialDoneRecord, trialM6Observation } = await import("../src/game/trial.js");
@@ -84,6 +85,41 @@ check("试吃关存储键仍为既有 qcr_trial_done，不新增键",
 /* 判定与可接受依据表一致（防止大字版另立口径） */
 check("大字版：依据对错与 v4.11 映射表一致",
   trialBasisIds.every(id => judgeTrial(id, "sell").basisOk === isAcceptableBasis("apple1", ITEMS.apple1.truth, id)));
+
+/* ---------- 4. v4.25 额外场景（隔夜米饭 / 变色花生） ---------- */
+const extraBasisIds = ["smell", "mold", "touch", "date", "cut"];
+const extraActionIds = ["sell", "process", "discard", "ret", "keep"];
+check("大字版：额外场景数据齐全（两袋 · 5 依据反馈 · 5 处置反馈）",
+  ELDER_EXTRA_SCENES.length === 2 && ELDER_EXTRA_SCENES.every(s =>
+    s.id && s.itemId && s.scene && s.step1Title && s.step1Text && s.clues && s.imageAlt
+    && s.basis && Array.isArray(s.altBases) && s.altBases.length > 0
+    && s.action && s.step3Title && s.why && s.memory && s.limit
+    && extraBasisIds.every(k => typeof s.basisFb[k] === "string" && s.basisFb[k].trim())
+    && extraActionIds.every(k => s.actionFb[k] && s.actionFb[k].label && s.actionFb[k].status && s.actionFb[k].text))
+  && ELDER_EXTRA_SCENES[0].id === "rice" && ELDER_EXTRA_SCENES[1].id === "peanut"
+  && ELDER_EXTRA_SCENES[0].itemId === "ricebowl" && ELDER_EXTRA_SCENES[1].itemId === "peanut1");
+const riceDate = judgeElderExtra("rice", "date", "discard");
+const riceTouch = judgeElderExtra("rice", "touch", "discard");
+const riceMold = judgeElderExtra("rice", "mold", "discard");
+check("大字版：隔夜米饭 date/touch 站得住，mold 站不住",
+  riceDate.basisOk === true && riceTouch.basisOk === true && riceMold.basisOk === false);
+const riceDiscard = judgeElderExtra("rice", "date", "discard");
+const riceProcess = judgeElderExtra("rice", "date", "process");
+check("大字版：隔夜米饭 discard 合适、process 不合适",
+  riceDiscard.actionStatus === "合适" && riceDiscard.actionOk === true
+  && riceProcess.actionStatus !== "合适" && riceProcess.actionOk === false);
+const peanutMold = judgeElderExtra("peanut", "mold", "discard");
+const peanutSmell = judgeElderExtra("peanut", "smell", "discard");
+const peanutCut = judgeElderExtra("peanut", "cut", "discard");
+check("大字版：变色花生 mold/smell 站得住，cut 站不住",
+  peanutMold.basisOk === true && peanutSmell.basisOk === true && peanutCut.basisOk === false);
+const peanutDiscard = judgeElderExtra("peanut", "mold", "discard");
+const peanutProcess = judgeElderExtra("peanut", "mold", "process");
+check("大字版：变色花生 discard 合适、process 不合适",
+  peanutDiscard.actionStatus === "合适" && peanutDiscard.actionOk === true
+  && peanutProcess.actionStatus !== "合适" && peanutProcess.actionOk === false);
+check("大字版：额外场景文案不出现分数/排名/经营数值",
+  !/排名|正确率|得分|利润|信任|健康值/.test(JSON.stringify(ELDER_EXTRA_SCENES)));
 
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);
