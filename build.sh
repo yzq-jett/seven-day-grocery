@@ -15,10 +15,17 @@ npm ci --registry="$NPM_REGISTRY" --no-audit --no-fund
 rm -rf "$OUTPUT_DIR"
 npm run build
 npm run build:deploy
+# 运行时从输出目录启动 ./run.sh，需把启动脚本一并放入输出目录
+cp run.sh "$OUTPUT_DIR/run.sh"
+chmod 755 "$OUTPUT_DIR/run.sh"
 
 # 产物断言：入口、静态 index、服务端入口，缺任一即非零退出
 if [ ! -f "$OUTPUT_DIR/package.json" ]; then
   echo "[build] 缺少入口文件：$OUTPUT_DIR/package.json" >&2
+  exit 1
+fi
+if [ ! -x "$OUTPUT_DIR/run.sh" ]; then
+  echo "[build] 缺少可执行启动脚本：$OUTPUT_DIR/run.sh" >&2
   exit 1
 fi
 if [ ! -f "$OUTPUT_DIR/dist/index.html" ]; then

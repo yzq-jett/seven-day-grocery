@@ -186,7 +186,7 @@ npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.25.0 实测）：`dist/` 由 `npm run build` 产出（98 modules，22 文件 / 1,154,359 字节）；`dist-single/index.html` 1,082,988 字节；`deploy-node/` 已重建（46 文件 / 1,371,613 字节），运行时 `src` 模块由 `server/` 相对 import 递归收集。构建产物明细与哈希见 [`docs/releases/v4.25.md`](docs/releases/v4.25.md)。
+构建产物（v4.25.0 实测）：`dist/` 由 `npm run build` 产出（98 modules，22 文件 / 1,154,359 字节）；`dist-single/index.html` 1,082,988 字节；`deploy-node/` 已重建（47 文件 / 1,372,422 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。构建产物明细与哈希见 [`docs/releases/v4.25.md`](docs/releases/v4.25.md)。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
