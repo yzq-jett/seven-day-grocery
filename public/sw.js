@@ -1,7 +1,8 @@
 /* 七日菜店 · Service Worker（v3.0：Vite 构建版）
-   缓存名由 index.html 的 Last-Modified / ETag 自动生成，不手改版本号；
-   导航 network-first，静态资源 cache-first（带 hash 的 /assets/* 首次访问时自动入缓存）；
-   新 SW 接管后页面自动刷新一次。 */
+   缓存名由版本号 + index.html 的 Last-Modified / ETag 自动生成；
+   导航 network-first（强制回源，不读 HTTP 缓存），静态资源 cache-first；
+   新 SW 接管后清理旧缓存，并主动重载仍停在旧页面的窗口。 */
+const SW_VERSION = "v4.25.0-sw2";
 const PREFIX = "qcr-";
 const ASSETS = [
   "./manifest.webmanifest",
@@ -24,7 +25,8 @@ let ACTIVE_CACHE = "";
 
 function stampOf(res) {
   const raw = res.headers.get("etag") || res.headers.get("last-modified") || String(Date.now());
-  return PREFIX + raw.replace(/[^a-zA-Z0-9]/g, "").slice(-48);
+  const ver = SW_VERSION.replace(/[^a-zA-Z0-9]/g, "");
+  return PREFIX + ver + "-" + raw.replace(/[^a-zA-Z0-9]/g, "").slice(-48);
 }
 
 async function activeCache() {
@@ -49,8 +51,18 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     const keep = ACTIVE_CACHE || keys.filter(k => k.startsWith(PREFIX)).sort().pop();
-    await Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== keep).map(k => caches.delete(k)));
+    const stale = keys.filter(k => k.startsWith(PREFIX) && k !== keep);
+    await Promise.all(stale.map(k => caches.delete(k)));
     await self.clients.claim();
+    /* 升级清理过旧缓存时，主动重载仍停在旧页面的窗口；
+       旧 index.html 指向的 hashed 资源已随新部署删除，不重载就会停在空白页。 */
+    if (stale.length) {
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      await Promise.all(wins.map(c => {
+        try { return c.navigate ? c.navigate(c.url).catch(() => null) : null; }
+        catch (_e) { return null; }
+      }));
+    }
   })());
 });
 
@@ -58,7 +70,10 @@ self.addEventListener("message", event => {
   if (!event.data || event.data.type !== "CACHE_INDEX") return;
   event.waitUntil((async () => {
     const [cache, res] = await Promise.all([activeCache(), fetch("./index.html", { cache: "no-store" })]);
-    if (res && res.ok) await cache.put("./index.html", res.clone());
+    if (res && res.ok) {
+      await cache.put("./index.html", res.clone());
+      await cache.put("./", res.clone());
+    }
   })());
 });
 
@@ -72,10 +87,16 @@ self.addEventListener("fetch", event => {
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then(res => {
-          const copy = res.clone();
-          activeCache().then(cache => cache.put("./index.html", copy)).catch(() => {});
+          if (res && res.ok) {
+            const copyIndex = res.clone();
+            const copyRoot = res.clone();
+            activeCache().then(async cache => {
+              await cache.put("./index.html", copyIndex);
+              await cache.put("./", copyRoot);
+            }).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match("./index.html").then(hit => hit || caches.match("./")))
