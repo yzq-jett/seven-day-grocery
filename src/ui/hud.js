@@ -69,7 +69,7 @@ function hud(){
     </div>
     <div class="hud-tools">
       <button class="icon-btn" id="ruleBtn" title="规则手册" aria-label="规则手册">${icon("book")}<span class="ic-tx"> 手册 (${allRules().length})</span></button>
-      <button class="icon-btn ach" id="achBtn" title="查看全部成就" aria-label="查看全部成就">${icon("trophy")}<span class="ic-tx"> 成就 ${achCount()}/${ACHIEVEMENTS.length}</span></button>
+      <button class="icon-btn ach" id="achBtn" title="查看全部成就" aria-label="成就 ${achCount()}/${ACHIEVEMENTS.length} · 查看全部成就">${icon("trophy")}<span class="ic-tx"> 成就 ${achCount()}/${ACHIEVEMENTS.length}</span></button>
       <button class="icon-btn" id="logHudBtn" title="决策日志" aria-label="决策日志">${icon("receipt")}<span class="ic-tx"> 日志</span></button>
       <button class="icon-btn" id="marketBtn" title="市场行情" aria-label="市场行情">${icon("chart")}<span class="ic-tx"> 行情</span></button>
       <button class="mute" id="quitBtn" title="暂存并回到首页" aria-label="暂存并回到首页">${icon("pause")}</button>

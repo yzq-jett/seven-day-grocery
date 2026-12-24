@@ -145,6 +145,7 @@ function renderQuestion(run){
     </div>
     <div class="fc-progress" aria-hidden="true">${dots}</div>
     <main class="fm-quiz-wrap">
+      <h1 class="sr-only">家庭带回家卡 · 第 ${cursor + 1} 题</h1>
       <section class="fc-card fm-scene-card">
         <span class="fc-tag">${esc(q.num)}</span>
         ${art ? `<div class="fm-art" aria-hidden="true">${art}</div>` : ""}
@@ -350,7 +351,7 @@ function printSheetFront(){
         <p>${esc(FAMILY_CARD.frontFoot)}</p>
         <p class="a5-turn">${esc(FAMILY_CARD.turn)}</p>
       </div>
-      <div class="a5-qr" aria-label="二维码预留位 18×18 毫米"><span>二维码位</span><span>18×18 mm</span></div>
+      <div class="a5-qr" role="img" aria-label="二维码预留位 18×18 毫米"><span>二维码位</span><span>18×18 mm</span></div>
     </footer>
   </section>`;
 }
@@ -385,10 +386,10 @@ function openFamilyPrint(){
         <button class="btn ghost" id="fmPrintBackLesson" type="button">返回课堂结果</button>
       </div>
     </div>
-    <div class="fm-print-stage">
+    <main class="fm-print-stage">
       ${printSheetFront()}
       ${printSheetBack()}
-    </div>
+    </main>
   </div>`;
   document.getElementById("fmPrintNow").onclick = () => { sfxTap(); try{ window.print(); }catch(e){} };
   document.getElementById("fmPrintBackFamily").onclick = () => { sfxTap(); location.href = familyUrl(); };
@@ -434,7 +435,7 @@ function familyTeacherInnerHTML(){
     <div class="fc-family-import">
       <h3>线上回执计数</h3>
       <p class="fc-flow-note">批量粘贴 <code>FM1-</code> 回执码（每行一条，单次最多 200 条）；按 rid 去重；只保存随机编号与计数，不保存 3 题答案，不展示单条明细。课堂 <code>FC1-</code> 回执不在此处计数。</p>
-      <textarea id="fcFamilyImportText" class="fc-import-text" rows="3" placeholder="粘贴 FM1- 开头的回执码，可一次粘贴多条"></textarea>
+      <textarea id="fcFamilyImportText" class="fc-import-text" rows="3" aria-label="粘贴 FM1- 家庭回执码（每行一条）" placeholder="粘贴 FM1- 开头的回执码，可一次粘贴多条"></textarea>
       <div class="fc-import-actions">
         <button class="btn fc-primary" id="fcFamilyImportBtn" type="button">校验并计数</button>
         <span class="fc-copy-msg" id="fcFamilyImportMsg" role="status" aria-live="polite">${teacherFlash ? esc(teacherFlash) : ""}</span>

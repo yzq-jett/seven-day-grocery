@@ -396,7 +396,7 @@ function renderMagnet(){
   setTitle("给长辈的冰箱贴 · 大字版");
   syncUrl("?elder=1&magnet=1");
   E.view = "magnet";
-  app.innerHTML = `<div class="el-page el-magnet-page" id="elderApp" data-view="magnet">
+  app.innerHTML = `<main class="el-page el-magnet-page" id="elderApp" data-view="magnet">
     <div class="el-magnet-tool no-print">
       <button class="el-btn el-btn-small el-secondary" id="elderMagnetBack" type="button">返回</button>
       <button class="el-btn el-primary" id="elderMagnetPrint" type="button">打印 A5 冰箱贴</button>
@@ -420,7 +420,7 @@ function renderMagnet(){
       <p class="el-mg-boundary">${esc(m.boundary)}</p>
     </section>
     <p class="el-live el-sr" id="elderLive" role="status" aria-live="polite">给长辈的冰箱贴打印卡</p>
-  </div>`;
+  </main>`;
   document.getElementById("elderMagnetBack").onclick = () => { sfxTap(); renderE0(); };
   document.getElementById("elderMagnetPrint").onclick = () => {
     sfxTap();

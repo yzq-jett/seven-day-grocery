@@ -52,7 +52,8 @@ function renderEnding(){
   closePoster();
   const runImp = buildRunImpact(S.log);
   app.innerHTML = `
-  <div class="overlay ending-overlay">
+  <main class="overlay ending-overlay">
+    <h1 class="sr-only">结局：${esc(e.title)}</h1>
     <div class="sheet-card ending-card">
       <div class="ending-cols">
         <section class="ending-col ending-main">
@@ -112,7 +113,7 @@ function renderEnding(){
         </div>
       </div>
     </div>
-  </div>`;
+  </main>`;
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
   bindImpactCopy(runImp, "run");
   const endingLedgerBtn = document.getElementById("endingLedgerBtn");

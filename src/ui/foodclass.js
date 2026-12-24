@@ -336,7 +336,8 @@ function renderQuiz(kind){
       <button class="fc-linkbtn" id="fcQuizExit" type="button">保存并退出</button>
     </div>
     <div class="fc-progress" aria-hidden="true">${dots}</div>
-    <div class="fc-quiz-grid">
+    <main class="fc-quiz-grid">
+      <h1 class="sr-only">${isPre ? "前测" : "后测"} · 第 ${cursor + 1} 题</h1>
       <section class="fc-card fc-qcard">
         <div class="fc-scene">${sceneSVG(q.scene)}</div>
         <span class="fc-tag">情境 ${cursor + 1} / 5</span>
@@ -368,7 +369,7 @@ function renderQuiz(kind){
           <button class="btn fc-primary" id="fcNext" type="button">${isLast ? (isPre ? "提交前测" : "提交后测") : "下一题 →"}</button>
         </div>
       </section>
-    </div>
+    </main>
   </div>`;
 
   document.getElementById("fcQuizExit").onclick = () => { sfxTap(); saveRun(run); openLessonLanding(); };
@@ -784,7 +785,7 @@ function flowHTML(summary, settings){
     ["有效配对", summary.flow.validPairs],
     ["反馈完整", summary.flow.feedbackComplete]
   ];
-  return `<div class="fc-flow" aria-label="样本流程">
+  return `<div class="fc-flow" role="group" aria-label="样本流程">
     ${steps.map(([k, v], i) => `<div class="fc-flow-step"><span>${esc(k)}</span><b>${esc(String(v))}</b></div>${i < steps.length - 1 ? `<i aria-hidden="true">→</i>` : ""}`).join("")}
   </div>
   <p class="fc-flow-note">收到记录 ${summary.flow.records} 份 · 有效配对要求前测 5 题 + 后测 5 题 + 有体验记录；不插补、不代填。</p>`;
@@ -795,7 +796,7 @@ function metricCard(label, key, summary, opts){
   const pre = m[key].pre, post = m[key].post;
   const n = summary.n;
   const o = opts || {};
-  return `<div class="fc-metric" aria-label="${esc(label)}：前测 ${pctText(pre)}，后测 ${pctText(post)}，变化 ${ppText(pre, post)}，n=${n}">
+  return `<div class="fc-metric" role="img" aria-label="${esc(label)}：前测 ${pctText(pre)}，后测 ${pctText(post)}，变化 ${ppText(pre, post)}，n=${n}">
     <h3>${esc(label)}</h3>
     <div class="fc-metric-num"><span>${pctText(pre)}</span><i aria-hidden="true">→</i><b>${pctText(post)}</b></div>
     <p class="fc-metric-delta">${ppText(pre, post)} · n=${n}</p>
@@ -814,7 +815,7 @@ function q1WasteCard(summary){
   const trend = m.q1Waste.postCount < m.q1Waste.preCount
     ? "较前测下降"
     : m.q1Waste.postCount > m.q1Waste.preCount ? "较前测上升，值得课堂讨论" : "前后测相同";
-  return `<div class="fc-metric fc-metric-waste" aria-label="Q1 误扔选择：前测 ${m.q1Waste.preCount}/${n}，后测 ${m.q1Waste.postCount}/${n}">
+  return `<div class="fc-metric fc-metric-waste" role="img" aria-label="Q1 误扔选择：前测 ${m.q1Waste.preCount}/${n}，后测 ${m.q1Waste.postCount}/${n}">
     <h3>Q1 误扔选择率</h3>
     <div class="fc-metric-num"><span>${pctText(preRate)}</span><i aria-hidden="true">→</i><b>${pctText(postRate)}</b></div>
     <p class="fc-metric-delta">扔掉 ${m.q1Waste.preCount}/${n} → ${m.q1Waste.postCount}/${n} · ${trend}</p>
@@ -861,7 +862,7 @@ function dumbbellHTML(summary){
       <span class="fc-dumb-val">${r.pre.total}/10 → ${r.post.total}/10</span>
     </div>`;
   };
-  return `<div class="fc-dumb" aria-label="逐人前后测变化（0–100%）">
+  return `<div class="fc-dumb" role="img" aria-label="逐人前后测变化（0–100%）">
     <div class="fc-legend"><span><i class="fc-lg-pre"></i>前测</span><span><i class="fc-lg-post"></i>后测</span><span class="fc-legend-note">0%</span><span class="fc-legend-note">100%</span></div>
     ${rows.map(rowHTML).join("")}
     ${summary.rows.length > 20 ? `<p class="fc-more-note">其余 ${summary.rows.length - 20} 人已折叠，完整明细见下方表格。</p>` : ""}
@@ -1227,7 +1228,7 @@ function renderResultPage(){
     const on = activeTab === key;
     return `<button class="fc-tab${on ? " is-active" : ""}" id="${id}" type="button" role="tab" aria-selected="${on ? "true" : "false"}" aria-controls="fcPanel${key.charAt(0).toUpperCase()}${key.slice(1)}" tabindex="${on ? 0 : -1}" data-fc-tab="${key}">${label}</button>`;
   };
-  const panelAttrs = (key, id, tabId) => `id="${id}" role="tabpanel" aria-labelledby="${tabId}"${activeTab === key ? "" : " hidden"}`;
+  const panelAttrs = (key, id, tabId) => `id="${id}" role="tabpanel" aria-labelledby="${tabId}" tabindex="0"${activeTab === key ? "" : " hidden"}`;
   app.innerHTML = `<div class="fc-page fc-result-page">
     <div class="fc-topbar">
       <span class="fc-kicker">校园食品安全课（本机课堂版）· 课堂结果</span>
@@ -1264,6 +1265,7 @@ function renderResultPage(){
         ${body}
       </div>
       <div class="fc-tab-panel" ${panelAttrs("import", "fcPanelImport", "fcTabImport")}>
+        <h2 class="sr-only">导入与设置</h2>
         <section class="fc-card fc-settings-card">
           <h3>课堂信息（选填，仅存本机）</h3>
           <div class="fc-settings">
@@ -1277,7 +1279,7 @@ function renderResultPage(){
         <section class="fc-card fc-import no-print">
           <h3>导入学生回执</h3>
           <p class="fc-flow-note">批量粘贴 <code>FC1-</code> 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。</p>
-          <textarea id="fcImportText" class="fc-import-text" rows="4" placeholder="粘贴 FC1- 开头的回执码，可一次粘贴多条"></textarea>
+          <textarea id="fcImportText" class="fc-import-text" rows="4" aria-label="粘贴 FC1- 学生回执码（每行一条）" placeholder="粘贴 FC1- 开头的回执码，可一次粘贴多条"></textarea>
           <div class="fc-import-actions">
             <button class="btn fc-primary" id="fcImportCheck" type="button">校验并预览</button>
             <span class="fc-copy-msg" id="fcImportMsg" role="status" aria-live="polite"></span>

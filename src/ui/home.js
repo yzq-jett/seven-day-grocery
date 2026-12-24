@@ -74,11 +74,11 @@ function renderHome(){
       <div class="hero-bar">
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
         <div class="hero-bar-right">
-          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（本机模式，未配置模型时为本地规则）" title="AI 店长 · 本机模式（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span><em class="ai-home-mode">本机模式</em></button>`}
+          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="AI 店长 本机模式 · 打开 AI 店长（未配置模型时为本地规则）" title="AI 店长 · 本机模式（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span><em class="ai-home-mode">本机模式</em></button>`}
           <div class="brand"><span class="dot"></span><span class="brand-tx">校园食品安全公益课 · 七日菜店</span><span class="ver">${VERSION}</span></div>
         </div>
       </div>
-      <div class="hero-stage">
+      <main class="hero-stage">
         <div class="hero-sheet">
           <h1>看着坏了，<br><em>其实能吃</em>。</h1>
         </div>
@@ -101,7 +101,7 @@ function renderHome(){
           </section>
           <section class="stall stall-rescue" aria-label="急诊摊 · 30 秒复核">
             <div class="stall-head"><span class="stall-tag">急诊摊</span><b>30 秒复核</b></div>
-            <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
+            <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定｜3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印">
               <span class="rs-hero-ic" aria-hidden="true">${icon("target")}</span>
               <span class="rs-hero-tx">
                 <b>30 秒复核 · 别扔错别吃错</b><small>AI 只做观察，规则来判定</small><span class="rs-hero-sub">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
@@ -118,7 +118,7 @@ function renderHome(){
             </div>
           </section>
         </div>
-      </div>
+      </main>
     </section>
     <section class="home-more" aria-label="更多入口">
       <div class="home-strip">

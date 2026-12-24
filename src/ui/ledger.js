@@ -141,11 +141,11 @@ function renderLedgerPage(){
   const d = currentData;
   const printable = d.state === "active" || d.state === "ended" || d.state === "recent";
   app.innerHTML = `<div class="lg-page ledger-page" id="ledgerPage" tabindex="-1">
-    <div class="lg-wrap no-print">
+    <main class="lg-wrap no-print">
       ${headerHTML()}
       ${printable ? dataCardHTML(d) : simpleStateHTML(d.state, d)}
       <p class="lg-disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
-    </div>
+    </main>
     ${printable ? printSheetHTML(d) : ""}
   </div>`;
   bindLedger();

@@ -44,13 +44,14 @@ function renderGame(){
 
   app.innerHTML = `
   ${hud()}
-  <div class="board">
+  <main class="board">
+    <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · 判断这份货</h1>
     <div class="game-left${outcome ? " has-out" : ""}">
       <section class="evidence ${outcome ? "has-out" : ""}">
       <div class="plate-head">
         <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
         <div class="plate-tools">
-          ${lesson || aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
+          ${lesson || aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
           <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
         </div>
       </div>
@@ -63,7 +64,7 @@ function renderGame(){
         </figure>
       </details>
       <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      <div class="goods-progress" aria-label="今日货架">${S.queue.map((_, i) =>
+      <div class="goods-progress" role="group" aria-label="今日货架">${S.queue.map((_, i) =>
         `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"><b>${String(i + 1).padStart(2, "0")}</b><span>${i < S.qi ? "已看" : i === S.qi ? "当前" : (S.dailyLimit && i >= S.dailyLimit ? "跳过" : "待看")}</span></i>`).join("")}</div>
       ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
       </section>
@@ -330,7 +331,7 @@ function renderOutcome(o){
     ${rec && rec.note ? `<p class="oc-note">${esc(rec.note)}</p>` : ``}
     ${sourceStrip(curItem())}
     <button class="btn dark oc-next" data-next="1">${nextLabel()}</button>
-  </div>
+  </main>
   <div class="next-bar"><button class="btn dark" data-next="1">${nextLabel()}</button></div>`;
 }
 
@@ -339,8 +340,9 @@ function renderMorning(){
   const fx = S.morningFx;
   app.innerHTML = `
   ${hud()}
-  <div class="overlay" style="position:static;flex:1">
+  <main class="overlay" style="position:static;flex:1">
     <div class="sheet-card">
+      <h1 class="sr-only">第 ${S.day} 天 · 清晨</h1>
       <div class="kicker">第 ${S.day} 天 · 清晨</div>
       <h2>${S.day === 1 ? "开张第一天" : "开门之前"}</h2>
       ${fx.length ? `
@@ -368,7 +370,7 @@ function renderMorning(){
       ${S.day in RULES_DAILY ? `<p style="background:var(--amber-soft);border-radius:12px;padding:11px 13px;font-size:13px">📖 手册新增一条：<b>${esc(RULES_DAILY[S.day])}</b></p>` : ``}
       <button class="btn" id="openShopBtn">开门迎客</button>
     </div>
-  </div>`;
+  </main>`;
   bindGameHud();
   document.getElementById("openShopBtn").onclick = () => { sfxDoor(); S.phase = "day"; save(); route(); };
 }
@@ -381,7 +383,8 @@ function renderNight(){
   const quote = SIGNOFF[(Math.max(1, S.day) - 1) % SIGNOFF.length];
   closePoster();
   app.innerHTML = `
-  <div class="overlay night-overlay">
+  <main class="overlay night-overlay">
+    <h1 class="sr-only">第 ${S.day} 天 · 夜晚结算</h1>
     <div class="sheet-card dark night-sheet">
       <div class="night-cols">
         <section class="night-main">
@@ -415,7 +418,7 @@ function renderNight(){
         </aside>
       </div>
     </div>
-  </div>`;
+  </main>`;
   sfxNight();
   bindImpactCopy(dayImp, "day");
   bindDayReview();
