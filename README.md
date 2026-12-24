@@ -165,10 +165,13 @@ npm run test:family-ledger   # 23/23 通过
 npm run test:elder           # 28/28 通过（原 22 条 + 额外场景 6 条）
 npm run test:depth           # 22/22 通过
 npm run test:rescue          # 38/38 通过（v4.24 复核台规则 / 卡片 / 独立存储隔离）
+npm run test:inspect         # 5/5 通过（v4.26 监管抽检 inspect_close 回归）
 npm run build                # 通过：Vite 8，98 modules
 npm run build:single         # 通过：dist-single/index.html 1,082,988 字节（内联场景图）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```
+
+v4.26.0 新增 `tools/test-inspect.js`（5/5）：验证清晨抽检读取上一日已结算错误售出记录后 `inspect_close` 可达、无错误售出只罚款、旧存档回退 `S.log`、更早记录不追查封店、未抽中不改变概率结构。全量测试保持全绿（smoke 253/253、foodclass 16/16、rescue 38/38、depth 22/22、family-ledger 23/23、elder 28/28、v410 19/19、v411 27/27、api 137/137、degrade 44/44、mock 30/30）；无障碍 axe 14 个页面状态 0 violations；性能 B1/B2/B3 详见 [`docs/releases/v4.26.md`](docs/releases/v4.26.md)。
 
 v4.25.0 追加 `tools/test-elder.js` 6 条断言（原 22 条不变，共 28/28）：两个额外场景 5 依据 / 5 处置反馈齐全、隔夜米饭 `date/touch` 站得住且 `mold` 不站得住、变色花生 `mold/smell` 站得住且 `cut` 不站得住、两袋 `discard` 为「合适」而 `process` 不是、额外场景文案不含分数 / 排名 / 经营数值。家庭卡与大字版 smoke 关键路径保持全绿（253/253）。
 
