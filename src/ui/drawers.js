@@ -1,6 +1,5 @@
 import { VERSION } from "../config.js";
 import { ACHIEVEMENTS } from "../data/achievements.js";
-import { CHANGELOG } from "../data/changelog.js";
 import { ACH_HINT, SEASONS } from "../data/copy.js";
 import { ENDINGS } from "../data/endings.js";
 import { ITEMS, TRUTH_LABEL } from "../data/items.js";
@@ -267,14 +266,15 @@ function openEndingDetail(id){
 /* ================================================================
    v2.0 科普依据 / 更新日志 / PWA 安装
 ================================================================ */
-function openChangelog(){
+async function openChangelog(){
   sfxPage();
+  const { CHANGELOG } = await import("../data/changelog.js");
   const wrap = document.createElement("div");
   wrap.innerHTML = `<div class="drawer-mask"></div>
   <div class="drawer">
     <h2>更新日志</h2>
     <p class="sub">当前版本 ${VERSION} · 每一次改动都留个凭证。</p>
-    ${(typeof CHANGELOG === "undefined" ? [] : CHANGELOG).map(c => `<div class="log-item">
+    ${CHANGELOG.map(c => `<div class="log-item">
       <b><span class="log-v">${esc(c.v)}</span>${esc(c.date)} · ${esc(c.title)}</b>
       ${c.items.map(t => `<div>· ${esc(t)}</div>`).join("")}
     </div>`).join("")}

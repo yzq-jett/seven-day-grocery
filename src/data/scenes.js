@@ -1,30 +1,4 @@
 const SCENES = {
-  strawberry: () => `
-    <path d="M150 58c-27-6-49 13-49 39 0 31 27 60 49 70 22-10 49-39 49-70 0-26-22-45-49-39z" fill="#D9483B"/>
-    <path d="M150 58c-27-6-49 13-49 39 0 5 1 10 3 15 10-21 27-32 46-32s36 11 46 32c1-5 3-10 3-15 0-26-22-45-49-39z" fill="#E8645A" opacity=".5"/>
-    <g fill="#F6D79E">
-      <circle cx="126" cy="104" r="2.4"/><circle cx="146" cy="98" r="2.4"/><circle cx="166" cy="104" r="2.4"/>
-      <circle cx="118" cy="124" r="2.4"/><circle cx="138" cy="120" r="2.4"/><circle cx="158" cy="120" r="2.4"/><circle cx="178" cy="126" r="2.4"/>
-      <circle cx="130" cy="142" r="2.4"/><circle cx="150" cy="140" r="2.4"/><circle cx="170" cy="144" r="2.4"/>
-      <circle cx="142" cy="158" r="2.2"/><circle cx="158" cy="158" r="2.2"/>
-    </g>
-    <path d="M150 56c-16-15-33-17-44-9 9 9 18 15 29 17-13 2-22 9-29 18 14 4 29 1 44-10 15 11 30 14 44 10-7-9-16-16-29-18 11-2 20-8 29-17-11-8-28-6-44 9z" fill="#3D7B4E"/>
-    <g fill="#FFFFFF" opacity=".92">
-      <circle cx="168" cy="74" r="3"/><circle cx="176" cy="80" r="2.4"/><circle cx="161" cy="83" r="2.2"/>
-      <circle cx="183" cy="72" r="2"/><circle cx="172" cy="90" r="2.2"/><circle cx="186" cy="86" r="1.8"/>
-    </g>
-    <g stroke="#FFFFFF" stroke-width="1.2" opacity=".6" stroke-linecap="round">
-      <line x1="168" y1="74" x2="171" y2="68"/><line x1="176" y1="80" x2="181" y2="76"/>
-      <line x1="161" y1="83" x2="157" y2="78"/><line x1="186" y1="86" x2="191" y2="83"/>
-    </g>`,
-  "apple-bruise": () => `
-    <path d="M150 72c-9-13-33-15-47-1-16 16-14 48 2 66 10 12 21 17 29 17h16c8 0 19-5 29-17 16-18 18-50 2-66-14-14-38-12-47 1z" fill="#CF4638"/>
-    <path d="M150 72c-4-6-12-10-20-11 8 12 11 28 9 45-2 16 0 30 5 41 3 5 5 6 6 7h1c-4-9-5-19-4-29 2-21 3-37-2-53z" fill="#DE5B4C" opacity=".55"/>
-    <rect x="147" y="52" width="5" height="22" rx="2.5" fill="#6B4A2B"/>
-    <path d="M152 58c9-9 20-10 27-5-6 7-15 10-25 8z" fill="#3D7B4E"/>
-    <ellipse cx="116" cy="112" rx="17" ry="21" fill="#8A5A2F" opacity=".45"/>
-    <ellipse cx="116" cy="112" rx="12" ry="16" fill="#7A4C26" opacity=".35"/>
-    <ellipse cx="150" cy="150" rx="88" ry="10" fill="#000" opacity=".05"/>`,
   "apple-good": () => `
     <path d="M150 72c-9-13-33-15-47-1-16 16-14 48 2 66 10 12 21 17 29 17h16c8 0 19-5 29-17 16-18 18-50 2-66-14-14-38-12-47 1z" fill="#D9483B"/>
     <path d="M150 72c-4-6-12-10-20-11 8 12 11 28 9 45-2 16 0 30 5 41 3 5 5 6 6 7h1c-4-9-5-19-4-29 2-21 3-37-2-53z" fill="#E8645A" opacity=".5"/>
@@ -44,24 +18,6 @@ const SCENES = {
     <path d="M152 58c9-9 20-10 27-5-6 7-15 10-25 8z" fill="#3D7B4E"/>
     <ellipse cx="118" cy="150" rx="9" ry="3" fill="#8A5A2F" opacity=".35"/>
     <ellipse cx="150" cy="152" rx="88" ry="9" fill="#000" opacity=".05"/>`,
-  potato: () => `
-    <ellipse cx="150" cy="122" rx="63" ry="43" fill="#C99A5E"/>
-    <path d="M150 79c-24 0-45 12-54 30 8 6 20 10 32 10 20 0 34-10 44-10 12 0 20 6 26 12 9-18-4-42-48-42z" fill="#8FA85A" opacity=".38"/>
-    <g fill="#A87E4A" opacity=".55">
-      <ellipse cx="120" cy="112" rx="6" ry="4"/><ellipse cx="168" cy="134" rx="5" ry="3.5"/>
-      <ellipse cx="142" cy="146" rx="4" ry="3"/><ellipse cx="186" cy="112" rx="4" ry="3"/>
-    </g>
-    <g stroke="#6E9B4A" stroke-width="3.4" fill="none" stroke-linecap="round">
-      <path d="M132 84c-4-12 2-20 10-24"/><path d="M124 90c-10-6-14-14-12-22"/>
-      <path d="M176 96c6-10 14-14 22-12"/><path d="M170 88c2-10 8-16 16-18"/>
-    </g>
-    <g fill="#8BBE63">
-      <ellipse cx="142" cy="57" rx="7" ry="4" transform="rotate(-30 142 57)"/>
-      <ellipse cx="110" cy="67" rx="7" ry="4" transform="rotate(20 110 67)"/>
-      <ellipse cx="198" cy="83" rx="7" ry="4" transform="rotate(10 198 83)"/>
-      <ellipse cx="187" cy="69" rx="6" ry="3.6" transform="rotate(-20 187 69)"/>
-    </g>
-    <ellipse cx="150" cy="168" rx="72" ry="9" fill="#000" opacity=".05"/>`,
   garlic: () => `
     <path d="M150 86c-8 10-30 18-36 42-6 24 12 40 36 40s42-16 36-40c-6-24-28-32-36-42z" fill="#F4EFE4" stroke="#E2D9C7" stroke-width="1.5"/>
     <g stroke="#E2D9C7" stroke-width="1.4" fill="none">
@@ -91,19 +47,6 @@ const SCENES = {
       <line x1="196" y1="112" x2="196" y2="118"/>
     </g>
     <ellipse cx="150" cy="170" rx="60" ry="8" fill="#000" opacity=".05"/>`,
-  tomato: () => `
-    <circle cx="150" cy="120" r="50" fill="#D3412F"/>
-    <path d="M150 71c-14 0-26 5-35 14 8 9 21 15 35 15s27-6 35-15c-9-9-21-14-35-14z" fill="#E35C48" opacity=".5"/>
-    <g fill="#3D7B4E">
-      <path d="M150 68l-16 10 16 8 16-8z"/>
-      <path d="M150 68c-9-6-19-6-25-1 7 3 14 5 20 6z"/>
-      <path d="M150 68c9-6 19-6 25-1-7 3-14 5-20 6z"/>
-      <path d="M150 68c-4-8-2-16 3-20 3 8 3 15-1 21z"/>
-    </g>
-    <path d="M150 74c-6 20-10 40-6 60 3 14 8 24 12 30" fill="none" stroke="#7E2318" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M172 96c-6 4-9 10-8 16 1 5 4 8 8 9" fill="none" stroke="#7E2318" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-    <ellipse cx="132" cy="104" rx="12" ry="8" fill="#E8705C" opacity=".45" transform="rotate(-25 132 104)"/>
-    <ellipse cx="150" cy="172" rx="52" ry="8" fill="#000" opacity=".05"/>`,
   watermelon: () => `
     <path d="M92 118a58 58 0 0 0 116 0z" fill="#D9463F"/>
     <path d="M100 118a50 50 0 0 0 100 0z" fill="#E2574D" opacity=".55"/>
@@ -135,55 +78,6 @@ const SCENES = {
       <circle cx="120" cy="96" r="5"/><circle cx="128" cy="112" r="4"/><circle cx="118" cy="126" r="3.4"/>
     </g>
     <ellipse cx="150" cy="170" rx="52" ry="8" fill="#000" opacity=".05"/>`,
-  peanut: () => `
-    <path d="M120 100c-17 0-27 15-25 31 2 19 16 32 34 32 11 0 19-6 21-14 2 8 10 14 21 14 18 0 32-13 34-32 2-16-8-31-25-31-10 0-18 5-22 12-4-7-12-12-22-12z" fill="#D9B87A"/>
-    <g stroke="#B99A62" stroke-width="1.3" fill="none" opacity=".8">
-      <path d="M104 118c10-4 22-2 28 6"/><path d="M100 136c11-2 22 3 27 10"/>
-      <path d="M198 118c-10-4-22-2-28 6"/><path d="M202 136c-11-2-22 3-27 10"/>
-    </g>
-    <g fill="#6B4A28" opacity=".75">
-      <ellipse cx="116" cy="126" rx="7" ry="5" transform="rotate(-20 116 126)"/>
-      <ellipse cx="184" cy="120" rx="6" ry="4.4" transform="rotate(15 184 120)"/>
-      <ellipse cx="150" cy="112" rx="5" ry="3.6"/>
-      <ellipse cx="128" cy="146" rx="4.4" ry="3.2"/>
-    </g>
-    <g fill="#8FA46B" opacity=".7">
-      <circle cx="120" cy="122" r="2.2"/><circle cx="188" cy="124" r="2"/>
-    </g>
-    <ellipse cx="150" cy="172" rx="56" ry="8" fill="#000" opacity=".05"/>`,
-  flour: () => `
-    <path d="M116 64h68l9 98h-86z" fill="#EFE7D6"/>
-    <path d="M116 64h68l1 16h-70z" fill="#E0D6C0"/>
-    <path d="M124 86h52l6 70h-64z" fill="#F7F1E3"/>
-    <g fill="#DCD0B7">
-      <ellipse cx="140" cy="108" rx="12" ry="8"/><ellipse cx="160" cy="126" rx="10" ry="7"/>
-      <ellipse cx="138" cy="140" rx="8" ry="6"/>
-    </g>
-    <g fill="#9DB08A" opacity=".8">
-      <circle cx="176" cy="100" r="3"/><circle cx="182" cy="108" r="2.4"/><circle cx="172" cy="112" r="2"/>
-      <circle cx="150" cy="96" r="2.2"/><circle cx="128" cy="118" r="2"/>
-    </g>
-    <path d="M116 64c9-7 59-7 68 0-9 5-59 5-68 0z" fill="#D8CDB4"/>
-    <ellipse cx="150" cy="170" rx="48" ry="8" fill="#000" opacity=".05"/>`,
-  tremella: () => `
-    <g fill="#FBF6EE" stroke="#E8DFCD" stroke-width="1.4">
-      <ellipse cx="150" cy="118" rx="42" ry="34"/>
-      <ellipse cx="116" cy="106" rx="30" ry="26"/>
-      <ellipse cx="184" cy="106" rx="30" ry="26"/>
-      <ellipse cx="128" cy="140" rx="26" ry="20"/>
-      <ellipse cx="174" cy="140" rx="26" ry="20"/>
-    </g>
-    <g fill="#F1E8D8" opacity=".85">
-      <ellipse cx="150" cy="108" rx="22" ry="17"/><ellipse cx="126" cy="128" rx="14" ry="11"/>
-      <ellipse cx="176" cy="128" rx="14" ry="11"/>
-    </g>
-    <g stroke="#E4D9C4" stroke-width="1" fill="none" opacity=".9">
-      <path d="M150 84c-6 12-8 24-6 36"/><path d="M120 88c4 12 8 24 12 34"/>
-      <path d="M180 88c-4 12-8 24-12 34"/>
-    </g>
-    <path d="M96 148c18 8 90 8 108 0 6 14-12 22-54 22s-60-8-54-22z" fill="#DDE8E1"/>
-    <path d="M100 152c20 6 80 6 100 0" fill="none" stroke="#C6D6CB" stroke-width="2"/>
-    <ellipse cx="150" cy="176" rx="62" ry="7" fill="#000" opacity=".05"/>`,
   corn: () => `
     <path d="M96 116h108l-14 46H110z" fill="#F0E6D2"/>
     <path d="M96 116h108l-2 8H98z" fill="#E0D4BA"/>
@@ -198,21 +92,6 @@ const SCENES = {
       <ellipse cx="138" cy="128" rx="3" ry="2.4"/><ellipse cx="172" cy="128" rx="3" ry="2.4"/>
     </g>
     <ellipse cx="150" cy="168" rx="58" ry="7" fill="#000" opacity=".06"/>`,
-  sugarcane: () => `
-    <g transform="rotate(-11 150 110)">
-      <rect x="112" y="30" width="28" height="132" rx="13" fill="#8B6B3E"/>
-      <rect x="140" y="40" width="22" height="122" rx="11" fill="#A8844E"/>
-      <g stroke="#6B4E2A" stroke-width="3" stroke-linecap="round">
-        <path d="M112 62h28"/><path d="M112 94h28"/><path d="M112 126h28"/><path d="M112 154h28"/>
-        <path d="M140 72h22"/><path d="M140 104h22"/><path d="M140 136h22"/>
-      </g>
-      <path d="M112 30c9-11 21-11 28 0" fill="none" stroke="#6B4E2A" stroke-width="3"/>
-      <path d="M152 38c10-8 20-10 28-6-6 10-16 15-28 15z" fill="#7FAE5C"/>
-    </g>
-    <ellipse cx="208" cy="150" rx="38" ry="24" fill="#E9C9A8"/>
-    <ellipse cx="208" cy="150" rx="27" ry="15" fill="#C4482F"/>
-    <g fill="#E8B94A"><circle cx="199" cy="145" r="2"/><circle cx="215" cy="147" r="2"/><circle cx="206" cy="154" r="2"/></g>
-    <ellipse cx="150" cy="174" rx="76" ry="8" fill="#000" opacity=".05"/>`,
   sweetpotato: () => `
     <path d="M72 128c-8-26 12-50 42-57 30-7 62 3 82 22 16 15 12 37-8 49-25 15-58 17-84 9-15-4-27-11-32-23z" fill="#B46A4E"/>
     <path d="M112 78c-15 7-25 22-24 39 1 12 8 21 20 25-8-14-8-30 0-44 6-11 16-18 28-21-8-1-16-1-24 1z" fill="#C97E5F" opacity=".65"/>
@@ -247,17 +126,6 @@ const SCENES = {
     <g fill="#E4D2BA" opacity=".45"><circle cx="101" cy="80" r="2"/><circle cx="186" cy="136" r="2"/><circle cx="166" cy="77" r="1.6"/></g>
     <path d="M84 72c12-14 120-14 132 0" fill="none" stroke="#3E2418" stroke-width="2" opacity=".5"/>
     <ellipse cx="150" cy="172" rx="60" ry="8" fill="#000" opacity=".05"/>`,
-  banana: () => `
-    <path d="M96 84c4 42 28 72 64 80 21 5 40-2 48-15-24 5-46-5-60-23-13-16-17-34-17-44-11-5-24-4-35 2z" fill="#E9C542"/>
-    <path d="M96 84c3 30 16 55 38 69-14-18-21-40-20-64-6-4-12-6-18-5z" fill="#F2D96E" opacity=".7"/>
-    <g fill="#4A3B15">
-      <ellipse cx="152" cy="122" rx="4" ry="3"/><ellipse cx="168" cy="140" rx="4.6" ry="3.4"/>
-      <ellipse cx="132" cy="106" rx="3.6" ry="2.8"/><ellipse cx="186" cy="148" rx="4" ry="3"/>
-      <ellipse cx="142" cy="136" rx="3" ry="2.4"/><ellipse cx="176" cy="128" rx="3.2" ry="2.6"/>
-    </g>
-    <path d="M204 148c3-6 2-11-3-14 1 6-1 10-5 13z" fill="#8A7235"/>
-    <path d="M96 84c-4-4-10-5-14-2 4 4 9 6 14 5z" fill="#7E8C46"/>
-    <ellipse cx="150" cy="174" rx="60" ry="7" fill="#000" opacity=".05"/>`,
   greens: () => `
     <g stroke="#4E8A5C" stroke-width="3" fill="none" stroke-linecap="round">
       <path d="M150 166c-2-28-8-48-20-64"/>
@@ -352,20 +220,6 @@ const SCENES = {
       <circle cx="132" cy="144" r="2.6"/><circle cx="140" cy="144" r="2.6"/><circle cx="148" cy="144" r="2.6"/>
     </g>
     <path d="M118 84h64" fill="none" stroke="#E2DBCA" stroke-width="1.6"/>`,
-  crab: () => `
-    <ellipse cx="150" cy="174" rx="62" ry="8" fill="#000" opacity=".05"/>
-    <path d="M100 116 L70 96 M100 128 L62 122 M102 140 L68 152 M108 150 L82 168" stroke="#C9553F" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path d="M200 116 L230 96 M200 128 L238 122 M198 140 L232 152 M192 150 L218 168" stroke="#C9553F" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path d="M96 104 q-24 -20 -36 -4 q-10 13 5 21 q13 6 21 -2" fill="#E0705A" stroke="#C9553F" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M204 104 q24 -20 36 -4 q10 13 -5 21 q-13 6 -21 -2" fill="#E0705A" stroke="#C9553F" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="150" cy="124" rx="58" ry="41" fill="#E0705A"/>
-    <ellipse cx="150" cy="112" rx="40" ry="20" fill="#EE8A72" opacity=".55"/>
-    <path d="M150 96 v22" stroke="#C9553F" stroke-width="2" opacity=".45"/>
-    <circle cx="134" cy="96" r="5.4" fill="#2A1A16"/>
-    <circle cx="166" cy="96" r="5.4" fill="#2A1A16"/>
-    <circle cx="132" cy="94" r="1.7" fill="#fff"/>
-    <circle cx="164" cy="94" r="1.7" fill="#fff"/>
-  `,
   egg: () => `
     <ellipse cx="150" cy="168" rx="56" ry="8" fill="#000" opacity=".05"/>
     <ellipse cx="114" cy="124" rx="33" ry="43" fill="#FCF5E6" stroke="#EDE2CD" stroke-width="1.6"/>

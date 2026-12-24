@@ -54,10 +54,11 @@ Object.entries(ITEMS).forEach(([id, it]) => {
 /* ---------- 3. 场景图是否都有对应实现 ---------- */
 const sceneKeysUsed = [...new Set(Object.values(ITEMS).map(i => i.scene))];
 sceneKeysUsed.forEach(s => {
-  if (typeof SCENES[s] !== "function") errors.push(`场景 ${s} 没有对应 SVG 实现`);
+  if (typeof SCENES[s] !== "function" && !SCENE_ART[s]) errors.push(`场景 ${s} 没有对应 SVG 实现`);
 });
 Object.keys(SCENE_ART).forEach(s => {
-  if (typeof SCENES[s] !== "function") errors.push(`场景图 ${s} 没有对应内联 SVG 兜底`);
+  if (typeof SCENES[s] === "function") errors.push(`场景图 ${s} 仍保留重复的内联 SVG（v4.26 起外置图为主）`);
+  if (!fs.existsSync(path.join(ROOT, "public", "art", "scenes", s + ".svg"))) errors.push(`场景图 ${s} 缺少外置 SVG`);
 });
 
 /* ---------- 4. 规则手册覆盖 ---------- */
