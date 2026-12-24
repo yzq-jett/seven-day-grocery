@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
+import { cssFinalDedupe } from "./tools/css-dedupe.js";
 
 /* 七日菜店 v3.1 · 多文件构建（PWA 用这个）
    - public/ 里的 manifest、sw.js、icons、art 原样拷到 dist 根目录
@@ -9,7 +10,7 @@ import tailwindcss from "@tailwindcss/vite";
      同包可避免跨包循环初始化 */
 export default defineConfig({
   base: "./",
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), cssFinalDedupe()],
   server: { port: 5173, host: true },
   preview: { port: 4173, host: true },
   build: {
