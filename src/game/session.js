@@ -45,16 +45,16 @@ function buildDays(seasonKey, seed){
 
 function newGame(season, opts){
   const o = opts || {};
-  const mode = o.mode === "daily" ? "daily" : "free";
+  const mode = o.mode === "daily" ? "daily" : o.mode === "lesson" ? "lesson" : "free";
   const key = mode === "daily" ? (o.dateKey || dateKey()) : null;
-  const seed = mode === "daily" ? (o.seed || dailySeed(key)) : null;
+  const seed = mode === "daily" ? (o.seed || dailySeed(key)) : mode === "lesson" ? (o.seed || "foodclass-2026-16") : null;
   /* 每日一局的季节也由日期种子决定：换设备、换浏览器，同一天拿到的是同一批货 */
   const dailySeason = mode === "daily" ? seasonForSeed(seed) : null;
   setS({
     screen:"game", phase:"morning", day:1, queue:[], qi:0, days:[],
     mode, seed, dateKey:key,
     runId:"r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-    season: SEASONS[dailySeason] ? dailySeason : (SEASONS[season] ? season : "autumn"),
+    season: mode === "lesson" ? "autumn" : (SEASONS[dailySeason] ? dailySeason : (SEASONS[season] ? season : "autumn")),
     fromShare:!!o.fromShare,
     H:70, P:50, T:60,
     pending:[], carried:[],
@@ -81,7 +81,7 @@ function startDay(){
   /* 每日一局：当天的货况、供货商、菜价、季节事件都按 seed+day 重播，
      刷新页面不会换题，别人同一天进来看到的是同一批货。 */
   sfxUnbox();
-  if(S.mode === "daily" && S.seed != null) seedRng(hashStr(S.seed + ":day" + S.day));
+  if((S.mode === "daily" || S.mode === "lesson") && S.seed != null) seedRng(hashStr(S.seed + ":day" + S.day));
   // 隔夜腐坏：存货降级一档，并记录次日只展示的方向
   S.carried = S.carried.map(c => {
     const before = c.truth;
@@ -146,6 +146,11 @@ function startDay(){
 
   // ---- 每天选供货商 ----
   S.supplier = pickSupplier();
+  /* 课堂模式：不读取正式存档里的供货商履约罚分，保证同班同一局面 */
+  if(S.mode === "lesson"){
+    const baseSup = SUPPLIERS.find(x => x.id === S.supplier.id);
+    if(baseSup) S.supplier.trust = baseSup.trust;
+  }
 
   // ---- 每天价格浮动 0.85 ~ 1.15 ----
   S.priceMod = 0.85 + rnd() * 0.3;
@@ -208,7 +213,8 @@ function checkFail(){
 
 function buyInfo(kind){
   const it = curItem(), st = getIntel();
-  if(S.mode === "daily" && S.seed != null) seedRng(hashStr(S.seed + ":i" + S.day + ":" + S.qi));
+  if(S.mode === "lesson" && kind === "ai"){ sfxBad(); return; }
+  if((S.mode === "daily" || S.mode === "lesson") && S.seed != null) seedRng(hashStr(S.seed + ":i" + S.day + ":" + S.qi));
 
   if(kind === "test"){
     if(st.test){ st.last = "test"; sfxTap(); save(); return; }
@@ -230,17 +236,19 @@ function buyInfo(kind){
       if(!S.identified.some(x => x.name === itNow.name)){
         S.identified.push({ name:itNow.name, agent:itNow.agent, source:itNow.source });
         // lethalMet：第一次识别到致命货时触发
-        if(truthNow === "lethal"){
+        if(S.mode !== "lesson" && truthNow === "lethal"){
           const got = checkAchievements("lethalMet", { name:itNow.name });
           if(got && got.length) hooks.toast(got);
         }
       }
-      unlockDossier(itNow);
+      if(S.mode !== "lesson") unlockDossier(itNow);
       sfxResult(); save(); hooks.route();
       hooks.shake(".intel-item", "t" + key);
       // intelDone：任何送检完成都触发（first_test 成就）
-      const newIntel = checkAchievements("intelDone", S);
-      if(newIntel && newIntel.length) hooks.toast(newIntel);
+      if(S.mode !== "lesson"){
+        const newIntel = checkAchievements("intelDone", S);
+        if(newIntel && newIntel.length) hooks.toast(newIntel);
+      }
     }, 1250);
     return;
   }
@@ -256,8 +264,8 @@ function buyInfo(kind){
     }else{
       text = it.supplier;
     }
-    /* v4.1 供货商档案：把每一次问答记进履约历史 */
-    recordSupplierAsk(S.supplier && S.supplier.id, lied);
+    /* v4.1 供货商档案：把每一次问答记进履约历史（课堂不写正式档案） */
+    if(S.mode !== "lesson") recordSupplierAsk(S.supplier && S.supplier.id, lied);
     st.ask = { text, lied, supplier:S.supplier && S.supplier.name };
     st.last = "ask"; S.stats.intel++;
     sfxRing();
@@ -297,7 +305,7 @@ function buyInfo(kind){
 
 function resolve(action, basisArg){
   const c = cur(), it = curItem(), truth = c.truth;
-  if(S.mode === "daily" && S.seed != null) seedRng(hashStr(S.seed + ":q" + S.day + ":" + S.qi));
+  if((S.mode === "daily" || S.mode === "lesson") && S.seed != null) seedRng(hashStr(S.seed + ":q" + S.day + ":" + S.qi));
   /* v4.11 证据链：依据与处置分开记，依据不参与 P/H/T 与事故判定 */
   const rawBasis = basisArg != null ? basisArg : S.basisPick;
   const basis = BASIS_IDS.includes(rawBasis) ? rawBasis : null;
@@ -349,8 +357,12 @@ function resolve(action, basisArg){
     let trustNote = "";
     if(S.supplier && S.supplier.id){
       const before = S.supplier.trust;
-      recordSupplierReturn(S.supplier.id);
-      S.supplier = Object.assign({}, S.supplier, { trust:effectiveTrust(S.supplier) });
+      if(S.mode === "lesson"){
+        S.supplier = Object.assign({}, S.supplier, { trust:Math.max(0, before - V410.RETURN_TRUST_PENALTY) });
+      }else{
+        recordSupplierReturn(S.supplier.id);
+        S.supplier = Object.assign({}, S.supplier, { trust:effectiveTrust(S.supplier) });
+      }
       trustNote = `供货商信誉 ${before} → ${S.supplier.trust}`;
     }
     text = say(SPEECH.ret, it) + (trustNote ? `（${trustNote}）` : "");
@@ -367,7 +379,13 @@ function resolve(action, basisArg){
     S.flourAction = action;
     if(action === "discard" || action === "ret") S.flourIdentified = true;
   }
-  if((action === "sell" || action === "process") && (truth === "microbe" || truth === "toxin" || truth === "lethal")){
+  /* v4.17：只记错误售出——微生物型「加工出售」是正确处理，不算放出去的坏货；临界货卖出同样算错售 */
+  const soldMistake = (action === "sell" || action === "process") && (
+    (truth === "microbe" && action === "sell") ||
+    ((truth === "toxin" || truth === "lethal") && (action === "sell" || action === "process")) ||
+    (truth === "borderline" && action === "sell")
+  );
+  if(soldMistake){
     S.mistakes.push({ day:S.day, name:it.name, truth:truth, action:action });
   }
   S.journal.push("第" + S.day + "天 · " + it.name + "：" + actionLabel(action));
@@ -377,8 +395,10 @@ function resolve(action, basisArg){
   if(action === "discard" && truth === "lethal"){
     // 致命档伏笔联动：玩家翻手册见过 ⚠ 并且这次没卖
     if(S.lethalManualSeen) S.lethalDiscardedThisRun = true;
-    const got = checkAchievements("lethalDiscard", { name:it.name });
-    if(got && got.length) hooks.toast(got);
+    if(S.mode !== "lesson"){
+      const got = checkAchievements("lethalDiscard", { name:it.name });
+      if(got && got.length) hooks.toast(got);
+    }
   }
 
   const entry = logDecision(action, truth, it, fx, text, { basis, basisCorrect });
@@ -525,18 +545,56 @@ function nextDay(){
 
 /* ENDINGS / ACHIEVEMENTS 数据见 sources.js（v2.4 外置以控制 index.html 体积） */
 
-export { save, load, wipe, readSave, hasSave, buildDays, newGame, startDay, pend, cur, curItem, intelKey, getIntel, checkFail, buyInfo, resolve, logDecision, nextGoods, buildNight, nextDay };
+export { save, load, wipe, readSave, hasSave, buildDays, newGame, startDay, pend, cur, curItem, intelKey, getIntel, checkFail, buyInfo, resolve, logDecision, nextGoods, buildNight, nextDay, resumeLesson };
 
 /* ================================================================
    存档：键名与数据结构沿用 v2.x（qcr_save_v3），新增 __v 版本号
 ================================================================ */
 const SAVE_KEY = "qcr_save_v3";
+const LESSON_RUN_KEY = "qcr_foodclass_run_v1";
+
+/* 课堂快照只写入 qcr_foodclass_run_v1.activeGame，绝不碰正式存档 */
+function saveLessonGame(){
+  try{
+    const raw = getRaw(LESSON_RUN_KEY);
+    let run = null;
+    try{ run = raw ? JSON.parse(raw) : null; }catch(e){ run = null; }
+    if(!run || typeof run !== "object"){
+      run = { v:1, attemptId:(S && S.attemptId) || S.runId, anonCode:(S && S.anonCode) || "", stage:"game", activeGame:null };
+    }
+    if(S && S.attemptId && !run.attemptId) run.attemptId = S.attemptId;
+    run.activeGame = JSON.parse(JSON.stringify(S));
+    run.updatedAt = Date.now();
+    setRaw(LESSON_RUN_KEY, JSON.stringify(run));
+  }catch(e){}
+}
 
 function save(){
   try{
+    if(S && S.mode === "lesson"){ saveLessonGame(); return; }
     if(S && !S.over){ S.__v = STORAGE_VERSION; setRaw(SAVE_KEY, JSON.stringify(S)); }
     else removeKey(SAVE_KEY);
   }catch(e){}
+}
+
+/* 课堂体验刷新/恢复：从 run.activeGame 还原对局 */
+function resumeLesson(snapshot){
+  if(!snapshot || typeof snapshot !== "object" || snapshot.mode !== "lesson") return false;
+  const d = migrate(snapshot);
+  if(!d || d.over) return false;
+  setS(d);
+  if(!S.stats) S.stats = { intel:0, wasteSafe:0, accidents:0, kept:0 };
+  if(!S.ledger) S.ledger = { sold:0, dumped:0, intelSpent:0 };
+  if(!Array.isArray(S.log)) S.log = [];
+  if(!Array.isArray(S.queue)) S.queue = [];
+  if(!Array.isArray(S.carried)) S.carried = [];
+  if(!Array.isArray(S.pending)) S.pending = [];
+  if(!Array.isArray(S.priceHistory)) S.priceHistory = [];
+  if(!S.intel || typeof S.intel !== "object") S.intel = {};
+  if(typeof S.day !== "number" || S.day < 1) S.day = 1;
+  if(typeof S.qi !== "number" || S.qi < 0) S.qi = 0;
+  if(S.screen !== "ending") S.screen = "game";
+  return true;
 }
 function load(){
   try{
@@ -558,7 +616,7 @@ function load(){
     if(!S.dateKey && S.mode === "daily") S.dateKey = dateKey();
     if(!S.runId) S.runId = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     if(!Array.isArray(S.priceHistory)) S.priceHistory = [];
-    if(S.mode !== "daily") seedRng(null);
+    if(S.mode !== "daily" && S.mode !== "lesson") seedRng(null);
     if(!S.days || S.days.length !== 7) S.days = buildDays(S.season, S.mode === "daily" ? S.seed : null);
     // ---- 旧存档兼容：补齐 v1.0/v1.2 可能缺失的字段 ----
     if(!Array.isArray(S.queue)) S.queue = [];

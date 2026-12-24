@@ -9,7 +9,10 @@ function pickSupplier(){
   return Object.assign({}, s, { trust:effectiveTrust(s) });
 }
 function supplierLieProb(s){
-  const t = (s && s.id) ? effectiveTrust(s) : (s && s.trust != null ? s.trust : 5);
+  /* 课堂模式只按对局内信誉计算，不读取正式档案里的累计罚分，保证同班同一概率 */
+  const t = (S && S.mode === "lesson")
+    ? (s && s.trust != null ? s.trust : 5)
+    : ((s && s.id) ? effectiveTrust(s) : (s && s.trust != null ? s.trust : 5));
   return (10 - t) / 20;
 }
 

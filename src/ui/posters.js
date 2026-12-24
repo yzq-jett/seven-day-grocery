@@ -4,10 +4,12 @@ import { SEASONS, SEASON_COLOR } from "../data/copy.js";
 import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { achCount } from "../game/achievements.js";
 import { ending } from "../game/ending.js";
+import { buildDayImpact, buildRunImpact } from "../game/impact.js";
 import { dossier, threatTotal } from "../game/progress.js";
 import { buildReview, basisStats } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
 import { radar } from "../game/radar.js";
+import { judgmentSkills } from "../game/depth.js";
 import { S } from "../game/state.js";
 import { shareUrl } from "../game/share.js";
 import { sfxPage } from "../services/sound.js";
@@ -18,6 +20,7 @@ import { drawRadarCanvas } from "./radar.js";
    入口是分段按钮 [data-poster]；点开只生成当前这一张，切另一张先关掉上一张，
    关闭时把 canvas 宽高清零并清空面板、dataUrl 引用，避免旧图和 data URL 残留。 */
 let activePoster = null; // { kind, canvas, dataUrl }
+let posterTrigger = null; // v4.19：打开预览前的触发按钮，关闭后焦点归位
 
 function posterKind(){ return activePoster ? activePoster.kind : null; }
 
@@ -32,7 +35,8 @@ function syncPosterButtons(){
   if(ov) ov.classList.toggle("has-poster", !!activePoster);
 }
 
-function closePoster(){
+function closePoster(keepFocus){
+  const wasOpen = !!(activePoster || (document.getElementById("posterPreview") && !document.getElementById("posterPreview").hidden));
   if(activePoster){
     const cv = activePoster.canvas;
     if(cv){
@@ -43,8 +47,15 @@ function closePoster(){
     activePoster = null;
   }
   const p = document.getElementById("posterPreview");
-  if(p){ p.hidden = true; p.innerHTML = ""; p.removeAttribute("data-kind"); }
+  if(p){ p.hidden = true; p.innerHTML = ""; p.removeAttribute("data-kind"); p.removeAttribute("role"); p.removeAttribute("aria-label"); p.removeAttribute("tabindex"); }
   syncPosterButtons();
+  if(wasOpen && !keepFocus && posterTrigger){
+    const t = posterTrigger;
+    posterTrigger = null;
+    if(t.isConnected && typeof t.focus === "function"){
+      try{ t.focus({ preventScroll:true }); }catch(err){}
+    }
+  }
 }
 
 /* 生成失败：只在同一个面板里写一行错误，清掉旧图，不保留上一张 */
@@ -64,11 +75,18 @@ function posterError(kind, message){
 }
 
 function showPoster(kind, o){
-  closePoster();
+  const ae = document.activeElement;
+  if(ae && ae !== document.body && !(ae.closest && ae.closest("#posterPreview")) && typeof ae.focus === "function"){
+    posterTrigger = ae;
+  }
+  closePoster(true);
   const p = document.getElementById("posterPreview");
   if(!p) throw new Error("poster panel missing");
   p.hidden = false;
   p.dataset.kind = kind;
+  p.setAttribute("role", "region");
+  p.setAttribute("aria-label", o.alt ? o.alt + "预览" : "生成图预览");
+  p.tabIndex = -1;
   const wrap = document.createElement("div");
   wrap.className = "share-wrap poster-wrap";
   const stage = document.createElement("div");
@@ -85,7 +103,12 @@ function showPoster(kind, o){
   const saveBtn = document.createElement("button");
   saveBtn.type = "button"; saveBtn.className = "btn ghost poster-save-btn";
   saveBtn.textContent = "💾 保存图片";
-  actions.append(shareBtn, saveBtn);
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button"; closeBtn.className = "btn ghost poster-close-btn";
+  closeBtn.setAttribute("aria-label", "关闭预览");
+  closeBtn.textContent = "✕ 收起";
+  closeBtn.onclick = () => closePoster();
+  actions.append(shareBtn, saveBtn, closeBtn);
   const hint = document.createElement("div");
   hint.className = "share-hint";
   hint.textContent = o.hint || "";
@@ -93,6 +116,8 @@ function showPoster(kind, o){
   p.innerHTML = "";
   p.appendChild(wrap);
   activePoster = { kind, canvas:o.canvas, dataUrl:o.dataUrl };
+  /* v4.19：打开后焦点进入预览区；Esc 或「收起」关闭后回到触发按钮 */
+  try{ p.focus({ preventScroll:true }); }catch(err){}
   /* 结果卡入口在页面底部时，生成后把预览带回视野，避免「点了没反应」 */
   setTimeout(() => { try{ p.scrollIntoView({ block:"nearest" }); }catch(err){} }, 30);
   const save = () => {
@@ -237,6 +262,7 @@ function makeResultCard(scope){
   const e = isDay ? null : ending();
   const r = buildReview(log);
   const bs = basisStats(log);
+  const skills = judgmentSkills(log);
   const frame = e ? gradeColor(e) : PAL.leafLight;
   const acc = bs.judgeAccuracy;
 
@@ -264,14 +290,17 @@ function makeResultCard(scope){
   }
 
   /* 判断准确率卡：大数字 + 依据/处置拆分 + 当日或本局次数 */
-  const ax = 76, ay = 428, aw = W - 152, ah = 236;
+  const ax = 76, ay = 428, aw = W - 152, ah = 196;
   posterCard(g, ax, ay, aw, ah, 28);
-  g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "700 25px system-ui,sans-serif";
-  g.fillText("判断准确率（处置与依据都对）", ax + 44, ay + 56);
-  g.fillStyle = acc == null ? PAL.inkSoft : PAL.ink; g.font = "800 118px " + SERIF;
-  g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 176);
-  g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
-  g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 214);
+  g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "700 24px system-ui,sans-serif";
+  g.fillText("判断准确率（处置与依据都对）", ax + 44, ay + 48);
+  g.fillStyle = acc == null ? PAL.inkSoft : PAL.ink; g.font = "800 100px " + SERIF;
+  g.fillText(acc == null ? "—" : acc + "%", ax + 40, ay + 146);
+  g.fillStyle = PAL.inkSoft; g.font = "500 20px system-ui,sans-serif";
+  g.fillText(`${r.total} 次判断 · 判对 ${r.correct} · 判错 ${r.errors.length} · 误扔 ${r.waste.length}`, ax + 44, ay + 180);
+  /* v4.14：Canvas 不直接写 CO₂e 字符串，按「CO + 小号 2 下移 + e」分段绘制 */
+  const imp = isDay ? buildDayImpact(day, S.log, S.ledger) : buildRunImpact(S.log);
+  drawCarbonStat(g, ax + aw - 44, ay + 180, 20, imp.carbonKg);
 
   g.textAlign = "left";
   if(bs.answered){
@@ -282,62 +311,75 @@ function makeResultCard(scope){
     ];
     lines.forEach((t, i) => {
       g.fillStyle = i === 2 && bs.guessedRight ? PAL.clay : PAL.inkMid;
-      g.font = "600 24px system-ui,sans-serif";
-      g.fillText(t, ax + 620, ay + 80 + i * 52);
+      g.font = "600 22px system-ui,sans-serif";
+      g.fillText(t, ax + 620, ay + 68 + i * 44);
     });
   }else{
-    g.fillStyle = PAL.inkSoft; g.font = "500 21px system-ui,sans-serif";
+    g.fillStyle = PAL.inkSoft; g.font = "500 20px system-ui,sans-serif";
     wrapCanvas(g, "没有记录判断依据（旧存档从下一局开始记录）", W - 76 - (ax + 620)).slice(0, 3)
-      .forEach((line, i) => g.fillText(line, ax + 620, ay + 80 + i * 34));
+      .forEach((line, i) => g.fillText(line, ax + 620, ay + 68 + i * 30));
   }
 
   /* 三项数值 */
-  const sx = 76, sy = 702, sw = W - 152, rowH = 76;
+  const sx = 76, sy = 636, sw = W - 152, rowH = 56;
   posterCard(g, sx, sy, sw, rowH * 3 + 44, 28);
   const rows = [["健康", S.H, PAL.leaf], ["利润", S.P, PAL.lamp], ["信任", S.T, PAL.sky]];
-  let y = sy + 62;
+  let y = sy + 50;
   rows.forEach(function(row){
-    g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "600 26px system-ui,sans-serif";
+    g.textAlign = "left"; g.fillStyle = PAL.inkSoft; g.font = "600 24px system-ui,sans-serif";
     g.fillText(row[0], sx + 44, y);
-    g.textAlign = "right"; g.fillStyle = PAL.ink; g.font = "800 34px " + SERIF;
+    g.textAlign = "right"; g.fillStyle = PAL.ink; g.font = "800 30px " + SERIF;
     g.fillText(String(row[1]), sx + sw - 44, y);
-    g.fillStyle = "rgba(36,29,21,.12)"; roundRectPath(g, sx + 44, y + 14, sw - 88, 12, 6); g.fill();
-    g.fillStyle = row[2]; roundRectPath(g, sx + 44, y + 14, (sw - 88) * Math.max(row[1], 2) / 100, 12, 6); g.fill();
+    g.fillStyle = "rgba(36,29,21,.12)"; roundRectPath(g, sx + 44, y + 11, sw - 88, 10, 5); g.fill();
+    g.fillStyle = row[2]; roundRectPath(g, sx + 44, y + 11, (sw - 88) * Math.max(row[1], 2) / 100, 10, 5); g.fill();
     y += rowH;
   });
 
+  /* v4.23 6 项判断力 A1–A6：strong / practice / not_seen；与结局页共用同一映射与文案 */
+  const kx = 76, ky = 858, kw = W - 152, kh = 180;
+  posterCard(g, kx, ky, kw, kh, 28);
+  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 24px " + SERIF;
+  g.fillText("6 项判断力 · 本局", kx + 40, ky + 34);
+  skills.forEach((s, i) => {
+    const yy = ky + 64 + i * 21;
+    g.textAlign = "left";
+    g.fillStyle = s.status === "strong" ? PAL.leaf : (s.status === "practice" ? PAL.clay : PAL.inkSoft);
+    g.font = "700 18px system-ui,sans-serif";
+    g.fillText(`${s.statusShort}  ${s.name}`, kx + 40, yy, kw - 80);
+  });
+
   /* 判错清单 + 一条复盘建议：宽度让出右下角二维码的位置 */
-  const cx = 76, cy = 986, cw = 770, ch = 252;
+  const cx = 76, cy = 1050, cw = 770, ch = 174;
   posterCard(g, cx, cy, cw, ch, 28);
-  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 28px " + SERIF;
-  g.fillText(isDay ? "今天判错的货" : "本局判错的货", cx + 40, cy + 44);
-  let ly = cy + 74;
+  g.textAlign = "left"; g.fillStyle = PAL.ink; g.font = "800 25px " + SERIF;
+  g.fillText(isDay ? "今天判错的货" : "本局判错的货", cx + 40, cy + 34);
+  let ly = cy + 58;
   const errs = r.errors.slice(0, 3);
   if(errs.length){
     errs.forEach(x => {
-      g.fillStyle = PAL.clay; g.font = "700 21px system-ui,sans-serif";
-      g.fillText(`第 ${x.day} 天 · ${x.id}`, cx + 40, ly + 14);
-      g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = "500 19px system-ui,sans-serif";
-      g.fillText(`${actionLabel(x.action)} → ${TRUTH_LABEL[x.truth] || x.truth}`, cx + cw - 40, ly + 14);
+      g.fillStyle = PAL.clay; g.font = "700 18px system-ui,sans-serif";
+      g.fillText(`第 ${x.day} 天 · ${x.id}`, cx + 40, ly + 12);
+      g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = "500 16px system-ui,sans-serif";
+      g.fillText(`${actionLabel(x.action)} → ${TRUTH_LABEL[x.truth] || x.truth}`, cx + cw - 40, ly + 12);
       g.textAlign = "left";
-      ly += 36;
+      ly += 26;
     });
     if(r.errors.length > errs.length){
-      g.fillStyle = PAL.inkSoft; g.font = "400 18px system-ui,sans-serif";
-      g.fillText(`另有 ${r.errors.length - errs.length} 件，完整记录见游戏内决策日志`, cx + 40, ly + 6);
-      ly += 22;
+      g.fillStyle = PAL.inkSoft; g.font = "400 15px system-ui,sans-serif";
+      g.fillText(`另有 ${r.errors.length - errs.length} 件，完整记录见游戏内决策日志`, cx + 40, ly + 4);
+      ly += 18;
     }
   }else{
-    g.fillStyle = PAL.leaf; g.font = "600 22px system-ui,sans-serif";
+    g.fillStyle = PAL.leaf; g.font = "600 19px system-ui,sans-serif";
     g.fillText("没有安全判定错误。", cx + 40, ly + 10);
-    ly += 30;
+    ly += 24;
   }
-  g.fillStyle = PAL.inkSoft; g.font = "500 18px system-ui,sans-serif";
+  g.fillStyle = PAL.inkSoft; g.font = "500 16px system-ui,sans-serif";
   const tipLines = wrapCanvas(g, "· " + (r.tips[0] || "下一局继续先看外观与已知信息。"), cw - 80);
-  g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 20);
+  g.fillText(tipLines[0] + (tipLines.length > 1 ? "…" : ""), cx + 40, ly + 12);
 
-  posterFoot(g, W, H, accent);
-  drawShareCode(g, W, H);
+  posterFoot(g, W, H, accent, { stacked:true });
+  drawShareCode(g, W, H, { labelBelow:true });
 
   const dataUrl = cv.toDataURL("image/png");
   const fname = `七日菜店_结果卡_${isDay ? "第" + day + "天" : String(e.grade).replace(/[\\/:*?"<>|]/g, "")}_${season}.png`;
@@ -354,6 +396,42 @@ function makeResultCard(scope){
     savedHint: "结果卡已保存。"
   });
   return true;
+}
+
+/* v4.14：Canvas 内 CO₂e 统一分段绘制——CO 正常字号，2 小号并下沉，e 回到正常字号 */
+function drawCarbonUnit(g, x, y, size, color){
+  g.save();
+  g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = color;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const wCO = g.measureText("CO").width;
+  g.fillText("CO", x, y);
+  g.font = `700 ${Math.round(size * 0.68)}px system-ui,sans-serif`;
+  g.fillText("2", x + wCO + 1, y + Math.round(size * 0.2));
+  const w2 = g.measureText("2").width;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  g.fillText("e", x + wCO + 1 + w2 + 1, y);
+  const we = g.measureText("e").width;
+  g.restore();
+  return wCO + 1 + w2 + 1 + we;
+}
+function drawCarbonStat(g, rightX, y, size, carbonKg){
+  g.save();
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const wCO = g.measureText("CO").width;
+  const wSuffix = g.measureText(" kg ").width;
+  g.font = `700 ${Math.round(size * 0.68)}px system-ui,sans-serif`;
+  const w2 = g.measureText("2").width;
+  g.font = `600 ${size}px system-ui,sans-serif`;
+  const we = g.measureText("e").width;
+  const unitW = wCO + 1 + w2 + 1 + we;
+  const xUnit = rightX - unitW;
+  drawCarbonUnit(g, xUnit, y, size, PAL.inkMid);
+  g.textAlign = "right"; g.fillStyle = PAL.inkMid; g.font = `600 ${size}px system-ui,sans-serif`;
+  g.fillText(" kg ", xUnit, y);
+  g.fillStyle = PAL.inkSoft;
+  g.fillText(`碳排 ${carbonKg}`, xUnit - wSuffix, y);
+  g.restore();
 }
 
 function roundRectPath(g, x, y, w, h, r){
@@ -403,24 +481,42 @@ function gradeColor(e){
   if(c === "A") return "#CFC4AC";
   return PAL.leafLight;
 }
-function posterFoot(g, W, H, accent){
-  g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.38)"; g.font = "400 22px system-ui,sans-serif";
-  g.fillText("科普演示 · 不构成食品安全或医疗建议", 76, H - 96);
+/* 页脚免责声明与版本号。
+   o.stacked：结果卡（日终 / 结局）用两行版——免责声明基线 H-70、版本号基线 H-36，
+   与内容卡底边至少留 20px，两行互不重叠；两种写法都限制 maxWidth，版本号不会越出卡片。 */
+function posterFoot(g, W, H, accent, o){
+  const opt = o || {};
+  const disc = "科普演示 · 不构成食品安全或医疗建议";
+  const ver = VERSION + " · 7 天 · " + Object.keys(ITEMS).length + " 份货 · 5 档风险 · 13 结局";
+  const maxW = W - 152;
+  if(opt.stacked){
+    g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 22px system-ui,sans-serif";
+    g.fillText(disc, 76, H - 70, maxW);
+    g.textAlign = "right"; g.fillStyle = accent; g.font = "600 22px system-ui,sans-serif";
+    g.fillText(ver, W - 76, H - 36, maxW);
+    return;
+  }
+  g.textAlign = "left"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 22px system-ui,sans-serif";
+  g.fillText(disc, 76, H - 96, maxW);
   g.textAlign = "right"; g.fillStyle = accent; g.font = "600 24px system-ui,sans-serif";
-  g.fillText(VERSION + " · 7 天 · " + Object.keys(ITEMS).length + " 份货 · 5 档风险 · 13 结局", W - 76, H - 96);
+  g.fillText(ver, W - 76, H - 96, maxW);
 }
 /* v4.2：分享图右下角本地生成二维码（不调外部接口），指向同一天的每日一局 */
 function shareKey(){
   return (S && S.mode === "daily" && S.dateKey) ? S.dateKey : null;
 }
-function drawShareCode(g, W, H){
+/* o.labelBelow：结果卡用——二维码说明改放在二维码下方。原先它在二维码上方、
+   右对齐，左半段会压在浅色内容卡上，浅色字落在纸面上几乎看不见；
+   挪到二维码下方后整段都在深底（内容卡底边 1238 以下）上，浅色卡与深底都清晰。 */
+function drawShareCode(g, W, H, o){
+  const opt = o || {};
   const size = 112;
   const x = W - 76 - size;
   const y = H - 96 - size - 16;
-  g.textAlign = "right"; g.fillStyle = "rgba(246,240,225,.5)"; g.font = "400 18px system-ui,sans-serif";
-  g.fillText("扫码 · 同一天的每日一局", W - 76, y - 10);
+  g.textAlign = "right"; g.fillStyle = "rgba(246,240,225,.62)"; g.font = "400 18px system-ui,sans-serif";
+  g.fillText("扫码 · 同一天的每日一局", W - 76, opt.labelBelow ? y + size + 34 : y - 10);
   if(!drawQR(g, shareUrl(shareKey()), x, y, size)){
-    g.fillStyle = "rgba(246,240,225,.4)"; g.font = "400 16px system-ui,sans-serif";
+    g.fillStyle = "rgba(246,240,225,.52)"; g.font = "400 16px system-ui,sans-serif";
     g.fillText("链接过长，请用分享文本", W - 76, y + size / 2);
   }
 }
@@ -595,7 +691,7 @@ function makeWeekReport(){
   g.textAlign = "left"; g.fillStyle = PAL.cream; g.font = "800 24px " + SERIF;
   g.fillText("能力雷达", rx + 22, ry + 34);
   g.textAlign = "right"; g.fillStyle = PAL.lampLight; g.font = "700 22px system-ui,sans-serif";
-  g.fillText(rr.overall == null ? "样本不足" : "总分 " + rr.overall, rx + rw - 22, ry + 34);
+  g.fillText(rr.overall == null ? "样本不足" : "均分参考 " + rr.overall, rx + rw - 22, ry + 34);
   g.restore();
   drawRadarCanvas(g, rx + rw / 2 - 8, ry + 148, 56, rr);
 
@@ -681,5 +777,15 @@ function makeWeekReport(){
   });
   return true;
 }
+
+/* v4.19：预览浮层支持 Esc 关闭；抽屉打开时优先由抽屉处理 Esc */
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape" || e.defaultPrevented) return;
+  if(document.querySelector(".drawer")) return;
+  if(posterKind() || (document.getElementById("posterPreview") && !document.getElementById("posterPreview").hidden)){
+    e.preventDefault();
+    closePoster();
+  }
+});
 
 export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, makeResultCard, closePoster, posterError, posterKind };

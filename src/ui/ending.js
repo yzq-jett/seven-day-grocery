@@ -4,7 +4,7 @@ import { dailyRecord, emojiRows, resultDetail, saveDailyResult, shareText } from
 import { ending } from "../game/ending.js";
 import { buildRunImpact } from "../game/impact.js";
 import { logLoss, logMeta, logPayload, logToText } from "../game/log.js";
-import { saveHistory, unlockEnding } from "../game/progress.js";
+import { filterSoldMistakes, saveHistory, unlockEnding } from "../game/progress.js";
 import { buildReview } from "../game/review.js";
 import { radar } from "../game/radar.js";
 import { actionLabel } from "../game/rules.js";
@@ -23,7 +23,9 @@ import { openCoach } from "./coach.js";
 import { openBoard } from "./community.js";
 import { closePoster, makePoster, makeResultCard, makeReviewPoster, makeWeekReport, posterError, posterKind } from "./posters.js";
 import { radarHTML } from "./radar.js";
+import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
+import { openLedger } from "./ledger.js";
 
 function renderEnding(){
   const e = ending();
@@ -54,7 +56,10 @@ function renderEnding(){
     <div class="sheet-card ending-card">
       <div class="ending-cols">
         <section class="ending-col ending-main">
-          <div class="kicker" style="color:${e.bad ? "var(--c-clay-ink-paper)" : "var(--c-amber-ink-paper)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+          <div class="ending-top">
+            <div class="kicker" style="color:${e.bad ? "var(--c-clay-ink-paper)" : "var(--c-amber-ink-paper)"}">七天 · 结算${e.secret ? " · 隐藏结局" : ""}</div>
+            <button class="result-jump" id="endingResultJump" type="button">${icon("receipt")} 结果卡</button>
+          </div>
           <div class="grade ${e.bad ? "fail" : ""}" ${!e.bad && e.grade.length > 1 ? 'style="color:var(--c-amber-ink-paper)"' : ""}>${e.grade}</div>
           <h2>${esc(e.title)}${isNew ? `<span class="new-badge">新解锁</span>` : ``}</h2>
           <p style="white-space:pre-line">${esc(e.text)}</p>
@@ -65,11 +70,16 @@ function renderEnding(){
           </div>
           <p style="font-size:12px;color:var(--c-ink-muted-paper);margin-top:10px">本局：情报 ${S.stats.intel} 次 · 误扔好货 ${S.stats.wasteSafe} 次 · 健康事故 ${S.stats.accidents} 次 · 存货过夜 ${S.stats.kept} 次</p>
           ${impactBillHTML(runImp, "run")}
+          <div class="ending-ledger-entry">
+            <button class="btn ghost" id="endingLedgerBtn" type="button">把账本带回家</button>
+            <small>只算误扔好货 · 可打印 A5 账本 / 保存屏幕分享卡</small>
+          </div>
           ${S.late ? `<p style="font-size:12px;color:var(--c-clay-ink-paper);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
-          ${(S.log && S.log.length) ? reviewHTML(S.log) : ((S.mistakes && S.mistakes.length) ? `<div class="review">
-            <div class="rv-h">复盘 · 你放出去的坏货 ${S.mistakes.length} 份</div>
-            ${S.mistakes.map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
+          ${(S.log && S.log.length) ? reviewHTML(S.log) : ((filterSoldMistakes(S.mistakes).length) ? `<div class="review">
+            <div class="rv-h">复盘 · 你放出去的坏货 ${filterSoldMistakes(S.mistakes).length} 份</div>
+            ${filterSoldMistakes(S.mistakes).map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
           </div>` : ``)}
+          ${(S.log && S.log.length) ? judgmentSkillsHTML(S.log) : ``}
         </section>
         <section class="ending-col ending-side">
           ${(S.log && S.log.length) ? radarHTML(radar(S.log)) : ``}
@@ -105,6 +115,12 @@ function renderEnding(){
   </div>`;
   if(e.replay) document.getElementById("replayBtn").onclick = () => { sfxTap(); renderReplay(0); };
   bindImpactCopy(runImp, "run");
+  const endingLedgerBtn = document.getElementById("endingLedgerBtn");
+  if(endingLedgerBtn) endingLedgerBtn.onclick = () => {
+    sfxTap();
+    try{ closePoster(); }catch(err){}
+    openLedger({ fromApp:true });
+  };
   document.querySelectorAll("[data-poster]").forEach(btn => {
     btn.onclick = () => {
       const kind = btn.dataset.poster;
@@ -133,6 +149,9 @@ function renderEnding(){
     try{ if(makeResultCard("ending") === false) posterError("result", "本局还没有判断记录，先经营一局再生成结果卡。"); }
     catch(err){ posterError("result"); }
   };
+  /* v4.13.1：结局页顶部也有一个结果卡入口，不必滚到页尾的分段按钮区 */
+  const erj = document.getElementById("endingResultJump");
+  if(erj) erj.onclick = () => { if(rcb) rcb.click(); };
   const bb = document.getElementById("boardBtn");
   if(bb) bb.onclick = () => { sfxTap(); openBoard(); };
   const pj = document.getElementById("pathJson"), pt = document.getElementById("pathTxt");

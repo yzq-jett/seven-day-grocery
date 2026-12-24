@@ -3,7 +3,8 @@
    1) 首页：主按钮「先拿一袋菜试试 · 30 秒」，原开张木牌降为次要入口
    2) 试吃关：顶部返回 / 跳过；左货品、右三步（依据 → 处置 → 揭晓）
    3) 结果卡：夜晚复盘与结局页的生成入口，预览沿用 posters.js 的面板
-   4) 五档尺寸：360×640 / 390×844 / 412×915 / 768×1024 / 844×390 首屏可用 */
+   4) 五档尺寸：360×640 / 390×844 / 412×915 / 768×1024 / 844×390 首屏可用
+   5) 科普依据抽屉：「证据等级怎么读」与「依据边界 · 暂无专项来源」的暗底可读性 */
 
 /* ================================================================
    1. 首页：试吃关主按钮
@@ -439,4 +440,172 @@
 }
 @media (max-width:1023px){
   .ending-result-btn{min-height:44px}
+}
+
+/* ================================================================
+   5. 科普依据抽屉：「证据等级怎么读」与「依据边界」的暗底可读性
+   v32 给这两块用的是纸面深墨（#6A4A12 / #3F3428），v4121 又把
+   .src-level 统一改成纸面墨色；但抽屉是暖光暗底，深墨落在深底上
+   实测只有 1.0–1.8:1。这里保留琥珀虚线纸签与陶红提示的小报质感，
+   只把字色换成暗底专用的暖纸 / 琥珀亮色（≥7:1）。
+================================================================ */
+.drawer .src-note{
+  background-image:linear-gradient(180deg,rgba(207,152,64,.16),rgba(207,152,64,.07));
+  border-color:rgba(228,181,105,.46);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  color:var(--c-paper-note);
+}
+.drawer .src-note b{color:var(--c-lamp-200)}
+.drawer .miss-item{
+  border-top-color:rgba(228,181,105,.3);
+  color:var(--c-paper-note);
+}
+.drawer .miss-item b{color:var(--c-paper-50)}
+/* 「暂无专项来源」：底子压深一档、字提亮，陶红仍然只作提示不抢正文 */
+.drawer .miss-item .src-level.lv-none,
+.drawer .miss-item .src-level.lv-muted{
+  background:rgba(178,85,58,.26);
+  border-color:rgba(239,166,148,.42);
+  color:var(--c-clay-300);
+}
+
+/* ================================================================
+   6. 评审验收修复（v4.13.1，不改版本号）
+   1) 成就提示条不拦截点击：结局页生成结果卡后，「保存图片 / 分享」要能立刻点到
+   2) 新 UI 字号：移动端不低于 12px，桌面关键说明不低于 12px
+   3) 点击区：试吃关顶部「回首页 / 跳过」移动端 44×44 起（含横屏）
+   4) 结果卡入口前移：日终 / 结局页各加一个顶部入口
+================================================================ */
+/* 提示条整层不接收指针事件，避免 3.6 秒内挡住底部按钮；提示本身也不需要点 */
+.ach-toast-wrap{pointer-events:none}
+.ach-toast{pointer-events:none}
+
+/* 顶部结果卡入口：一眼可见、点一下就生成（生成后预览自动滚入视野） */
+.night-top,
+.ending-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.result-jump{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  flex:0 0 auto;
+  min-height:32px;
+  padding:0 11px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  color:var(--c-lamp-200);
+  border:1px solid rgba(228,181,105,.42);
+  border-radius:var(--r-pill);
+  background:rgba(207,152,64,.12);
+}
+.result-jump:hover{border-color:rgba(228,181,105,.72);background:rgba(228,181,105,.2)}
+
+/* 桌面：新 UI 的关键说明一律 ≥12px */
+.trial-badge,
+.trial-kicker,
+.trial-tip,
+.trial-check span{font-size:12px}
+.trial-dots em{font-size:12px}
+.trial-tag{font-size:12px}
+.trial-infos span{font-size:12px}
+.trial-bchip small,
+.trial-act small{font-size:12px}
+.trial-fine{font-size:12px}
+.result-card-note{font-size:12px}
+
+@media (max-width:1023px){
+  /* 点击区：顶部两个导航按钮 44px 起 */
+  .trial-nav{min-height:44px;font-size:12px}
+  .result-jump{min-height:44px}
+  /* 字号：移动端不低于 12px */
+  .trial-tag,
+  .trial-infos span,
+  .trial-item p,
+  .trial-sub,
+  .trial-tip,
+  .trial-check span,
+  .trial[data-step="3"] .trial-check span,
+  .trial-lesson,
+  .trial-fine,
+  .result-card-note{font-size:12px}
+  .trial[data-step="3"] .trial-reason{font-size:12px}
+  .trial-bchip b,
+  .trial-act b{font-size:13px}
+}
+/* 手机横屏：原先压到 34px 的顶部按钮与 10px 的字，回调到 44px / 12px 下限 */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  .trial-nav{min-height:44px;font-size:12px}
+  .trial-kicker,
+  .trial-sub,
+  .trial-tip,
+  .trial-reason,
+  .trial-check b,
+  .trial-check span,
+  .trial-item p,
+  .trial-infos span{font-size:12px}
+  .trial-item p{line-height:1.45}
+  .trial-actions .btn{min-height:44px}
+}
+/* ================================================================
+   7. 交互反馈（v4.13）：未选依据点禁用处置按钮
+   依据行高亮 + 贴近依据行的提示条；提示条不接收指针事件、不遮挡处置按钮
+================================================================ */
+.basis-row.need-basis{
+  border-radius:10px;
+  background:rgba(228,181,105,.10);
+  box-shadow:0 0 0 2px var(--c-lamp-400, #E4B569), 0 0 0 4px rgba(228,181,105,.16);
+  animation:basisNudge .32s ease;
+}
+.basis-row.need-basis .basis-label{color:#F3D08A;font-weight:800;}
+@keyframes basisNudge{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  55%{transform:translateX(3px)}
+  80%{transform:translateX(-2px)}
+  100%{transform:translateX(0)}
+}
+.basis-hint-toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(env(safe-area-inset-bottom) + 240px);
+  z-index:40;
+  max-width:92vw;
+  padding:8px 14px;
+  border:1px solid var(--c-lamp-400, #E4B569);
+  border-radius:999px;
+  background:#2A1E0E;
+  color:#FFF3D6;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:.01em;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.75);
+  opacity:0;
+  transform:translate(-50%,6px);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.basis-hint-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  .basis-row.need-basis{animation:none}
+  .basis-hint-toast{transition:none}
+}
+
+/* 横屏揭晓页：字号回调到 12px 后仍要让「去开店 / 再走一遍」留在首屏，收一档留白 */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:600px){
+  .trial[data-step="3"] .trial-h{font-size:18px}
+  .trial[data-step="3"] .trial-reason{padding:5px 8px;line-height:1.4}
+  .trial[data-step="3"] .trial-check{padding:5px 8px}
+  .trial[data-step="3"] .trial-lesson{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    line-height:1.4;
+  }
 }

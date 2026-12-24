@@ -7,7 +7,7 @@ import { ITEMS, TRUTH_LABEL } from "../data/items.js";
 import { SOURCES } from "../data/sources.js";
 import { achProgress, achState } from "../game/achievements.js";
 import { currentLog, logLoss, logMeta, logPayload, logToText } from "../game/log.js";
-import { dossier, gallery, hist } from "../game/progress.js";
+import { dossier, filterSoldMistakes, gallery, hist } from "../game/progress.js";
 import { actionLabel } from "../game/rules.js";
 import { S } from "../game/state.js";
 import { V410 } from "../game/v410.js";
@@ -20,6 +20,9 @@ function showAchieveToast(list){
   if(!list || !list.length) return;
   const div = document.createElement("div");
   div.className = "ach-toast-wrap";
+  div.setAttribute("role", "status");
+  div.setAttribute("aria-live", "polite");
+  div.setAttribute("aria-atomic", "true");
   div.innerHTML = list.map(a => `
     <div class="ach-toast">
       <span class="ach-tag">成就解锁</span>
@@ -76,20 +79,68 @@ function openAchievements(){
   if(dis) dis.onclick = closeAllDrawers;
 }
 
+/* v4.19 焦点管理：打开抽屉时记住触发按钮，关闭时把焦点还回去；
+   Tab 在抽屉内循环，不跳到背后的页面，也不停在隐藏元素上。 */
+let _drawerReturnFocus = null;
+
+function isVisibleFocusable(el){
+  if(!el || el.disabled) return false;
+  if(el.hidden) return false;
+  if(el.closest("[hidden]")) return false;
+  if(el.getAttribute("aria-hidden") === "true") return false;
+  const cs = window.getComputedStyle(el);
+  if(!cs || cs.display === "none" || cs.visibility === "hidden") return false;
+  return true;
+}
+function drawerFocusables(drawer){
+  if(!drawer) return [];
+  const sel = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  return Array.from(drawer.querySelectorAll(sel)).filter(isVisibleFocusable);
+}
+function fallbackFocusTarget(){
+  return document.getElementById("homeMenuBtn")
+    || document.getElementById("lessonGuideBtn")
+    || document.getElementById("fmHomeLink")
+    || document.getElementById("fcBackHome")
+    || document.getElementById("app");
+}
+function restoreDrawerFocus(){
+  const target = _drawerReturnFocus;
+  _drawerReturnFocus = null;
+  if(target && target.isConnected && !target.closest(".drawer") && typeof target.focus === "function" && isVisibleFocusable(target)){
+    try{ target.focus({ preventScroll: true }); return; }catch(_e) {}
+  }
+  const fb = fallbackFocusTarget();
+  if(fb && typeof fb.focus === "function"){
+    try{ fb.focus({ preventScroll: true }); }catch(_e) {}
+  }
+}
 function closeAllDrawers(){
+  const had = document.querySelector(".drawer, .drawer-mask");
   document.querySelectorAll(".drawer-mask, .drawer").forEach(n => {
     const p = n.parentElement;
     n.remove();
     if(p && p !== document.body && !p.children.length) p.remove();
   });
+  document.body.classList.toggle("drawer-open", false);
+  if(had) restoreDrawerFocus();
 }
 /* 所有抽屉统一补一个 44×44 关闭按钮，并锁住背景滚动（移动端尤其需要）
    v2.7：关闭栏与正文分开——关闭栏固定在抽屉顶部占位，正文放进 .drawer-body 自己滚动，
    这样滚动时不会再有深色关闭栏浮在内容上挡住字。 */
-function syncDrawerClose(){
+function syncDrawerClose(focusNew){
+  const shouldFocus = typeof focusNew === "boolean" ? focusNew : true;
   const drawer = document.querySelector(".drawer");
   const btn = document.getElementById("drawerClose");
   if(drawer && !btn){
+    /* 打开后焦点进入抽屉；记录触发按钮，关闭时归位（链式打开时保留最初的触发按钮） */
+    const ae = document.activeElement;
+    if(ae && ae !== document.body && !ae.closest(".drawer") && isVisibleFocusable(ae)){
+      _drawerReturnFocus = ae;
+    }else if(!_drawerReturnFocus || !_drawerReturnFocus.isConnected){
+      const fb = fallbackFocusTarget();
+      if(fb && fb !== document.body && fb !== ae) _drawerReturnFocus = fb;
+    }
     /* v3.1：抽屉按对话面板的无障碍约定标注（借 daisyUI drawer / modal 的 ARIA 结构，
        结构本身手写，因为要保住 v2.7 的关闭栏 + 独立滚动容器） */
     const title = drawer.querySelector("h2");
@@ -109,22 +160,48 @@ function syncDrawerClose(){
     while(drawer.firstChild) body.appendChild(drawer.firstChild);
     drawer.appendChild(bar);
     drawer.appendChild(body);
-    try { b.focus({ preventScroll: true }); } catch(_e) { /* 老浏览器忽略 */ }
+    if(shouldFocus){
+      try { b.focus({ preventScroll: true }); } catch(_e) { /* 老浏览器忽略 */ }
+    }
   }
   document.body.classList.toggle("drawer-open", !!drawer);
 }
 new MutationObserver(syncDrawerClose).observe(document.body, { childList:true });
-document.addEventListener("keydown", e => { if(e.key === "Escape") closeAllDrawers(); });
+document.addEventListener("keydown", e => {
+  const drawer = document.querySelector(".drawer");
+  if(e.key === "Escape"){
+    if(drawer){
+      e.preventDefault();
+      closeAllDrawers();
+    }
+    return;
+  }
+  if(e.key === "Tab" && drawer){
+    const list = drawerFocusables(drawer);
+    if(!list.length){ e.preventDefault(); return; }
+    const first = list[0], last = list[list.length - 1];
+    const ae = document.activeElement;
+    if(!drawer.contains(ae)){
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+      return;
+    }
+    if(!e.shiftKey && ae === last){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey && ae === first){ e.preventDefault(); last.focus(); }
+  }
+});
 
 
 
 function galleryHTML(){
   const g = gallery(), keys = Object.keys(ENDINGS);
   const n = keys.filter(k => g[k]).length;
+  /* v4.19 S-5：一局都没完成时不再显示「0/13」，直接给出解锁引导 */
+  const countText = n === 0 ? "完成一局后解锁" : `${n} / ${keys.length}`;
   return `<div class="gallery">
-    <div class="g-head"><span>结局图鉴 · 点开看当时怎么走到的</span><b>${n} / ${keys.length}</b></div>
+    <div class="g-head"><span>结局图鉴 · 点开看当时怎么走到的</span><b>${countText}</b></div>
     <div class="g-grid">${keys.map(k => g[k]
-      ? `<div class="g-item on ${ENDINGS[k].secret ? "secret" : ""}" data-e="${k}"><span class="gg">${ENDINGS[k].grade}</span>${esc(ENDINGS[k].title)}</div>`
+      ? `<div class="g-item on ${ENDINGS[k].secret ? "secret" : ""}" data-e="${k}" role="button" tabindex="0" aria-label="查看结局：${esc(ENDINGS[k].title)}（${esc(ENDINGS[k].grade)}）"><span class="gg">${ENDINGS[k].grade}</span>${esc(ENDINGS[k].title)}</div>`
       : `<div class="g-item"><span class="gg">?</span>${ENDINGS[k].bad ? "失败结局" : ENDINGS[k].secret ? "隐藏结局" : "未解锁"}</div>`).join("")}
     </div>
   </div>`;
@@ -152,7 +229,7 @@ function openDossier(){
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
 }
 
 function openEndingDetail(id){
@@ -167,15 +244,15 @@ function openEndingDetail(id){
     <p class="sub">${e.grade}${rec && rec.season ? " · " + (SEASONS[rec.season] ? SEASONS[rec.season].name : "") : ""}${rec ? " · " + new Date(rec.ts).toLocaleString("zh-CN") : " · 还没有记录"}</p>
     ${rec ? `
       <div class="end-stats" style="margin-bottom:14px">
-        <div class="stat"><div class="n">${rec.H}</div><div class="t">健康</div></div>
-        <div class="stat"><div class="n">${rec.P}</div><div class="t">利润</div></div>
-        <div class="stat"><div class="n">${rec.T}</div><div class="t">信任</div></div>
+        <div class="stat"><div class="n" style="color:var(--c-leaf-ink-paper)">${rec.H}</div><div class="t">健康</div></div>
+        <div class="stat"><div class="n" style="color:var(--c-amber-ink-paper)">${rec.P}</div><div class="t">利润</div></div>
+        <div class="stat"><div class="n" style="color:#1E4B6B">${rec.T}</div><div class="t">信任</div></div>
       </div>
       <div class="review" style="margin-top:0"><div class="rv-h">你当时做的每一单</div>
         ${(rec.journal || []).map(j => `<div class="ev-line">${esc(j)}</div>`).join("") || `<div class="ev-line">没有留下记录</div>`}
       </div>
-      ${(rec.mistakes && rec.mistakes.length) ? `<div class="review"><div class="rv-h">放出去的坏货 ${rec.mistakes.length} 份</div>
-        ${rec.mistakes.map(m => `<div class="ev-line">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"}</div>`).join("")}
+      ${filterSoldMistakes(rec.mistakes).length ? `<div class="review"><div class="rv-h">放出去的坏货 ${filterSoldMistakes(rec.mistakes).length} 份</div>
+        ${filterSoldMistakes(rec.mistakes).map(m => `<div class="ev-line">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"}</div>`).join("")}
       </div>` : ""}
       ${rec.stats ? `<div class="review"><div class="rv-h">这局的判断质量</div>
         <div class="ev-line">买情报 ${rec.stats.intel || 0} 次 · 误扔好货 ${rec.stats.wasteSafe || 0} 次 · 健康事故 ${rec.stats.accidents || 0} 次</div>
@@ -184,7 +261,7 @@ function openEndingDetail(id){
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
 }
 
 /* ================================================================
@@ -204,7 +281,7 @@ function openChangelog(){
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
 }
 function noSourceItems(){
   return Object.values(ITEMS).filter(i => (i.source || "").indexOf("暂无专项权威来源") >= 0);
@@ -234,7 +311,7 @@ function openSources(focusIdx){
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。标准与文献会更新，请以最新版本和监管部门意见为准。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
   /* v2.6：从对局里的「看依据」跳进来时，直接定位到对应条目 */
   if(typeof focusIdx === "number" && focusIdx >= 0){
     const card = wrap.querySelector('.src-card[data-idx="' + focusIdx + '"]');
@@ -267,7 +344,7 @@ function openDecisionLog(){
     <p class="disclaimer">日志只存在本机浏览器；导出文件可用于复盘或提交。本作品不构成食品安全建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
   if(log.length){
     wrap.querySelector("#logJson").onclick = () => { sfxTap(); downloadData(JSON.stringify(logPayload(log, meta), null, 2), `七日菜店_决策日志_${meta.season}_${Date.now()}.json`, "application/json;charset=utf-8"); };
     wrap.querySelector("#logTxt").onclick = () => { sfxTap(); downloadData(logToText(log, meta), `七日菜店_决策日志_${meta.season}_${Date.now()}.txt`, "text/plain;charset=utf-8"); };
@@ -293,9 +370,9 @@ function openDrawer(){
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
   const ds = wrap.querySelector("#drawerSrc");
-  if(ds) ds.onclick = () => { wrap.remove(); openSources(); };
+  if(ds) ds.onclick = () => { closeAllDrawers(); openSources(); };
 }
 
 /* ---------- 结局 ---------- */

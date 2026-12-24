@@ -22,6 +22,9 @@ import { calcIntelCost, calcSellPrice } from "../src/game/pricing.js";
 import { setS } from "../src/game/state.js";
 import { buildChallenge, challengeSeed, CHALLENGE_KEY, CHALLENGE_COUNT } from "../src/game/challenge.js";
 import { mulberry32 } from "../src/game/seed.js";
+import { DEPTH_ITEMS, MISCONCEPTIONS, JUDGMENT_SKILLS } from "../src/data/depth.js";
+import { buildTrialDoneRecord, parseTrialDone, trialM6Observation } from "../src/game/trial.js";
+import { RESCUE_TAGS, RESCUE_FORBIDDEN_TAGS, RESCUE_MEASURED } from "../src/data/rescue.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => fs.readFileSync(path.isAbsolute(p[0]) ? p[0] : path.join(ROOT, ...p), "utf8");
@@ -368,9 +371,9 @@ if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(b
 if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
 if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
 const pkgJson = JSON.parse(read("package.json"));
-if (pkgJson.version !== "4.12.1") errors.push(`package.json 版本应为 4.12.1，实际 ${pkgJson.version}`);
+if (pkgJson.version !== "4.24.0") errors.push(`package.json 版本应为 4.24.0，实际 ${pkgJson.version}`);
 const lockJson = JSON.parse(read("package-lock.json"));
-if (lockJson.version !== "4.12.1" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.12.1")) errors.push("package-lock.json 版本应为 4.12.1");
+if (lockJson.version !== "4.24.0" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.24.0")) errors.push("package-lock.json 版本应为 4.24.0");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.1"')) errors.push("更新日志缺少 v4.12.1 条目");
 if (!read("src", "data", "changelog.js").includes("对比度热修") || !read("src", "data", "changelog.js").includes("桌面右栏收纳")) errors.push("v4.12.1 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.0"')) errors.push("更新日志缺少 v4.12.0 条目");
@@ -570,6 +573,72 @@ if (!read("src", "styles", "index.css").includes('@import "./v4121.css"')) error
 ["v4.12.1 右栏无溢出", "v4.12.1 右栏次要信息收纳"].forEach(k => {
   if (!smokeTxt.includes(k)) errors.push(`v4.12.1 冒烟测试缺少断言：${k}`);
 });
+
+/* ---------- 19. v4.23–v4.23.3 深度版 / 模块 / 测试 / 文档守卫 ---------- */
+const clTxt = read("src", "data", "changelog.js");
+["v4.14", "v4.15", "v4.16", "v4.17", "v4.18", "v4.19", "v4.20", "v4.21", "v4.21.1", "v4.22", "v4.23", "v4.23.1", "v4.23.2", "v4.23.3", "v4.24.0"].forEach(v => {
+  if (!clTxt.includes(`v:"${v}"`)) errors.push(`更新日志缺少 ${v} 条目`);
+});
+if (!read("README.md").includes("v4.24.0")) errors.push("README 未标注当前版本 v4.24.0");
+if (!read("README.md").includes("v4.24")) errors.push("README 缺少 v4.24 复核台说明");
+[
+  "src/data/depth.js", "src/game/depth.js", "src/ui/depth.js",
+  "src/data/foodclass.js", "src/game/foodclass.js", "src/ui/foodclass.js",
+  "src/data/family.js", "src/game/family.js", "src/ui/family.js",
+  "src/data/elder.js", "src/ui/elder.js", "src/game/ledger.js", "src/ui/ledger.js",
+  "src/data/rescue.js", "src/game/rescue-rules.js", "src/game/rescue.js", "src/ui/rescue.js", "src/styles/rescue.css",
+  "src/styles/family.css", "src/styles/foodclass.css", "src/styles/v423.css", "src/styles/v4232.css",
+  "tools/test-foodclass.js", "tools/test-family-ledger.js", "tools/test-elder.js", "tools/test-depth.js", "tools/test-rescue.js"
+].forEach(f => { if (!exists(f)) errors.push(`缺少 v4.23.3 / v4.24.0 模块 / 测试文件：${f}`); });
+if (!read("src", "styles", "index.css").includes('@import "./rescue.css"')) errors.push("样式入口未引入 v4.24 rescue.css");
+const rescueGameTx = read("src", "game", "rescue.js");
+if (!rescueGameTx.includes("qcr_rescue_v1")) errors.push("复核台独立存储键应为 qcr_rescue_v1");
+if (/qcr_foodclass_v1|qcr_foodclass_run_v1|qcr_familycard_v1|qcr_familycard_run_v1|qcr_save_v3|qcr_history|qcr_trial_done/.test(rescueGameTx.replace(/\/\*[\s\S]*?\*\//g, ""))) {
+  errors.push("rescue.js 不得读写既有 qcr_* 键");
+}
+if (/loadStore|saveStore|loadRun|saveRun|clearRun|upsertRecord|LocalAdapter/.test(rescueGameTx.replace(/\/\*[\s\S]*?\*\//g, ""))) {
+  errors.push("rescue.js 不得调用课堂 / 家庭 / 本地存储适配器函数");
+}
+const rescueDataTx = read("src", "data", "rescue.js");
+if (RESCUE_TAGS.some(t => RESCUE_FORBIDDEN_TAGS.includes(t))) errors.push("复核台标签枚举不得含禁用标签 off_odor / heat_stable_toxin_risk");
+if (!RESCUE_MEASURED || RESCUE_MEASURED.status !== "待录入") errors.push("复核台实测口径应保持待录入，不编造数字");
+if (!rescueDataTx.includes("待录入")) errors.push("复核台数据缺少待录入口径");
+const depthIds = Object.keys(DEPTH_ITEMS);
+if (depthIds.length !== 10) errors.push(`depth 五步解析应覆盖 10 个核心货品，实际 ${depthIds.length}`);
+depthIds.forEach(id => { if (!ITEMS[id]) errors.push(`depth 五步解析引用了不存在的货品：${id}`); });
+MISCONCEPTIONS.forEach(m => (m.items || []).forEach(id => { if (!ITEMS[id]) errors.push(`误区 ${m.id} 引用了不存在的货品：${id}`); }));
+JUDGMENT_SKILLS.forEach(s => (s.items || []).forEach(id => { if (!ITEMS[id]) errors.push(`判断力 ${s.id} 引用了不存在的货品：${id}`); }));
+if (MISCONCEPTIONS.length !== 6 || JUDGMENT_SKILLS.length !== 6) {
+  errors.push(`误区 / 判断力应为 6 类，实际 ${MISCONCEPTIONS.length} / ${JUDGMENT_SKILLS.length}`);
+}
+const trialRec = parseTrialDone(buildTrialDoneRecord("touch", "discard"));
+if (!trialRec.done || !trialRec.observed || !trialRec.wrong) errors.push("试吃关完成记录应能解析依据/处置并派生 M6 错误");
+if (JSON.stringify(trialM6Observation(buildTrialDoneRecord("touch", "discard"))) !== JSON.stringify({ m6TrialSeen:1, m6TrialWrong:1 })) {
+  errors.push("试吃关 M6 派生字段应为 seen=1 / wrong=1");
+}
+const legacyTrial = parseTrialDone("1");
+if (!legacyTrial.done || legacyTrial.observed || trialM6Observation("1") !== null) {
+  errors.push("试吃关旧值 \"1\" 应视为已完成且未记录选择，不补 0");
+}
+["v4.23.3 课堂误区地图", "v4.23.3 家庭卡关键路径", "v4.23.3 账本关键路径", "v4.23.3 大字版关键路径", "v4.23.3 试吃关 M6 记录"].forEach(k => {
+  if (!smokeTxt.includes(k)) errors.push(`v4.23.3 冒烟测试缺少断言：${k}`);
+});
+["test:foodclass", "test:family-ledger", "test:elder", "test:depth", "test:rescue"].forEach(k => {
+  if (!pkgJson.scripts || !pkgJson.scripts[k]) errors.push(`package.json 缺少测试脚本 ${k}`);
+});
+const ciTxt = exists(".github", "workflows", "ci.yml") ? read(".github", "workflows", "ci.yml") : "";
+["npm run test:smoke", "npm run test:api", "npm run test:degrade", "npm run test:foodclass", "npm run test:family-ledger", "npm run test:elder", "npm run test:depth", "npm run test:rescue"].forEach(k => {
+  if (!ciTxt.includes(k)) errors.push(`CI 缺少步骤：${k}`);
+});
+["v4.24 首页复核入口", "v4.24 复核台三场景", "v4.24 复核台气味不确定", "v4.24 打印根", "v4.24 375 无横向滚动", "v4.24 存储隔离"].forEach(k => {
+  if (!smokeTxt.includes(k)) errors.push(`v4.24 冒烟测试缺少断言：${k}`);
+});
+if (!read("README.md").includes("59 份货 / 23 次判断 / 57 条病害档案 / 13 结局")) errors.push("README 当前规模简介未统一为 59 份货 / 23 次判断 / 57 条病害档案 / 13 结局");
+if (!exists("docs", "releases", "v4.24.md")) errors.push("缺少发布记录 docs/releases/v4.24.md");
+if (!smokeTxt.includes("v4.23.3 教师报告四列折叠")) errors.push("v4.23.3 冒烟测试缺少 390 四列折叠断言");
+if (read("src", "ui", "radar.js").includes("总分 <em>") || read("src", "ui", "posters.js").includes("总分 ")) {
+  errors.push("雷达图仍残留「总分」易混淆文案");
+}
 
 /* ---------- 报告 ---------- */
 const sceneBytes = artKeys.reduce((a, k) => a + fs.statSync(path.join(ROOT, "public", "art", "scenes", k + ".svg")).size, 0);

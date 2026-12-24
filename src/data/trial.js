@@ -14,7 +14,7 @@ const TRIAL = {
     mold: "看表面",
     touch: "按一按",
     date: "看标签",
-    cut: "切开看"
+    cut: "看横切面"
   },
   /* 揭晓时按所选依据给出反馈；「站不站得住」由 game/trial.js 按 v4.11 映射表判定 */
   basisNotes: {

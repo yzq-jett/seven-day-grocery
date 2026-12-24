@@ -1,0 +1,434 @@
+/* ================================================================
+   v4.16 桌面经营页布局修复（只改布局/样式，不改判定、存档与课堂逻辑）
+   - 菜品图左栏全宽 16:9、桌面最小高 280px、object-fit: cover
+   - 左栏纵向 flex：题面 → 大图 → info 标签 → 依据/处置；处置区贴底
+   - 处置按钮 3+2 两行（卖/加工/扔 / 退/留），高 60–64px，主文案 14px、成本 12px
+   - 右栏取消固定高度与内部滚动，sticky 仅跟随；情报结果自适应，仅超长时滚动
+   - ≥1080 两栏 1.6fr/.8fr 最大宽 1200；1024–1079 单栏
+================================================================ */
+
+/* ---------- 处置按钮：全尺寸统一 3+2 两行 ---------- */
+.act-grid{
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:8px 7px !important;
+  align-items:stretch;
+}
+.act{
+  grid-column:auto !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-height:60px !important;
+  height:auto;
+  padding:5px 5px !important;
+  font-size:14px !important;
+  line-height:1.25 !important;
+  text-align:center;
+  box-sizing:border-box;
+}
+.act[data-a="sell"],
+.act[data-a="process"],
+.act[data-a="discard"]{grid-column:span 2 !important;}
+.act[data-a="ret"],
+.act[data-a="keep"]{grid-column:span 3 !important;}
+.act > b,
+.act > span{font-size:14px;line-height:1.25;}
+.act small{
+  display:block;
+  margin-top:1px;
+  font-size:12px !important;
+  line-height:1.25 !important;
+  font-weight:500;
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+
+/* ================================================================
+   ≥1080：桌面两栏（左 1.6fr / 右 0.8fr，最大宽 1200）
+================================================================ */
+@media (min-width:1080px){
+  .board{
+    display:grid !important;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) !important;
+    grid-template-rows:auto !important;
+    column-gap:20px;
+    width:100%;
+    /* 短视口时略收总宽，保证 16:9 大图 + 底部处置区仍在一屏内，无内部空洞 */
+    max-width:min(1200px, calc((100dvh - 430px) * 2.6667 + 20px));
+    margin:0 auto;
+    flex:1 1 auto;
+    min-height:0;
+    overflow:visible !important;
+    align-items:stretch;
+    padding:0 0 8px;
+    box-sizing:border-box;
+  }
+  .board > .game-left{
+    grid-column:1;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+  .board > .game-left > .evidence{
+    flex:0 0 auto;
+    min-width:0;
+    min-height:0;
+    overflow:visible;
+    display:flex;
+    flex-direction:column;
+    padding:0 12px 0 16px;
+    border-right:0;
+  }
+  .board > .game-left > .act-panel{
+    flex:0 0 auto;
+    margin-top:0;
+    min-width:0;
+    padding:8px 12px 2px 16px;
+    border-top:1px solid var(--hairline);
+    border-bottom:0;
+  }
+  .board > .game-left > .act-panel > h3{
+    display:block;
+    margin:0 0 5px;
+    font-size:12.5px;
+    line-height:1.3;
+  }
+  .board > .game-left > .act-panel .act-bar{
+    position:static;
+    border-top:0;
+    background:transparent;
+    background-image:none;
+    box-shadow:none;
+    padding:0;
+    width:100%;
+    max-width:none;
+  }
+  .board > .game-left > .act-panel .act-bar::before{display:none;}
+  .board > .game-left > .act-panel .basis-row{margin-bottom:6px;}
+  .board > .game-left > .act-panel .basis-chip{min-height:36px;}
+
+  /* 左栏顺序：题面 → 大图（全宽 16:9）→ info 标签 → 依据/处置 */
+  .board .evidence .plate-head{padding-bottom:4px;margin-bottom:6px;}
+  .board .evidence .prompt{
+    font-size:clamp(17px,1.35vw,21px);
+    line-height:1.38;
+    margin:0 0 8px;
+  }
+  .board .evidence .scene-fold{
+    display:block;
+    flex:0 0 auto;
+    min-height:0;
+    margin:0 0 8px;
+  }
+  .board .evidence .scene-fold > .scene-card{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-width:none;
+    height:auto;
+    max-height:none;
+    min-height:0;
+    aspect-ratio:auto;
+    margin:0;
+    overflow:hidden;
+    border-radius:14px;
+  }
+  .board .evidence .specimen-art{
+    flex:0 0 auto;
+    display:block;
+    width:100%;
+    aspect-ratio:16 / 9;
+    min-height:280px;
+    height:auto;
+    max-height:none;
+    padding:0 !important;
+    overflow:hidden;
+  }
+  .board .evidence .specimen-art .scene-img,
+  .board .evidence .specimen-art img,
+  .board .evidence .specimen-art svg{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    object-fit:cover !important;
+    object-position:center !important;
+  }
+  .board .evidence .specimen-cap{
+    flex:0 0 auto;
+    min-height:0;
+    padding:6px 10px;
+  }
+  .board .evidence .infos{gap:8px;margin-bottom:0;flex-wrap:wrap;}
+  .board .evidence .infos span{font-size:12px;}
+  .board .evidence .goods-progress{margin:6px 0 0;}
+  .board .evidence .carry-note{margin-top:4px;padding-top:4px;font-size:12px;line-height:1.45;}
+
+  /* 右栏：取消高度与内部滚动，sticky 只负责跟随 */
+  .board > .decide{
+    grid-column:2;
+    display:flex !important;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+    min-height:0;
+    height:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
+    position:sticky;
+    top:8px;
+    align-self:start;
+    padding:0 4px 0 0;
+    background:transparent;
+    border-left:0;
+  }
+  .board > .decide > .intel-panel{
+    grid-column:auto;
+    grid-row:auto;
+    display:block;
+    min-width:0;
+    min-height:0;
+    height:auto;
+    max-height:none;
+    overflow:visible;
+    padding:6px 0 6px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .board > .decide > .intel-panel h3{margin:0 0 5px;}
+  .board > .decide .intel-btns{gap:6px;}
+  .board > .decide .intel-btn{min-height:44px;padding:5px 8px;font-size:12.5px;line-height:1.3;}
+  .board > .decide .intel-btn small{font-size:12px;line-height:1.3;}
+  .board > .decide .intel-list{
+    height:auto;
+    max-height:min(32dvh, 300px);
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .board > .decide > .ledger-panel{
+    grid-column:auto;
+    grid-row:auto;
+    align-self:stretch;
+    min-width:0;
+    padding:6px 0 8px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .board > .decide > .ledger-panel h3{display:block;margin:0 0 4px;}
+  .board > .decide > .ledger-panel .ledger{
+    margin-top:0;
+    padding-top:0;
+    border-top:0;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+  }
+  .board > .decide > .notice-fold{
+    grid-column:auto;
+    grid-row:auto;
+    min-width:0;
+    padding:0;
+  }
+  .board > .decide > .decide-more{
+    grid-column:auto;
+    grid-row:auto;
+    min-width:0;
+    padding:0;
+  }
+  .board > .decide > .outcome{
+    grid-column:auto;
+    grid-row:auto;
+    overflow:visible;
+    max-height:none;
+    height:auto;
+    align-self:stretch;
+    padding:4px 0;
+    min-height:0;
+  }
+}
+
+/* ================================================================
+   1024–1079：回单栏（固定底部决策条沿用移动端样式，内容单列紧凑）
+================================================================ */
+@media (min-width:1024px) and (max-width:1079px){
+  #app{height:100vh;height:100dvh;overflow:hidden;}
+  .board{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    min-height:0;
+    max-width:100% !important;
+    width:100%;
+    margin:0 auto;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:0 12px calc(206px + env(safe-area-inset-bottom));
+    box-sizing:border-box;
+    gap:0;
+  }
+  .board > .game-left,
+  .board > .decide{
+    width:100%;
+    max-width:min(760px, calc((100dvh - 480px) * 16 / 9));
+    margin-left:auto;
+    margin-right:auto;
+    min-width:0;
+  }
+  .board > .game-left{
+    display:flex;
+    flex-direction:column;
+    flex:0 0 auto;
+  }
+  .board > .game-left > .evidence{
+    flex:0 0 auto;
+    overflow:visible;
+    display:flex;
+    flex-direction:column;
+    padding:10px 0 8px;
+    border-right:0;
+  }
+  .board .evidence .plate-head{padding-bottom:4px;margin-bottom:6px;}
+  .board .evidence .prompt{font-size:18px;line-height:1.38;margin:0 0 6px;}
+  .board .evidence .scene-fold{display:block;flex:0 0 auto;margin:0 0 6px;}
+  .board .evidence .scene-fold > .scene-card{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-width:none;
+    height:auto;
+    max-height:none;
+    min-height:0;
+    aspect-ratio:auto;
+    margin:0;
+    overflow:hidden;
+    border-radius:14px;
+  }
+  .board .evidence .specimen-art{
+    flex:0 0 auto;
+    display:block;
+    width:100%;
+    aspect-ratio:16 / 9;
+    min-height:280px;
+    height:auto;
+    max-height:none;
+    padding:0 !important;
+    overflow:hidden;
+  }
+  .board .evidence .specimen-art .scene-img,
+  .board .evidence .specimen-art img,
+  .board .evidence .specimen-art svg{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    object-fit:cover !important;
+    object-position:center !important;
+  }
+  .board .evidence .specimen-cap{flex:0 0 auto;min-height:0;padding:5px 10px;}
+  .board .evidence .infos{gap:8px;margin-bottom:0;flex-wrap:wrap;}
+  .board .evidence .goods-progress{margin:4px 0 0;}
+
+  .board > .game-left > .act-panel{
+    position:static;
+    flex:0 0 auto;
+    margin:0;
+    padding:0;
+    border:0;
+    height:0;
+    overflow:visible;
+  }
+  .board > .game-left > .act-panel > h3{display:none;}
+  .board > .game-left > .act-panel .act-bar{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:30;
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    box-sizing:border-box;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background-color:#14100C;
+    border-radius:16px 16px 0 0;
+  }
+  .board > .game-left > .act-panel .act-bar::before{display:none;}
+  .board > .game-left > .act-panel .basis-row{margin-bottom:6px;flex-wrap:nowrap;}
+  .board > .game-left > .act-panel .basis-label{font-size:12px !important;white-space:nowrap;}
+  .board > .game-left > .act-panel .basis-chip{min-height:36px;flex:1 1 0;padding:4px 1px;font-size:12px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .board > .decide{
+    display:flex !important;
+    flex-direction:column;
+    flex:0 0 auto;
+    gap:6px;
+    height:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
+    position:static;
+    padding:0 0 8px;
+    border-left:0;
+  }
+  .board > .decide.has-act{padding-bottom:8px;}
+  .board > .decide > .intel-panel{
+    display:block;
+    overflow:visible;
+    padding:4px 0 6px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .board > .decide > .intel-panel h3{margin:0 0 4px;font-size:12px;}
+  .board > .decide .intel-btns{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+  }
+  .board > .decide .intel-btn{min-height:44px;padding:4px 6px;font-size:12px;line-height:1.25;}
+  .board > .decide .intel-btn small{font-size:12px;line-height:1.25;}
+  .board > .decide .intel-list{max-height:120px;}
+  .board > .decide > .ledger-panel{padding:6px 0;border-bottom:1px solid var(--hairline);}
+  .board > .decide > .ledger-panel h3{display:block;margin:0 0 4px;}
+  .board > .decide > .notice-fold,
+  .board > .decide > .decide-more{padding:0;}
+  .board > .decide > .outcome{overflow:visible;max-height:none;height:auto;padding:4px 0;}
+}
+
+/* ================================================================
+   v4.16 入口标注：AI 店长本机模式徽章 + 切换反馈 toast
+================================================================ */
+.ai-home-btn .ai-home-mode{
+  font-style:normal;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  padding:3px 6px;
+  border-radius:999px;
+  color:var(--c-lamp-200);
+  background:rgba(228,181,105,.14);
+  border:1px solid rgba(228,181,105,.32);
+}
+.hm-entry-toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:90;
+  max-width:calc(100vw - 32px);
+  padding:9px 14px;
+  border-radius:999px;
+  background:rgba(20,16,12,.94);
+  border:1px solid rgba(228,181,105,.42);
+  color:#F6F0E1;
+  font-size:12.5px;
+  line-height:1.5;
+  text-align:center;
+  pointer-events:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+@media (max-width:1023px){
+  .ai-home-btn .ai-home-mode{font-size:12px;padding:2px 5px;}
+}

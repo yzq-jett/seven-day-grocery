@@ -12,6 +12,11 @@ import { openDecisionLog, openEndingDetail, openSources, showAchieveToast } from
 import { route } from "./ui/router.js";
 import { renderHome } from "./ui/home.js";
 import { openDaily } from "./ui/modules.js";
+import { bootLesson } from "./ui/foodclass.js";
+import { bootFamily } from "./ui/family.js";
+import { bootLedger } from "./ui/ledger.js";
+import { bootElder } from "./ui/elder.js";
+import { bootRescue } from "./ui/rescue.js";
 
 /* v2.6：结果页与送检回执里的「看依据」统一走事件委托，省掉每次渲染重新绑定 */
 app.addEventListener("click", e => {
@@ -40,6 +45,15 @@ document.addEventListener("click", function(e){
   if(lg){ openDecisionLog(); return; }
   const q = e.target && e.target.closest ? e.target.closest("#quitBtn") : null;
   if(q){ sfxPage(); save(); setS(null); renderHome(); }
+});
+/* v4.19：图鉴已解锁项支持键盘 Enter / 空格打开（与鼠标点击同一入口） */
+document.addEventListener("keydown", e => {
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const t = e.target && e.target.closest ? e.target.closest(".g-item.on") : null;
+  if(!t || !t.dataset.e) return;
+  e.preventDefault();
+  sfxPage();
+  openEndingDetail(t.dataset.e);
 });
 /* v4.5.2 AI 店长入口开关：隐藏/恢复后只重绘当前页，不打断对局与存档 */
 document.addEventListener("qcr:ai-visibility", function(){
@@ -79,6 +93,12 @@ if(!document.querySelector('meta[name="qcr-single"]') && "serviceWorker" in navi
     if(document.visibilityState === "visible" && swReg) swReg.update().catch(function(){});
   });
 }
+/* v4.22：从结局页 / 首页以 pushState 打开账本后，浏览器返回时恢复进入前的画面 */
+window.addEventListener("popstate", function(){
+  if(!document.querySelector(".lg-page")) return;
+  if(S) route(); else renderHome();
+});
+
 /* 把界面能力注入游戏逻辑层（game/ 不再反向 import ui/） */
 hooks.route = route;
 hooks.toast = showAchieveToast;
@@ -92,11 +112,26 @@ hooks.shake = (selector, key) => shakeEl(document.querySelector(selector), key);
 function shareToast(text){
   const d = document.createElement("div");
   d.className = "share-toast";
+  d.setAttribute("role", "status");
+  d.setAttribute("aria-live", "polite");
   d.textContent = text;
   document.body.appendChild(d);
   setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 420); }, 4200);
 }
 (function bootShare(){
+  /* 家庭带回家卡：?family=1 / ?family=print 直达；不读取、不清除正式对局与分享参数 */
+  if(bootFamily()) return;
+  /* 校园食品安全课：?lesson=1 / ?lesson=result 直达；不读取、不清除正式对局与分享参数 */
+  if(bootLesson()) return;
+  /* v4.22 家庭反浪费账本 / 社区大字版：只在没有分享与班级业务参数时识别新入口 */
+  const nq = new URLSearchParams(location.search);
+  const hasBiz = nq.has("d") || nq.has("s") || nq.has("h") || nq.has("class");
+  if(!hasBiz){
+    if(nq.get("elder") === "1" && bootElder()) return;
+    if(nq.get("ledger") === "1" && bootLedger()) return;
+    /* v4.24 30 秒复核台：?rescue=1 独立渲染完整 #app，不依赖首页 DOM，不写 S/save()/wipe() */
+    if(nq.get("rescue") === "1" && bootRescue()) return;
+  }
   const shared = readShare();
   if(!shared){ renderHome(); return; }
   clearShareUrl();

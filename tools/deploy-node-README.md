@@ -1,4 +1,4 @@
-# 七日菜店 v4.12.1 · FunctionWeb 部署包（Node）
+# 七日菜店 v4.24.0 · FunctionWeb 部署包（Node）
 
 单进程、单端口：同一个 Node.js 20 进程既托管前端 `dist/`，也提供 `/api/*`（每日榜、每日挑战榜、班级异步榜、课堂模式、诊断教练、拍照辅助、AI 店长、日终复盘）。
 零第三方运行时依赖，只用 Node 内置模块，**Node 20 及以上**可直接运行；静态页与 `/api` 同源，不假设 80/443，不拆多服务。
@@ -46,13 +46,13 @@ PORT=8080 node server/index.js
 curl -i http://127.0.0.1:8080/                     # 200 text/html
 curl -i http://127.0.0.1:8080/manifest.webmanifest # 200 application/manifest+json
 curl -i http://127.0.0.1:8080/sw.js                # 200 text/javascript
-curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.12.1","storage":"file","persistent":false,"aiCache":"memory","aiCachePersistent":false,...}
+curl -s  http://127.0.0.1:8080/api/health          # {"ok":true,"version":"v4.24.0","storage":"file","persistent":false,"aiCache":"memory","aiCachePersistent":false,...}
 curl -s  http://127.0.0.1:8080/api/ai/status       # 无 Key 时 mode:"local", chat/vision/manager/review 均为 false
 curl -s  http://127.0.0.1:8080/api/nope            # 404 JSON {"ok":false,"error":"not_found",...}
 ```
 
 `/api/health` 返回当前存储形态：`storage` 为 `file` / `kv` / `memory`；**只有外部 REST KV 配置时 `persistent` 才为 `true`**，本地 JSON 与内存均为 `false`（重新部署即清空）。`aiCache` 为 `kv` / `memory`，`aiCachePersistent` 表示 AI 缓存是否写入外部 KV（v4.8）。
-`version` 只从本目录 `package.json` 的版本号读取（单一来源，当前 `v4.12.1`），另带 `dateKey`、`seed`（与前端每日一局复算一致）。
+`version` 只从本目录 `package.json` 的版本号读取（单一来源，当前 `v4.24.0`），另带 `dateKey`、`seed`（与前端每日一局复算一致）。
 非 `/api` 路径回落到 `dist/index.html`；`/api` 未知路径返回 JSON 404，不会返回 HTML。
 
 ## 环境变量

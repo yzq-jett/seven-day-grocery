@@ -27,6 +27,7 @@ function playDelta(){
   S.lastDelta = null;
 }
 function maybeGuide(){
+  if(S && S.mode === "lesson") return;
   if(getRaw("qcr_guide")) return;
   if(!S || S.day !== 1 || S.qi !== 0 || S.outcome) return;
   const grid = document.querySelector(".act-grid");
@@ -38,7 +39,29 @@ function maybeGuide(){
   setRaw("qcr_guide", "1");
   setTimeout(() => tip.remove(), 3600);
 }
+function clockText(sec){
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+function lessonHud(){
+  const elapsed = S && S.lessonStartedAt ? Math.max(0, Math.round((Date.now() - S.lessonStartedAt) / 1000)) : 0;
+  return `<header class="hud lesson-hud">
+    <span class="logo">七日<em>菜店</em></span>
+    <span class="lesson-strip">校园食品安全课 · 七日体验</span>
+    <span class="day-chip"><span class="dc-full">${curSeason().name} · 第 ${S.day} / 7 天</span><span class="dc-mini">${S.day}/7</span></span>
+    <span class="lesson-clock" id="lessonClock" aria-label="课堂已用时间">已用 ${clockText(elapsed)}</span>
+    <div class="stats">
+      ${statBar("健康", S.H, "h")}${statBar("利润", S.P, "p")}${statBar("信任", S.T, "t")}
+    </div>
+    <div class="hud-tools">
+      <button class="icon-btn lesson-guide-btn" id="lessonGuideBtn" title="课堂说明" aria-label="课堂说明">${icon("book")}<span class="ic-tx"> 课堂说明</span></button>
+      <button class="mute" id="muteBtn" title="音效开关" aria-label="音效开关">${icon(MUTED ? "mute" : "sound")}</button>
+    </div>
+  </header>`;
+}
 function hud(){
+  if(S && S.mode === "lesson") return lessonHud();
   return `<header class="hud">
     <span class="logo">七日<em>菜店</em></span>
     <span class="day-chip"><span class="dc-full">${curSeason().name} · 第 ${S.day} / 7 天</span><span class="dc-mini">${S.day}/7</span></span>
@@ -66,4 +89,4 @@ function allRules(){
 
 /* ---------- 首页 ---------- */
 
-export { statBar, playDelta, maybeGuide, hud, allRules };
+export { statBar, playDelta, maybeGuide, hud, allRules, clockText };

@@ -5,24 +5,28 @@
    - 选择前不渲染真实状态、理由与病原名；
    - 只写 qcr_trial_done，不写 qcr_save_v3、不计成就、不调 AI。 */
 import { TRIAL } from "../data/trial.js";
-import { judgeTrial, trialActions, trialBases, trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, parseTrialDone, trialActions, trialBases, trialItem } from "../game/trial.js";
 import { hasSave, load, newGame, save } from "../game/session.js";
 import { setS } from "../game/state.js";
 import { getRaw, setRaw } from "../services/storage.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, esc } from "./dom.js";
+import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
-import { sceneSVG, warmScenes } from "./scenes.js";
+import { sceneSVG } from "./scenes.js";
 
-const TRIAL_KEY = "qcr_trial_done";
+const TRIAL_KEY = TRIAL_DONE_KEY;
 let T = null;
 
 function trialDone(){
-  try{ return getRaw(TRIAL_KEY) === "1"; }catch(e){ return false; }
+  try{ return parseTrialDone(getRaw(TRIAL_KEY)).done; }catch(e){ return false; }
 }
-function markTrialDone(){
-  try{ setRaw(TRIAL_KEY, "1"); }catch(e){}
+function markTrialDone(basis, action){
+  try{
+    const rec = buildTrialDoneRecord(basis, action);
+    setRaw(TRIAL_KEY, rec || "1");
+  }catch(e){}
 }
 
 function openTrial(opts){
@@ -35,7 +39,6 @@ function openTrial(opts){
     result: null,
     season: o.season || "autumn"
   };
-  warmScenes();
   paint();
 }
 
@@ -108,6 +111,8 @@ function panelHTML(){
     </div>
   </div>
   <p class="trial-tip trial-lesson">${esc(TRIAL.lesson)}</p>
+  <p class="trial-record-note" id="trialRecordNote">已记录本次判断：${esc(actionLabel)}${T.action === "discard" ? "（误扔了磕碰苹果，M6 体验观察会如实计入）" : "（没有误扔磕碰苹果，M6 体验观察会如实计入）"}</p>
+  ${depthPanelHTML(r.itemId, { basis: basisLabel, action: actionLabel, verdict: r.basisOk ? "依据站得住" : "依据站不住" })}
   <div class="trial-actions">
     <button class="btn trial-go" id="trialGo" type="button">去开店</button>
     <button class="btn ghost trial-again" id="trialAgain" type="button">再走一遍</button>
@@ -156,7 +161,7 @@ function paint(){
       T.action = btn.dataset.a;
       T.result = judgeTrial(T.basis, T.action);
       T.step = 3;
-      markTrialDone();
+      markTrialDone(T.basis, T.action);
       paint();
     };
   });
@@ -168,6 +173,9 @@ function paint(){
     T.step = 1; T.basis = null; T.action = null; T.result = null;
     paint();
   };
+  bindDepthPanels(app);
+  /* v4.19：试吃关换步后焦点回到主要内容容器，下一次 Tab 从当前步骤控件开始 */
+  try{ app.focus({ preventScroll:true }); }catch(_e) {}
 }
 
 export { openTrial, trialDone };

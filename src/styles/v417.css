@@ -1,0 +1,35 @@
+/* ================================================================
+   v4.17 测试阻断与一般问题修复（只改样式/交互细节，不改判定与存档）
+   - B-1 移动端课堂四页可纵向滚动（#app 不再裁掉 .fc-page）
+   - G-3 结局图鉴详情健康/利润/信任数字在米色卡上使用深色字
+================================================================ */
+
+/* ---------- B-1：移动端课堂/家庭页回到文档流滚动，按钮可达 ---------- */
+@media (max-width:1023px){
+  #app:has(.fc-page){
+    height:auto;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  #app > .fc-page{
+    flex:0 0 auto;
+    height:auto;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow:visible;
+  }
+}
+
+/* ---------- G-3：结局图鉴详情（抽屉内米色统计卡）深色字 ---------- */
+.drawer .end-stats .stat{
+  background:#F7F3E9;
+  border-color:#E4DCCB;
+  color:#1E2A23;
+}
+.drawer .end-stats .n{
+  color:#1E2A23;
+}
+.drawer .end-stats .t{
+  color:#4E5B53;
+}

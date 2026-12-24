@@ -53,7 +53,7 @@ function radarHTML(r){
   return `<div class="radar-card">
     <div class="radar-head">
       <b>能力雷达</b>
-      <span>总分 <em>${esc(total)}</em></span>
+      <span>已出分项均分 <em>${esc(total)}</em></span>
     </div>
     <div class="radar-body">
       ${radarSVG(r)}
@@ -67,7 +67,7 @@ function radarHTML(r){
       <ul>
         ${r.axes.map(a => `<li><b>${esc(a.name)}</b>：${esc(a.formula)}。样本 ${a.sample}${a.score == null ? `，少于 ${a.need} 不给分` : "，已出分"}。</li>`).join("")}
       </ul>
-      <p>样本不足时只写「样本不足」，不拿小样本凑一个看起来精确的数；总分只在至少两项出分时显示。</p>
+      <p>样本不足时只写「样本不足」，不拿小样本凑一个看起来精确的数；均分只是已出分轴的平均，用于自我参考，不是考试总分、不是排名，也不代表「能不能吃」的结论。</p>
     </details>
   </div>`;
 }

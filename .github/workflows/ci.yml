@@ -41,8 +41,33 @@ jobs:
       - name: Balance simulation
         run: npm run simulate
 
+      - name: Module tests (v4.10 / v4.11 / v4.14–v4.24.0)
+        run: |
+          npm run test:v410
+          npm run test:v411
+          npm run test:foodclass
+          npm run test:family-ledger
+          npm run test:elder
+          npm run test:depth
+          npm run test:rescue
+
       - name: Build (multi-file, PWA)
         run: npm run build
+
+      - name: API contract tests
+        run: npm run test:api
+
+      - name: Degrade / offline tests
+        run: npm run test:degrade
+
+      - name: Ensure Chrome for smoke
+        run: |
+          if [ ! -x /opt/google/chrome/chrome ] && [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
+            sudo apt-get update && sudo apt-get install -y chromium
+          fi
+
+      - name: Browser smoke tests
+        run: npm run test:smoke
 
       - name: Check deployment constraints (≤99 files / ≤50 MiB)
         run: |

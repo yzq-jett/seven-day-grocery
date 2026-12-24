@@ -278,8 +278,8 @@ npm run build:single   # 单文件构建 → dist-single/index.html
 npm run validate       # 数据 + 架构 + 产物约束校验
 npm run simulate       # 平衡模拟
 npm run test:smoke     # 231 项无头冒烟：首页 / 五处置 / 依据 chips / 抽屉 / 设备矩阵 / 控制台（需本机 Chrome）
-sh build.sh            # v4.12.1 FunctionWeb 构建：输出固定目录 deploy-node/（结尾断言入口 / 静态 index / 服务端入口）
-sh run.sh              # v4.12.1 FunctionWeb 启动：单进程单端口（HOST=0.0.0.0，PORT 默认 8080，exec node）
+sh build.sh            # v4.24.0 FunctionWeb 构建：输出固定目录 deploy-node/（结尾断言入口 / 静态 index / 服务端入口）
+sh run.sh              # v4.24.0 FunctionWeb 启动：单进程单端口（HOST=0.0.0.0，PORT 默认 8080，exec node）
 npm start              # 本地开发：单进程同时托管 dist 与 /api（默认 8080）
 npm run test:api       # 137 项 API 测试（班级 / 榜单 / 挑战榜 / 校验 / 限流 / AI 护栏 / 会话计数 / 缓存 / 外部 REST KV）
 npm run test:degrade   # 44 项断 API 降级测试（静态站仍可玩）

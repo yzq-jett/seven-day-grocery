@@ -24,6 +24,31 @@ export class ApiError extends Error {
 
 export const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE) || "/api";
 
+/* v4.13.1 静态托管识别：纯静态托管（如比赛用站点）没有 /api，任何请求都会 404。
+   - 构建时显式声明：VITE_STATIC_MODE=1 时直接进入本机模式，一次 /api 都不发；
+   - 没声明时按需探测：第一次有人开榜单 / AI 店长才探一次，404 或非 JSON 响应即认定为
+     静态托管，并在本次会话内记住，之后所有 api.* 都短路走本地降级，不再产生 404。
+   主路径（首页 → 试吃关 → 对局 → 夜晚 → 结局）本身不发任何 /api 请求。 */
+const STATIC_BUILD = !!(import.meta.env && import.meta.env.VITE_STATIC_MODE);
+const MODE_KEY = "qcrApiMode";
+let backend = STATIC_BUILD ? "static" : "unknown";
+try{
+  if(!STATIC_BUILD && sessionStorage.getItem(MODE_KEY) === "static") backend = "static";
+}catch(e){ /* 隐私模式下 sessionStorage 可能不可用，忽略 */ }
+
+function markStatic(){
+  if(backend === "static") return;
+  backend = "static";
+  try{ sessionStorage.setItem(MODE_KEY, "static"); }catch(e){}
+}
+export function isStaticMode(){ return backend === "static"; }
+/* 供测试与「重试连接」按钮恢复探测 */
+export function resetStaticMode(){
+  if(STATIC_BUILD) return;
+  backend = "unknown";
+  try{ sessionStorage.removeItem(MODE_KEY); }catch(e){}
+}
+
 /* 兼容旧接口名：只是「配置里有没有远端地址」，不代表服务一定活着 */
 export function isRemoteEnabled(){
   return Boolean(API_BASE);
@@ -37,6 +62,8 @@ function withTimeout(ms){
 }
 
 async function request(path, { method = "GET", body, headers = {}, timeout = 6000 } = {}){
+  /* 已经确认是静态托管：直接按「连不上服务端」处理，不发请求、不产生 404 红错 */
+  if(backend === "static") throw new ApiError("静态托管：本机模式，没有服务端", "network", 0);
   const t = withTimeout(timeout);
   try{
     const res = await fetch(API_BASE + path, {
@@ -49,6 +76,11 @@ async function request(path, { method = "GET", body, headers = {}, timeout = 600
     const text = await res.text();
     let data = null;
     try{ data = text ? JSON.parse(text) : null; }catch(e){ /* 非 JSON 响应按空处理 */ }
+    /* 静态托管的两种表现：/api 404，或回退到 index.html 的 200 HTML。都认定为静态托管 */
+    if(res.status === 404 || (res.ok && !data && /^\s*</.test(text || ""))){
+      markStatic();
+      throw new ApiError("静态托管：本机模式，没有服务端", "network", 0);
+    }
     if(!res.ok){
       const err = new ApiError(
         (data && data.message) || `请求失败（HTTP ${res.status}）`,
@@ -96,6 +128,10 @@ let healthCache = { at:0, value:null };
 const HEALTH_TTL = 30000;
 
 export async function health(force = false){
+  if(backend === "static"){
+    healthCache = { at:Date.now(), value:{ online:false, persistent:false, storage:"none", error:"static" } };
+    return healthCache.value;
+  }
   const now = Date.now();
   if(!force && healthCache.value && now - healthCache.at < HEALTH_TTL) return healthCache.value;
   try{
@@ -125,6 +161,17 @@ export function resetHealthCache(){ healthCache = { at:0, value:null }; }
 let aiCache = { at:0, value:null };
 const AI_TTL = 30000;
 export async function aiStatus(force = false){
+  if(backend === "static"){
+    /* 静态托管没有服务端：直接给「本地模式」状态，不探接口也不产生 404 */
+    const local = {
+      reachable:false, mode:"local", configured:false, chat:false, vision:false,
+      manager:false, review:false, model:"", visionModel:"",
+      cacheMode:"memory", cachePersistent:false, cacheNote:"", sessionLimit:0, usage:getAiUsage()
+    };
+    aiCache = { at:Date.now(), value:local };
+    noteAiStatus(local);
+    return local;
+  }
   const now = Date.now();
   if(!force && aiCache.value && now - aiCache.at < AI_TTL){
     /* 状态可缓存，计数不能缓存：始终带当前会话的最新 usage */

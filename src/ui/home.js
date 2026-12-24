@@ -29,8 +29,10 @@ import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, openManager, setAiEntryHidden } from "./manager.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
-import { warmScenes } from "./scenes.js";
+import { openLedger } from "./ledger.js";
 import { openTrial, trialDone } from "./trial.js";
+import { trialItem } from "../game/trial.js";
+import { sceneSVG } from "./scenes.js";
 
 function renderHome(){
   let sv = readSave();
@@ -40,27 +42,29 @@ function renderHome(){
     if(SEASONS[sv.season]) savedSeason = sv.season;
     if(sv.day) savedDay = sv.day;
   }
-  /* v2.6 任务卡：一进首页就知道今天做什么 */
+  /* v4.21 首页「一屏一件事」：一句品牌句 + 今日一袋卡 + 实心主按钮 + 文字链次入口 + 底部细带 */
   const sk = (sv && SEASONS[sv.season]) ? sv.season : savedSeason;
   const day = (sv && sv.day) ? sv.day : 1;
-  const judged = (sv && Array.isArray(sv.log))
-    ? sv.log.length
-    : (sv ? DAYS.slice(0, Math.max(0, day - 1)).reduce((a, d) => a + d.length, 0) + (sv.qi || 0) : 0);
-  const remain = Math.max(0, TOTAL_JUDGE - judged);
   const todayN = (sv && Array.isArray(sv.queue) && sv.queue.length) ? sv.queue.length : (DAYS[day - 1] || DAYS[0]).length;
   const carriedN = (sv && Array.isArray(sv.carried)) ? sv.carried.length : 0;
-  const P = (sv && typeof sv.P === "number") ? sv.P : 50;
-  const T = (sv && typeof sv.T === "number") ? sv.T : 60;
-  const goal = hasSave
-    ? `把今天这 ${todayN} 份货判完${carriedN ? `，外加仓库里 ${carriedN} 份隔夜货` : ""}；健康、利润、信任哪条先归零，哪条就先收摊。`
-    : `选好季节开张，把今天到货的 ${todayN} 份货一一拍板：卖、加工、扔、退，还是留到明天。`;
-  /* v4.1：每日一局的状态（不占主视觉，只在下半段的纸签条上） */
   const dk = dateKey();
   const drec = dailyRecord(dk);
   const dRunning = !!(sv && sv.mode === "daily" && sv.dateKey === dk && !drec);
   const crec = challengeRecord(dk);
+  const bag = trialItem() || ITEMS.apple1;
+  const tried = trialDone();
+  /* 三态：首次 = 试吃主 / 开张文字链；已试吃 = 开张主 / 再看试吃；进行中 = 继续主 / 新局文字链 */
+  const state = hasSave ? "saved" : (tried ? "tried" : "fresh");
+  const primaryHTML = state === "fresh"
+    ? `<button class="home-primary" id="trialBtn" type="button"><span>30 秒判断这袋菜</span><small>不写正式存档 · 不计成就 · 不调 AI</small></button>`
+    : `<button class="home-primary" id="startBtn" type="button"><span>${state === "saved" ? "继续营业" : "开张"}</span><small>${state === "saved" ? `第 ${day} 天 · 今日 ${todayN} 份${carriedN ? ` + ${carriedN} 份隔夜` : ""}` : "7 天 · 23 次判断"}</small></button>`;
+  const secondaryHTML = state === "fresh"
+    ? `<button class="home-link" id="startBtn" type="button">跳过试吃，直接开张 →</button>`
+    : state === "tried"
+      ? `<button class="home-link" id="trialBtn" type="button">再看一遍试吃 →</button>`
+      : `<button class="home-link" id="trialBtn" type="button">开张新的一局 →</button>`;
   app.innerHTML = `
-  <div class="home">
+  <div class="home v421-home">
     <section class="hero">
       <div class="hero-art" aria-hidden="true">
         <div class="art-wide">${heroArt()}</div>
@@ -70,82 +74,73 @@ function renderHome(){
       <div class="hero-bar">
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
         <div class="hero-bar-right">
-          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（未配置模型时为本地规则）" title="AI 店长（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span></button>`}
+          ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（本机模式，未配置模型时为本地规则）" title="AI 店长 · 本机模式（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span><em class="ai-home-mode">本机模式</em></button>`}
           <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
         </div>
       </div>
       <div class="hero-stage">
         <div class="hero-sheet">
-          <p class="hero-kicker"><i></i>${hasSave ? `第 ${day} 天 · ${SEASONS[sk].name}` : `开张之前 · ${SEASONS[sk].name}`}</p>
-          <h1>看着坏了，<br><em>其实能吃</em></h1>
-          <p class="lede">七天，${Object.keys(ITEMS).length} 份货里随机来二十三次判断：<b>卖、加工、扔、退，还是赌一把留到明天。</b>有些后果，要过两三天才找上门。</p>
-          <button class="trial-cta" id="trialBtn" type="button">
-            <span class="tc-flag">${trialDone() ? "已完成 · 可再练一遍" : "第一次来？先走这里"}</span>
-            <b>先拿一袋菜试试 · 30 秒</b>
-            <small>固定一份教学货 · 不写存档 · 不计成就 · 不调 AI</small>
-          </button>
-          ${hasSave ? `<p class="hero-note">上次停在这里：今天还有 <b>${todayN}</b> 份货${carriedN ? `，外加 <b>${carriedN}</b> 份隔夜货` : ""}。</p>` : `
-          <div class="season-pick">
-            <div class="sp-head">选季节<span>季节不同，货坏得不一样</span></div>
-            <div class="sp-grid">${SEASON_ORDER.map(k => `
-              <button class="sp ${k === savedSeason ? "on" : ""}" data-s="${k}" style="--sc:${SEASON_COLOR[k]}">
-                <b>${SEASONS[k].name}</b><small>${SEASONS[k].temp}</small>
-              </button>`).join("")}
-            </div>
-            <p class="sp-note" id="spNote">${SEASONS[savedSeason].lore}</p>
-          </div>`}
+          <h1>看着坏了，<br><em>其实能吃</em>。</h1>
         </div>
-        <button class="wood-sign secondary" id="startBtn" ${hasSave ? "" : `data-season="${savedSeason}"`}>
-          <span class="ws-nail" aria-hidden="true"></span>
-          <b>${hasSave ? "继续营业" : "开张"}</b>
-          <small>第 ${hasSave ? day : 1} 天 · ${todayN} 份货 · 老手直接进</small>
-        </button>
+        <div class="today-bag" id="taskCard">
+          <div class="td-art" aria-hidden="true">${sceneSVG(bag.scene)}</div>
+          <div class="td-copy">
+            <p class="td-kicker">今日一袋 · 试吃固定货</p>
+            <p class="td-line">表皮有磕碰，果肉没坏</p>
+            <p class="td-meta">先判断，再处置 · 不写正式存档</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          ${primaryHTML}
+          ${secondaryHTML}
+        </div>
       </div>
     </section>
-    <section class="home-body">
-      <nav class="home-rail" aria-label="今日与档案">
-        <button class="rail-item" id="railDaily">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
-        <button class="rail-item" id="railChallenge">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
-        <button class="rail-item" id="railNews">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
-        <button class="rail-item" id="railMarket">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
-        <button class="rail-item" id="railTrain">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
-      </nav>
-      <div class="home-task" id="taskCard">
-        <div class="ht-head">
-          <h2>今天的店</h2>
-          <span class="tc-day">第 ${day} / 7 天</span>
-        </div>
-        <p class="tc-goal"><b>今日目标</b>${goal}</p>
-        <div class="tc-facts">
-          <div class="tc-fact"><b>${todayN}</b><span>今日待判断</span></div>
-          <div class="tc-fact"><b>${remain}</b><span>本局剩余判断</span></div>
-          <div class="tc-fact"><b>${P}</b><span>利润 · 资金</span></div>
-          <div class="tc-fact"><b>${T}</b><span>信任 · 信誉</span></div>
-        </div>
-        <p class="tc-meta">${esc(SEASONS[sk].rule)} · 一局 7 天 · 共 ${TOTAL_JUDGE} 次判断${hasSave ? " · 要从头再来，在菜单里选「重新开始」" : ""}</p>
+    <section class="home-more" aria-label="更多入口">
+      <div class="home-strip">
+        <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
+        <button class="strip-link" id="lessonEntry" type="button" aria-label="教师入口 · 校园食品安全课（本机课堂版）">教师入口 · 校园食品安全课 →</button>
       </div>
+      <section class="home-extra" aria-label="新处置复核入口">
+        <button class="rail-item home-extra-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
+          ${icon("target")}
+          <b>30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定</b>
+          <small>3 个生活场景 · 本地默认零 Key · 处置卡可打印</small>
+        </button>
+      </section>
+      <nav class="home-rail" aria-label="今日与档案">
+        <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
+        <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
+        <button class="rail-item" id="railNews" type="button">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
+        <button class="rail-item" id="railMarket" type="button">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
+        <button class="rail-item" id="railTrain" type="button">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
+      </nav>
       <p class="footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。</p>
     </section>
   </div>`;
-  warmScenes();
   let picked = savedSeason;
-  document.querySelectorAll(".sp").forEach(b => {
-    b.onclick = () => {
-      picked = b.dataset.s;
-      document.querySelectorAll(".sp").forEach(x => x.classList.toggle("on", x === b));
-      const note = document.getElementById("spNote");
-      if(note) note.textContent = SEASONS[picked].lore;
-      sfxTap();
-    };
-  });
   document.getElementById("startBtn").onclick = () => {
     sfxTap();
-    if(hasSave && load()) route();
+    if(state === "saved" && hasSave && load()) route();
     else { newGame(picked); save(); route(); }
   };
   document.getElementById("trialBtn").onclick = () => {
     sfxTap();
-    openTrial({ season: picked });
+    if(state === "saved"){
+      wipe(); setS(null); newGame(picked); save(); route();
+    }else{
+      openTrial({ season: picked });
+    }
+  };
+  const lessonEntry = document.getElementById("lessonEntry");
+  if(lessonEntry) lessonEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?lesson=1";
+  };
+  const rescueEntry = document.getElementById("railRescue");
+  if(rescueEntry) rescueEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?rescue=1";
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
   const aiBtn = document.getElementById("aiManagerBtn");
@@ -162,6 +157,19 @@ function renderHome(){
 }
 
 /* 首页左侧菜单：次要入口全部收在这里，带数量角标 */
+function showHomeEntryToast(text){
+  const old = document.getElementById("hmEntryToast");
+  if(old) old.remove();
+  const t = document.createElement("div");
+  t.id = "hmEntryToast";
+  t.className = "hm-entry-toast";
+  t.setAttribute("role", "status");
+  t.setAttribute("aria-live", "polite");
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => { if(t.parentNode) t.remove(); }, 1900);
+}
+
 function openHomeMenu(picked){
   sfxTap();
   closeAllDrawers();
@@ -173,55 +181,102 @@ function openHomeMenu(picked){
   const crec = challengeRecord(dk);
   const runLog = currentLog() || (hist()[0] && hist()[0].log) || [];
   const gN = Object.keys(gallery()).length;
+  const sDay = (rawSave && rawSave.day) ? rawSave.day : 1;
+  const sN = (rawSave && Array.isArray(rawSave.queue) && rawSave.queue.length) ? rawSave.queue.length : (DAYS[sDay - 1] || DAYS[0]).length;
+  const tried = trialDone();
+  const state = saved ? "saved" : (tried ? "tried" : "fresh");
+  const item = (id, ic, title, small, badge, badgeCls) =>
+    `<button class="hm-item" id="${id}" type="button"><span class="hm-ic">${icon(ic)}</span><span class="hm-tx"><b>${title}</b><small>${small}</small></span>${badge ? `<span class="hm-badge d-badge${badgeCls ? ` ${badgeCls}` : ""}">${badge}</span>` : ""}</button>`;
+  const group = (key, ic, title, sub, body) => `
+    <div class="hm-group" data-group="${key}">
+      <button class="hm-group-head" id="hmGroup${key}" type="button" aria-expanded="false" aria-controls="hmPanel${key}">
+        <span class="hm-group-ic">${icon(ic)}</span>
+        <span class="hm-group-tx"><b>${title}</b><small>${sub}</small></span>
+        <span class="hm-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="hm-group-panel" id="hmPanel${key}" hidden>
+        <div class="hm-list">${body}</div>
+      </div>
+    </div>`;
+  const startBody = [
+    item("hmStart", "leaf", state === "saved" ? "继续营业" : "开张", state === "saved" ? `第 ${sDay} 天 · 今日 ${sN} 份` : "7 天 · 23 次判断", "本机", "local"),
+    item("hmTrial", "clock", "试吃关", "固定教学货 · 30 秒 · 不写存档", "本机", "local"),
+    item("hmDaily", "calendar", "每日一局", `${drec ? `今日已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : "按日期播种"} · 同一批货`, "本机", "local"),
+    item("hmChallenge", "target", "每日挑战", `${crec ? `今日已完成 · ${crec.score} 分` : "今日 5 题短局"} · 不写正式存档`, "本机", "local"),
+    item("hmNews", "news", "今日小报", "一张便条 · 指向一件货", "本机", "local")
+  ].join("");
+  const mineBody = [
+    item("hmAch", "trophy", "成就", `行为 · 收集 · 隐藏 · ${achCount()}/${ACHIEVEMENTS.length}`, "本机", "local"),
+    item("hmGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `点开看当时怎么走到的 · ${gN}/${Object.keys(ENDINGS).length}`, "本机", "local"),
+    item("hmArchive", "archive", "店史档案馆", `病害 · 结局 · 成就 · 战绩 · ${gN + dossierCount() + achCount()} 条`, "本机", "local"),
+    item("hmLog", "receipt", "决策日志", runLog.length ? `上一局每一单怎么走的 · ${runLog.length} 条` : "上一局每一单怎么走的", "本机", "local")
+  ].join("");
+  const learnBody = [
+    item("hmTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "本机", "local"),
+    item("hmCoach", "compass", "诊断教练", "本机规则诊断 + 一个追问", "本机", "local"),
+    item("hmSrc", "sources", "科普依据", "16 条出处与证据等级", "本机", "local"),
+    item("hmDos", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`, "本机", "local"),
+    item("hmMarket", "chart", "市场行情", "菜价走势 · 季节预告", "本机", "local"),
+    item("hmSup", "truck", "供货商档案", "信誉 · 履约 · 专属货源", "本机", "local"),
+    item("hmRule", "book", "规则手册", "四种状态与每天解锁的规则", "本机", "local"),
+    item("hmPhoto", "camera", "拍照辅助", "未配视觉模型时手动选货与症状", "本机", "local")
+  ].join("");
+  const classBody = [
+    item("hmFoodClass", "book", "校园食品安全课（本机课堂版）", "45 分钟 · 前测 + 七日体验 + 后测", "本机", "local"),
+    item("hmFamily", "share", "家庭带回家卡", "3 个生活场景 · 约 3 分钟 · 不计分", "本机", "local"),
+    item("hmTeacher", "file", "教师端（结果与打印报告）", "汇总 FC1- 回执 · A4 打印报告", "本机", "local"),
+    item("hmFamilyLedger", "scale", "家庭反浪费账本", "本局误扔好货 · 重量与碳排估算", "本机", "local"),
+    item("hmElder", "book", "社区大字版", "大字 · 高对比 · 看一袋菜与今日账本", "本机", "local"),
+    item("hmRescue", "target", "30 秒复核台", "别扔错别吃错 · AI 只做观察，规则来判定", "本机", "local"),
+    item("hmClass", "target", "联网班级", "班级码 · 完成率与卡点", "需服务端", "server"),
+    item("hmClassBoard", "trophy", "联网班级榜", "班级 14 天挑战榜", "需服务端", "server"),
+    item("hmBoard", "receipt", "每日榜", "前 20 名与我的名次", "需服务端", "server"),
+    item("hmMute", MUTED ? "mute" : "sound", "音效", `${MUTED ? "已关闭" : "已开启"} · 点一下切换`, "本机", "local"),
+    item("hmAiUsage", "spark", "AI 使用情况", "当前模式 · 模型名 · 会话次数", "本机", "local"),
+    item("hmAiToggle", "spark", "AI 店长入口", `本机模式 · 当前${aiEntryHidden() ? "已隐藏" : "已显示"}`, "本机", "local"),
+    item("hmAiIntelToggle", "spark", "AI 情报（第 4 渠道）", "本地规则 · 未调用模型 · 关闭时不显示入口", aiIntelEnabled() ? "已开启" : "默认关闭", aiIntelEnabled() ? "local" : "off"),
+    item("hmUpd", "update", "更新日志", `当前版本 ${VERSION}`, "本机", "local"),
+    item("hmInstall", "install", "添加到桌面", "离线也能打开", "本机", "local"),
+    saved ? item("hmRestart", "restart", "重新开始", "放弃当前这一局，回首页重开", "本机", "local") : "",
+    `<button class="hm-item" id="hmDisclaimer" type="button" aria-expanded="false" aria-controls="hmLegal"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>免责声明</b><small>科普演示 · 不构成食品安全或医疗建议</small></span><span class="hm-badge d-badge local">本机</span></button>
+     <p class="hm-legal" id="hmLegal" hidden>本作品为科普演示，不构成食品安全、医疗或经营建议。具体判断请以权威标准与专业机构意见为准；逐条依据见「科普依据」。</p>`
+  ].join("");
   const wrap = document.createElement("div");
   wrap.innerHTML = `<div class="drawer-mask"></div>
   <div class="drawer left home-drawer">
     <h2>菜单</h2>
-    <p class="sub">首屏只留主视觉与开张；其余入口都在这里。</p>
-    <div class="hm-list">
-      <button class="hm-item" id="hmRule"><span class="hm-ic">${icon("book")}</span><span class="hm-tx"><b>规则手册</b><small>四种状态与每天解锁的规则</small></span></button>
-      <button class="hm-item" id="hmAch"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>成就</b><small>行为、收集与隐藏</small></span><span class="hm-badge d-badge">${achCount()}/${ACHIEVEMENTS.length}</span></button>
-      <button class="hm-item" id="hmDos"><span class="hm-ic">${icon("petri")}</span><span class="hm-tx"><b>病害档案</b><small>送检一次，收录一种</small></span><span class="hm-badge d-badge">${dossierCount()}/${threatTotal()}</span></button>
-      <button class="hm-item" id="hmGal"><span class="hm-ic">${icon("gallery")}</span><span class="hm-tx"><b>结局图鉴</b><small>点开看当时怎么走到的</small></span><span class="hm-badge d-badge">${gN}/${Object.keys(ENDINGS).length}</span></button>
-      <button class="hm-item" id="hmLog"><span class="hm-ic">${icon("receipt")}</span><span class="hm-tx"><b>决策日志</b><small>上一局每一单怎么走的</small></span>${runLog.length ? `<span class="hm-badge d-badge">${runLog.length} 条</span>` : ``}</button>
-      <button class="hm-item" id="hmSrc"><span class="hm-ic">${icon("sources")}</span><span class="hm-tx"><b>科普依据</b><small>16 条出处与证据等级</small></span></button>
-      <button class="hm-item" id="hmUpd"><span class="hm-ic">${icon("update")}</span><span class="hm-tx"><b>更新日志</b><small>当前版本 ${VERSION}</small></span></button>
+    <p class="sub">四组入口 · 点开一组再选；本机能力与需服务端能力已分开标注。</p>
+    <div class="hm-groups">
+      ${group("Start", "target", "开始", "继续 / 开张 · 试吃 · 每日一局 · 每日挑战", startBody)}
+      ${group("Mine", "archive", "我的", "成就 · 结局图鉴 · 档案馆 · 决策日志", mineBody)}
+      ${group("Learn", "book", "学习", "训练 · 诊断教练 · 科普 · 病害 · 行情 · 供货商", learnBody)}
+      ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 账本 · 大字版 · 设置", classBody)}
     </div>
-    <h3 class="hm-h">今日与数据</h3>
-    <div class="hm-list">
-      <button class="hm-item" id="hmDaily"><span class="hm-ic">${icon("calendar")}</span><span class="hm-tx"><b>每日一局</b><small>按日期播种 · 同一批货</small></span>${drec ? `<span class="hm-badge d-badge">已完成</span>` : dRunning ? `<span class="hm-badge d-badge">进行中</span>` : ``}</button>
-      <button class="hm-item" id="hmChallenge"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>每日挑战</b><small>今日 5 题短局 · 不写正式存档</small></span>${crec ? `<span class="hm-badge d-badge">${crec.score} 分</span>` : ``}</button>
-      <button class="hm-item" id="hmNews"><span class="hm-ic">${icon("news")}</span><span class="hm-tx"><b>今日小报</b><small>一张便条 · 指向一件货</small></span></button>
-      <button class="hm-item" id="hmMarket"><span class="hm-ic">${icon("chart")}</span><span class="hm-tx"><b>市场行情</b><small>菜价走势 · 季节预告</small></span></button>
-      <button class="hm-item" id="hmSup"><span class="hm-ic">${icon("truck")}</span><span class="hm-tx"><b>供货商档案</b><small>信誉 · 履约 · 专属货源</small></span></button>
-      <button class="hm-item" id="hmBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>每日榜</b><small>前 20 与我的名次</small></span></button>
-      <button class="hm-item" id="hmClass"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>课堂模式</b><small>班级码 · 完成率与卡点</small></span></button>
-      <button class="hm-item" id="hmClassBoard"><span class="hm-ic">${icon("trophy")}</span><span class="hm-tx"><b>班级异步榜</b><small>班级码 · 当日挑战分数 · 14 天</small></span></button>
-    </div>
-    <h3 class="hm-h">档案与练习</h3>
-    <div class="hm-list">
-      <button class="hm-item" id="hmArchive"><span class="hm-ic">${icon("archive")}</span><span class="hm-tx"><b>店史档案馆</b><small>病害 · 结局 · 成就 · 战绩</small></span><span class="hm-badge d-badge">${gN + dossierCount() + achCount()}</span></button>
-      <button class="hm-item" id="hmTrain"><span class="hm-ic">${icon("target")}</span><span class="hm-tx"><b>训练模式</b><small>真菌 / 毒素 / 农残，只练一类</small></span></button>
-      <button class="hm-item" id="hmCoach"><span class="hm-ic">${icon("compass")}</span><span class="hm-tx"><b>诊断教练</b><small>诊断 + 一个追问，带来源编号</small></span><span class="hm-badge d-badge">诊断</span></button>
-      <button class="hm-item" id="hmPhoto"><span class="hm-ic">${icon("camera")}</span><span class="hm-tx"><b>拍照辅助</b><small>只看风险点与依据，不判断能不能吃</small></span><span class="hm-badge d-badge">辅助</span></button>
-    </div>
-    <h3 class="hm-h">设置</h3>
-    <div class="hm-list">
-      <button class="hm-item" id="hmAiUsage"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 使用情况</b><small>当前模式 · 模型名 · 本次会话已用次数与上限</small></span><span class="hm-badge d-badge">计数</span></button>
-      <button class="hm-item" id="hmAiToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 店长入口</b><small>${aiEntryHidden() ? "已隐藏 · 首页与对局内都不显示，点一下恢复" : "已显示 · 点一下隐藏，不影响主流程"}</small></span><span class="hm-badge d-badge">${aiEntryHidden() ? "已隐藏" : "已显示"}</span></button>
-      <button class="hm-item" id="hmAiIntelToggle"><span class="hm-ic">${icon("spark")}</span><span class="hm-tx"><b>AI 情报（第 4 渠道）</b><small>${aiIntelEnabled() ? "已开启 · 对局情报区显示入口，本局生效" : "默认关闭 · 关闭时不显示入口、不扣钱、不发起请求"}</small></span><span class="hm-badge d-badge">${aiIntelEnabled() ? "已开启" : "已关闭"}</span></button>
-      <button class="hm-item" id="hmMute"><span class="hm-ic">${icon(MUTED ? "mute" : "sound")}</span><span class="hm-tx"><b>音效</b><small>${MUTED ? "已关闭" : "已开启"} · 点一下切换</small></span></button>
-      <button class="hm-item" id="hmInstall"><span class="hm-ic">${icon("install")}</span><span class="hm-tx"><b>添加到桌面</b><small>离线也能打开</small></span></button>
-      ${saved ? `<button class="hm-item" id="hmRestart"><span class="hm-ic">${icon("restart")}</span><span class="hm-tx"><b>重新开始</b><small>放弃当前这一局，重新选季节</small></span></button>` : ``}
-    </div>
-    <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</p>
   </div>`;
   document.body.appendChild(wrap);
   wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
+  /* v4.21 手风琴：默认只露出 4 个组头；展开一组时收起其它组 */
+  const heads = [...wrap.querySelectorAll(".hm-group-head")];
+  heads.forEach(h => {
+    h.onclick = () => {
+      sfxTap();
+      const willOpen = h.getAttribute("aria-expanded") !== "true";
+      heads.forEach(x => {
+        const on = x === h && willOpen;
+        x.setAttribute("aria-expanded", on ? "true" : "false");
+        const p = wrap.querySelector("#" + x.getAttribute("aria-controls"));
+        if(p) p.hidden = !on;
+        const g = x.closest(".hm-group");
+        if(g) g.classList.toggle("open", on);
+      });
+    };
+  });
   const go = (sel, fn) => {
     const b = wrap.querySelector(sel);
     if(b) b.onclick = () => { closeAllDrawers(); fn(); };
   };
+  go("#hmStart", () => { if(saved && load()) route(); else { newGame(picked); save(); route(); } });
+  go("#hmTrial", () => openTrial({ season:picked }));
   go("#hmRule", openDrawer);
   go("#hmAch", openAchievements);
   go("#hmDos", openDossier);
@@ -230,6 +285,12 @@ function openHomeMenu(picked){
   go("#hmSrc", openSources);
   go("#hmUpd", openChangelog);
   go("#hmInstall", installPWA);
+  go("#hmFoodClass", () => { location.href = location.pathname + "?lesson=1"; });
+  go("#hmFamily", () => { location.href = location.pathname + "?family=1"; });
+  go("#hmTeacher", () => { location.href = location.pathname + "?lesson=result"; });
+  go("#hmFamilyLedger", () => { openLedger({ fromApp:true }); });
+  go("#hmElder", () => { location.href = location.pathname + "?elder=1"; });
+  go("#hmRescue", () => { location.href = location.pathname + "?rescue=1"; });
   go("#hmDaily", openDaily);
   go("#hmChallenge", () => openChallenge());
   go("#hmNews", openNotice);
@@ -246,32 +307,44 @@ function openHomeMenu(picked){
   const mb = wrap.querySelector("#hmMute");
   if(mb) mb.onclick = () => { setMute(!MUTED); closeAllDrawers(); openHomeMenu(picked); };
   const at = wrap.querySelector("#hmAiToggle");
-  if(at) at.onclick = () => { sfxTap(); setAiEntryHidden(!aiEntryHidden()); closeAllDrawers(); document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); };
+  if(at) at.onclick = () => { sfxTap(); const hidden = !aiEntryHidden(); setAiEntryHidden(hidden); closeAllDrawers(); document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); showHomeEntryToast(hidden ? "AI 店长入口已隐藏（本机模式）" : "AI 店长入口已显示（本机模式）"); };
   const ait = wrap.querySelector("#hmAiIntelToggle");
   if(ait) ait.onclick = () => {
     sfxTap();
-    setAiIntelEnabled(!aiIntelEnabled());
+    const on = !aiIntelEnabled();
+    setAiIntelEnabled(on);
     closeAllDrawers();
     document.dispatchEvent(new CustomEvent("qcr:ai-intel-visibility"));
+    showHomeEntryToast(on ? "AI 情报已开启（默认关闭）" : "AI 情报已关闭（默认关闭）");
   };
   const rb = wrap.querySelector("#hmRestart");
   if(rb) rb.onclick = () => { wipe(); setS(null); closeAllDrawers(); renderHome(); };
+  const disc = wrap.querySelector("#hmDisclaimer");
+  const legal = wrap.querySelector("#hmLegal");
+  if(disc && legal) disc.onclick = () => {
+    const open = legal.hidden;
+    legal.hidden = !open;
+    disc.setAttribute("aria-expanded", open ? "true" : "false");
+    sfxTap();
+  };
 }
 
 /* 结局图鉴（首页菜单入口，复用手风琴图鉴块） */
 function openGallery(){
   sfxPage();
   const g = gallery();
+  const n = Object.keys(g).length;
+  const len = Object.keys(ENDINGS).length;
   const wrap = document.createElement("div");
   wrap.innerHTML = `<div class="drawer-mask"></div>
   <div class="drawer">
     <h2>结局图鉴</h2>
-    <p class="sub">${Object.keys(g).length} / ${Object.keys(ENDINGS).length} 已解锁 · 点开任意结局，看当时怎么走到的。</p>
+    <p class="sub">${n === 0 ? "完成一局后解锁" : `${n} / ${len} 已解锁`} · 点开任意结局，看当时怎么走到的。</p>
     ${galleryHTML()}
     <p class="disclaimer">本作品为科普演示，不构成食品安全或医疗建议。</p>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector(".drawer-mask").onclick = () => wrap.remove();
+  wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
 }
 
 /* ---------- 互动主屏 ---------- */

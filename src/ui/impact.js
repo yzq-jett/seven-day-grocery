@@ -1,8 +1,14 @@
 /* v4.11 社会影响账单 UI：日终复盘与本局结局共用。
-   纯本地渲染，不依赖 KV / Key / 网络；所有数字来自 buildDayImpact / buildRunImpact。 */
+   纯本地渲染，不依赖 KV / Key / 网络；所有数字来自 buildDayImpact / buildRunImpact。
+   v4.14：主数字 + 一行标签的紧凑卡片；估算口径收进默认折叠；CO₂e 用 <sub> 下标。 */
 import { sfxTap } from "../services/sound.js";
 import { esc } from "./dom.js";
 import { copyText } from "./modules.js";
+
+/* 估算假设与分享文案统一使用 kg CO₂e；落到 DOM 时把下标 ₂ 换成 <sub>2</sub> */
+function co2SubHTML(escaped){
+  return String(escaped || "").replace(/CO₂e/g, "CO<sub>2</sub>e");
+}
 
 function impactBillHTML(imp, scope){
   if(!imp) return "";
@@ -12,20 +18,21 @@ function impactBillHTML(imp, scope){
     <div class="ib-head">
       <b>${title}</b>
       <span class="ib-tag">估算</span>
-      <span class="ib-sub">只读日志与流水</span>
+      <button class="ib-copy" id="${id}Copy" type="button" aria-label="复制${title}分享文案">复制分享文案</button>
     </div>
     <div class="ib-grid">
-      <div><b>${imp.wasted}</b><span>浪费份数</span><small>误扔好货 ${imp.wastedSafe}</small></div>
-      <div><b>${imp.returned}</b><span>退货份数</span><small>供货商退回</small></div>
-      <div><b>${imp.incidents}</b><span>事故次数</span><small>挂账影响</small></div>
-      <div><b>${imp.weightKg}</b><span>折合重量 kg</span><small>按份估算</small></div>
-      <div><b>${imp.carbonKg}</b><span>碳排估算 kg CO2e</span><small>按重量估算</small></div>
+      <div class="ib-cell ib-waste"><b>${imp.wasted}</b><span>浪费份数</span></div>
+      <div class="ib-cell ib-return"><b>${imp.returned}</b><span>退货份数</span></div>
+      <div class="ib-cell ib-inc"><b>${imp.incidents}</b><span>事故次数</span></div>
+      <div class="ib-cell ib-weight"><b>${imp.weightKg}</b><span>折合重量 kg</span></div>
+      <div class="ib-cell ib-carbon"><b>${imp.carbonKg}</b><span>碳排 kg CO<sub>2</sub>e</span></div>
     </div>
-    <p class="ib-share" id="${id}Share">${esc(imp.shareText)}</p>
-    <div class="ib-foot">
-      <button class="btn ghost ib-copy" id="${id}Copy" type="button">复制分享文案</button>
-    </div>
-    <p class="ib-note">${esc(imp.assumptionsText)}</p>
+    <p class="ib-share" id="${id}Share">${co2SubHTML(esc(imp.shareText))}</p>
+    <details class="ib-more">
+      <summary>估算口径</summary>
+      <p class="ib-safe">误扔好货 ${imp.wastedSafe} 份</p>
+      <p class="ib-note">${co2SubHTML(esc(imp.assumptionsText))}</p>
+    </details>
   </section>`;
 }
 
@@ -34,10 +41,19 @@ function bindImpactCopy(imp, scope){
   const id = scope === "run" ? "runImpact" : "dayImpact";
   const btn = document.getElementById(id + "Copy");
   if(!btn) return;
+  let timer = null;
+  const reset = () => {
+    btn.textContent = "复制分享文案";
+    btn.classList.remove("ok");
+    timer = null;
+  };
   btn.onclick = () => {
     sfxTap();
     copyText(imp.shareText).then(ok => {
-      btn.textContent = ok ? "已复制分享文案" : "复制失败，请长按文案复制";
+      btn.textContent = ok ? "已复制" : "复制失败";
+      btn.classList.toggle("ok", !!ok);
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(reset, 1500);
     });
   };
 }
