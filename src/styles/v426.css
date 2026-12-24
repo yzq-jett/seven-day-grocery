@@ -349,6 +349,7 @@ body{color:var(--k-ink);}
   width:min(760px, 100%) !important;
   max-width:100% !important;
   padding:13px 26px 14px !important;
+  margin:0 !important;
   transform:rotate(-.6deg) !important;
   color:var(--k-card) !important;
   border:2px solid var(--k-ink) !important;
