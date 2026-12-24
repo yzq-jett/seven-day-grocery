@@ -40,7 +40,10 @@
   isolation:isolate;
 }
 .v421-home .hero-bar{z-index:6;}
-.v421-home .brand-tx{display:none;}
+.v421-home .brand-tx{display:inline;}
+@media (max-width:640px){
+  .v421-home .brand-tx{display:none;}
+}
 .v421-home .hero-stage{
   position:relative;
   left:auto;
@@ -197,13 +200,12 @@
   text-underline-offset:4px;
 }
 .v421-home .home-link:hover{color:#FFF1D0;}
-/* 底部细带：v4.21.1 起与数据签 / 教师入口一起移到第二屏 .home-more */
+/* 底部细带：v4.24 起升级为「校园公益课堂」三入口小区块 */
 .v421-home .home-strip{
   display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:2px 12px;
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
   width:100%;
   max-width:960px;
   min-height:34px;
@@ -236,7 +238,7 @@
 .v421-home .home-more{
   width:100%;
   flex:0 0 auto;
-  padding:14px 16px calc(26px + env(safe-area-inset-bottom));
+  padding:8px 16px calc(26px + env(safe-area-inset-bottom));
   border-top:1px solid rgba(240,226,199,.1);
   background:linear-gradient(180deg,var(--c-night-900),var(--c-night-950));
 }
@@ -282,16 +284,18 @@
   line-height:1.7;
 }
 
-/* 桌面：左品牌句 + 左下操作，右「今日一袋」卡；仍在首屏 */
+/* 桌面：左品牌句 + 复核台主入口 + 左下操作，右「今日一袋」卡；仍在首屏 */
 @media (min-width:1024px){
+  /* v4.24：首屏高度按宽度锁定，保证主视觉黑板不被顶栏压住，同时让「校园公益课堂」入口进入 1440×900 首屏 */
+  .v421-home .hero{min-height:max(calc(44.25vw + 160px), 80svh);}
   .v421-home .hero-stage{
     max-width:1280px;
     display:grid;
     grid-template-columns:minmax(0, 1fr) minmax(300px, min(420px, 38vw));
-    grid-template-areas:"sheet card" "actions card";
+    grid-template-areas:"sheet card" "tagline card" "rescue card" "actions card";
     align-content:center;
     align-items:end;
-    gap:14px 28px;
+    gap:10px 28px;
     padding:calc(82px + env(safe-area-inset-top)) clamp(24px, 4.4vw, 64px) 14px;
   }
   .v421-home .hero-sheet{grid-area:sheet;align-self:end;}
@@ -301,7 +305,7 @@
   }
   .v421-home .today-bag{
     grid-area:card;
-    align-self:end;
+    align-self:center;
     flex-direction:column;
     align-items:stretch;
     gap:9px;

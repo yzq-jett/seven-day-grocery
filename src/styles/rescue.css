@@ -1,23 +1,98 @@
 /* v4.24.0 · 30 秒复核台（独立页面 / 处置卡 / 打印）
    说明：沿用项目暖光暗底 + 纸感配色；桌面两栏，窄屏单栏；
    打印复用全局重置与 .no-print，只输出 #rescuePrintSheet 一张卡（A5 纵向一页）。 */
-/* 首页次级卡：放在 .home-more 的 .home-strip 之后、.home-rail 之前，独立一行不挤占 5 项 rail */
-.v421-home .home-extra{
+/* v4.24 首页主次梳理：品牌副标题 + 首屏复核台主入口卡 + 校园公益课堂三入口 */
+.v421-home .hero-tagline{
+  margin:0;
+  color:#EAD9B7;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.5;
+  letter-spacing:.02em;
+  text-shadow:0 4px 18px rgba(0,0,0,.6);
+}
+.v421-home .home-rescue-card{
   display:flex;
+  align-items:center;
+  gap:12px;
   width:100%;
-  max-width:960px;
-  margin:0 auto 12px;
   min-width:0;
+  min-height:76px;
+  padding:12px 14px;
+  border:2px solid #E4B569;
+  border-radius:16px;
+  background:linear-gradient(180deg,#FFF8E8 0%,#F6E2B8 100%);
+  color:#241607;
+  text-align:left;
+  cursor:pointer;
+  box-shadow:0 18px 36px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out),filter var(--dur-2) var(--ease-out);
 }
-.v421-home .home-more .home-extra-card{
-  flex:1 1 100%;
-  width:100%;
+.v421-home .home-rescue-card:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.03);
+  box-shadow:0 22px 40px -18px rgba(0,0,0,.95),0 0 0 2px rgba(228,181,105,.35);
+}
+.v421-home .home-rescue-card:focus-visible{outline:3px solid #FFD58A;outline-offset:3px;}
+.v421-home .home-rescue-card:active{transform:scale(.995);}
+.v421-home .rs-hero-ic{
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#241607;
+  color:#FFD58A;
+  font-size:22px;
+}
+.v421-home .rs-hero-ic svg{width:22px;height:22px;}
+.v421-home .rs-hero-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.v421-home .home-rescue-card b{display:block;font-family:var(--font-serif);font-size:17px;font-weight:900;line-height:1.35;color:#1F1509;}
+.v421-home .home-rescue-card small{display:block;font-size:12.5px;font-weight:700;line-height:1.4;color:#5B431E;}
+.v421-home .home-rescue-card .rs-hero-sub{display:block;font-size:11.5px;line-height:1.4;color:#7A6544;}
+
+.v421-home .home-class{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.v421-home .home-class-title{margin:0;color:#C9B99C;font-size:12px;font-weight:700;letter-spacing:.04em;}
+.v421-home .home-class-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
+.v421-home .hc-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   min-height:44px;
-  border-color:rgba(228,181,105,.42);
-  background:rgba(228,181,105,.08);
+  padding:9px 14px;
+  border:1px solid rgba(240,226,199,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.045);
+  color:#F6F0E1;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color var(--dur-2) var(--ease-out),background var(--dur-2) var(--ease-out),filter var(--dur-2) var(--ease-out);
 }
-.v421-home .home-more .home-extra-card b{white-space:normal;line-height:1.45;}
-.v421-home .home-more .home-extra-card small{white-space:normal;line-height:1.4;}
+.v421-home .hc-btn:hover{border-color:rgba(228,181,105,.6);background:rgba(228,181,105,.12);}
+.v421-home .hc-btn:focus-visible{outline:3px solid #FFD58A;outline-offset:2px;}
+.v421-home .hc-btn.hc-primary{
+  flex:1 1 280px;
+  border-color:#E4B569;
+  background:linear-gradient(180deg,#F5D28E,#D9A24C);
+  color:#241607;
+  font-weight:800;
+}
+.v421-home .hc-btn.hc-primary:hover{filter:brightness(1.05);}
+@media (min-width:1024px){
+  .v421-home .hero-tagline{grid-area:tagline;align-self:end;font-size:14.5px;}
+  .v421-home .home-rescue-card{grid-area:rescue;align-self:stretch;}
+}
+@media (max-width:560px){
+  .v421-home .home-rescue-card{padding:11px 12px;gap:10px;}
+  .v421-home .home-rescue-card b{font-size:16px;}
+  .v421-home .home-class-actions{flex-direction:column;}
+  .v421-home .hc-btn,.v421-home .hc-btn.hc-primary{width:100%;flex:1 1 auto;}
+}
 
 .rs-page{
   min-height:100vh;

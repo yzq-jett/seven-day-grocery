@@ -252,7 +252,8 @@
   min-height:42px;border:1px solid var(--c-paper-line);border-radius:9px;
   padding:7px 10px;font-size:13.5px;color:var(--c-ink-900);background:var(--c-paper-50);
 }
-.fc-toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.fc-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fc-toolbar .btn{width:auto;flex:0 1 auto;min-height:40px;margin-top:0;padding:7px 12px}
 .fc-result-page .btn.ghost{background:rgba(252,248,237,.06);border:1px solid var(--line-strong);color:var(--c-paper-100);min-height:40px;font-size:12.5px;padding:7px 12px}
 .fc-result-page .btn.ghost:hover{background:rgba(252,248,237,.12)}
 .fc-import{padding:16px}
@@ -387,6 +388,60 @@
   .fc-grade{flex-basis:56px;height:56px;font-size:22px}
 }
 
+/* 课堂落地页：桌面两栏紧凑布局，1440×900 一屏看完；手机自然单列 */
+.fc-landing-card{max-width:1120px;margin:0 auto;padding:22px 26px}
+.fc-landing-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:start}
+.fc-landing-main,.fc-landing-side{min-width:0}
+.fc-landing .fc-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.fc-landing .fc-step{flex-direction:column;gap:6px;padding:9px 10px}
+.fc-landing .fc-step p{font-size:12px}
+.fc-landing-actions{margin-top:0}
+.fc-landing-side .fc-actions .btn{flex:1 1 100%;justify-content:center}
+.fc-landing-side .fc-meta-line{margin-top:12px}
+@media (max-width:900px){
+  .fc-landing-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .fc-landing .fc-steps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .fc-landing-card{padding:16px}
+}
+
+/* 教师结果页：4 个 Tab 面板 */
+.fc-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:4px;
+  border:1px solid rgba(240,226,199,.16);
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  min-width:0;
+}
+.fc-tab{
+  flex:1 1 150px;
+  min-width:0;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#D8C9AE;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.35;
+  text-align:center;
+  cursor:pointer;
+}
+.fc-tab:hover{background:rgba(228,181,105,.12);color:#FFF1D0;}
+.fc-tab.is-active{background:#E4B569;border-color:#E4B569;color:#241D15;}
+.fc-tab:focus-visible{outline:3px solid #FFD58A;outline-offset:2px;}
+.fc-tab-panel{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.fc-tab-panel[hidden]{display:none!important;}
+.fc-tab-panel>*{min-width:0;}
+.fc-danger-zone{padding:14px 16px;border-color:rgba(178,85,58,.35)}
+.fc-danger-zone h3{margin:0 0 4px;font-size:14px;color:var(--c-clay-500)}
+.fc-danger-zone .btn{width:auto;min-height:42px;margin-top:8px}
+
 /* 打印：只留结果内容，去底色 */
 @media print{
   .no-print,.fc-topbar,.fc-toolbar,.fc-import,.fc-flash{display:none!important}
@@ -394,4 +449,23 @@
   .fc-result-head .fc-h1{color:#111}
   .fc-card,.fc-section,.fc-settings-card{box-shadow:none;border-color:#bbb}
   .fc-page .btn{display:none!important}
+}
+
+/* v4.24 Tab 态打印隔离：无论停在哪个 Tab，都只输出 #fcReport 一张完整 A4 报告 */
+@media print{
+  .fc-result-page .fc-tabs,
+  .fc-result-page .fc-toolbar,
+  .fc-result-page .fc-settings-card,
+  .fc-result-page .fc-import,
+  .fc-result-page .fc-flow-card,
+  .fc-result-page .fc-flash,
+  .fc-result-page .no-print,
+  .fc-result-page .fc-topbar{display:none!important}
+  .fc-result-page .fc-result-main > *:not(#fcPanelReport){display:none!important}
+  #fcPanelReport > *:not(#fcReport){display:none!important}
+  #fcPanelReport,
+  #fcPanelReport[hidden],
+  #fcReport{display:block!important}
+  #fcReport{color:#111!important}
+  #fcReport table,#fcReport th,#fcReport td{border-color:#888!important}
 }

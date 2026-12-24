@@ -183,25 +183,31 @@ function openLessonLanding(){
       <button class="fc-linkbtn" id="fcBackHome" type="button">返回首页</button>
     </div>
     <main class="fc-card fc-landing-card">
-      <h1 class="fc-h1">先做 5 道题，再开 7 天店。</h1>
-      <p class="fc-lede">约 45 分钟：5 题前测 → 30 分钟七日经营 → 5 题后测 → 课堂结果。不是考试，不排名；所有记录只留在这台设备。</p>
-      <div class="fc-tags"><span>约 45 分钟</span><span>不需要登录</span><span>数据只留本机</span><span>不接后端</span></div>
-      <div class="fc-steps">
-        <div class="fc-step"><b>1</b><div><strong>前测 · 约 4 分钟</strong><p>5 个食品情境，凭直觉选依据和处置；不公布答案。</p></div></div>
-        <div class="fc-step"><b>2</b><div><strong>体验 · 约 30 分钟</strong><p>经营七天、做 23 次判断；固定货单，不调用 AI，不影响你的正式存档。</p></div></div>
-        <div class="fc-step"><b>3</b><div><strong>后测与结果 · 约 8 分钟</strong><p>再做同一组题（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。</p></div></div>
+      <div class="fc-landing-grid">
+        <div class="fc-landing-main">
+          <h1 class="fc-h1">先做 5 道题，再开 7 天店。</h1>
+          <p class="fc-lede">约 45 分钟：5 题前测 → 30 分钟七日经营 → 5 题后测 → 课堂结果。不是考试，不排名；所有记录只留在这台设备。</p>
+          <div class="fc-tags"><span>约 45 分钟</span><span>不需要登录</span><span>数据只留本机</span><span>不接后端</span></div>
+          <div class="fc-steps">
+            <div class="fc-step"><b>1</b><div><strong>前测 · 约 4 分钟</strong><p>5 个食品情境，凭直觉选依据和处置；不公布答案。</p></div></div>
+            <div class="fc-step"><b>2</b><div><strong>体验 · 约 30 分钟</strong><p>经营七天、做 23 次判断；固定货单，不调用 AI，不影响你的正式存档。</p></div></div>
+            <div class="fc-step"><b>3</b><div><strong>后测与结果 · 约 8 分钟</strong><p>再做同一组题（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。</p></div></div>
+          </div>
+          ${active ? `<p class="fc-resume">上次停在：${esc(stageLabel)}。继续会接着上次进度；重新开始会清除未完成进度，不影响已完成的课堂记录。</p>` : ""}
+        </div>
+        <div class="fc-landing-side">
+          <div class="fc-actions fc-landing-actions">
+            <button class="btn fc-primary" id="fcStartBtn" type="button">${active ? "继续上次的课堂" : (lastSummary ? "开始上课（新的一位）" : "开始上课")}</button>
+            ${active ? `<button class="btn ghost" id="fcRestartBtn" type="button">重新开始（将清除上次未完成进度）</button>` : ""}
+            ${lastSummary ? `<button class="btn ghost" id="fcLastReceiptBtn" type="button">查看上一次回执</button>` : ""}
+            <button class="btn ghost" id="fcResultBtn" type="button">查看课堂结果</button>
+            <button class="btn ghost" id="fcFamilyEntryBtn" type="button">家庭带回家卡（3 题，约 3 分钟）</button>
+          </div>
+          <p class="fc-meta-line">${count > 0 ? `本机已有 ${count} 份课堂记录 · 查看结果` : "本机已有 0 份课堂记录"}</p>
+          <p class="fc-privacy">匿名课堂：不收集姓名、手机号、学校；不会向服务器发送任何内容。课堂编号只用于前后测配对和领取回执。</p>
+          <p class="fc-disclaimer">本作品为科普演示，不构成食品安全或医疗建议。游戏内结论只对应题目给定条件，不替代专业机构、监管标准与检测。</p>
+        </div>
       </div>
-      ${active ? `<p class="fc-resume">上次停在：${esc(stageLabel)}。继续会接着上次进度；重新开始会清除未完成进度，不影响已完成的课堂记录。</p>` : ""}
-      <div class="fc-actions">
-        <button class="btn fc-primary" id="fcStartBtn" type="button">${active ? "继续上次的课堂" : (lastSummary ? "开始上课（新的一位）" : "开始上课")}</button>
-        ${active ? `<button class="btn ghost" id="fcRestartBtn" type="button">重新开始（将清除上次未完成进度）</button>` : ""}
-        ${lastSummary ? `<button class="btn ghost" id="fcLastReceiptBtn" type="button">查看上一次回执</button>` : ""}
-        <button class="btn ghost" id="fcResultBtn" type="button">查看课堂结果</button>
-        <button class="btn ghost" id="fcFamilyEntryBtn" type="button">家庭带回家卡（3 题，约 3 分钟）</button>
-      </div>
-      <p class="fc-meta-line">${count > 0 ? `本机已有 ${count} 份课堂记录 · 查看结果` : "本机已有 0 份课堂记录"}</p>
-      <p class="fc-privacy">匿名课堂：不收集姓名、手机号、学校；不会向服务器发送任何内容。课堂编号只用于前后测配对和领取回执。</p>
-      <p class="fc-disclaimer">本作品为科普演示，不构成食品安全或医疗建议。游戏内结论只对应题目给定条件，不替代专业机构、监管标准与检测。</p>
     </main>
   </div>`;
   document.getElementById("fcBackHome").onclick = () => { sfxTap(); goHome(); };
@@ -757,6 +763,7 @@ function renderSummary(run, opts){
 ================================================================ */
 let resultFlash = "";
 let pendingImport = null;
+let activeResultTab = "report";
 
 function openLessonResult(){
   stopClock();
@@ -1213,6 +1220,14 @@ function renderResultPage(){
         ${gameHTML(summary)}
       </section>`;
   }
+  const tabIds = ["report", "detail", "import", "family"];
+  if(!tabIds.includes(activeResultTab)) activeResultTab = "report";
+  const activeTab = activeResultTab;
+  const tabBtn = (key, id, label) => {
+    const on = activeTab === key;
+    return `<button class="fc-tab${on ? " is-active" : ""}" id="${id}" type="button" role="tab" aria-selected="${on ? "true" : "false"}" aria-controls="fcPanel${key.charAt(0).toUpperCase()}${key.slice(1)}" tabindex="${on ? 0 : -1}" data-fc-tab="${key}">${label}</button>`;
+  };
+  const panelAttrs = (key, id, tabId) => `id="${id}" role="tabpanel" aria-labelledby="${tabId}"${activeTab === key ? "" : " hidden"}`;
   app.innerHTML = `<div class="fc-page fc-result-page">
     <div class="fc-topbar">
       <span class="fc-kicker">校园食品安全课（本机课堂版）· 课堂结果</span>
@@ -1226,47 +1241,106 @@ function renderResultPage(){
         </div>
       </div>
       ${flash ? `<p class="fc-flash" role="status">${esc(flash)}</p>` : ""}
-      <section class="fc-card fc-settings-card">
-        <h3>课堂信息（选填，仅存本机）</h3>
-        <div class="fc-settings">
-          <label>课堂名称<input id="fcSetName" type="text" maxlength="80" value="${esc(settings.className || "")}" placeholder="例如：初二（3）班食品安全课"></label>
-          <label>日期<input id="fcSetDate" type="date" value="${esc(settings.testDate || dateKey())}"></label>
-          <label>实到人数<input id="fcSetPresent" type="number" min="0" max="999" inputmode="numeric" value="${settings.presentCount == null ? "" : esc(String(settings.presentCount))}" placeholder="未记录"></label>
-          <label>设备数（选填）<input id="fcSetDevices" type="number" min="0" max="999" inputmode="numeric" value="${settings.deviceCount == null ? "" : esc(String(settings.deviceCount))}" placeholder="例如：20"></label>
-        </div>
-        <p class="fc-flow-note">未填时摘要显示「课堂名称未填 / 实到人数未记录 / 设备数未记录」，不编造。</p>
-      </section>
       <div class="fc-toolbar no-print">
         <button class="btn ghost" id="fcCopySummary" type="button">复制课堂摘要</button>
         <button class="btn ghost" id="fcExportCsv" type="button">导出 CSV</button>
         <button class="btn ghost" id="fcExportJson" type="button">导出 JSON</button>
         <button class="btn fc-primary fc-print-report-btn" id="fcPrintReport" type="button">打印报告</button>
-        <button class="btn ghost fc-danger-btn" id="fcClearData" type="button">清空课堂数据</button>
       </div>
-      <section class="fc-card fc-report" id="fcReport" aria-labelledby="fcReportTitle">${teacherReportHTML(report)}</section>
-      <section class="fc-card fc-import no-print">
-        <h3>导入学生回执</h3>
-        <p class="fc-flow-note">批量粘贴 <code>FC1-</code> 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。</p>
-        <textarea id="fcImportText" class="fc-import-text" rows="4" placeholder="粘贴 FC1- 开头的回执码，可一次粘贴多条"></textarea>
-        <div class="fc-import-actions">
-          <button class="btn fc-primary" id="fcImportCheck" type="button">校验并预览</button>
-          <span class="fc-copy-msg" id="fcImportMsg" role="status" aria-live="polite"></span>
-        </div>
-        <div id="fcImportPreview" class="fc-import-preview"></div>
-      </section>
-      <section class="fc-card fc-flow-card">
-        <h2>样本流程</h2>
-        ${flowHTML(summary, settings)}
-      </section>
-      ${body}
-      <section class="fc-card fc-data-card">
-        ${n >= 5 ? `<details class="fc-data-details"><summary>全部原始记录（逐人数据）</summary>${rawTableHTML(summary)}</details>` : ""}
-        ${LIMITS_HTML}
-      </section>
-      <section class="fc-card fc-family-card" id="fcFamilyBlock">${familyTeacherInnerHTML()}</section>
+      <div class="fc-tabs no-print" role="tablist" aria-label="课堂结果视图">
+        ${tabBtn("report", "fcTabReport", "课堂报告")}
+        ${tabBtn("detail", "fcTabDetail", "逐人与分题")}
+        ${tabBtn("import", "fcTabImport", "导入与设置")}
+        ${tabBtn("family", "fcTabFamily", "家庭与原始数据")}
+      </div>
+      <div class="fc-tab-panel" ${panelAttrs("report", "fcPanelReport", "fcTabReport")}>
+        <section class="fc-card fc-report" id="fcReport" aria-labelledby="fcReportTitle">${teacherReportHTML(report)}</section>
+        <section class="fc-card fc-flow-card no-print">
+          <h2>样本流程</h2>
+          ${flowHTML(summary, settings)}
+        </section>
+      </div>
+      <div class="fc-tab-panel" ${panelAttrs("detail", "fcPanelDetail", "fcTabDetail")}>
+        ${body}
+      </div>
+      <div class="fc-tab-panel" ${panelAttrs("import", "fcPanelImport", "fcTabImport")}>
+        <section class="fc-card fc-settings-card">
+          <h3>课堂信息（选填，仅存本机）</h3>
+          <div class="fc-settings">
+            <label>课堂名称<input id="fcSetName" type="text" maxlength="80" value="${esc(settings.className || "")}" placeholder="例如：初二（3）班食品安全课"></label>
+            <label>日期<input id="fcSetDate" type="date" value="${esc(settings.testDate || dateKey())}"></label>
+            <label>实到人数<input id="fcSetPresent" type="number" min="0" max="999" inputmode="numeric" value="${settings.presentCount == null ? "" : esc(String(settings.presentCount))}" placeholder="未记录"></label>
+            <label>设备数（选填）<input id="fcSetDevices" type="number" min="0" max="999" inputmode="numeric" value="${settings.deviceCount == null ? "" : esc(String(settings.deviceCount))}" placeholder="例如：20"></label>
+          </div>
+          <p class="fc-flow-note">未填时摘要显示「课堂名称未填 / 实到人数未记录 / 设备数未记录」，不编造。</p>
+        </section>
+        <section class="fc-card fc-import no-print">
+          <h3>导入学生回执</h3>
+          <p class="fc-flow-note">批量粘贴 <code>FC1-</code> 回执码（每行一条，单次最多 200 条）；按 aid 去重，不覆盖已完整的旧记录。</p>
+          <textarea id="fcImportText" class="fc-import-text" rows="4" placeholder="粘贴 FC1- 开头的回执码，可一次粘贴多条"></textarea>
+          <div class="fc-import-actions">
+            <button class="btn fc-primary" id="fcImportCheck" type="button">校验并预览</button>
+            <span class="fc-copy-msg" id="fcImportMsg" role="status" aria-live="polite"></span>
+          </div>
+          <div id="fcImportPreview" class="fc-import-preview"></div>
+        </section>
+        <section class="fc-card fc-danger-zone no-print">
+          <h3>危险操作</h3>
+          <p class="fc-flow-note">清空本机课堂记录与汇总，无法恢复；已导出的文件不受影响，正式存档不受影响。</p>
+          <button class="btn ghost fc-danger-btn" id="fcClearData" type="button">清空课堂数据</button>
+        </section>
+      </div>
+      <div class="fc-tab-panel" ${panelAttrs("family", "fcPanelFamily", "fcTabFamily")}>
+        <section class="fc-card fc-family-card" id="fcFamilyBlock">${familyTeacherInnerHTML()}</section>
+        <section class="fc-card fc-data-card">
+          ${LIMITS_HTML}
+        </section>
+      </div>
       <p class="fc-disclaimer">本作品为科普演示，不构成食品安全或医疗建议。游戏内结论只对应题目给定条件，不替代专业机构、监管标准与检测。</p>
     </main>
   </div>`;
+
+  const tabDefs = [
+    { key:"report", btn:"fcTabReport", panel:"fcPanelReport" },
+    { key:"detail", btn:"fcTabDetail", panel:"fcPanelDetail" },
+    { key:"import", btn:"fcTabImport", panel:"fcPanelImport" },
+    { key:"family", btn:"fcTabFamily", panel:"fcPanelFamily" }
+  ];
+  const activateTab = (key, focus) => {
+    const next = tabDefs.some(t => t.key === key) ? key : "report";
+    activeResultTab = next;
+    tabDefs.forEach(t => {
+      const btn = document.getElementById(t.btn);
+      const panel = document.getElementById(t.panel);
+      const on = t.key === next;
+      if(btn){
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.tabIndex = on ? 0 : -1;
+      }
+      if(panel) panel.hidden = !on;
+    });
+    if(focus){
+      const nb = document.getElementById(tabDefs.find(t => t.key === next).btn);
+      if(nb) nb.focus();
+    }
+  };
+  tabDefs.forEach(t => {
+    const btn = document.getElementById(t.btn);
+    if(!btn) return;
+    btn.onclick = () => { sfxTap(); activateTab(t.key); };
+    btn.onkeydown = e => {
+      const idx = tabDefs.findIndex(x => x.key === t.key);
+      let ni = idx;
+      if(e.key === "ArrowLeft") ni = (idx - 1 + tabDefs.length) % tabDefs.length;
+      else if(e.key === "ArrowRight") ni = (idx + 1) % tabDefs.length;
+      else if(e.key === "Home") ni = 0;
+      else if(e.key === "End") ni = tabDefs.length - 1;
+      else return;
+      e.preventDefault();
+      activateTab(tabDefs[ni].key, true);
+    };
+  });
 
   syncResultFolds();
   document.getElementById("fcResultLanding").onclick = () => { sfxTap(); location.href = lessonLandingUrl(); };
@@ -1383,6 +1457,7 @@ function renderResultPage(){
       const saved = saveStore({ settings: cur.settings, records: fresh.records });
       resultFlash = `已导入：新增 ${fresh.added}、更新 ${fresh.updated}、重复 ${fresh.duplicate}、无效 ${fresh.invalid.length}${saved ? "" : "（本机存储不可用，刷新后会丢失）"}。`;
       pendingImport = null;
+      activeResultTab = "report";
       renderResultPage();
     };
   };

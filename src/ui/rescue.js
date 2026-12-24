@@ -19,7 +19,6 @@ import {
   RESCUE_RULES,
   RESCUE_CARD_FOOTERS,
   RESCUE_SLOGAN,
-  RESCUE_MEASURED,
   RESCUE_BOUNDARY,
   RESCUE_BYOK,
   RESCUE_PROMPT,
@@ -195,7 +194,6 @@ function byokHTML(state){
 function pageHTML(state, card){
   const scenario = state.scenarioId === "custom" ? null : scenarioById(state.scenarioId);
   const note = state.note ? `<p class="rs-note">旁注：${esc(state.note)}</p>` : "";
-  const measured = `计划 ${RESCUE_MEASURED.planned}，实测分数尚未录入`;
   const customHint = state.scenarioId === "custom" ? `<p class="rs-note">自定义照片：气味与久泡默认为「不确定」，请人工确认后再重新判定。</p>` : "";
   const preview = state.photoDataUrl ? `<span class="rs-source">已载入照片（仅内存）</span>` : "";
   const base = location.pathname || "/";
@@ -226,10 +224,9 @@ function pageHTML(state, card){
           <fieldset class="rs-fieldset">
             <legend class="rs-legend">视觉标签（可人工修改后点「重新判定」）</legend>
             <div class="rs-checks" id="rescueTags">${checksHTML(state.tags)}</div>
-            <p class="rs-forbidden">禁用标签：off_odor、heat_stable_toxin_risk（不参与本复核台规则）。</p>
           </fieldset>
           <fieldset class="rs-fieldset">
-            <legend class="rs-legend">风险标记（仅允许 mold_fuzzy）</legend>
+            <legend class="rs-legend">可见风险信号（如绒毛状霉斑）</legend>
             <div class="rs-checks" id="rescueRisk">${riskHTML(state.risk_flags)}</div>
           </fieldset>
           <div class="rs-manual-grid">
@@ -244,7 +241,7 @@ function pageHTML(state, card){
           </div>
           <div class="rs-actions-row">
             <button class="rs-btn" id="rescueRejudge" type="button">重新判定</button>
-            <span class="rs-hint">规则只读标签与人工单选，不读模型文本结论。${state.photoDataUrl ? preview : ""}</span>
+            <span class="rs-hint">气味和久泡请按你的实际检查选择；拿不准就选「不确定」。${state.photoDataUrl ? preview : ""}</span>
           </div>
         </section>
         <section class="rs-panel rs-result-panel" aria-label="规则判定结果">
@@ -259,12 +256,12 @@ function pageHTML(state, card){
       <section class="rs-extra">
         <h2>继续看 / 继续学</h2>
         <div class="rs-links">
-          <a href="${esc(base)}">完整七日 →</a>
-          <a href="${esc(base)}?lesson=1">校园课（?lesson=1）→</a>
-          <a href="${esc(base)}?lesson=result">教师端报告（?lesson=result）→</a>
-          <a href="${esc(base)}?family=1">家庭带回家卡（?family=1）→</a>
+          <a href="${esc(base)}">进入完整七日经营 →</a>
+          <a href="${esc(base)}?lesson=1">进入校园课堂 →</a>
+          <a href="${esc(base)}?lesson=result">查看教师端报告 →</a>
+          <a href="${esc(base)}?family=1">领取家庭带回家卡 →</a>
         </div>
-        <p class="rs-measured">${esc(measured)}</p>
+        <p class="rs-measured">线下小测实录：已开展 2 场 × 15 人（共 30 人次）面对面小测与讲解（已留存现场照片记录，未采集前后测分数，不作分数提升推断）。</p>
       </section>
     </main>
     <footer class="rs-footer no-print">

@@ -75,13 +75,20 @@ function renderHome(){
         <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
         <div class="hero-bar-right">
           ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="打开 AI 店长（本机模式，未配置模型时为本地规则）" title="AI 店长 · 本机模式（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span><em class="ai-home-mode">本机模式</em></button>`}
-          <div class="brand"><span class="dot"></span><span class="brand-tx">农学 · 植物病理 · 模拟经营</span><span class="ver">${VERSION}</span></div>
+          <div class="brand"><span class="dot"></span><span class="brand-tx">校园食品安全公益课 · 七日菜店</span><span class="ver">${VERSION}</span></div>
         </div>
       </div>
       <div class="hero-stage">
         <div class="hero-sheet">
           <h1>看着坏了，<br><em>其实能吃</em>。</h1>
         </div>
+        <p class="hero-tagline">别扔错，也别吃错 · AI 观察 / 规则判定 / 人来拍板</p>
+        <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
+          <span class="rs-hero-ic" aria-hidden="true">${icon("target")}</span>
+          <span class="rs-hero-tx">
+            <b>30 秒复核 · 别扔错别吃错</b><small>AI 只做观察，规则来判定</small><span class="rs-hero-sub">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
+          </span>
+        </button>
         <div class="today-bag" id="taskCard">
           <div class="td-art" aria-hidden="true">${sceneSVG(bag.scene)}</div>
           <div class="td-copy">
@@ -99,15 +106,15 @@ function renderHome(){
     <section class="home-more" aria-label="更多入口">
       <div class="home-strip">
         <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
-        <button class="strip-link" id="lessonEntry" type="button" aria-label="教师入口 · 校园食品安全课（本机课堂版）">教师入口 · 校园食品安全课 →</button>
+        <section class="home-class" aria-label="校园公益课堂">
+          <p class="home-class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
+          <div class="home-class-actions">
+            <button class="hc-btn hc-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">进入学生课堂（前测 → 七日 → 后测）</button>
+            <button class="hc-btn" id="homeTeacherEntry" type="button">教师报告 · 汇总回执</button>
+            <button class="hc-btn" id="homeFamilyEntry" type="button">家庭带回家卡</button>
+          </div>
+        </section>
       </div>
-      <section class="home-extra" aria-label="新处置复核入口">
-        <button class="rail-item home-extra-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
-          ${icon("target")}
-          <b>30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定</b>
-          <small>3 个生活场景 · 本地默认零 Key · 处置卡可打印</small>
-        </button>
-      </section>
       <nav class="home-rail" aria-label="今日与档案">
         <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
         <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
@@ -136,6 +143,16 @@ function renderHome(){
   if(lessonEntry) lessonEntry.onclick = () => {
     sfxTap();
     location.href = location.pathname + "?lesson=1";
+  };
+  const homeTeacherEntry = document.getElementById("homeTeacherEntry");
+  if(homeTeacherEntry) homeTeacherEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?lesson=result";
+  };
+  const homeFamilyEntry = document.getElementById("homeFamilyEntry");
+  if(homeFamilyEntry) homeFamilyEntry.onclick = () => {
+    sfxTap();
+    location.href = location.pathname + "?family=1";
   };
   const rescueEntry = document.getElementById("railRescue");
   if(rescueEntry) rescueEntry.onclick = () => {
