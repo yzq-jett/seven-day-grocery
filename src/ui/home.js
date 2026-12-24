@@ -64,7 +64,7 @@ function renderHome(){
       ? `<button class="home-link" id="trialBtn" type="button">再看一遍试吃 →</button>`
       : `<button class="home-link" id="trialBtn" type="button">开张新的一局 →</button>`;
   app.innerHTML = `
-  <div class="home v421-home">
+  <div class="home v421-home v426-home">
     <section class="hero">
       <div class="hero-art" aria-hidden="true">
         <div class="art-wide">${heroArt()}</div>
@@ -83,45 +83,59 @@ function renderHome(){
           <h1>看着坏了，<br><em>其实能吃</em>。</h1>
         </div>
         <p class="hero-tagline">别扔错，也别吃错 · AI 观察 / 规则判定 / 人来拍板</p>
-        <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
-          <span class="rs-hero-ic" aria-hidden="true">${icon("target")}</span>
-          <span class="rs-hero-tx">
-            <b>30 秒复核 · 别扔错别吃错</b><small>AI 只做观察，规则来判定</small><span class="rs-hero-sub">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
-          </span>
-        </button>
-        <div class="today-bag" id="taskCard">
-          <div class="td-art" aria-hidden="true">${sceneSVG(bag.scene)}</div>
-          <div class="td-copy">
-            <p class="td-kicker">今日一袋 · 试吃固定货</p>
-            <p class="td-line">表皮有磕碰，果肉没坏</p>
-            <p class="td-meta">先判断，再处置 · 不写正式存档</p>
-          </div>
-        </div>
-        <div class="hero-actions">
-          ${primaryHTML}
-          ${secondaryHTML}
+        <div class="home-stalls">
+          <section class="stall stall-main" aria-label="主摊 · 七日经营">
+            <div class="stall-head"><span class="stall-tag">主摊</span><b>七日经营</b></div>
+            <div class="today-bag" id="taskCard">
+              <div class="td-art" aria-hidden="true">${sceneSVG(bag.scene)}</div>
+              <div class="td-copy">
+                <p class="td-kicker">今日一袋 · 试吃固定货</p>
+                <p class="td-line">表皮有磕碰，果肉没坏</p>
+                <p class="td-meta">先判断，再处置 · 不写正式存档</p>
+              </div>
+            </div>
+            <div class="hero-actions">
+              ${primaryHTML}
+              ${secondaryHTML}
+            </div>
+          </section>
+          <section class="stall stall-rescue" aria-label="急诊摊 · 30 秒复核">
+            <div class="stall-head"><span class="stall-tag">急诊摊</span><b>30 秒复核</b></div>
+            <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定">
+              <span class="rs-hero-ic" aria-hidden="true">${icon("target")}</span>
+              <span class="rs-hero-tx">
+                <b>30 秒复核 · 别扔错别吃错</b><small>AI 只做观察，规则来判定</small><span class="rs-hero-sub">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
+              </span>
+            </button>
+          </section>
+          <section class="stall stall-class" aria-label="公益摊 · 校园课堂">
+            <div class="stall-head"><span class="stall-tag">公益摊</span><b>校园课堂</b></div>
+            <p class="home-class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
+            <div class="home-class-actions">
+              <button class="hc-btn hc-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">进入学生课堂（前测 → 七日 → 后测）</button>
+              <button class="hc-btn" id="homeTeacherEntry" type="button">教师报告 · 汇总回执</button>
+              <button class="hc-btn" id="homeFamilyEntry" type="button">家庭带回家卡</button>
+            </div>
+          </section>
         </div>
       </div>
     </section>
     <section class="home-more" aria-label="更多入口">
       <div class="home-strip">
         <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
-        <section class="home-class" aria-label="校园公益课堂">
-          <p class="home-class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
-          <div class="home-class-actions">
-            <button class="hc-btn hc-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">进入学生课堂（前测 → 七日 → 后测）</button>
-            <button class="hc-btn" id="homeTeacherEntry" type="button">教师报告 · 汇总回执</button>
-            <button class="hc-btn" id="homeFamilyEntry" type="button">家庭带回家卡</button>
-          </div>
-        </section>
       </div>
-      <nav class="home-rail" aria-label="今日与档案">
-        <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
-        <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
-        <button class="rail-item" id="railNews" type="button">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
-        <button class="rail-item" id="railMarket" type="button">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
-        <button class="rail-item" id="railTrain" type="button">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
-      </nav>
+      <div class="home-more-fold" id="homeMoreFold">
+        <button class="home-more-btn" id="homeMoreBtn" type="button" aria-expanded="false" aria-controls="homeMoreRail"><span class="hmf-ic">${icon("menu")}</span><span class="hmf-tx"><b>更多玩法</b><small>每日一局 · 每日挑战 · 今日小报 · 市场行情 · 训练模式</small></span><span class="hmf-caret" aria-hidden="true">▾</span></button>
+        <div class="home-rail-wrap" id="homeMoreRail">
+          <nav class="home-rail" aria-label="今日与档案">
+            <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
+            <button class="rail-item" id="railChallenge" type="button">${icon("target")}<b>每日挑战</b><small>${crec ? `已完成 · ${crec.score} 分` : "今日 5 题 · 同题"}</small></button>
+            <button class="rail-item" id="railNews" type="button">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
+            <button class="rail-item" id="railMarket" type="button">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
+            <button class="rail-item" id="railTrain" type="button">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
+          </nav>
+        </div>
+      </div>
       <p class="footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。</p>
     </section>
   </div>`;
@@ -160,6 +174,13 @@ function renderHome(){
     location.href = location.pathname + "?rescue=1";
   };
   document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
+  const moreBtn = document.getElementById("homeMoreBtn"), moreFold = document.getElementById("homeMoreFold");
+  if(moreBtn && moreFold) moreBtn.onclick = () => {
+    sfxTap();
+    const open = !moreFold.classList.contains("open");
+    moreFold.classList.toggle("open", open);
+    moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
   const aiBtn = document.getElementById("aiManagerBtn");
   if(aiBtn) aiBtn.onclick = () => { openManager({ from:"home" }); };
   const rail = (id, fn) => {

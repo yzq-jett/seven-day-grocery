@@ -9,8 +9,7 @@ import { icon } from "./icons.js";
 
 function statBar(label, v, cls){
   const danger = v <= 25 ? " danger" : "";
-  return `<div class="stat" data-k="${cls.toUpperCase()}"><div class="row"><span>${label}</span><b>${v}</b></div>
-    <div class="bar ${cls}${danger}"><i style="width:${v}%"></i></div></div>`;
+  return `<div class="stat receipt${danger}" data-k="${cls.toUpperCase()}"><span class="stat-label">${label}</span><b class="stat-num">${v}</b></div>`;
 }
 function playDelta(){
   const d = S && S.lastDelta; if(!d) return;

@@ -63,8 +63,8 @@ function renderGame(){
         </figure>
       </details>
       <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      <div class="goods-progress">${S.queue.map((_, i) =>
-        `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"></i>`).join("")}</div>
+      <div class="goods-progress" aria-label="今日货架">${S.queue.map((_, i) =>
+        `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"><b>${String(i + 1).padStart(2, "0")}</b><span>${i < S.qi ? "已看" : i === S.qi ? "当前" : (S.dailyLimit && i >= S.dailyLimit ? "跳过" : "待看")}</span></i>`).join("")}</div>
       ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
       </section>
       ${outcome ? "" : `      <div class="panel act-panel">
