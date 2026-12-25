@@ -115,8 +115,8 @@ function restoreDrawerFocus(){
   }
 }
 function closeAllDrawers(){
-  const had = document.querySelector(".drawer, .drawer-mask");
-  document.querySelectorAll(".drawer-mask, .drawer").forEach(n => {
+  const had = document.querySelector(".drawer, .drawer-mask, .ov-page, .wip-page");
+  document.querySelectorAll(".drawer-mask, .drawer, .ov-page, .wip-page").forEach(n => {
     const p = n.parentElement;
     n.remove();
     if(p && p !== document.body && !p.children.length) p.remove();

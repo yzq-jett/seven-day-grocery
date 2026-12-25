@@ -96,7 +96,7 @@ function startDay(){
   S.queue = S.carried.map(c => ({ id:c.id, truth:c.truth, carried:true, overnightDir:c.overnightDir })).concat(today);
   S.carried = [];
   S.qi = 0; S.outcome = null; S.basisPick = null;
-  S.dailyLimit = S.day === 6 ? 3 : 0;
+  S.dailyLimit = 0; /* v4.28：第 6 天 5 件货也一天处理完，不再拆两批 */
   S.testedToday = 0;
   /* v4.1 今日小报：每天一张便条，指向当天的某一件货，但不点破状态 */
   S.notice = buildNotice(S.queue);
@@ -498,6 +498,34 @@ function nextGoods(){
   save();
 }
 
+/* v4.28 批量结算：三张卡各自记下依据与处置，一次同时结算。
+   内部仍逐件调用既有 resolve()，判定 / 随机数 / 日志 / 成就逻辑完全不变。 */
+function resolveBatch(picks){
+  const list = Array.isArray(picks) ? picks : [];
+  const limit = S.queue.length;
+  const acc = {};
+  let ended = false;
+  for(let i = 0; i < limit; i++){
+    const p = list[i] || {};
+    S.qi = i;
+    resolve(p.action, p.basis);
+    if(S.lastDelta){
+      Object.keys(S.lastDelta).forEach(k => { acc[k] = (acc[k] || 0) + S.lastDelta[k]; });
+    }
+    if(S.over || S.screen === "ending"){ ended = true; break; }
+  }
+  if(!ended){
+    S.qi = S.queue.length;
+    S.outcome = null;
+    S.basisPick = null;
+    buildNight();
+    S.phase = "night";
+  }
+  S.lastDelta = Object.keys(acc).length ? acc : null;
+  save();
+  return { ended, total: limit };
+}
+
 function buildNight(){
   const d = S.day, fx = [];
   const flourBad = S.flourAction === "sell" || S.flourAction === "process";
@@ -556,7 +584,7 @@ function nextDay(){
 
 /* ENDINGS / ACHIEVEMENTS 数据见 sources.js（v2.4 外置以控制 index.html 体积） */
 
-export { save, load, wipe, readSave, hasSave, buildDays, newGame, startDay, pend, cur, curItem, intelKey, getIntel, checkFail, buyInfo, resolve, logDecision, nextGoods, buildNight, nextDay, resumeLesson };
+export { save, load, wipe, readSave, hasSave, buildDays, newGame, startDay, pend, cur, curItem, intelKey, getIntel, checkFail, buyInfo, resolve, resolveBatch, logDecision, nextGoods, buildNight, nextDay, resumeLesson };
 
 /* ================================================================
    存档：键名与数据结构沿用 v2.x（qcr_save_v3），新增 __v 版本号
@@ -642,7 +670,7 @@ function load(){
     if(!BASIS_IDS.includes(S.basisPick)) S.basisPick = null;
     if(typeof S.day !== "number" || S.day < 1) S.day = 1;
     if(typeof S.qi !== "number" || S.qi < 0) S.qi = 0;
-    if(typeof S.dailyLimit !== "number") S.dailyLimit = S.day === 6 ? 3 : 0;
+    if(typeof S.dailyLimit !== "number" || S.day === 6) S.dailyLimit = 0;
     if(typeof S.testedToday !== "number") S.testedToday = 0;
     if(typeof S.aiIntelUsed !== "number" || S.aiIntelUsed < 0) S.aiIntelUsed = 0;
     if(typeof S.regularCalls !== "number") S.regularCalls = 0;

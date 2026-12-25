@@ -1,4 +1,6 @@
+import { VERSION } from "../config.js";
 import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/copy.js";
+import { ENDINGS } from "../data/endings.js";
 import { ITEMS, TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
 import { DEPTH, SOURCES } from "../data/sources.js";
 import { calcIntelCost, calcSellPrice } from "../game/pricing.js";
@@ -6,13 +8,14 @@ import { AI_INTEL_MAX_PER_RUN } from "../game/ai-intel.js";
 import { aiIntelEnabled } from "../game/ai-intel-settings.js";
 import { buildDayReview } from "../game/manager.js";
 import { buildDayImpact } from "../game/impact.js";
+import { gallery } from "../game/progress.js";
 import { pick } from "../game/random.js";
 import { testMethod, actionLabel } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
 import { V410 } from "../game/v410.js";
 import { BASES } from "../game/v411.js";
-import { buyInfo, cur, curItem, getIntel, nextDay, nextGoods, resolve } from "../game/session.js";
-import { S } from "../game/state.js";
+import { buyInfo, cur, curItem, getIntel, nextDay, resolveBatch } from "../game/session.js";
+import { S, setS } from "../game/state.js";
 import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
 import { save } from "../game/session.js";
 import { app, esc } from "./dom.js";
@@ -28,149 +31,242 @@ import { sourceStrip } from "./source-meta.js";
 import { withLazy } from "./loading.js";
 
 const BAY_STAMPS = [["sell","直接卖"],["process","加工出售"],["discard","扔掉"],["ret","退货"],["keep","先放着"]];
-function bayRec(i){
-  if(!S || !Array.isArray(S.log)) return null;
-  for(let k = S.log.length - 1; k >= 0; k--){
-    const l = S.log[k];
-    if(l && l.day === S.day && Number(l.idx) === i + 1) return l;
+const ACTION_TEXT = { sell:"直接卖", process:"加工出售", discard:"扔掉", ret:"退货", keep:"先放着" };
+
+/* v4.28 批量选择状态：三张卡各自先选依据、再选处置，全部选好后一次结算。
+   只存在内存里（不新增 localStorage 键）；同一天刷新页面会重新选择，不影响存档结构。 */
+const BATCH = { runId:null, day:0, map:{}, mobile:0 };
+function resetBatchIfNeeded(){
+  if(!S) return;
+  if(BATCH.runId !== S.runId || BATCH.day !== S.day){
+    BATCH.runId = S.runId;
+    BATCH.day = S.day;
+    BATCH.map = {};
+    BATCH.mobile = 0;
   }
-  return null;
 }
+function pickOf(i){
+  if(!BATCH.map[i]) BATCH.map[i] = { basis:null, action:null };
+  return BATCH.map[i];
+}
+function batchLimit(){
+  /* v4.28：第 6 天 5 件货也一天处理完；所有货品都要选好再统一确认 */
+  return S.queue.length;
+}
+function batchCounts(){
+  const total = batchLimit();
+  let done = 0;
+  for(let i = 0; i < total; i++){
+    const p = BATCH.map[i];
+    if(p && p.basis && p.action) done++;
+  }
+  return { total, done, remain: total - done };
+}
+function isMobileBoard(){
+  return !!(window.matchMedia && window.matchMedia("(max-width:820px)").matches);
+}
+
 function actionCls(a){
   return a === "sell" ? "sell" : a === "process" ? "process" : a === "discard" ? "toss" : a === "ret" ? "ret" : "keep";
 }
-function baysHTML({ lesson, outcome }){
-  const total = S.queue.length;
-  return S.queue.map((q, i) => {
-    const it = Object.assign({}, ITEMS[q.id] || {}, q);
-    const isCur = i === S.qi;
-    const rec = bayRec(i);
-    const done = !!rec && (i < S.qi || (isCur && !!outcome));
-    const skip = !done && !isCur && S.dailyLimit && i >= S.dailyLimit;
-    const selected = isCur && !outcome;
-    const price = calcSellPrice();
-    const capText = `标本 No.${String(i + 1).padStart(2, "0")} · ${it.carried ? `过夜 · ${it.overnightDir || "已放一夜"}` : "今晨到货"}`;
-    const cls = ["bay", isCur ? "cur" : "", done ? "done" : "", selected ? "selected" : "", skip ? "skip" : ""].filter(Boolean).join(" ");
-    if(isCur){
-      const stageText = `${it.carried ? `昨日存货 · ${it.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}`;
-      return `<article class="${cls}" data-bay="${i}">
-        <div class="bay-top">
-          <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
-          <span class="bay-top-right">
-            ${!lesson && !aiEntryHidden() ? `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>` : ""}
-            ${done ? `<span class="bay-state">已盖章</span>` : `<span class="wood-tag">第 ${S.qi + 1} / ${total} 件</span>`}
-          </span>
-        </div>
-        <div class="item-stage">
-          <figure class="scene-card specimen">
-            <div class="specimen-art">${sceneSVG(it.scene)}</div>
-            <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>${capText}</span></figcaption>
-          </figure>
-          <span class="price-tag">${price} 元</span>
-        </div>
-        <div class="shelf-plank"></div>
-        <div class="bay-info">
-          <span class="stage-tag">${stageText}</span>
-          <h3 class="bay-name">${esc(it.name)}</h3>
-          <div class="look-label">题面</div>
-          <h2 class="prompt">${esc(it.prompt)}</h2>
-          <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-        </div>
-        ${done ? `<div class="done-foot"><span>已处理</span><b>${esc(actionLabel(rec.action))} · 盖章完成</b></div><div class="done-seal" aria-hidden="true">${esc(actionLabel(rec.action))}</div>` : ""}
-      </article>`;
-    }
-    return `<article class="${cls}" data-bay="${i}">
-      <div class="bay-top">
-        <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
-        ${done ? `<span class="bay-state">已盖章</span>` : `<span class="bay-state">${skip ? "今日跳过" : "待处置"}</span>`}
-      </div>
-      <div class="item-stage">
-        <div class="item-icon" aria-hidden="true">${sceneSVG(it.scene)}</div>
-        <span class="price-tag">${price} 元</span>
-      </div>
-      <div class="shelf-plank"></div>
-      <div class="bay-info">
+
+/* ---------- v4.28 经营页：三张窄卡（手机只显示当前一件大货卡） ---------- */
+function bayCardHTML(i, { lesson, st, price }){
+  const q = S.queue[i];
+  const it = Object.assign({}, ITEMS[q.id] || {}, q);
+  const p = pickOf(i);
+  const ready = !!(p.basis && p.action);
+  const picked = !!p.basis;
+  const isMobileCur = i === BATCH.mobile;
+  const cls = ["bay", isMobileCur ? "cur" : "", ready ? "ready" : "", picked ? "picked" : ""].filter(Boolean).join(" ");
+  const priceNow = calcSellPrice();
+  const stageText = `${it.carried ? `昨日存货 · ${it.overnightDir || "已经放了一夜"}` : "今日到货"}`;
+  const capText = it.carried
+    ? `过夜 · ${it.overnightDir || "已放一夜"}`
+    : it.prompt;
+  const stateText = ready ? "已选好" : picked ? "已选依据" : "待选择";
+  const basisLabel = p.basis ? "已选依据" : "先选依据";
+  const stampLabel = p.action ? `已选「${ACTION_TEXT[p.action]}」· 可再改` : p.basis ? "挑一个章，按下去" : "先选依据，再盖章";
+  const dis = a => {
+    if(!p.basis) return "disabled";
+    if(a === "ret" && S.day > V410.RETURN_LAST_DAY) return "disabled";
+    if(a === "keep" && S.day >= 7) return "disabled";
+    return "";
+  };
+  const actBtn = (a, label, small) => {
+    const on = p.action === a;
+    return `<button class="act ${actionCls(a)}${on ? " selected" : ""}" data-a="${a}" data-idx="${i}" ${dis(a)} aria-pressed="${on ? "true" : "false"}">${label}<small>${small}</small></button>`;
+  };
+  return `<article class="${cls}" data-bay="${i}">
+    <div class="bay-top">
+      <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
+      <span class="bay-top-right">
+        <span class="price-tag">${priceNow} 元</span>
+        <button class="focus-btn" type="button" data-focus="${i}" aria-label="查看第 ${i + 1} 件的情报">查这件</button>
+        <span class="bay-state">${stateText}</span>
+      </span>
+    </div>
+    <div class="bay-head">
+      <figure class="scene-card specimen">
+        <div class="specimen-art">${sceneSVG(it.scene)}</div>
+      </figure>
+      <div class="bay-head-text">
         <h3 class="bay-name">${esc(it.name)}</h3>
-        <div class="look-label">外观描述</div>
-        <p class="bay-prompt">${esc(it.prompt)}</p>
+        <div class="specimen-cap"><span>${esc(capText)}</span></div>
       </div>
-      ${done
-        ? `<div class="done-foot"><span>已处理</span><b>${esc(actionLabel(rec.action))} · 盖章完成</b></div><div class="done-seal" aria-hidden="true">${esc(actionLabel(rec.action))}</div>`
-        : `<div class="stamp-area ghost" aria-hidden="true">
-            <div class="stamp-label">${skip ? "今日来不及，这格跳过" : "轮到这格再盖章："}</div>
-            <div class="stamp-grid">${BAY_STAMPS.map(([a, t]) => `<span class="stamp-btn ${actionCls(a)}">${t}</span>`).join("")}</div>
-          </div>`}
-    </article>`;
+    </div>
+    <div class="bay-info">
+      <span class="stage-tag">${esc(stageText)}</span>
+      <div class="look-label">题面</div>
+      <h2 class="prompt">${esc(it.prompt)}</h2>
+      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+
+    </div>
+    <div class="basis-row"${i === 0 ? ' id="basisRow"' : ""} role="group" aria-label="选择判断依据（五选一）">
+      <span class="basis-label"${i === 0 ? ' id="basisLabel"' : ""}>${basisLabel}</span>
+      ${BASES.map(b => `<button class="basis-chip${p.basis === b.id ? " on" : ""}" type="button" data-b="${b.id}" data-idx="${i}" aria-pressed="${p.basis === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
+    </div>
+    <div class="stamp-area">
+      <div class="stamp-label">${esc(stampLabel)}</div>
+      <div class="act-grid${st.testing && i === S.qi ? " is-testing" : ""}" ${st.testing && i === S.qi ? 'style="pointer-events:none"' : ""}>
+        ${actBtn("sell", "直接卖", `利润 +${priceNow}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}`)}
+        ${actBtn("process", "加工出售", "利润 +6 · 能灭微生物")}
+        ${actBtn("discard", "扔掉", "利润 −8")}
+        ${actBtn("ret", "退货", `利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}`)}
+        ${actBtn("keep", "先放着", `${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}`)}
+      </div>
+    </div>
+    ${isMobileCur && p.action ? `<button class="next-bay-btn" id="nextBayBtn" type="button">下一件 →</button>` : ``}
+  </article>`;
+}
+
+function confirmBarHTML(){
+  const { total, done, remain } = batchCounts();
+  const dots = Array.from({ length: total }, (_, i) => {
+    const p = BATCH.map[i];
+    return `<i class="${p && p.basis && p.action ? "on" : (p && p.basis ? "half" : "")}"></i>`;
   }).join("");
+  const sub = remain
+    ? `已选 <b>${done}/${total}</b>，还差 <b>${remain} 件</b> · 三格都选好才能同时盖章`
+    : `已选 <b>${done}/${total}</b> · 三格都选好了，按下同时盖章`;
+  return `<div class="confirm-bar" id="confirmBar" aria-label="今日确认，已选 ${done}/${total}，还差 ${remain} 件">
+    <div class="confirm-left">
+      <span class="confirm-title">今日确认</span>
+      <span class="confirm-dots" aria-hidden="true">${dots}</span>
+      <span class="confirm-sub">${sub}</span>
+    </div>
+    <button class="confirm-btn" id="confirmBatchBtn" type="button" ${remain ? "disabled" : ""}>${remain ? `还差 ${remain} 件` : `今日确认（${total}/${total}）`}</button>
+  </div>`;
+}
+
+function refreshConfirmBar(){
+  const bar = document.getElementById("confirmBar");
+  if(!bar) return;
+  bar.outerHTML = confirmBarHTML();
+  bindConfirm();
+}
+function bindConfirm(){
+  const btn = document.getElementById("confirmBatchBtn");
+  if(!btn) return;
+  btn.onclick = () => {
+    if(btn.disabled) return;
+    const { total, done } = batchCounts();
+    if(done < total) return;
+    sfxTap();
+    const picks = [];
+    for(let i = 0; i < total; i++){
+      const p = BATCH.map[i] || {};
+      picks.push({ basis:p.basis, action:p.action });
+    }
+    resolveBatch(picks);
+    BATCH.map = {};
+    BATCH.mobile = 0;
+    route();
+  };
 }
 
 async function renderGame(){
   if(S.phase === "morning") return renderMorning();
   if(S.phase === "night") return renderNight();
+  resetBatchIfNeeded();
 
-  const c = cur(), it = curItem(), st = getIntel();
+  const it = curItem(), st = getIntel();
   const lesson = S.mode === "lesson";
-  const foldOpen = !(window.matchMedia && window.matchMedia("(max-width:1023px)").matches);
-  const outcome = S.outcome;
   const aiOn = !lesson && aiIntelEnabled();
   const aiCost = calcIntelCost();
   const aiUsed = S.aiIntelUsed || 0;
+  const limit = batchLimit();
+  const { total, done } = batchCounts();
 
   app.innerHTML = `
   ${gameHud()}
-  <main class="board v427-board">
-    <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · 判断这份货</h1>
-    <div class="game-left${outcome ? " has-out" : ""}">
-      <section class="evidence shelf ${outcome ? "has-out" : ""}" aria-label="今日货架">
+  <main class="board v427-board v428-board">
+    <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · 同时处理今日货品</h1>
+    <div class="game-left">
+      <section class="evidence shelf" aria-label="今日货架">
         <div class="shelf-head">
           <b>今日货架 · ${S.queue.length} 格</b>
+          <span class="shelf-sub">${total > 3 ? `第 ${S.day} 天一共 ${total} 件，左右滑动看全` : "三格各自选依据、选处置；三格都选好，底部「今日确认」才点亮"}</span>
           <span class="shelf-progress">
-            <span class="progress-wood" aria-label="今日已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} 件，共 ${S.queue.length} 件">${S.queue.map((_, i) => `<i class="${i < (outcome ? S.qi + 1 : S.qi) ? "done" : (i === S.qi && !outcome ? "half" : "")}"></i>`).join("")}</span>
-            <span class="progress-note">已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} / ${S.queue.length}</span>
+            <span class="progress-wood" aria-label="今日已选 ${done} 件，共 ${total} 件">${Array.from({ length: total }, (_, i) => {
+              const p = BATCH.map[i];
+              return `<i class="${p && p.basis && p.action ? "done" : (p && p.basis ? "half" : "")}"></i>`;
+            }).join("")}</span>
+            <span class="progress-note">已选 ${done} / ${total}</span>
           </span>
-          <span class="shelf-sub">第 ${Math.min(S.qi + 1, S.queue.length)} 件正在处置 · 已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} 件</span>
+          <span class="shelf-rail" aria-label="货架左右翻看">
+            <button class="shelf-arrow prev" id="shelfPrev" type="button" aria-label="看前面一批货">‹</button>
+            <span class="shelf-dots" id="shelfDots" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i === 0 ? "on" : ""}" data-dot="${i}"></i>`).join("")}</span>
+            <button class="shelf-arrow next" id="shelfNext" type="button" aria-label="看后面一批货">›</button>
+          </span>
+          ${!lesson && !aiEntryHidden() ? `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>` : ""}
         </div>
-        <div class="bays">
-          ${baysHTML({ lesson, outcome })}
+        ${total > 3 ? `<div class="shelf-hint" id="shelfHint">第 ${S.day} 天一共 ${total} 件，左右滑动看全</div>` : ``}
+        <div class="bays" id="shelfBays">
+          ${S.queue.map((_, i) => bayCardHTML(i, { lesson, st, price:calcSellPrice() })).join("")}
         </div>
         ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
       </section>
-      ${outcome ? "" : `      <div class="panel act-panel">
-        <h3>处置这份货</h3>
-        <div class="act-bar">
-          <div class="basis-row" id="basisRow" role="group" aria-label="选择判断依据（五选一）">
-            <span class="basis-label" id="basisLabel">${S.basisPick ? "已选依据" : "先选依据"}</span>
-            ${BASES.map(b => `<button class="basis-chip${S.basisPick === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${S.basisPick === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
-          </div>
-          <div class="act-grid${st.testing ? " is-testing" : ""}" ${st.testing ? 'style="pointer-events:none"' : ""}>
-            <button class="act sell" data-a="sell" ${!S.basisPick ? "disabled" : ""}>直接卖<small>利润 +${calcSellPrice()}${S.priceMod > 1.05 ? " · 今日高价" : S.priceMod < 0.95 ? " · 今日低价" : ""}</small></button>
-            <button class="act" data-a="process" ${!S.basisPick ? "disabled" : ""}>加工出售<small>利润 +6 · 能灭微生物</small></button>
-            <button class="act danger" data-a="discard" ${!S.basisPick ? "disabled" : ""}>扔掉<small>利润 −8</small></button>
-            <button class="act" data-a="ret" ${S.day > V410.RETURN_LAST_DAY || !S.basisPick ? "disabled" : ""}>退货<small>利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}</small></button>
-            <button class="act" data-a="keep" ${S.day >= 7 || !S.basisPick ? "disabled" : ""}>先放着<small>${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}</small></button>
-          </div>
-        </div>
-      </div>
-`}
     </div>
-    <aside class="decide ${outcome ? "has-out" : "has-act"}">
-      ${outcome ? renderOutcome(outcome) : `      <div class="panel intel-panel">
-        <h3>买情报 · 想查几个查几个</h3>
-        <div class="intel-btns${aiOn ? " has-ai" : ""}">
-          <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
-            <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
-          </button>
-          <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
-            <span class="ic">${icon("phone")}</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
-          </button>
-          <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
-            <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
-          </button>
-          ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""} aria-label="AI 情报（本地规则 · 未调用模型）">
-            <span class="ic">${icon("spark")}</span><span>AI 情报<em class="ai-local-tag">本地规则 · 未调用模型</em><small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
-          </button>` : ``}
+    <aside class="decide has-act">
+      <div class="panel intel-panel">
+        <div class="intel-top">
+          <h3>今日情报</h3>
+          <span class="intel-target">第 ${Math.min(S.qi + 1, S.queue.length)} 件 · ${esc(it.name)}</span>
         </div>
-        ${intelListHTML(st)}
+        <div class="intel-block notice-block">
+          <div class="ib-head"><span class="ib-no">便条</span><b>今日便条</b></div>
+          ${S.notice ? `<details class="notice-fold" id="noticeFold">
+            <summary><span class="nl-k">${esc(S.notice.text)}</span></summary>
+            <button class="notice-line" id="noticeBtn">
+              <span class="nl-t">${esc(S.notice.text)}</span>
+              ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
+            </button>
+          </details>` : `<p class="intel-empty">今天没有便条。</p>`}
+        </div>
+        <div class="intel-block ask-block">
+          <div class="ib-head"><span class="ib-no">供货商</span><b>问供货商</b></div>
+          <div class="intel-btns">
+            <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
+              <span class="ic">${icon("phone")}</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="intel-block test-block">
+          <div class="ib-head"><span class="ib-no">送检</span><b>送检结果</b></div>
+          <div class="intel-btns${aiOn ? " has-ai" : ""}">
+            <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
+              <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
+            </button>
+            <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
+              <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
+            </button>
+            ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""} aria-label="AI 情报（本地规则 · 未调用模型）">
+              <span class="ic">${icon("spark")}</span><span>AI 情报<em class="ai-local-tag">本地规则 · 未调用模型</em><small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
+            </button>` : ``}
+          </div>
+          ${intelListHTML(st)}
+        </div>
       </div>
       <div class="panel ledger-panel">
         <h3>今日流水</h3>
@@ -179,14 +275,7 @@ async function renderGame(){
           <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
           <div>情报支出<b>${S.ledger.intelSpent}</b></div>
         </div>
-      </div>`}
-      ${S.notice ? `<details class="notice-fold" id="noticeFold">
-        <summary><span class="nl-k">今日便条</span></summary>
-        <button class="notice-line" id="noticeBtn">
-          <span class="nl-t">${esc(S.notice.text)}</span>
-          ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
-        </button>
-      </details>` : ``}
+      </div>
       <details class="decide-more" id="decideMore">
         <summary>这几天的账 · 店签<span>长记录默认收起</span></summary>
         <div class="panel journal">
@@ -196,7 +285,8 @@ async function renderGame(){
         <div class="signoff">${pick(SIGNOFF)}</div>
       </details>
     </aside>
-  </div>`;
+  </main>
+  ${confirmBarHTML()}`;
 
   bindGameHud();
   const askBtn = document.getElementById("askManagerBtn");
@@ -204,77 +294,159 @@ async function renderGame(){
     const m = await withLazy("问店长", () => import("./manager.js"));
     m.openManager({ from:"game" });
   };
-  if(outcome){
-    app.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
-      if(app.classList.contains("fading")) return;
-      sfxTap();
-      if(S.qi + 1 >= S.queue.length){
-        app.classList.add("fading");
-        setTimeout(() => { if(!S) return; nextGoods(); route(); }, 260);
-      } else { nextGoods(); route(); }
-    });
-  }else{
-    app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
-      buyInfo(b.dataset.k); route();
-    });
-    /* v4.11 证据链：先点一行里的五选一依据，再点处置；选择依据不重绘页面 */
-    app.querySelectorAll(".basis-chip").forEach(chip => chip.onclick = () => {
-      if(S.phase !== "day" || S.outcome) return;
-      sfxTap();
-      S.basisPick = chip.dataset.b;
-      save();
-      app.querySelectorAll(".basis-chip").forEach(c => {
-        const on = c.dataset.b === S.basisPick;
+  app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
+    buyInfo(b.dataset.k); route();
+  });
+  app.querySelectorAll(".focus-btn").forEach(b => b.onclick = () => {
+    sfxTap();
+    const i = Number(b.dataset.focus) || 0;
+    BATCH.mobile = i;
+    S.qi = i;
+    save();
+    route();
+  });
+  /* 依据：只高亮当前卡，不结算 */
+  app.querySelectorAll(".basis-chip").forEach(chip => chip.onclick = () => {
+    if(S.phase !== "day" || S.outcome) return;
+    const i = Number(chip.dataset.idx) || 0;
+    const p = pickOf(i);
+    sfxTap();
+    p.basis = chip.dataset.b;
+    BATCH.mobile = i;
+    const card = chip.closest(".bay");
+    if(card){
+      card.querySelectorAll(".basis-chip").forEach(c => {
+        const on = c.dataset.b === p.basis;
         c.classList.toggle("on", on);
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      const label = document.getElementById("basisLabel");
+      const label = card.querySelector(".basis-label");
       if(label) label.textContent = "已选依据";
-      hideBasisHint();
-      app.querySelectorAll(".act").forEach(btn => {
+      card.classList.add("picked");
+      const stLabel = card.querySelector(".bay-state");
+      if(stLabel) stLabel.textContent = p.action ? "已选好" : "已选依据";
+      const stampLabel = card.querySelector(".stamp-label");
+      if(stampLabel) stampLabel.textContent = p.action ? `已选「${ACTION_TEXT[p.action]}」· 可再改` : "挑一个章，按下去";
+      card.querySelectorAll(".act").forEach(btn => {
         const a = btn.dataset.a;
         if(a === "ret" && S.day > V410.RETURN_LAST_DAY) return;
         if(a === "keep" && S.day >= 7) return;
         btn.disabled = false;
       });
-    });
-    /* v4.13 交互反馈：按钮保持原生 disabled；禁用态收不到 click，用 pointerdown/touchstart/click 兜底提示 */
-    const actBar = app.querySelector(".act-bar");
-    if(actBar){
-      const hintIfLocked = e => {
-        /* v4.17：成功处置后 S.basisPick 已清空、S.outcome 已生成，冒泡到 .act-bar 时不再误提示 */
-        if(S.basisPick || S.outcome || S.phase !== "day") return;
-        const btn = e.target && e.target.closest ? e.target.closest(".act") : null;
-        if(btn && !btn.disabled) return;
-        if(btn) showBasisHint();
-      };
-      actBar.addEventListener("pointerdown", hintIfLocked, { passive: true });
-      actBar.addEventListener("touchstart", hintIfLocked, { passive: true });
-      actBar.addEventListener("click", hintIfLocked);
     }
-    app.querySelectorAll(".act").forEach(b => b.onclick = e => {
-      if(e && e.stopPropagation) e.stopPropagation();
-      if(b.disabled) return;
-      if(!S.basisPick){ showBasisHint(); return; }
-      hideBasisHint();
-      resolve(b.dataset.a); route();
+    hideBasisHint(card ? card.querySelector(".basis-row") : null);
+  });
+  /* 处置章：只高亮，不结算；三张都选好后底部确认才可点 */
+  app.querySelectorAll(".act").forEach(btn => btn.onclick = e => {
+    if(e && e.stopPropagation) e.stopPropagation();
+    if(btn.disabled) return;
+    const i = Number(btn.dataset.idx) || 0;
+    const p = pickOf(i);
+    if(!p.basis){ showBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null); return; }
+    hideBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null);
+    sfxTap();
+    p.action = btn.dataset.a;
+    BATCH.mobile = i;
+    const card = btn.closest(".bay");
+    if(card){
+      card.querySelectorAll(".act").forEach(a => {
+        const on = a.dataset.a === p.action;
+        a.classList.toggle("selected", on);
+        a.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      card.classList.add("ready");
+      const stLabel = card.querySelector(".bay-state");
+      if(stLabel) stLabel.textContent = "已选好";
+      const stampLabel = card.querySelector(".stamp-label");
+      if(stampLabel) stampLabel.textContent = `已选「${ACTION_TEXT[p.action]}」· 可再改`;
+    }
+    refreshConfirmBar();
+  });
+  bindConfirm();
+  /* v4.28 货架横向滚动轮：左右箭头 + 进度点（第 6 天 5 件一屏看 3 张） */
+  /* 手机：点顶部进度点也能切换当前大货卡 */
+  app.querySelectorAll(".shelf-progress .progress-wood i").forEach((dot, i) => {
+    dot.style.cursor = "pointer";
+    dot.onclick = () => {
+      sfxTap();
+      BATCH.mobile = i;
+      S.qi = i;
+      save();
+      route();
+    };
+  });
+  const shelfBays = document.getElementById("shelfBays");
+  const shelfDots = document.getElementById("shelfDots");
+  if(shelfBays){
+    const cardStep = () => {
+      const card = shelfBays.querySelector(".bay");
+      if(!card) return 280;
+      const cs = getComputedStyle(shelfBays);
+      const gap = parseFloat(cs.columnGap || cs.gap || "12") || 12;
+      return card.getBoundingClientRect().width + gap;
+    };
+    const syncDots = () => {
+      if(!shelfDots) return;
+      const step = cardStep();
+      const idx = Math.max(0, Math.min(shelfDots.children.length - 1, Math.round(shelfBays.scrollLeft / step)));
+      [...shelfDots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
+    };
+    const prev = document.getElementById("shelfPrev");
+    const next = document.getElementById("shelfNext");
+    if(prev) prev.onclick = () => { sfxTap(); shelfBays.scrollBy({ left:-cardStep(), behavior:"smooth" }); };
+    if(next) next.onclick = () => { sfxTap(); shelfBays.scrollBy({ left:cardStep(), behavior:"smooth" }); };
+    shelfBays.addEventListener("scroll", syncDots, { passive:true });
+    if(shelfDots) [...shelfDots.children].forEach((d, i) => d.onclick = () => {
+      sfxTap();
+      shelfBays.scrollTo({ left:i * cardStep(), behavior:"smooth" });
     });
+    syncDots();
   }
+  /* v4.13 交互反馈：按钮保持原生 disabled；禁用态收不到 click，用 pointerdown/touchstart/click 兜底提示 */
+  app.querySelectorAll(".act-grid").forEach(grid => {
+    const hintIfLocked = e => {
+      if(S.phase !== "day" || S.outcome) return;
+      const btn = e.target && e.target.closest ? e.target.closest(".act") : null;
+      if(btn && !btn.disabled) return;
+      const i = btn ? (Number(btn.dataset.idx) || 0) : 0;
+      const p = BATCH.map[i];
+      if(p && p.basis) return;
+      if(btn) showBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null);
+    };
+    grid.addEventListener("pointerdown", hintIfLocked, { passive: true });
+    grid.addEventListener("touchstart", hintIfLocked, { passive: true });
+    grid.addEventListener("click", hintIfLocked);
+  });
+  const nextBay = document.getElementById("nextBayBtn");
+  if(nextBay) nextBay.onclick = () => {
+    sfxTap();
+    let nxt = -1;
+    for(let k = 1; k <= batchLimit(); k++){
+      const j = (BATCH.mobile + k) % batchLimit();
+      const p = BATCH.map[j];
+      if(!(p && p.basis && p.action)){ nxt = j; break; }
+    }
+    if(nxt < 0) nxt = (BATCH.mobile + 1) % batchLimit();
+    BATCH.mobile = nxt;
+    S.qi = nxt;
+    save();
+    route();
+  };
   bindDepthPanels(app);
-  if(outcome) playDelta(); else maybeGuide();
+  maybeGuide();
 }
 
 /* ---------- v4.13 交互反馈：未选依据点禁用的处置按钮 ---------- */
 let basisHintTimer = null;
-function hideBasisHint(){
+function hideBasisHint(rowArg){
   if(basisHintTimer){ clearTimeout(basisHintTimer); basisHintTimer = null; }
   const t = document.getElementById("basisHintToast");
   if(t) t.classList.remove("show");
-  const row = document.getElementById("basisRow");
-  if(row) row.classList.remove("need-basis");
+  const rows = rowArg ? [rowArg] : [...document.querySelectorAll(".basis-row")];
+  rows.forEach(r => r.classList.remove("need-basis"));
 }
-function showBasisHint(){
-  const row = document.getElementById("basisRow");
+function showBasisHint(rowArg){
+  const row = rowArg || document.getElementById("basisRow");
   let t = document.getElementById("basisHintToast");
   if(!t){
     t = document.createElement("div");
@@ -436,7 +608,7 @@ function renderMorning(){
                       e.p ? `利润 ${e.p}` : ""
                     ].filter(Boolean).join(" · ")}</span>`}<span>${esc(e.text)}</span></div>`).join("")}
         </div>`
-      : `<p>${["货已经在门口了。今天也是三份。","夜里没什么事。你开门、开灯、把菜摆上摊。","早市的老人已经等在门口了。","今天到货的时候，你多看了一眼来路。"][(S.day - 1) % 4]}</p>`}
+      : `<p>${["货已经在门口了。今天也是三份。","夜里没什么事。你开门、开灯，把菜摆上摊。","早市的老人已经等在门口了。","今天到货的时候，你多看了一眼来路。"][(S.day - 1) % 4]}</p>`}
       ${S.day in RULES_DAILY ? `<p style="background:var(--amber-soft);border-radius:12px;padding:11px 13px;font-size:13px">📖 手册新增一条：<b>${esc(RULES_DAILY[S.day])}</b></p>` : ``}
       <button class="btn" id="openShopBtn">开门迎客</button>
     </div>
@@ -445,51 +617,213 @@ function renderMorning(){
   document.getElementById("openShopBtn").onclick = () => { sfxDoor(); S.phase = "day"; save(); route(); };
 }
 
-/* ---------- 夜晚 ---------- */
+/* ---------- v4.28 今日账本 · 收摊复盘（替代原夜晚页） ---------- */
+function verdictForRec(rec){
+  if(!rec) return { cls:"warn", t:"已记录" };
+  if(rec.guessedRight) return { cls:"warn", t:"蒙对" };
+  if(rec.waste) return { cls:"warn", t:"好货被扔" };
+  if(rec.correct && rec.basisCorrect !== false) return { cls:"good", t:"判断站得住" };
+  if(rec.correct && rec.basisCorrect === false) return { cls:"warn", t:"蒙对" };
+  if(!rec.correct && rec.basisCorrect) return { cls:"bad", t:"依据对 · 处置偏了" };
+  return { cls:"bad", t:"判断偏了" };
+}
+function ledgerStamp(rec){
+  if(rec.correct) return { cls:"green", label:"处置妥当" };
+  if(rec.waste) return { cls:"red", label:"误判可悟" };
+  if(rec.truth === "toxin" || rec.truth === "lethal" || rec.truth === "microbe") return { cls:"red warn", label:"别吃错" };
+  return { cls:"red", label:"误判可悟" };
+}
+function itemForRec(rec){
+  const key = Object.keys(ITEMS).find(k => ITEMS[k].name === rec.id) || rec.id;
+  return { key, item:ITEMS[key] || { scene:"apple1", name:rec.id, agent:rec.agent || "", source:rec.source || "" } };
+}
+function flowDesc(rec){
+  const { key, item } = itemForRec(rec);
+  const dep = DEPTH[key] || {};
+  if(dep.mech) return dep.mech;
+  return TRUTH_DESC[rec.truth] || rec.note || "已记录这次处置。";
+}
+function flowRowHTML(rec){
+  const { item } = itemForRec(rec);
+  const verdict = verdictForRec(rec);
+  const stamp = ledgerStamp(rec);
+  const pickLabel = rec.basisLabel || "";
+  const pickNote = typeof rec.basisCorrect === "boolean" ? (rec.basisCorrect ? "依据对得上" : "依据不对") : "";
+  const d = rec.delta || {};
+  const pTxt = typeof d.p === "number" ? d.p : 0;
+  const deltaTxt = (rec.action === "discard" || rec.action === "ret")
+    ? `记入损耗 ${pTxt} 元`
+    : (rec.action === "sell" || rec.action === "process")
+      ? `利润 ${pTxt >= 0 ? "+" : ""}${pTxt} 元`
+      : "留到明天再判断";
+  const { key, item: srcItem } = itemForRec(rec);
+  const dep = DEPTH[key] || {};
+  const actionTxt = {sell:"卖掉",process:"加工出售",discard:"扔掉",ret:"退货",keep:"先放着"}[rec.action] || actionLabel(rec.action);
+  const correctTxt = rec.basisCorrect === true ? "依据对得上" : rec.basisCorrect === false ? "依据不对" : "没有单独判断依据";
+  const knowTxt = `${flowDesc(rec)}${rec.source || srcItem.source ? ` · 出处：${rec.source || srcItem.source}` : ""}`;
+  return `<article class="flow-row" data-flow-idx="${rec.idx || 1}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(rec.id)} · 点击展开复盘">
+    <div class="flow-line">
+      <div class="flow-ic" aria-hidden="true">${sceneSVG(item.scene || "apple1")}</div>
+      <div class="flow-main">
+        <h3>${esc(rec.id)}</h3>
+        <div class="flow-act${rec.correct ? " ok" : ""}">你的处置：<b>${esc(actionTxt)}</b> · ${esc(deltaTxt)}</div>
+      </div>
+      <div class="row-stamp ${stamp.cls}">${stamp.label}</div>
+      <span class="flow-caret" aria-hidden="true">▾</span>
+    </div>
+    <div class="flow-detail" hidden>
+      <p class="flow-desc">${esc(flowDesc(rec))}</p>
+      <dl class="flow-dl">
+        <div><dt>你的依据</dt><dd>${esc(pickLabel || "未记录")}</dd></div>
+        <div><dt>你的处置</dt><dd>${esc(actionTxt)} · ${esc(deltaTxt)}</dd></div>
+        <div><dt>依据对不对</dt><dd>${esc(correctTxt)}</dd></div>
+        <div><dt>一句知识点 + 出处</dt><dd>${esc(knowTxt)}</dd></div>
+      </dl>
+      <div class="flow-outcome outcome">
+        <span class="oc-badge ${verdict.cls}">${verdict.t}</span>
+        ${pickLabel ? `<p class="basis basis-pick"><b>判断依据</b>${esc(pickLabel)}${pickNote ? ` · ${pickNote}` : ""}${rec.guessedRight ? " · 处置对但依据不对（蒙对）" : rec.correct === false && rec.basisCorrect ? " · 依据对但处置不对" : ""}</p>` : ``}
+        <p>${esc(rec.result || "")}</p>
+      </div>
+    </div>
+  </article>`;
+}
+function nextDayPreview(){
+  if(S.day >= 7) return "第七天已经打烊，收好账本，去看看这七天的结局。";
+  const nextIds = (S.days && S.days[S.day]) || [];
+  const names = nextIds.slice(0, 3).map(id => (ITEMS[id] && ITEMS[id].name) || id).filter(Boolean);
+  const carried = S.carried.length;
+  return `${names.length ? "明天到货：" + names.join("、") : "明天还有新货到摊"}${carried ? `；后仓还有 ${carried} 份隔夜货` : ""}。明天见。`;
+}
+
 async function renderNight(){
-  const n = S.night;
+  const n = S.night || { title:"", paras:[], fx:[] };
   const lesson = S.mode === "lesson";
   const dayImp = buildDayImpact(S.day, S.log, S.ledger);
   const quote = SIGNOFF[(Math.max(1, S.day) - 1) % SIGNOFF.length];
   const { aiDayReviewHTML, bindDayReview, hydrateDayReview } = await import("./manager.js");
   const { closePoster, makeResultCard, posterError } = await import("./posters.js");
   if(document.querySelector(".poster-panel")) closePoster();
+  const logs = (S.log || []).filter(x => x && x.day === S.day);
+  const total = logs.length;
+  const good = logs.filter(x => x.correct).length;
+  const reflect = total - good;
+  const g = gallery();
+  const gKeys = Object.keys(ENDINGS);
+  const lit = gKeys.filter(k => g[k]).length;
+  const pct = Math.round(lit / Math.max(1, gKeys.length) * 100);
+  const delta = S.lastDelta || {};
+  const deltaHTML = ["H","P","T"].map(k => {
+    const v = delta[k];
+    if(!v) return "";
+    const label = k === "H" ? "健康" : k === "P" ? "利润" : "信任";
+    return `<span class="ledger-delta-chip"><em>${label}</em><b class="float-delta ${v > 0 ? "up" : "down"}">${v > 0 ? "+" : ""}${v}</b></span>`;
+  }).join("");
+  const sourceRows = logs.map((rec, i) => {
+    const { key, item: it } = itemForRec(rec);
+    const dep = DEPTH[key] || {};
+    return `<div class="ledger-src-row" data-src-idx="${i}">
+      <b>${esc(rec.id)}</b>
+      <span>${esc(rec.agent || it.agent || "—")}</span>
+      <small>${esc(rec.source || it.source || "暂无专项权威来源")}${dep.mech ? " · " + esc(dep.mech) : ""}</small>
+    </div>`;
+  }).join("");
   app.innerHTML = `
-  <main class="overlay night-overlay">
-    <h1 class="sr-only">第 ${S.day} 天 · 夜晚结算</h1>
-    <div class="sheet-card dark night-sheet">
-      <div class="night-cols">
-        <section class="night-main">
-          <div class="night-top">
-            <div class="kicker">第 ${S.day} 天 · 夜</div>
-            ${lesson ? "" : `<button class="result-jump" id="resultJump" type="button">${icon("file")} 结果卡</button>`}
-          </div>
-          <div class="moon"></div>
-          <h2>${esc(n.title)}</h2>
-          ${n.paras.map((p, i) => `<p class="nline" style="animation-delay:${0.12 + i * 0.2}s">${esc(p)}</p>`).join("")}
-          ${n.fx.length ? `<div class="fx-list">${n.fx.map(f =>
-            `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span style="opacity:.85">${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
-          <div class="ledger" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#B9C7BE">
-            <div>卖出<b style="color:#F3EFE4">${S.ledger.sold}</b></div>
-            <div>丢弃/退回<b style="color:#F3EFE4">${S.ledger.dumped}</b></div>
-            <div>情报支出<b style="color:#F3EFE4">${S.ledger.intelSpent}</b></div>
-          </div>
-          ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger), null, lesson)}
-        </section>
-        <aside class="night-side">
-          ${impactBillHTML(dayImp, "day")}
-          ${lesson ? "" : `<div class="result-dock" id="resultDock">
-            <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
-            <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
-            <div class="poster-panel" id="posterPreview" hidden></div>
-          </div>`}
-          <div class="night-quote"><span>今日一句</span><p>${esc(quote)}</p></div>
-          <div class="night-cta">
-            <button class="btn" id="nightBtn">${lesson ? (S.day >= 7 ? "看看这七天的结局" : "继续下一天") : (S.day >= 7 ? "看看这七天的结局" : "睡到明天")}</button>
-          </div>
-        </aside>
+  <main class="ledger-page v428-ledger">
+    <h1 class="sr-only">第 ${S.day} 天 · 日终结算 · 今日账本 · 收摊复盘</h1>
+    <header class="topbar ledger-topbar">
+      <div class="brand">校园食品安全公益课 · 七日菜店</div>
+      <div class="top-right">
+        <span class="ver">${esc(VERSION)}</span>
+        <button class="paper-btn ledger-quit" id="quitBtn" type="button" aria-label="暂存并回到首页">回首页</button>
       </div>
+    </header>
+    <section class="ledger-bar" aria-label="今日账本 · 收摊复盘">
+      <div class="bar-left">
+        <span class="bar-kicker">第 ${S.day} 天 · 日终结算票</span>
+        <h1>今日账本 <em>·</em> 收摊复盘</h1>
+        <div class="bar-sub">每一笔处置都记下了依据和去处，错在哪一步，现在就拆明白${deltaHTML ? `<span class="ledger-delta">${deltaHTML}</span>` : ""}</div>
+      </div>
+      <div class="bar-tickets" aria-label="今日处置 ${total} 件，处置妥当 ${good} 件，需要复盘 ${reflect} 件">
+        <div class="bar-ticket"><small>今日处置</small><b>${total}<span>件</span></b></div>
+        <div class="bar-ticket"><small>处置妥当</small><b>${good}<span>件</span></b></div>
+        <div class="bar-ticket"><small>需要复盘</small><b>${reflect}<span>件</span></b></div>
+      </div>
+    </section>
+    <div class="ledger-main">
+      <div class="seam-seal" aria-hidden="true"><span>日终</span><span>核算</span></div>
+      <section class="sheet ledger-sheet" aria-label="今日 ${total} 笔处理流水">
+        <div class="sheet-head">
+          <div>
+            <span class="hand-kicker">今日流水</span>
+            <h2>今日 ${total} 笔处置流水</h2>
+          </div>
+          <span class="sheet-note">点击回放可看科普出处</span>
+        </div>
+        <div class="flow-list">
+          ${logs.length ? logs.map(flowRowHTML).join("") : `<p class="flow-empty">今天没有处理记录。</p>`}
+        </div>
+        <div class="sheet-actions">
+          <button class="paper-btn" id="printLedgerBtn" type="button">打印今日结账簿</button>
+          <button class="paper-btn" id="daySourcesBtn" type="button" aria-expanded="false" aria-controls="daySourcesPanel">查看 ${total} 条科普依据 ↗</button>
+        </div>
+        <div class="ledger-sources" id="daySourcesPanel" hidden>${sourceRows || "<p>今天没有可列出的依据。</p>"}</div>
+      </section>
+      <section class="sheet atlas-sheet" aria-label="七日结局图鉴">
+        <div class="sheet-head">
+          <div>
+            <span class="hand-kicker">结局收集</span>
+            <h2>七日结局图鉴</h2>
+          </div>
+          <span class="sheet-note">多周目收集</span>
+        </div>
+        <div class="atlas-stat">
+          <span class="pre">已点亮</span><b>${lit}</b><span class="of">/ ${gKeys.length} 种结局</span>
+          <span class="hint">每一局选择都会改写结局</span>
+        </div>
+        <div class="atlas-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="atlas-grid" aria-label="${gKeys.length} 个结局：${lit} 个已点亮，${gKeys.length - lit} 个未解锁">
+          ${gKeys.map(k => g[k]
+            ? `<div class="atlas-cell lit">${esc(ENDINGS[k].title)}</div>`
+            : `<div class="atlas-cell locked"><i class="atlas-lock" aria-hidden="true">?</i><span>未解锁</span></div>`).join("")}
+        </div>
+        <div class="tomorrow">
+          <span class="tomorrow-label">明日预告 · 第 ${Math.min(8, S.day + 1)} 天</span>
+          <p>${esc(nextDayPreview())}</p>
+        </div>
+        <div class="atlas-actions">
+          <button class="primary-btn" id="nightBtn" type="button">${S.day >= 7 ? "收好账本 · 看看这七天的结局 →" : `收好账本 · 进入第 ${S.day + 1} 天 →`}</button>
+          <button class="secondary-btn" id="restTodayBtn" type="button">今天先玩到这里（本机已存档）</button>
+        </div>
+        <div class="night-quote"><span>今日一句</span><p>${esc(quote)}</p></div>
+      </section>
     </div>
+    <details class="ledger-fold" id="nightNarrativeFold">
+      <summary>夜晚叙事 · 今日流水 · 结果卡</summary>
+      <div class="night-narrative">
+        <div class="kicker">第 ${S.day} 天 · 夜</div>
+        <h2>${esc(n.title)}</h2>
+        ${n.paras.map((p, i) => `<p class="nline">${esc(p)}</p>`).join("")}
+        ${n.fx.length ? `<div class="fx-list">${n.fx.map(f => `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span>${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+        <div class="ledger night-ledger">
+          <div>卖出<b>${S.ledger.sold}</b></div>
+          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
+          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
+        </div>
+        ${lesson ? "" : `<div class="result-dock" id="resultDock">
+          <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
+          <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
+          <div class="poster-panel" id="posterPreview" hidden></div>
+        </div>`}
+      </div>
+    </details>
+    <details class="ledger-fold" id="dayReviewFold">
+      <summary>日终复盘 · AI 店长与影响估算</summary>
+      <div class="ledger-review">
+        ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger), null, lesson)}
+        ${impactBillHTML(dayImp, "day")}
+      </div>
+    </details>
+    <footer class="footer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</footer>
   </main>`;
   sfxNight();
   bindImpactCopy(dayImp, "day");
@@ -501,9 +835,38 @@ async function renderNight(){
     try{ if(makeResultCard("day") === false) posterError("result", "今天还没有判断记录，先做完一份货再生成结果卡。"); }
     catch(err){ posterError("result"); }
   };
-  /* v4.13.1：首屏顶部就有一个结果卡入口，不用滚到页尾找 */
-  const rj = document.getElementById("resultJump");
-  if(rj) rj.onclick = () => { if(rc) rc.click(); };
+  const printBtn = document.getElementById("printLedgerBtn");
+  if(printBtn) printBtn.onclick = () => { sfxTap(); window.print(); };
+  const srcBtn = document.getElementById("daySourcesBtn");
+  const srcPanel = document.getElementById("daySourcesPanel");
+  if(srcBtn && srcPanel) srcBtn.onclick = () => {
+    sfxTap();
+    const open = srcPanel.hidden;
+    srcPanel.hidden = !open;
+    srcBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  app.querySelectorAll(".flow-row").forEach((row, i) => {
+    const detail = row.querySelector(".flow-detail");
+    const replay = () => {
+      sfxTap();
+      const open = row.classList.toggle("open");
+      row.setAttribute("aria-expanded", open ? "true" : "false");
+      if(detail) detail.hidden = !open;
+      if(open && srcPanel && srcBtn){
+        srcPanel.hidden = false;
+        srcBtn.setAttribute("aria-expanded", "true");
+        srcPanel.querySelectorAll(".ledger-src-row").forEach(x => x.classList.toggle("on", x.dataset.srcIdx === String(i)));
+        const target = srcPanel.querySelector(`[data-src-idx="${i}"]`);
+        if(target) target.scrollIntoView({ block:"nearest" });
+      }
+    };
+    row.onclick = replay;
+    row.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); replay(); } };
+  });
+  const rest = document.getElementById("restTodayBtn");
+  if(rest) rest.onclick = () => { sfxTap(); save(); setS(null); route(); };
+  const quit = document.getElementById("quitBtn");
+  if(quit) quit.onclick = () => { sfxTap(); save(); setS(null); route(); };
   document.getElementById("nightBtn").onclick = () => { sfxTap(); nextDay(); route(); };
 }
 

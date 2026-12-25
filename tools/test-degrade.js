@@ -251,10 +251,11 @@ async function main(){
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(800);
       const game = await page.evaluate(`(()=>{
-        const acts = [...document.querySelectorAll(".act")];
-        return { n:acts.length, prompt:!!document.querySelector(".prompt") };
+        const bays = [...document.querySelectorAll(".bay")];
+        const acts = [...(bays[0] || document).querySelectorAll(".act")];
+        return { n:acts.length, prompt:!!document.querySelector(".prompt"), bays:bays.length };
       })()`);
-      check(`${tag} 无服务端仍能开张游玩`, game.n === 5 && game.prompt);
+      check(`${tag} 无服务端仍能开张游玩`, game.n === 5 && game.prompt && game.bays >= 3);
     }
 
     /* v4.8：服务端在线但未配置外部 REST KV（MemoryStore）→ 不持久 · 榜单不可用，禁用提交且不写假数据 */

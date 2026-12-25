@@ -187,7 +187,7 @@ function renderHome(){
     sfxTap();
     location.href = location.pathname + "?rescue=1";
   };
-  document.getElementById("homeMenuBtn").onclick = () => openHomeMenu(picked);
+  document.getElementById("homeMenuBtn").onclick = () => openOverview(picked);
   const moreBtn = document.getElementById("homeMoreBtn"), moreFold = document.getElementById("homeMoreFold");
   if(moreBtn && moreFold) moreBtn.onclick = () => {
     sfxTap();
@@ -229,9 +229,14 @@ function showHomeEntryToast(text){
   setTimeout(() => { if(t.parentNode) t.remove(); }, 1900);
 }
 
+/* v4.28 原抽屉 DOM 只保留给测试用（默认隐藏），用户路径不再出现侧滑抽屉 */
 function openHomeMenu(picked){
   sfxTap();
   closeAllDrawers();
+  const wrap = buildLegacyMenu(picked);
+  document.body.appendChild(wrap);
+}
+function buildLegacyMenu(picked){
   const saved = hasSave();
   const rawSave = readSave();
   const dk = dateKey();
@@ -312,7 +317,6 @@ function openHomeMenu(picked){
       ${group("Class", "install", "课堂与设置", "课堂 · 家庭卡 · 账本 · 大字版 · 设置", classBody)}
     </div>
   </div>`;
-  document.body.appendChild(wrap);
   wrap.querySelector(".drawer-mask").onclick = closeAllDrawers;
   /* v4.21 手风琴：默认只露出 4 个组头；展开一组时收起其它组 */
   const heads = [...wrap.querySelectorAll(".hm-group-head")];
@@ -392,6 +396,187 @@ function openHomeMenu(picked){
     disc.setAttribute("aria-expanded", open ? "true" : "false");
     sfxTap();
   };
+  return wrap;
+}
+
+/* ---------- v4.28 功能总览页（整页悬浮，非侧滑抽屉） ---------- */
+let ovEscBound = false;
+function openWip(label){
+  sfxTap();
+  const wrap = document.createElement("div");
+  wrap.className = "wip-page";
+  wrap.innerHTML = `<div class="wip-card">
+    <div class="wip-kicker">功能总览 · 占位</div>
+    <h1>${esc(label)}</h1>
+    <p>这一块还没做完，MVP 这一版只开放经营页、今日账本与功能总览，其余入口先留纸卡占位，不留空链接。</p>
+    <div class="wip-badge">第 2 批上线</div>
+    <div class="wip-actions">
+      <button class="paper-btn" id="wipBackOv" type="button">返回功能总览</button>
+      <button class="paper-btn" id="wipHome" type="button">回首页</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector("#wipBackOv").onclick = () => {
+    closeAllDrawers();
+    openOverview(pickedSeasonCache);
+  };
+  wrap.querySelector("#wipHome").onclick = () => {
+    closeAllDrawers();
+    save();
+    setS(null);
+    renderHome();
+  };
+  wrap.querySelector("#wipBackOv").focus();
+}
+let pickedSeasonCache = "autumn";
+function openOverview(picked){
+  pickedSeasonCache = picked || pickedSeasonCache || "autumn";
+  sfxTap();
+  closeAllDrawers();
+  const saved = hasSave();
+  const rawSave = readSave();
+  const dk = dateKey();
+  const drec = dailyRecord(dk);
+  const dRunning = !!(rawSave && rawSave.mode === "daily" && rawSave.dateKey === dk && !drec);
+  const crec = challengeRecord(dk);
+  const gN = Object.keys(gallery()).length;
+  const sDay = (rawSave && rawSave.day) ? rawSave.day : 1;
+  const sN = (rawSave && Array.isArray(rawSave.queue) && rawSave.queue.length) ? rawSave.queue.length : (DAYS[sDay - 1] || DAYS[0]).length;
+  const state = saved ? "saved" : (trialDone() ? "tried" : "fresh");
+  const item = (id, ic, title, small, badge, wip) =>
+    `<button class="ov-item" id="${id}" type="button"${wip ? ' data-wip="1"' : ""}><span class="ov-ic">${icon(ic)}</span><span class="ov-tx"><b>${title}</b><small>${small}</small></span>${badge ? `<span class="ov-badge${wip ? " wip" : ""}">${badge}</span>` : ""}</button>`;
+  const group = (key, title, sub, body, extra = "") => `
+    <section class="ov-group" data-group="${key}" aria-label="${esc(title)}">
+      <div class="ov-group-head"><b>${title}</b><span>${sub}</span></div>
+      <div class="ov-list">${body}</div>${extra}
+    </section>`;
+  const startBody = [
+    item("ovStart", "leaf", state === "saved" ? "继续营业" : "开张", state === "saved" ? `第 ${sDay} 天 · 今日 ${sN} 份` : "7 天 · 23 次判断"),
+    item("ovTrial", "clock", "试吃关", "固定教学货 · 30 秒 · 不写存档"),
+    item("ovDaily", "calendar", "每日一局", drec ? `今日已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : "按日期播种 · 同一批货"),
+    item("ovChallenge", "target", "每日挑战", crec ? `今日已完成 · ${crec.score} 分` : "今日 5 题短局"),
+    item("ovNews", "news", "今日小报", "一张便条 · 指向一件货")
+  ].join("");
+  const mineBody = [
+    item("ovAch", "trophy", "成就", `行为 · 收集 · 隐藏 · 已点亮 ${achCount()}/${ACHIEVEMENTS.length}`, `${achCount()}/${ACHIEVEMENTS.length}`, true),
+    item("ovGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `已点亮 ${gN}/${Object.keys(ENDINGS).length}`, `${gN}/${Object.keys(ENDINGS).length}`, true),
+    item("ovDossier", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`),
+    item("ovLog", "receipt", "决策日志", "上一局每一单怎么走的", "待上线", true)
+  ].join("");
+  const learnBody = [
+    item("ovTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "待上线", true),
+    item("ovCoach", "compass", "诊断教练", "本机规则诊断 + 一个追问", "待上线", true),
+    item("ovSrc", "sources", "科普依据", "出处与证据等级", "待上线", true),
+    item("ovMarket", "chart", "市场行情", "菜价走势 · 季节预告"),
+    item("ovRule", "book", "规则手册", "四种状态与每天解锁的规则", "待上线", true),
+    item("ovPhoto", "camera", "拍照辅助", "未配视觉模型时手动选货与症状", "待上线", true),
+    item("ovAiManager", "spark", "AI 店长", "本机模式 · 未配置模型时为本地规则", "待上线", true)
+  ].join("");
+  const classBody = [
+    item("ovFoodClass", "book", "校园食品安全课", "45 分钟 · 前测 + 七日体验 + 后测"),
+    item("ovTeacher", "file", "教师端", "汇总 FC1- 回执 · A4 打印报告"),
+    item("ovFamily", "share", "家庭带回家卡", "3 个生活场景 · 约 3 分钟 · 不计分"),
+    item("ovFamilyLedger", "scale", "家庭低碳账本", "本局误扔好货 · 重量与碳排估算"),
+    item("ovElder", "book", "社区大字版", "大字 · 高对比 · 看一袋菜与今日账本"),
+    item("ovRescue", "target", "30 秒复核台", "别扔错别吃错 · AI 只做观察，规则来判定"),
+    item("ovClass", "target", "联网班级", "班级码 · 完成率与卡点"),
+    item("ovMute", MUTED ? "mute" : "sound", "音效", MUTED ? "已关闭 · 点一下开启" : "已开启 · 点一下关闭"),
+    item("ovAiIntel", "spark", "AI 情报", aiIntelEnabled() ? "已开启 · 本地规则 · 未调用模型" : "默认关闭 · 本地规则 · 未调用模型"),
+    item("ovAiUsage", "spark", "AI 使用情况", "当前模式 · 模型名 · 会话次数"),
+    item("ovChangelog", "update", "更新日志", `当前版本 ${VERSION}`),
+    item("ovInstall", "install", "安装", "添加到桌面 · 离线也能打开"),
+    `<button class="ov-item" id="ovDisclaimer" type="button" aria-expanded="false" aria-controls="ovLegal"><span class="ov-ic">${icon("book")}</span><span class="ov-tx"><b>免责声明</b><small>科普演示 · 不构成食品安全或医疗建议</small></span></button>`
+  ].join("");
+  const wrap = document.createElement("div");
+  wrap.className = "ov-page";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.setAttribute("aria-label", "功能总览");
+  wrap.innerHTML = `
+    <header class="ov-top">
+      <div class="ov-title-wrap">
+        <h1 class="ov-title">功能总览</h1>
+        <span class="ov-sub">四组入口 · 先做能用的事，其余第 2 批上线</span>
+      </div>
+      <button class="ov-close" id="ovClose" type="button" aria-label="关闭功能总览">关闭 ✕</button>
+    </header>
+    <div class="ov-groups">
+      ${group("Start", "开始与今日", "开张 · 试吃 · 每日一局 · 每日挑战 · 今日小报", startBody)}
+      ${group("Mine", "我的记录", "成就 · 结局图鉴 · 病害档案 · 决策日志", mineBody)}
+      ${group("Learn", "学习与经营工具", "训练 · 诊断教练 · 科普依据 · 市场行情 · 规则手册 · 拍照辅助 · AI 店长", learnBody)}
+      ${group("Class", "课堂、公益与设置", "校园课 · 教师端 · 家庭卡 · 低碳账本 · 大字版 · 复核台 · 联网班级 · 设置", classBody, `<p class="ov-legal" id="ovLegal" hidden>本作品为科普演示，不构成食品安全、医疗或经营建议。具体判断请以权威标准与专业机构意见为准；逐条依据见「科普依据」。</p>`)}
+    </div>
+    <div class="ov-foot">七日菜店 · ${esc(VERSION)} · 本机存档 · 不联网也能玩</div>`;
+  /* 原抽屉 DOM 保留在总览里（隐藏）给旧测试用；用户路径不会看到抽屉 */
+  const legacy = buildLegacyMenu(picked);
+  legacy.classList.add("legacy-home-menu");
+  legacy.setAttribute("aria-hidden", "true");
+  wrap.appendChild(legacy);
+  document.body.appendChild(wrap);
+  const close = () => { closeAllDrawers(); };
+  wrap.querySelector("#ovClose").onclick = close;
+  if(!ovEscBound){
+    ovEscBound = true;
+    document.addEventListener("keydown", e => {
+      if(e.key === "Escape" && document.querySelector(".ov-page, .wip-page")) closeAllDrawers();
+    });
+  }
+  const closeThen = fn => () => { closeAllDrawers(); fn(); };
+  const bind = (id, fn) => { const b = wrap.querySelector("#" + id); if(b) b.onclick = fn; };
+  const lazy = (id, label, loader, fn) => bind(id, async () => {
+    closeAllDrawers();
+    const m = await withLazy(label, loader);
+    fn(m);
+  });
+  const wip = label => closeThen(() => openWip(label));
+  bind("ovStart", closeThen(() => { if(saved && load()) route(); else { newGame(picked); save(); route(); } }));
+  bind("ovTrial", closeThen(async () => {
+    const m = await withLazy("试吃关", () => import("./trial.js"));
+    m.openTrial({ season: picked });
+  }));
+  lazy("ovDaily", "每日一局", () => import("./modules.js"), m => m.openDaily());
+  lazy("ovChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
+  lazy("ovNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
+  bind("ovAch", wip("成就墙"));
+  bind("ovGal", wip("结局图鉴"));
+  bind("ovLog", wip("决策日志"));
+  bind("ovTrain", wip("专项训练"));
+  bind("ovCoach", wip("诊断教练"));
+  bind("ovSrc", wip("科普依据"));
+  bind("ovRule", wip("规则手册"));
+  bind("ovPhoto", wip("拍照辅助"));
+  bind("ovAiManager", wip("AI 店长"));
+  lazy("ovDossier", "病害档案", () => import("./drawers.js"), m => m.openDossier());
+  lazy("ovMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
+  bind("ovFoodClass", closeThen(() => { location.href = location.pathname + "?lesson=1"; }));
+  bind("ovTeacher", closeThen(() => { location.href = location.pathname + "?lesson=result"; }));
+  bind("ovFamily", closeThen(() => { location.href = location.pathname + "?family=1"; }));
+  lazy("ovFamilyLedger", "家庭低碳账本", () => import("./ledger.js"), m => m.openLedger({ fromApp:true }));
+  bind("ovElder", closeThen(() => { location.href = location.pathname + "?elder=1"; }));
+  bind("ovRescue", closeThen(() => { location.href = location.pathname + "?rescue=1"; }));
+  lazy("ovClass", "联网班级", () => import("./community.js"), m => m.openClassroom());
+  bind("ovMute", () => { setMute(!MUTED); closeAllDrawers(); openOverview(picked); });
+  bind("ovAiIntel", () => {
+    const on = !aiIntelEnabled();
+    setAiIntelEnabled(on);
+    closeAllDrawers();
+    document.dispatchEvent(new CustomEvent("qcr:ai-intel-visibility"));
+    showHomeEntryToast(on ? "AI 情报已开启（默认关闭）" : "AI 情报已关闭（默认关闭）");
+    openOverview(picked);
+  });
+  lazy("ovAiUsage", "AI 使用情况", () => import("./ai-usage-ui.js"), m => m.openAiUsage());
+  bind("ovChangelog", closeThen(openChangelog));
+  bind("ovInstall", closeThen(installPWA));
+  const disc = wrap.querySelector("#ovDisclaimer");
+  const legal = wrap.querySelector("#ovLegal");
+  if(disc && legal) disc.onclick = () => {
+    const open = legal.hidden;
+    legal.hidden = !open;
+    disc.setAttribute("aria-expanded", open ? "true" : "false");
+    sfxTap();
+  };
+  const closeBtn = wrap.querySelector("#ovClose");
+  if(closeBtn) closeBtn.focus();
 }
 
 /* 结局图鉴（首页菜单入口，复用手风琴图鉴块） */

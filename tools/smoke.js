@@ -38,6 +38,45 @@ function serve(){
 
 function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
+/* v4.28：经营页改成「三张卡各自选依据 + 处置，最后点今日确认一次结算」。
+   测试用这个助手按卡片下标选择依据与处置，再点底部今日确认。
+   basis / action 可以是字符串（全部同选）或按下标给的数组；skip 卡自动跳过。 */
+async function batchResolve(page, opts = {}){
+  const basis = opts.basis ?? "date";
+  const action = opts.action ?? "sell";
+  const wait = opts.wait ?? 520;
+  const info = await page.evaluate(`(() => {
+    const pick = (v, i) => Array.isArray(v) ? (v[i] ?? v[v.length - 1]) : v;
+    const bays = [...document.querySelectorAll(".bay")].filter(b => !b.classList.contains("skip"));
+    bays.forEach((bay, i) => {
+      const b = pick(${JSON.stringify(basis)}, i), a = pick(${JSON.stringify(action)}, i);
+      const chip = bay.querySelector('.basis-chip[data-b="' + b + '"]') || bay.querySelector(".basis-chip");
+      if(chip) chip.click();
+      const act = bay.querySelector('.act[data-a="' + a + '"]');
+      if(act && !act.disabled) act.click();
+    });
+    const btn = document.getElementById("confirmBatchBtn");
+    const before = { bays: bays.length, disabled: btn ? btn.disabled : null, label: btn ? btn.textContent : "" };
+    if(btn && !btn.disabled) btn.click();
+    return before;
+  })()`);
+  await sleep(wait);
+  return info;
+}
+async function waitFor(page, sel, timeout = 2500){
+  const t0 = Date.now();
+  while(Date.now() - t0 < timeout){
+    const ok = await page.evaluate(`!!document.querySelector(${JSON.stringify(sel)})`);
+    if(ok) return true;
+    await sleep(100);
+  }
+  return false;
+}
+async function focusBay(page, i){
+  await page.evaluate(`(() => { const b=document.querySelector('.focus-btn[data-focus="${i}"]'); if(b) b.click(); return true; })()`);
+  await sleep(360);
+}
+
 async function launch(profile){
   const port = 9500 + Math.floor(Math.random() * 400);
   const proc = spawn(CHROME, [
@@ -124,18 +163,22 @@ async function main(){
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(800);
       const game = await page.evaluate(`(() => {
-        const acts = [...document.querySelectorAll(".act")];
+        const bays = [...document.querySelectorAll(".bay")];
+        const shown = bays.filter(b => getComputedStyle(b).display !== "none");
+        const acts = [...(shown[0] || bays[0]).querySelectorAll(".act")];
         const vh = innerHeight, vw = innerWidth;
         return {
           n: acts.length,
+          cards: bays.length,
+          eachFive: bays.every(b => b.querySelectorAll(".act").length === 5),
           allVisible: acts.every(a => { const r = a.getBoundingClientRect(); return r.top >= -1 && r.bottom <= vh + 1 && r.left >= -1 && r.right <= vw + 1; }),
           minH: Math.min(...acts.map(a => Math.round(a.getBoundingClientRect().height))),
           labels: acts.map(a => (a.textContent || "").trim().slice(0, 4)),
-          hasBar: !!document.querySelector(".act-bar"),
+          hasBar: !!document.querySelector(".confirm-bar"),
           prompt: !!document.querySelector(".prompt")
         };
       })()`);
-      check(`${tag} 五个处置按钮`, game.n === 5 && game.allVisible, `高 ${game.minH}px · ${game.labels.join("/")}`);
+      check(`${tag} 五个处置按钮`, game.n === 5 && game.cards >= 3 && game.eachFive && game.allVisible, `高 ${game.minH}px · ${game.labels.join("/")}`);
       check(`${tag} 处置按钮 ≥44px`, game.minH >= 44, `${game.minH}px`);
       check(`${tag} 货品题面在首屏`, game.prompt && game.hasBar);
 
@@ -150,7 +193,7 @@ async function main(){
       await sleep(260);
       const hint = await page.evaluate(`(() => {
         const t=document.getElementById("basisHintToast"), row=document.getElementById("basisRow");
-        const acts=[...document.querySelectorAll(".act")], vh=innerHeight, vw=innerWidth;
+        const acts=[...document.querySelectorAll(".bay .act")].slice(0,5), vh=innerHeight, vw=innerWidth;
         const tr=t?t.getBoundingClientRect():null, cs=t?getComputedStyle(t):null;
         const overlaps=tr?acts.some(a=>{const r=a.getBoundingClientRect(); return !(tr.right<=r.left||tr.left>=r.right||tr.bottom<=r.top||tr.top>=r.bottom);}):true;
         const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
@@ -286,7 +329,7 @@ async function main(){
           artShare: art ? art.h / vh : 1,
           textIn: inV(prompt) && inV(infos) && inV(cap),
           intelOk: intel.length === 3 && intel.every(inV),
-          actsOk: acts.length === 5 && acts.every(a => inV(a) && a.h >= 44) && inV(actGrid),
+          actsOk: acts.length === 15 && acts.every(a => inV(a) && a.h >= 44) && inV(actGrid),
           overlap
         };
       })()`);
@@ -341,7 +384,7 @@ async function main(){
       await page.evaluate(`localStorage.clear()`);
       await page.send("Page.navigate", { url: base }); await sleep(800);
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(650);
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector(".act").click(); return true; })()`); await sleep(650);
+      await batchResolve(page, { basis:"date", action:"sell", wait:650 });
       const r = await page.evaluate(END_SAVE);
       if(r !== "ok") throw new Error("进入结局失败：" + r);
       await page.send("Page.navigate", { url: base }); await sleep(800);
@@ -493,16 +536,12 @@ async function main(){
     check("v4.5.2 问店长不给处置答案/不泄露隐藏状态", askBoundary.refused && !askBoundary.leaked && !askBoundary.ev && /不替你选处置/.test(askBoundary.txt));
     check("v4.6 无 Key 时对局问店长不请求模型接口、无外网请求", askNetAfter.model === askNetStart.model && askNetAfter.ext === askNetStart.ext, `model=${askNetAfter.model - askNetStart.model} ext=${askNetAfter.ext - askNetStart.ext}`);
     await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
-    for(let i = 0; i < 3; i++){
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
-      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
-    }
-    await sleep(450);
+    await batchResolve(page, { basis:"date", action:"sell", wait:600 });
     const rv = await page.evaluate(`(() => {
       const save = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"), logs = (save.log || []).filter(x => x && x.day === 1);
       const wrong = logs.filter(x => !x.correct), correct = logs.filter(x => x.correct).length;
       const sum = (document.querySelector(".ai-review-sum") || {}).textContent || "";
-      const items = [...document.querySelectorAll("#dayReview .ai-rv-grid > div")].map(d => d.innerText);
+      const items = [...document.querySelectorAll("#dayReview .ai-rv-grid > div")].map(d => d.textContent);
       return { has:!!document.getElementById("dayReview"), sum, items,
         totalOk:sum.includes("共判断 " + logs.length + " 次"), correctOk:sum.includes("对 " + correct + " 次"), wrongOk:sum.includes("错 " + (logs.length - correct) + " 次"),
         namesOk:wrong.every(x => items[0] && items[0].includes(x.id)), all4:items.length === 3 && /明天：/.test(items[2] || "") };
@@ -610,14 +649,12 @@ async function main(){
     check("v4.7 每份货只收一次情报费（回看不重复扣）", aiAgain.P === aiBought.P && aiAgain.spent === aiBought.spent && aiAgain.used === 1);
 
     /* 4) 每局 2 次上限 + 钱不够不能买 */
-    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
-    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    await focusBay(page, 1);
     const aiBeforeTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P }; })()`);
     await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
     const aiTwo = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, spent:s.ledger&&s.ledger.intelSpent, used:s.aiIntelUsed }; })()`);
     check("v4.7 第二次购买按同样成本扣费", aiTwo.used === 2 && aiTwo.P === aiBeforeTwo.P - aiCostExpected && aiTwo.spent === aiCostExpected * 2, `P ${aiBeforeTwo.P}→${aiTwo.P} used=${aiTwo.used}`);
-    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(350);
-    await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(450);
+    await focusBay(page, 2);
     const aiCap = await page.evaluate(`(() => {
       const b = document.querySelector('[data-k="ai"]');
       return { disabled: !!b && b.disabled, txt: b ? b.innerText : "" };
@@ -643,7 +680,9 @@ async function main(){
       const lay = await page.evaluate(`(() => {
         const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
         const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
-        const intels = [...document.querySelectorAll(".intel-btn")].map(R), acts = [...document.querySelectorAll(".act")].map(R);
+        const intels = [...document.querySelectorAll(".intel-btn")].map(R);
+        const bays = [...document.querySelectorAll(".bay")];
+        const acts = bays.flatMap(b => getComputedStyle(b).display === "none" ? [] : [...b.querySelectorAll(".act")]).map(R);
         const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
         const aiBtn = document.querySelector('[data-k="ai"]');
         const ar = aiBtn ? aiBtn.getBoundingClientRect() : null;
@@ -651,6 +690,7 @@ async function main(){
         return {
           nIntel: intels.length, intelIn: intels.every(inV), aiClickable: !!(hit && aiBtn && (hit === aiBtn || aiBtn.contains(hit))),
           nActs: acts.length, actsIn: acts.every(inV), minAct: Math.min(...acts.map(a => a.h)),
+          eachFive: bays.every(b => b.querySelectorAll(".act").length === 5),
           hScroll: document.documentElement.scrollWidth > innerWidth + 1,
           docH: document.documentElement.scrollHeight, vh: innerHeight,
           evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
@@ -658,7 +698,7 @@ async function main(){
         };
       })()`);
       check(`${tag} v4.7 四情报入口首屏可见且可点`, lay.nIntel === 4 && lay.intelIn && lay.aiClickable && !lay.hScroll);
-      check(`${tag} v4.7 五个处置仍在首屏且 ≥44px`, lay.nActs === 5 && lay.actsIn && lay.minAct >= 44, `${lay.minAct}px`);
+      check(`${tag} v4.7 五个处置仍在首屏且 ≥44px`, lay.eachFive && lay.nActs >= 5 && lay.actsIn && lay.minAct >= 44, `${lay.minAct}px`);
       check(`${tag} v4.7 新增入口后仍一屏`, lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)), `docH ${lay.docH}/${lay.vh}`);
     }
 
@@ -667,28 +707,22 @@ async function main(){
     await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
     const aiPreNight = await page.evaluate(`(() => { const it=document.querySelector(".intel-item.ai-intel"); return it ? it.innerText : ""; })()`);
     check("v4.7 白天情报结果不提前揭示对错", /状态区间/.test(aiPreNight) && !/看对|买了|花了|误判|正确|错误/.test(aiPreNight));
-    for(let i = 0; i < 3; i++){
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(320);
-      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
-    }
-    await sleep(450);
+    await batchResolve(page, { basis:"date", action:"sell", wait:600 });
     const rv1 = await page.evaluate(`(() => {
       const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
       const logs = (s.log || []).filter(x => x.day === 1);
       const aiLogs = logs.filter(x => x.aiIntel);
       const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
       const el = document.getElementById("aiIntelReview");
-      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong };
+      return { has:!!el, txt:el ? el.textContent : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong };
     })()`);
     check("v4.7 日终复盘显示当天买了几次/花了多少/看对几次", rv1.has && rv1.count === 1 && rv1.txt.includes("买了 1 次") && rv1.txt.includes("花了 " + rv1.spent) && rv1.txt.includes("看对 " + rv1.correct + " 次"), rv1.txt);
-    await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(500);
-    await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(600);
+    await page.evaluate(`document.getElementById("nightBtn").click()`);
+    await waitFor(page, "#openShopBtn"); await sleep(150);
+    await page.evaluate(`document.getElementById("openShopBtn").click()`);
+    await waitFor(page, '[data-k="ai"]'); await sleep(200);
     await page.evaluate(`document.querySelector('[data-k="ai"]').click()`); await sleep(350);
-    for(let i = 0; i < 3; i++){
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(320);
-      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(420);
-    }
-    await sleep(450);
+    await batchResolve(page, { basis:"date", action:"sell", wait:600 });
     const rv2 = await page.evaluate(`(() => {
       const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
       const logs = (s.log || []).filter(x => x.day === 2);
@@ -696,7 +730,7 @@ async function main(){
       const wrong = aiLogs.filter(x => x.aiIntel.wrong).length;
       const allAi = (s.log || []).filter(x => x.aiIntel);
       const el = document.getElementById("aiIntelReview");
-      return { has:!!el, txt:el ? el.innerText : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong, allAi:allAi.length };
+      return { has:!!el, txt:el ? el.textContent : "", count:aiLogs.length, spent:aiLogs.reduce((a, x) => a + (x.aiIntel.cost || 0), 0), correct:aiLogs.length - wrong, allAi:allAi.length };
     })()`);
     check("v4.7 复盘只统计当天（第 2 天不累计第 1 天）", rv2.has && rv2.count === 1 && rv2.allAi === 2 && rv2.txt.includes("买了 1 次") && rv2.txt.includes("花了 " + rv2.spent) && rv2.txt.includes("看对 " + rv2.correct + " 次") && !/买了 2 次/.test(rv2.txt), rv2.txt);
 
@@ -832,10 +866,11 @@ async function main(){
     })()`);
     check("v4.10 退货按钮文案：利润 −6、供货商信誉 −1、仅前四天",
       /利润 −6/.test(retPre.label) && /供货商信誉 −1/.test(retPre.label) && /仅前四天/.test(retPre.label), retPre.label.replace(/\n/g, " "));
-    await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="ret"]').click(); return true; })()`); await sleep(400);
+    await batchResolve(page, { basis:"date", action:["ret","keep","keep"], wait:560 });
+    await page.evaluate(`(() => { const r=document.querySelector(".flow-row"); if(r) r.click(); return true; })()`); await sleep(180);
     const retPost = await page.evaluate(`(() => {
       const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
-      const log = (s.log || [])[s.log.length - 1] || {};
+      const log = (s.log || []).find(x => x && x.action === "ret") || {};
       const sup = JSON.parse(localStorage.getItem("qcr_suppliers") || "{}");
       const st = sup[${JSON.stringify(retPre.supId)}] || {};
       const out = document.querySelector(".outcome");
@@ -868,14 +903,8 @@ async function main(){
 
     /* 2) 留夜：次日只显示两种方向、不含精确状态/档位；售价不变；复盘含方向 */
     await freshV410(1440, 900);
-    const preTruths = [];
-    for(let i = 0; i < 3; i++){
-      const t = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); const c=s.queue&&s.queue[s.qi]; return c ? c.truth : ""; })()`);
-      preTruths.push(t);
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="keep"]').click(); return true; })()`); await sleep(320);
-      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
-    }
-    await sleep(350);
+    const preTruths = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return (s.queue||[]).map(c => c.truth); })()`);
+    await batchResolve(page, { basis:"date", action:"keep", wait:560 });
     await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(650);
     await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(650);
     const nightNext = await page.evaluate(`(() => {
@@ -906,22 +935,16 @@ async function main(){
       && nightNext.sellSmall.includes("利润 +" + Math.round(12 * nightNext.priceMod))
       && nightNext.priceMod >= 0.85 && nightNext.priceMod <= 1.15,
       `tag=${nightNext.tag} price ×${Math.round(nightNext.priceMod * 100)}%`);
-    for(let i = 0; i < 6; i++){
-      await page.evaluate(`(() => { const bs=document.querySelector('.basis-chip'); if(bs) bs.click(); const b=document.querySelector('.act[data-a="sell"]:not([disabled])'); if(b) b.click(); return true; })()`);
-      await sleep(300);
-      await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
-      await sleep(380);
-    }
-    await sleep(400);
+    await batchResolve(page, { basis:"date", action:"sell", wait:700 });
     const carryReview = await page.evaluate(`(() => {
       const rv = document.getElementById("dayReview");
       const ov = document.getElementById("dayReviewOvernight");
-      const txt = rv ? rv.innerText : "";
+      const txt = rv ? rv.textContent : "";
       const labels = ["安全","临界","变质 · 微生物型","变质 · 毒素型","致命 · 无解药"];
-      return { has:!!rv, ov: ov ? ov.innerText : "", txt,
+      return { has:!!rv, ov: ov ? ov.textContent : "", txt,
         hasDir: (txt.includes("比昨天更差") || txt.includes("和昨天一样")),
-        dirsOnlyInOv: ov ? /^(昨夜存货：.*(比昨天更差|和昨天一样).*)$/.test(ov.innerText.trim()) : false,
-        leaked: labels.some(l => (ov ? ov.innerText : "").includes(l)) };
+        dirsOnlyInOv: ov ? /^(昨夜存货：.*(比昨天更差|和昨天一样).*)$/.test(ov.textContent.trim()) : false,
+        leaked: labels.some(l => (ov ? ov.textContent : "").includes(l)) };
     })()`);
     check("v4.10 日终复盘包含留夜方向且方向段不泄露精确状态/档位",
       carryReview.has && carryReview.hasDir && carryReview.ov.includes("昨夜存货")
@@ -935,11 +958,13 @@ async function main(){
       const lay = await page.evaluate(`(() => {
         const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
         const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
-        const acts = [...document.querySelectorAll(".act")].map(R);
+        const bays = [...document.querySelectorAll(".bay")];
+        const shownActs = bays.flatMap(b => getComputedStyle(b).display === "none" ? [] : [...b.querySelectorAll(".act")]);
+        const acts = shownActs.map(R);
         const de = document.documentElement;
         const ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
         return {
-          n:acts.length, allIn:acts.every(inV), minH:Math.min(...acts.map(a => a.h)),
+          n:acts.length, eachFive:bays.every(b => b.querySelectorAll(".act").length === 5), allIn:acts.every(inV), minH:Math.min(...acts.map(a => a.h)),
           hScroll:de.scrollWidth > innerWidth + 1,
           docH:de.scrollHeight, vh:innerHeight,
           evOvf:ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
@@ -948,7 +973,7 @@ async function main(){
         };
       })()`);
       check(`${tag} v4.10 五个处置首屏可见且 ≥44px（含新退货文案）`,
-        lay.n === 5 && lay.allIn && lay.minH >= 44 && /利润 −6/.test(lay.retLabel), `${lay.minH}px`);
+        lay.eachFive && lay.n >= 5 && lay.allIn && lay.minH >= 44 && /利润 −6/.test(lay.retLabel), `${lay.minH}px`);
       check(`${tag} v4.10 新文案不破坏一屏且无横向滚动`,
         lay.docH <= lay.vh + 1 && !lay.hScroll && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
         `docH ${lay.docH}/${lay.vh}`);
@@ -966,16 +991,21 @@ async function main(){
       const lay = await page.evaluate(`(() => {
         const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
         const inV = r => !!r && r.y >= -1 && r.bottom <= innerHeight + 1 && r.x >= -1 && r.right <= innerWidth + 1;
-        const row = document.querySelector(".basis-row"), chips = [...document.querySelectorAll(".basis-chip")], acts = [...document.querySelectorAll(".act")];
-        const cr = chips.map(R), ar = acts.map(R);
+        const bay = document.querySelector(".bay");
+        const row = bay.querySelector(".basis-row"), chips = [...bay.querySelectorAll(".basis-chip")], acts = [...bay.querySelectorAll(".act")];
+        const allBays = [...document.querySelectorAll(".bay")];
+        const shownActs = allBays.flatMap(b => getComputedStyle(b).display === "none" ? [] : [...b.querySelectorAll(".act")]);
+        const cr = chips.map(R), ar = acts.map(R), sar = shownActs.map(R);
         const hit = cr.map((r, i) => { const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return !!(el && (el === chips[i] || chips[i].contains(el))); });
         const de = document.documentElement, ev = document.querySelector(".evidence"), dec = document.querySelector(".decide");
+        const rowYs = [...new Set(cr.map(r => Math.round(r.y / 8)))];
         return {
           row: !!row, n: chips.length, labels: chips.map(c => c.textContent.trim()),
           chipsIn: cr.every(inV), sameRow: cr.length > 0 && Math.max(...cr.map(r => r.y)) - Math.min(...cr.map(r => r.y)) < 4,
+          rowCount: rowYs.length,
           hit: hit.every(Boolean), rowOvf: row ? row.scrollWidth > row.clientWidth + 1 : true,
-          nActs: acts.length, actsIn: ar.every(inV), minAct: Math.min(...ar.map(r => r.h)),
-          disabledBefore: acts.every(a => a.disabled),
+          nActs: acts.length, actsIn: ar.every(inV) && sar.every(inV), minAct: Math.min(...sar.map(r => r.h)),
+          disabledBefore: shownActs.every(a => a.disabled),
           hScroll: de.scrollWidth > innerWidth + 1, docH: de.scrollHeight, vh: innerHeight,
           evOvf: ev ? ev.scrollHeight > ev.clientHeight + 1 : true,
           decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
@@ -983,10 +1013,10 @@ async function main(){
           htmlLeak: /ACCEPTABLE_BASES|acceptableBases/.test(document.body.innerHTML)
         };
       })()`);
-      check(`${tag} v4.11 五个依据一行横排可点、不溢出`,
+      check(`${tag} v4.11 五个依据可点、不溢出（桌面一行 / 手机两行）`,
         lay.row && lay.n === 5 && lay.labels.join("/") === BASIS_LABELS.join("/")
-        && lay.chipsIn && lay.sameRow && lay.hit && !lay.rowOvf && !lay.hScroll,
-        `${lay.labels.join("/")} in=${lay.chipsIn} row=${lay.sameRow} hit=${lay.hit} rowOvf=${lay.rowOvf} hScroll=${lay.hScroll}`);
+        && lay.chipsIn && (w > 820 ? lay.sameRow : lay.rowCount === 2) && lay.hit && !lay.rowOvf && !lay.hScroll,
+        `${lay.labels.join("/")} in=${lay.chipsIn} rows=${lay.rowCount} hit=${lay.hit} rowOvf=${lay.rowOvf} hScroll=${lay.hScroll}`);
       check(`${tag} v4.11 依据行不挤走五个处置（首屏 ≥44px）`,
         lay.nActs === 5 && lay.actsIn && lay.minAct >= 44 && lay.docH <= lay.vh + 1
         && (w < 1024 || (!lay.evOvf && !lay.decOvf)),
@@ -994,9 +1024,10 @@ async function main(){
       check(`${tag} v4.11 未选依据时处置禁用；依据名不泄露精确状态/映射表`,
         lay.disabledBefore && !lay.leak && !lay.htmlLeak);
       const picked = await page.evaluate(`(() => {
-        const c = document.querySelectorAll(".basis-chip")[1]; c.click();
+        const c = document.querySelectorAll(".bay .basis-chip")[1]; c.click();
+        const bay = c.closest(".bay");
         return { on: c.getAttribute("aria-pressed"), cls: c.classList.contains("on"),
-          actsEnabled: [...document.querySelectorAll(".act")].filter(a => a.dataset.a !== "ret" && a.dataset.a !== "keep").every(a => !a.disabled) };
+          actsEnabled: [...bay.querySelectorAll(".act")].filter(a => a.dataset.a !== "ret" && a.dataset.a !== "keep").every(a => !a.disabled) };
       })()`);
       check(`${tag} v4.11 点选依据后处置可用`, picked.on === "true" && picked.cls && picked.actsEnabled);
     }
@@ -1004,10 +1035,10 @@ async function main(){
     /* 1) 处置对 + 依据错 → 蒙对；依据不改变 P/H/T */
     await freshV410(1440, 900);
     const preBasis = await page.evaluate(`(() => { const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"); return { P:s.P, H:s.H, T:s.T, price:Math.round(12*s.priceMod), id:s.queue[0].id, truth:s.queue[0].truth }; })()`);
-    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip[data-b="date"]'); c.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`);
-    await sleep(450);
+    await batchResolve(page, { basis:["date","smell","smell"], action:["sell","keep","keep"], wait:560 });
+    await page.evaluate(`(() => { const r=document.querySelector(".flow-row"); if(r) r.click(); return true; })()`); await sleep(180);
     const lucky = await page.evaluate(`(() => {
-      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[]).find(x => x && x.action === "sell")||{};
       const out=document.querySelector(".outcome");
       return { P:s.P, H:s.H, T:s.T, log:l, out:out?out.innerText:"", badge:(document.querySelector(".oc-badge")||{}).textContent||"" };
     })()`);
@@ -1022,10 +1053,10 @@ async function main(){
 
     /* 2) 处置对 + 依据对 → 不标蒙对 */
     await freshV410(1440, 900);
-    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip[data-b="smell"]'); c.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`);
-    await sleep(450);
+    await batchResolve(page, { basis:["smell","smell","smell"], action:["sell","keep","keep"], wait:560 });
+    await page.evaluate(`(() => { const r=document.querySelector(".flow-row"); if(r) r.click(); return true; })()`); await sleep(180);
     const right = await page.evaluate(`(() => {
-      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[]).find(x => x && x.action === "sell")||{};
       return { badge:(document.querySelector(".oc-badge")||{}).textContent||"", out:(document.querySelector(".outcome")||{}).innerText||"", log:l };
     })()`);
     check("v4.11 处置对 + 依据对：不标蒙对且显示依据对得上",
@@ -1036,14 +1067,7 @@ async function main(){
     /* 3) 日终复盘：判断准确率 + 本日影响账单与日志逐项一致；无 Key 无 KV 不发起请求 */
     await freshV410(1440, 900);
     const reqBeforeV411 = reqsOf().length;
-    const dayActions = ["discard", "ret", "sell"];
-    for(const a of dayActions){
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); const x=document.querySelector('.act[data-a="${a}"]'); if(x) x.click(); return true; })()`);
-      await sleep(360);
-      await page.evaluate(`(() => { const n=document.querySelector('[data-next]'); if(n) n.click(); return true; })()`);
-      await sleep(440);
-    }
-    await sleep(400);
+    await batchResolve(page, { basis:"date", action:["discard","ret","sell"], wait:650 });
     const rvV411 = await page.evaluate(`(() => {
       const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
       const logs=(s.log||[]).filter(x=>x.day===1);
@@ -1182,18 +1206,17 @@ async function main(){
     await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(850);
     const oldGame = await page.evaluate(`(() => {
       const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
-      return { chips:document.querySelectorAll(".basis-chip").length, hasRow:!!document.querySelector(".basis-row"),
+      return { chips:document.querySelector(".bay").querySelectorAll(".basis-chip").length, hasRow:!!document.querySelector(".basis-row"),
         basisPick:s.basisPick === null || s.basisPick === undefined, prompt:!!document.querySelector(".prompt") };
     })()`);
-    await page.evaluate(`(() => { const c=document.querySelector('.basis-chip'); if(c) c.click(); const a=document.querySelector('.act[data-a="sell"]'); if(a) a.click(); return true; })()`);
-    await sleep(450);
+    await batchResolve(page, { basis:"date", action:"sell", wait:600 });
     const oldAfter = await page.evaluate(`(() => {
-      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[])[(s.log||[]).length-1]||{};
+      const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}"), l=(s.log||[]).filter(x => x && x.day === 1 && x.action === "sell" && x.basis).slice(-1)[0]||{};
       return { logN:(s.log||[]).length, basis:l.basis, basisCorrect:l.basisCorrect, guessedRight:l.guessedRight, out:!!document.querySelector(".outcome") };
     })()`);
     check("v4.11 旧存档可读取继续游玩，新决策正常写入依据字段",
       oldLoaded && oldGame.hasRow && oldGame.chips === 5 && oldGame.basisPick && oldGame.prompt
-      && oldAfter.out && oldAfter.logN === 2 && !!oldAfter.basis && typeof oldAfter.basisCorrect === "boolean",
+      && oldAfter.out && oldAfter.logN === 4 && !!oldAfter.basis && typeof oldAfter.basisCorrect === "boolean",
       `logN=${oldAfter.logN} basis=${oldAfter.basis}`);
 
     /* ================================================================
@@ -1216,7 +1239,9 @@ async function main(){
         const R = el => { const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, right:r.right, bottom:r.bottom, h:r.height }; };
         const inV = r => r.x >= -1 && r.right <= innerWidth + 1 && r.y >= -1 && r.bottom <= innerHeight + 1;
         const hit = el => { const r = el.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === el || el.contains(e))); };
-        const acts = [...document.querySelectorAll(".act")], chips = [...document.querySelectorAll(".basis-chip")];
+        const bays = [...document.querySelectorAll(".bay")].filter(b => getComputedStyle(b).display !== "none");
+        const cur = bays[0] || document.querySelector(".bay");
+        const acts = [...cur.querySelectorAll(".act")], chips = [...cur.querySelectorAll(".basis-chip")];
         const ar = acts.map(R), cr = chips.map(R);
         return {
           hScroll: document.documentElement.scrollWidth > innerWidth + 1,
@@ -1261,12 +1286,12 @@ async function main(){
       await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
       await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(380);
       const setV412 = await page.evaluate(`(() => {
-        const d = document.querySelector(".home-drawer"), body = d ? d.querySelector(".drawer-body") : null;
+        const d = document.querySelector(".ov-page");
         return { ok:!!d, hScroll:document.documentElement.scrollWidth > innerWidth + 1,
           drawOver:d ? d.scrollWidth > d.clientWidth + 1 : true,
-          bodyOver:body ? body.scrollWidth > body.clientWidth + 1 : true };
+          bodyOver:false };
       })()`);
-      check(`${tag} v4.12 设置抽屉无溢出`,
+      check(`${tag} v4.12 设置总览无溢出`,
         setV412.ok && !setV412.hScroll && !setV412.drawOver && !setV412.bodyOver,
         `drawOver=${setV412.drawOver} bodyOver=${setV412.bodyOver}`);
 
@@ -1338,7 +1363,9 @@ async function main(){
       const inV = el => { const r = R(el); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
       const hit = el => { const r = R(el); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === el || el.contains(e))); };
       const dec = document.querySelector(".decide"), ev = document.querySelector(".evidence");
-      const chips = [...document.querySelectorAll(".basis-chip")], acts = [...document.querySelectorAll(".act")];
+      const bay = document.querySelector(".bay");
+      const chips = [...bay.querySelectorAll(".basis-chip")], acts = [...bay.querySelectorAll(".act")];
+      const allChips = [...document.querySelectorAll(".bay .basis-chip")], allActs = [...document.querySelectorAll(".bay .act")];
       const de = document.documentElement;
       return {
         decOvf: dec ? dec.scrollHeight > dec.clientHeight + 1 : true,
@@ -1347,6 +1374,8 @@ async function main(){
         docOvf: de.scrollHeight > innerHeight + 1,
         nChips: chips.length, chipsIn: chips.every(inV), chipsHit: chips.every(hit),
         nActs: acts.length, actsIn: acts.every(inV), actsHit: acts.every(hit),
+        allChipsIn: allChips.every(inV) && allChips.every(hit),
+        allActsIn: allActs.every(inV) && allActs.every(hit),
         noticeOpen: (() => { const n = document.querySelector(".notice-fold"); return n ? n.open : null; })(),
         intelHead: !!document.querySelector(".intel-head"),
         intelList: (() => { const l = document.querySelector(".intel-list"); return l ? { ovfY: getComputedStyle(l).overflowY, maxH: getComputedStyle(l).maxHeight } : null; })()
@@ -1364,8 +1393,8 @@ async function main(){
       await page.evaluate(`document.querySelector('.intel-btn[data-k="ask"]').click()`); await sleep(450);
       const intelM = await page.evaluate(RIGHT_MEASURE);
       const okLay = m => !m.decOvf && !m.evOvf && !m.hScroll && !m.docOvf
-        && m.nChips === 5 && m.chipsIn && m.chipsHit
-        && m.nActs === 5 && m.actsIn && m.actsHit;
+        && m.nChips === 5 && m.chipsIn && m.chipsHit && m.allChipsIn
+        && m.nActs === 5 && m.actsIn && m.actsHit && m.allActsIn;
       check(`${tag} v4.12.1 右栏无溢出且 chips/五处置首屏可点（默认+情报回执）`,
         okLay(baseM) && okLay(intelM),
         `base(dec=${baseM.decOvf},chips=${baseM.chipsIn}/${baseM.chipsHit},acts=${baseM.actsIn}/${baseM.actsHit}) intel(dec=${intelM.decOvf},chips=${intelM.chipsIn}/${intelM.chipsHit},acts=${intelM.actsIn}/${intelM.actsHit})`);

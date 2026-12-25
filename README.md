@@ -2,11 +2,11 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前发布版本：`v4.27.0`**（2026-12-25，首页与经营页骨架 1:1 重排 · 货架三格 / 手机大货卡；发布记录见 [`docs/releases/v4.27.md`](docs/releases/v4.27.md)，上一版记录见 [`docs/releases/v4.26.md`](docs/releases/v4.26.md)，复核台记录见 [`docs/releases/v4.24.md`](docs/releases/v4.24.md)）
+**当前发布版本：`v4.28.0`**（2026-12-25，MVP 骨架：三卡并排 + 一次确认 · 今日账本收摊复盘 · 功能总览整页；发布记录见 [`docs/releases/v4.28.md`](docs/releases/v4.28.md)，上一版记录见 [`docs/releases/v4.27.md`](docs/releases/v4.27.md)，更早记录见 [`docs/releases/v4.26.md`](docs/releases/v4.26.md)）
 
 > 当前规模简介：**59 份货 / 23 次判断 / 57 条病害档案 / 13 结局**。
 >
-> 版本说明：版本单一来源统一为 **`4.27.0`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.27.0` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.26.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+> 版本说明：版本单一来源统一为 **`4.28.0`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.28.0` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.27.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
 >
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
@@ -83,10 +83,11 @@
 
 补充：菜单 → 课堂与设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
-### v4.13–v4.27.0 新增能力
+### v4.13–v4.28.0 新增能力
 
 | 版本 | 内容 |
 |---|---|
+| v4.28.0 | **MVP 骨架：三卡并排 + 一次确认 · 今日账本收摊复盘 · 功能总览整页**：桌面 ≥1024 三张窄卡并排（卡内依据行 + 五枚处置章，去掉公共处置面板），每卡先选依据再选处置、只高亮不结算，底部木牌「已选 N/M，还差 K 件」→「今日确认（N/N）」一次结算盖章；第 6 天 5 件货不拆批，横向滚动轮（一屏 3 张、左右箭头 + 进度点 + 顶部提示）走「今日确认（5/5）」；手机 ≤820 单件大货卡 + 依据两行 + 五章 3+2（≥64px）+ 情报在卡片下方；新增「今日账本 · 收摊复盘」页（深咖顶栏 + 三张白票、左 2/3 三条流水可点开「你的依据 / 你的处置 / 依据对不对 / 一句知识点 + 出处」、右 1/3 七日结局图鉴 5×3 格与明日预告），原夜晚叙事 / 流水 / 社会影响估算收进折叠区；首页菜单改整页悬浮「功能总览」四组 29 项，未实现项统一跳「施工中 · 第 2 批上线」纸卡页，用户路径不再出现侧滑抽屉；不改判定 / 结算 / 存档 / 课堂 / 家庭卡 / 大字版逻辑，不新增 localStorage 键。 |
 | v4.27.0 | **首页与经营页骨架 1:1 重排 · 货架三格 / 手机大货卡**：首页照定稿木牌 H1 区 + 三块等高等宽招牌并列（#railRescue 整卡按钮 / #startBtn+#trialBtn / 课堂三入口）+ 更多玩法默认收起木条；经营页桌面 ≥1024 货架三格同屏（当前件木牌高亮、已处理盖章淡化、待处理淡化、仅当前件可操作），手机 ≤820 同一份 DOM 断点切单件大货卡 + 顶部进度条 + 3+2 五章 ≥64px；HUD 三张小票保留真实数值与 danger 态，+N 浮字复用 S.lastDelta；右侧情报、底部处置确认与清晨 / 夜晚 / 结算 / 结局页 DOM 未动；smoke 253/253 保持全绿（仅 4 处首页布局选择器随骨架调整）。 |
 | v4.26.0 | **菜市场牛皮纸皮肤 · 无障碍收口 · 性能三件套**：全站集中设计令牌换皮（纸底 #E8D9BE / 牌头 #4A3728 / 卡面 #FFF9EC / 主按钮 #B33A2B / 墨色 #241C14 / 菜叶绿 #4A7A3D），首页三块招牌并列 + 更多玩法默认收起，营业页 HUD 三根条换三张小票 + 货架三格 + 盖章处置，复核台红章与各打印页统一纸感；修复监管抽检「被查封」不可达并新增 `test:inspect`；无障碍 A1/A2/A4–A8；性能 B2 更新日志/重复场景内联清理、B1 路由与抽屉动态 import + 加载/离线兜底、B3 构建期 CSS 最终态去重 + 打印样式拆分。 |
 | v4.25.0 | **家庭带回家卡体验收口 · 大字版三袋菜与白底修复**：家庭卡落地页去掉内部存储键名文案；答题左栏新增场景插画（复用 `sceneSVG`，不泄露答案）；结果页新增「带回家接着做（二选一）」：大字版三袋菜与冰箱贴打印直达。大字版新增隔夜米饭 / 变色花生两袋菜（`ELDER_EXTRA_SCENES` + 纯函数 `judgeElderExtra`），每袋 5 依据 / 5 处置独立反馈；第 1 袋苹果仍只写既有 `qcr_trial_done`，后两袋不写存储；E3 底部新增 `#elderNextBtn` 连续看下一袋；修复白底页底部黑带（`html/body/#app:has(.el-page)` 背景与滚动条轨道）。 |
@@ -152,7 +153,7 @@ sh run.sh
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 **v4.27.0 实测（2026-12-25，首页与经营页骨架 1:1 重排）**：
+无聚合 `npm test`，按需执行。以下为 **v4.28.0 实测（2026-12-25，MVP 骨架）**：
 
 ```bash
 npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断
@@ -171,6 +172,8 @@ npm run build                # 通过：Vite 8，98 modules
 npm run build:single         # 通过：dist-single/index.html 1,082,988 字节（内联场景图）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```
+
+v4.28.0 MVP 骨架：经营页改三张窄卡并排 + 卡内依据 / 五章 + 底部「今日确认（N/N）」一次结算（第 6 天 5 件走横向滚动轮）；新增「今日账本 · 收摊复盘」页替代原夜晚页（流水可展开复盘、结局图鉴 5×3、原夜晚叙事 / 流水 / 社会影响估算收进折叠区）；首页菜单改整页悬浮「功能总览」四组 29 项，未实现项统一跳「施工中 · 第 2 批上线」，用户路径不再出现抽屉。全量测试保持全绿（smoke 253/253、foodclass 16/16、rescue 38/38、depth 22/22、family-ledger 23/23、elder 28/28、v410 19/19、v411 27/27、inspect 5/5、api 137/137、degrade 44/44）；截图与线上验证见 [`docs/releases/v4.28.md`](docs/releases/v4.28.md)。
 
 v4.27.0 重排首页与经营页骨架：首页三块招牌并列、更多玩法默认收起；经营页桌面三格货架 + 底部五章 + 右侧情报，手机同一 DOM 断点切单件大货卡 + 3+2 五章（≥64px）+ 顶部进度条；HUD 三张小票与 +N 浮字沿用既有机制。全量测试保持全绿（smoke 253/253、foodclass 16/16、rescue 38/38、depth 22/22、family-ledger 23/23、elder 28/28、v410 19/19、v411 27/27、inspect 5/5、api 137/137、degrade 44/44）；截图与线上验证见 [`docs/releases/v4.27.md`](docs/releases/v4.27.md)。
 
@@ -193,7 +196,7 @@ npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.27.0 实测，详见 docs/releases/v4.27.md）：`dist/` 由 `npm run build` 产出（49 文件 / 1,219,864 字节）；`dist-single/index.html` 1,192,837 字节（gzip 335,590 字节）；`deploy-node/` 已重建（73 文件 / 1,437,118 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
+构建产物（v4.28.0 实测，详见 docs/releases/v4.28.md）：`dist/` 由 `npm run build` 产出（49 文件 / 1,284,045 字节）；`dist-single/index.html` 1,257,082 字节；`deploy-node/` 已重建（73 文件 / 1,501,314 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
@@ -246,6 +249,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
 - [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.25.0：入口、素材占位、版本说明与 v4.13→v4.25.0 迭代简表）
+- [`docs/releases/v4.28.md`](docs/releases/v4.28.md)：v4.28.0 MVP 骨架记录（三卡一次确认、收摊复盘页、功能总览页、测试选择器调整、截图与线上验证）
 - [`docs/releases/v4.27.md`](docs/releases/v4.27.md)：v4.27.0 首页与经营页骨架重排记录（效果图对齐、测试选择器调整、截图与线上验证）
 - [`docs/releases/v4.25.md`](docs/releases/v4.25.md)：v4.25.0 家庭卡与大字版记录（插画、结果页出口、三袋菜、白底修复、测试与产物哈希）
 - [`docs/releases/v4.24.md`](docs/releases/v4.24.md)：v4.24.0 复核台记录（三场景、规则顺序、存放隔离、测试与产物哈希）
