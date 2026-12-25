@@ -2,11 +2,11 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前发布版本：`v4.28.0`**（2026-12-25，MVP 骨架 + A 批 10 个独立页：三卡并排 + 一次确认 · 今日账本收摊复盘 · 功能总览整页 · 成就墙 / 结局图鉴 / 致命结局特页 / 规则手册 / 专项训练 / 诊断教练 / 科普依据 / 病害档案 / 决策日志 / 市场行情；发布记录见 [`docs/releases/v4.28.md`](docs/releases/v4.28.md)，上一版记录见 [`docs/releases/v4.27.md`](docs/releases/v4.27.md)，更早记录见 [`docs/releases/v4.26.md`](docs/releases/v4.26.md)）
+**当前发布版本：`v4.28.1`**（2026-12-25，课堂极简三选一 · 59 张货品插画 · 视觉走查 Batch A–D：结局揭晓 / 首页 / 经营页 / 成就墙 / 结局图鉴 / 病害档案 / 决策日志与全局纸感统一；发布记录见 [`docs/releases/v4.28.1.md`](docs/releases/v4.28.1.md)，上一版记录见 [`docs/releases/v4.28.md`](docs/releases/v4.28.md)，更早记录见 [`docs/releases/v4.27.md`](docs/releases/v4.27.md)）
 
 > 当前规模简介：**59 份货 / 23 次判断 / 57 条病害档案 / 13 结局**。
 >
-> 版本说明：版本单一来源统一为 **`4.28.0`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.28.0` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.27.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+> 版本说明：版本单一来源统一为 **`4.28.1`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.28.1` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.28.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
 >
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
@@ -83,10 +83,11 @@
 
 补充：菜单 → 课堂与设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
-### v4.13–v4.28.0 新增能力
+### v4.13–v4.28.1 新增能力
 
 | 版本 | 内容 |
 |---|---|
+| v4.28.1 | **课堂极简三选一 · 59 张货品插画 · 视觉走查 Batch A–D**：`?lesson=1` 前测 / 后测 / 七日经营每个样品只给「卖 / 加工 / 扔」三动作，不展示情报 / 依据 / 五章，FC1- 回执依据字段固定 `none` 并兼容教师统计；接入 59 张 256×256 透明底货品 SVG（静态目录 + 映射 + 缺图回退 + SW 预缓存）；按走查报告统一纸底 `#EFE9DA` / 20px 网格 / 1372 内容宽 / 34px sans 标题 / 矩形双线印章 / 顶栏与卡片描边，重做结局揭晓，恢复首页信息行与课堂步骤，修复经营页货架头对比度、右栏 292px 与处置按钮 3+2 并排，成就墙 12 卡 + 隐藏横条、结局图鉴一屏、病害档案 18/页、决策日志按天节选，补 390 移动端验收；新增 `docs/01-设计规范.md` 统一口径与真实数据冲突清单。 |
 | v4.28.0 | **MVP 骨架：三卡并排 + 一次确认 · 今日账本收摊复盘 · 功能总览整页**：桌面 ≥1024 三张窄卡并排（卡内依据行 + 五枚处置章，去掉公共处置面板），每卡先选依据再选处置、只高亮不结算，底部木牌「已选 N/M，还差 K 件」→「今日确认（N/N）」一次结算盖章；第 6 天 5 件货不拆批，横向滚动轮（一屏 3 张、左右箭头 + 进度点 + 顶部提示）走「今日确认（5/5）」；手机 ≤820 单件大货卡 + 依据两行 + 五章 3+2（≥64px）+ 情报在卡片下方；新增「今日账本 · 收摊复盘」页（深咖顶栏 + 三张白票、左 2/3 三条流水可点开「你的依据 / 你的处置 / 依据对不对 / 一句知识点 + 出处」、右 1/3 七日结局图鉴 5×3 格与明日预告），原夜晚叙事 / 流水 / 社会影响估算收进折叠区；首页菜单改整页悬浮「功能总览」四组 29 项，用户路径不再出现侧滑抽屉；**A 批增补**：纸底令牌更新为 `#FFF6E3 / #FBF7EE / #FFFDF8`，新增成就墙、结局图鉴、致命结局特页、规则手册、专项训练、诊断教练、科普依据、病害档案（含详情）、决策日志、市场行情 10 个独立页，原 9 个「施工中」入口全部转正，新增 `test:pages` 34/34 并修复 `test:mock` 30/30，SW 升级 `v4.28.0-sw2`；不改判定 / 结算 / 存档 / 课堂 / 家庭卡 / 大字版逻辑，不新增 localStorage 键。 |
 | v4.27.0 | **首页与经营页骨架 1:1 重排 · 货架三格 / 手机大货卡**：首页照定稿木牌 H1 区 + 三块等高等宽招牌并列（#railRescue 整卡按钮 / #startBtn+#trialBtn / 课堂三入口）+ 更多玩法默认收起木条；经营页桌面 ≥1024 货架三格同屏（当前件木牌高亮、已处理盖章淡化、待处理淡化、仅当前件可操作），手机 ≤820 同一份 DOM 断点切单件大货卡 + 顶部进度条 + 3+2 五章 ≥64px；HUD 三张小票保留真实数值与 danger 态，+N 浮字复用 S.lastDelta；右侧情报、底部处置确认与清晨 / 夜晚 / 结算 / 结局页 DOM 未动；smoke 253/253 保持全绿（仅 4 处首页布局选择器随骨架调整）。 |
 | v4.26.0 | **菜市场牛皮纸皮肤 · 无障碍收口 · 性能三件套**：全站集中设计令牌换皮（纸底 #E8D9BE / 牌头 #4A3728 / 卡面 #FFF9EC / 主按钮 #B33A2B / 墨色 #241C14 / 菜叶绿 #4A7A3D），首页三块招牌并列 + 更多玩法默认收起，营业页 HUD 三根条换三张小票 + 货架三格 + 盖章处置，复核台红章与各打印页统一纸感；修复监管抽检「被查封」不可达并新增 `test:inspect`；无障碍 A1/A2/A4–A8；性能 B2 更新日志/重复场景内联清理、B1 路由与抽屉动态 import + 加载/离线兜底、B3 构建期 CSS 最终态去重 + 打印样式拆分。 |
@@ -153,12 +154,14 @@ sh run.sh
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 **v4.28.0 实测（2026-12-25，MVP 骨架）**：
+无聚合 `npm test`，按需执行。以下为 **v4.28.1 实测（2026-12-25，课堂极简三选一 · 货品插画 · 视觉走查）**：
 
 ```bash
 npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断
 npm run test:smoke           # 253/253 通过（无头 Chrome，移动矩阵 + 大字版 / 家庭卡关键路径）
-npm run test:pages           # 34/34 通过（A 批 10 个独立页 + 移动端无横向溢出）
+npm run test:pages           # 38/38 通过（A 批 10 个独立页 + 移动端无横向溢出）
+npm run test:art             # 32/32 通过（59 张货品插画接入 / 缺图回退 / 移动端）
+npm run test:lesson          # 27/27 通过（课堂极简三选一 / FC1 兼容映射）
 npm run test:api             # 137/137 通过
 npm run test:degrade         # 44/44 通过
 npm run test:v410            # 19/19 通过
@@ -170,10 +173,12 @@ npm run test:depth           # 22/22 通过
 npm run test:rescue          # 38/38 通过（v4.24 复核台规则 / 卡片 / 独立存储隔离）
 npm run test:inspect         # 5/5 通过（v4.26 监管抽检 inspect_close 回归）
 npm run build                # 通过：Vite 8，98 modules
-npm run build:single         # 通过：dist-single/index.html 1,355,146 字节（内联场景图）
+npm run build:single         # 通过：dist-single/index.html 1,625.68 kB（内联场景图与货品插画）
 npm run test:mock            # 30/30 通过（已适配 v4.28 批量确认流程）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```
+
+v4.28.1 课堂极简三选一 + 59 张货品插画 + 视觉走查 Batch A–D：`?lesson=1` 前测 / 后测 / 七日经营改为「卖 / 加工 / 扔」三动作并保持 FC1- 兼容；所有出现货品的卡片接入 59 张 SVG 并带缺图回退；按走查报告统一全局壳、重做结局揭晓、恢复首页三卡信息行与课堂步骤、修复经营页标题对比度 / 右栏 292px / 处置按钮 3+2、成就墙 / 结局图鉴 / 病害档案 / 决策日志密度收口并补 390 验收。全量测试：validate 通过、art 32/32、pages 38/38、lesson 27/27、smoke 253/253；三套构建通过。详见 [`docs/releases/v4.28.1.md`](docs/releases/v4.28.1.md)。
 
 v4.28.0 MVP 骨架：经营页改三张窄卡并排 + 卡内依据 / 五章 + 底部「今日确认（N/N）」一次结算（第 6 天 5 件走横向滚动轮）；新增「今日账本 · 收摊复盘」页替代原夜晚页（流水可展开复盘、结局图鉴 5×3、原夜晚叙事 / 流水 / 社会影响估算收进折叠区）；首页菜单改整页悬浮「功能总览」四组 29 项。A 批增补：纸底令牌更新为 `#FFF6E3 / #FBF7EE / #FFFDF8`（朱红、墨绿对比度 ≥5.3:1），新增 10 个独立页（成就墙 / 结局图鉴 / 致命结局特页 / 规则手册 / 专项训练 / 诊断教练 / 科普依据 / 病害档案含详情 / 决策日志 / 市场行情），原 9 个施工中入口全部转正；`test:mock` 已适配批量确认流程。全量测试保持全绿（smoke 253/253、pages 34/34、mock 30/30、foodclass 16/16、rescue 38/38、depth 22/22、family-ledger 23/23、elder 28/28、v410 19/19、v411 27/27、inspect 5/5、api 137/137、degrade 44/44）；截图与线上验证见 [`docs/releases/v4.28.md`](docs/releases/v4.28.md)。
 
@@ -198,7 +203,7 @@ npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.28.0 + A 批实测，详见 docs/releases/v4.28.md）：`dist/` 由 `npm run build` 产出（52 文件 / 1,383,178 字节）；`dist-single/index.html` 1,355,146 字节；`deploy-node/` 已重建（77 文件 / 1,601,256 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
+构建产物（v4.28.1 实测，详见 docs/releases/v4.28.1.md）：`dist/` 由 `npm run build` 产出（98 文件 / 1552 KB）；`dist-single/index.html` 1,625.68 kB（gzip 426.84 kB）；`deploy-node/` 已重建（122 文件 / 1,808,456 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
 
 CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
@@ -251,6 +256,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
 - [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.25.0：入口、素材占位、版本说明与 v4.13→v4.25.0 迭代简表）
+- [`docs/releases/v4.28.1.md`](docs/releases/v4.28.1.md)：v4.28.1 课堂极简三选一 / 59 张货品插画 / 视觉走查 Batch A–D 记录
 - [`docs/releases/v4.28.md`](docs/releases/v4.28.md)：v4.28.0 MVP 骨架 + A 批记录（三卡一次确认、收摊复盘页、功能总览页、10 个独立页、测试选择器调整、截图与线上验证）
 - [`docs/releases/v4.27.md`](docs/releases/v4.27.md)：v4.27.0 首页与经营页骨架重排记录（效果图对齐、测试选择器调整、截图与线上验证）
 - [`docs/releases/v4.25.md`](docs/releases/v4.25.md)：v4.25.0 家庭卡与大字版记录（插画、结果页出口、三袋菜、白底修复、测试与产物哈希）
