@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="发芽花生">
+<g stroke="#3D2E23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="128" cy="216" rx="64" ry="8" fill="#3D2E23" stroke="none" opacity="0.1"/><g transform="translate(100 142) rotate(-12) scale(0.92)">
+    <path d="M-36 -4 C-44 -20 -34 -38 -16 -40 C-6 -40 0 -34 2 -28 C6 -36 18 -42 30 -38 C44 -32 46 -12 36 2 C26 14 8 18 -6 14 C-20 12 -30 6 -36 -4Z" fill="#C6A677" />
+    <path d="M-28 -10 C-32 -22 -24 -32 -14 -32 C-8 -32 -2 -28 0 -22" fill="#FFF6E3" stroke="none" opacity=".45"/>
+    <path d="M-22 -6 C-12 -12 0 -10 6 -2" fill="none" stroke="#9E7A51" opacity=".55"/>
+    <path d="M-14 4 C-4 -2 10 0 18 8" fill="none" stroke="#9E7A51" opacity=".45"/>
+    <path d="M2 -26 C6 -16 10 -6 8 4" fill="none" stroke="#9E7A51" opacity=".5"/>
+    <path d="M-26 -22 C-18 -26 -8 -24 0 -18" fill="none" stroke="#9E7A51" opacity=".32"/>
+    <path d="M-22 0 C-14 -4 -4 -2 4 4" fill="none" stroke="#9E7A51" opacity=".28"/>
+    <path d="M8 -32 C12 -24 14 -16 12 -8" fill="none" stroke="#9E7A51" opacity=".32"/>
+  </g><g transform="translate(160 154) rotate(14) scale(0.88)">
+    <path d="M-36 -4 C-44 -20 -34 -38 -16 -40 C-6 -40 0 -34 2 -28 C6 -36 18 -42 30 -38 C44 -32 46 -12 36 2 C26 14 8 18 -6 14 C-20 12 -30 6 -36 -4Z" fill="#C6A677" />
+    <path d="M-28 -10 C-32 -22 -24 -32 -14 -32 C-8 -32 -2 -28 0 -22" fill="#FFF6E3" stroke="none" opacity=".45"/>
+    <path d="M-22 -6 C-12 -12 0 -10 6 -2" fill="none" stroke="#9E7A51" opacity=".55"/>
+    <path d="M-14 4 C-4 -2 10 0 18 8" fill="none" stroke="#9E7A51" opacity=".45"/>
+    <path d="M2 -26 C6 -16 10 -6 8 4" fill="none" stroke="#9E7A51" opacity=".5"/>
+    <path d="M-26 -22 C-18 -26 -8 -24 0 -18" fill="none" stroke="#9E7A51" opacity=".32"/>
+    <path d="M-22 0 C-14 -4 -4 -2 4 4" fill="none" stroke="#9E7A51" opacity=".28"/>
+    <path d="M8 -32 C12 -24 14 -16 12 -8" fill="none" stroke="#9E7A51" opacity=".32"/>
+  </g><g transform="translate(132 100) rotate(4) scale(0.78)">
+    <path d="M-36 -4 C-44 -20 -34 -38 -16 -40 C-6 -40 0 -34 2 -28 C6 -36 18 -42 30 -38 C44 -32 46 -12 36 2 C26 14 8 18 -6 14 C-20 12 -30 6 -36 -4Z" fill="#D2B486" />
+    <path d="M-28 -10 C-32 -22 -24 -32 -14 -32 C-8 -32 -2 -28 0 -22" fill="#FFF6E3" stroke="none" opacity=".45"/>
+    <path d="M-22 -6 C-12 -12 0 -10 6 -2" fill="none" stroke="#9E7A51" opacity=".55"/>
+    <path d="M-14 4 C-4 -2 10 0 18 8" fill="none" stroke="#9E7A51" opacity=".45"/>
+    <path d="M2 -26 C6 -16 10 -6 8 4" fill="none" stroke="#9E7A51" opacity=".5"/>
+    <path d="M-26 -22 C-18 -26 -8 -24 0 -18" fill="none" stroke="#9E7A51" opacity=".32"/>
+    <path d="M-22 0 C-14 -4 -4 -2 4 4" fill="none" stroke="#9E7A51" opacity=".28"/>
+    <path d="M8 -32 C12 -24 14 -16 12 -8" fill="none" stroke="#9E7A51" opacity=".32"/>
+  </g><path d="M100 120 C96 104 102 90 114 82" fill="none" stroke="#FBF7EE" stroke-width="4.5"/><path d="M110 86 C114 76 124 72 132 76 C126 84 118 90 110 92Z" fill="#8C9A5E" /><path d="M154 132 C152 114 158 100 170 92" fill="none" stroke="#FBF7EE" stroke-width="4.5"/><path d="M166 96 C170 86 180 82 188 86 C182 94 174 100 166 102Z" fill="#8C9A5E" /><path d="M132 84 C130 68 136 54 148 48" fill="none" stroke="#FBF7EE" stroke-width="4.5"/><path d="M144 52 C148 42 158 38 166 42 C160 50 152 56 144 58Z" fill="#8C9A5E" /><ellipse cx="192" cy="188" rx="13" ry="10" fill="#D4AC5A" transform="rotate(16 192 188)"/><ellipse cx="92" cy="190" rx="12" ry="9" fill="#D8C06A" transform="rotate(-14 92 190)"/><circle cx="190" cy="184" r="2.4" fill="#A98C3E" stroke="none" opacity="0.65"/><circle cx="90" cy="188" r="2.2" fill="#A98C3E" stroke="none" opacity="0.6"/><circle cx="172" cy="150" r="2.4" fill="#7F8C5A" stroke="none" opacity="0.75"/><circle cx="112" cy="140" r="2.2" fill="#7F8C5A" stroke="none" opacity="0.7"/><circle cx="142" cy="102" r="2" fill="#7F8C5A" stroke="none" opacity="0.65"/><path d="M74 74 C68 64 74 56 70 46" fill="none" stroke="#5E6B3A" opacity=".45"/><path d="M90 66 C84 56 90 48 86 38" fill="none" stroke="#5E6B3A" opacity=".38"/>
+</g>
+</svg>

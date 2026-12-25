@@ -18,7 +18,7 @@ import { S, setS } from "../game/state.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { app, downloadData, esc } from "./dom.js";
 import { copyText } from "./modules.js";
-import { sceneSVG } from "./scenes.js";
+import { itemSVG } from "./scenes.js";
 
 let familyRunSaved = true;
 let teacherReport = null;
@@ -135,8 +135,7 @@ function renderQuestion(run){
   }).join("");
 
   /* 注意：答题 DOM 不出现真实状态、答案键、解释、出处、得分 */
-  const sceneKey = ITEMS[q.itemId] && ITEMS[q.itemId].scene;
-  const art = sceneKey ? sceneSVG(sceneKey) : "";
+  const art = ITEMS[q.itemId] ? itemSVG(q.itemId) : "";
   app.innerHTML = `<div class="fc-page fm-page fm-quiz-page">
     <div class="fc-topbar">
       <span class="fc-kicker">家庭卡 · ${cursor + 1}/3</span>

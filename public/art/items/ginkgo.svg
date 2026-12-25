@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="生白果">
+<g stroke="#3D2E23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="128" cy="216" rx="64" ry="8" fill="#3D2E23" stroke="none" opacity="0.1"/><path d="M138 122 C114 116 86 98 78 72 C94 56 118 50 134 62 C136 66 137 70 138 76 C139 70 140 66 142 62 C158 50 182 56 198 72 C190 98 162 116 138 122Z" fill="#8C9A5E" /><path d="M138 120 C136 138 136 152 138 164" fill="none" stroke="#5E6B3A" stroke-width="4.5"/><path d="M138 116 C128 100 114 86 98 78" fill="none" stroke="#5E6B3A" opacity=".55"/><path d="M138 116 C148 100 162 86 178 78" fill="none" stroke="#5E6B3A" opacity=".55"/><path d="M138 116 C132 102 124 92 114 86" fill="none" stroke="#5E6B3A" opacity=".4"/><path d="M138 116 C144 102 152 92 162 86" fill="none" stroke="#5E6B3A" opacity=".4"/><path d="M138 116 V80" fill="none" stroke="#5E6B3A" opacity=".45"/><g transform="translate(104 136) rotate(-12) scale(0.9)">
+    <path d="M0 0 C-20 0 -26 22 -18 42 C-12 56 12 56 18 42 C26 22 20 0 0 0Z" fill="#EFE3C8" />
+    <path d="M-6 12 C-10 24 -8 38 -2 46" fill="#FFF6E3" stroke="none" opacity=".5"/>
+    <path d="M0 8 C0 22 0 36 0 48" fill="none" stroke="#A77D4F" opacity=".5"/>
+  </g><g transform="translate(156 148) rotate(12) scale(0.88)">
+    <path d="M0 0 C-20 0 -26 22 -18 42 C-12 56 12 56 18 42 C26 22 20 0 0 0Z" fill="#E9DCC0" />
+    <path d="M-6 12 C-10 24 -8 38 -2 46" fill="#FFF6E3" stroke="none" opacity=".5"/>
+    <path d="M0 8 C0 22 0 36 0 48" fill="none" stroke="#A77D4F" opacity=".5"/>
+  </g><g transform="translate(132 108) rotate(0) scale(0.82)">
+    <path d="M0 0 C-20 0 -26 22 -18 42 C-12 56 12 56 18 42 C26 22 20 0 0 0Z" fill="#FBF7EE" />
+    <path d="M-6 12 C-10 24 -8 38 -2 46" fill="#FFF6E3" stroke="none" opacity=".5"/>
+    <path d="M0 8 C0 22 0 36 0 48" fill="none" stroke="#A77D4F" opacity=".5"/>
+  </g><g transform="translate(182 132) rotate(18) scale(.78)"><path d="M0 0 C-20 0 -26 22 -18 42 C-12 56 12 56 18 42 C26 22 20 0 0 0Z" fill="#FBF7EE" /><path d="M0 8 C-12 10 -16 24 -10 38 C-4 48 10 46 14 36 C18 24 12 10 0 8Z" fill="#C9B45E" /><path d="M0 0 L-6 16 L4 26 L-4 40 L2 50" fill="none" stroke="#3D2E23" stroke-width="4.5"/></g><circle cx="110" cy="158" r="2.2" fill="#A77D4F" stroke="none" opacity="0.45"/><circle cx="150" cy="168" r="2" fill="#A77D4F" stroke="none" opacity="0.4"/>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="裂口番茄">
+<g stroke="#3D2E23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="128" cy="216" rx="64" ry="8" fill="#3D2E23" stroke="none" opacity="0.1"/><path d="M128 88 C102 74 68 90 64 124 C60 158 88 188 128 190 C168 188 196 158 192 124 C188 90 154 74 128 88Z" fill="#B5523F" /><path d="M106 98 C88 108 78 128 78 148 C78 160 82 170 90 178 C86 156 90 132 104 116 C108 110 110 102 106 98Z" fill="#FFF6E3" stroke="none" opacity=".38"/><ellipse cx="94" cy="118" rx="8" ry="14" fill="#FFF6E3" stroke="none" opacity="0.55" transform="rotate(-24 94 118)"/><g transform="translate(128 88) scale(0.88)">
+    <path d="M0 0 C-14 -10 -30 -10 -42 -2 C-28 6 -14 8 0 6 C14 8 28 6 42 -2 C30 -10 14 -10 0 0Z" fill="#5E6B3A" />
+    <path d="M0 0 C-10 -12 -16 -24 -14 -36 C-4 -26 2 -14 4 -2 C8 -14 16 -26 28 -32 C26 -18 16 -6 4 4Z" fill="#8C9A5E" />
+    <path d="M0 4 C-4 14 -4 24 0 32 C4 24 4 14 2 4Z" fill="#5E6B3A" />
+  </g><path d="M154 98 L170 112 L158 124 L172 140 L156 152 L160 168 L146 180 L136 164 L144 148 L134 132 L146 118 L136 106Z" fill="#E8C9A0" /><path d="M156 108 L164 114 L154 126 L164 140 L150 152 L152 162 L146 170 L142 160 L150 146 L142 132 L152 118 L146 110Z" fill="#B5523F" stroke="none" opacity=".9"/><path d="M136 106 L146 118 L134 132 L144 148 L136 164 L146 180" fill="none" stroke="#8F4034" opacity=".65"/><path d="M168 178 C174 186 174 192 170 196 C164 198 160 190 162 184Z" fill="#B5523F" opacity=".9"/><circle cx="180" cy="170" r="3" fill="#B5523F" stroke="none" opacity="0.8"/><circle cx="158" cy="194" r="2.4" fill="#B5523F" stroke="none" opacity="0.7"/>
+</g>
+</svg>

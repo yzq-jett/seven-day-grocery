@@ -235,6 +235,14 @@ artKeys.forEach(k => {
   if (!exists("public", "art", "scenes", k + ".svg")) errors.push(`缺少增强场景图：public/art/scenes/${k}.svg`);
   if (!swTxt.includes(`./art/scenes/${k}.svg`)) errors.push(`Service Worker 未缓存场景图：${k}.svg`);
 });
+/* v4.28 货品插画：59 张 id.svg 一一对应 items.json，静态目录 + 映射 + SW 预缓存 + 单文件内联 */
+const itemArtTxt = exists("src", "data", "item-art.js") ? read("src", "data", "item-art.js") : "";
+const itemArtIds = Object.keys(ITEMS);
+itemArtIds.forEach(id => {
+  if (!exists("public", "art", "items", id + ".svg")) errors.push(`缺少货品插画：public/art/items/${id}.svg`);
+  if (!itemArtTxt.includes(`"./art/items/${id}.svg"`)) errors.push(`item-art.js 缺少映射：${id}`);
+  if (!swTxt.includes(`./art/items/${id}.svg`)) errors.push(`Service Worker 未缓存货品插画：${id}.svg`);
+});
 const heavy = [];
 ["icons/icon-192.png", "icons/icon-512.webp", "icons/icon-maskable-512.webp", "icons/apple-touch-icon.png"].forEach(f => {
   const p = path.join(ROOT, "public", f);
@@ -243,6 +251,10 @@ const heavy = [];
 artKeys.forEach(k => {
   const p = path.join(ROOT, "public", "art", "scenes", k + ".svg");
   if (fs.existsSync(p) && fs.statSync(p).size > 24 * 1024) heavy.push(`art/scenes/${k}.svg ${Math.round(fs.statSync(p).size / 1024)} KB`);
+});
+itemArtIds.forEach(id => {
+  const p = path.join(ROOT, "public", "art", "items", id + ".svg");
+  if (fs.existsSync(p) && fs.statSync(p).size > 16 * 1024) heavy.push(`art/items/${id}.svg ${Math.round(fs.statSync(p).size / 1024)} KB`);
 });
 if (heavy.length) warn.push("以下图片资源偏大，检查是否还能降尺寸：" + heavy.join("、"));
 
@@ -261,6 +273,9 @@ if (fs.existsSync(dist)) {
   ["icons", "art"].forEach(d => {
     if (!fs.existsSync(path.join(dist, d))) errors.push(`dist 根目录缺少 ${d}/`);
   });
+  itemArtIds.forEach(id => {
+    if (!fs.existsSync(path.join(dist, "art", "items", id + ".svg"))) errors.push(`dist 缺少货品插画：art/items/${id}.svg`);
+  });
   if (files.length > 0 && files.length < 6) warn.push("dist 文件数异常偏少，确认构建是否完整");
 } else {
   warn.push("dist 尚未构建（先跑 npm run build 再验产物约束）");
@@ -269,6 +284,7 @@ const single = path.join(ROOT, "dist-single", "index.html");
 if (fs.existsSync(single)) {
   const t = fs.readFileSync(single, "utf8");
   if (t.includes('src="./art/scenes/')) errors.push("单文件版仍残留外置场景图引用");
+  if (t.includes("./art/items/")) errors.push("单文件版仍残留外置货品插画引用");
   if (!t.includes("data:image/svg+xml;base64,")) errors.push("单文件版场景图未转 data URI");
   if (!t.includes('name="qcr-single"')) errors.push("单文件版缺少 qcr-single 标记");
 } else {

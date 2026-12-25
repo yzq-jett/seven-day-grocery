@@ -23,7 +23,12 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes("/src/")) return;
-          if (id.includes("/src/data/changelog.js")) return "changelog";
+          const p = id.replace(/\\/g, "/");
+          if (p.includes("/src/data/changelog.js")) return "changelog";
+          if (p.includes("/src/data/") || p.includes("/src/data/items.json")) return "data";
+          if (p.includes("/src/game/") || p.includes("/src/services/")) return "core";
+          /* 共享小面板收进 core，避免为 5–15 KB 的辅助模块多占部署文件名额（dist ≤99） */
+          if (p.includes("/src/ui/depth.js") || p.includes("/src/ui/radar.js") || p.includes("/src/ui/lesson-guide.js")) return "core";
           return;
         },
         chunkFileNames: "assets/[name]-[hash].js",

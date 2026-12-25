@@ -13,6 +13,7 @@ import { V410 } from "../game/v410.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { downloadData, esc } from "./dom.js";
 import { allRules } from "./hud.js";
+import { itemSVG, itemIdByName } from "./scenes.js";
 
 let _achToastShown = {};
 function showAchieveToast(list){
@@ -332,7 +333,7 @@ function openDecisionLog(){
     <h2>决策日志</h2>
     <p class="sub">${log.length} 条判断 · ${esc(SEASONS[meta.season] ? SEASONS[meta.season].name : meta.season)} · ${esc(meta.ending)}</p>
     ${log.length ? `<div class="log-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
-      <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
+      <div class="log-top"><i class="log-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id })}</i><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
       <div class="log-tags">${(x.intel || []).map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em>${x.basisLabel ? `<em class="basis-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</em>` : ""}${x.guessedRight ? `<em class="luck-tag">蒙对</em>` : ""}</div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>

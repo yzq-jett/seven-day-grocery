@@ -129,6 +129,9 @@ async function main(){
     const preIntroText = await page.evaluate(`document.querySelector(".fc-card").innerText`);
     check("前测说明：只提示三选一，不要求先选依据", /卖 \/ 加工 \/ 扔/.test(preIntroText) && !/先选.*依据/.test(preIntroText) && !/两问/.test(preIntroText));
     await page.evaluate(`document.getElementById("fcPreStart").click(); true`);
+    await waitFor(`(() => { const i=document.querySelector(".fc-quiz-page .fc-scene img.item-art-img"); return !!(i && i.complete); })()`);
+    const preArt = await page.evaluate(`(() => { const i=document.querySelector(".fc-quiz-page .fc-scene img.item-art-img"); return { ok:!!i && i.complete && i.naturalWidth>0, src:i ? i.getAttribute("src") : "", item:i ? i.dataset.item : "" }; })()`);
+    check("前测题面显示对应货品插画", preArt.ok && /^\.\/art\/items\/[a-zA-Z0-9_-]+\.svg$/.test(preArt.src) && !!preArt.item, preArt.item);
     await answerQuiz(page, waitFor, "pre", quiz);
     const preChecks = ["pre0", "pre1", "pre2", "pre3", "pre4"].map(k => quiz[k]).filter(Boolean);
     check("前测 5 题：每题仅 3 个动作按钮（直接卖 / 加工出售 / 扔掉），无依据区、无禁用",
@@ -162,6 +165,11 @@ async function main(){
     check("课堂经营页：无依据区、无查情报/问店长、无小店专属情报栏",
       day1.basisRows === 0 && day1.focusBtns === 0 && day1.intel === 0
       && !/查这件|问店长|先选依据|五选一|五枚/.test(day1.text));
+    const day1Art = await page.evaluate(`(() => {
+      const imgs = [...document.querySelectorAll(".v428-board .bay .specimen-art img.item-art-img")];
+      return { n:imgs.length, loaded:imgs.filter(i => i.complete && i.naturalWidth>0).length, dataUri:imgs.some(i => /^data:image/.test(i.getAttribute("src")||"")) };
+    })()`);
+    check("课堂经营页：每张货卡显示对应货品插画", day1Art.n === day1.bays && day1Art.loaded === day1Art.n && !day1Art.dataUri, `${day1Art.loaded}/${day1Art.n}`);
     check("课堂经营页：使用课堂 HUD（含计时），不显示手册/成就/日志/行情",
       day1.lessonHud && !day1.fullHudTools);
 

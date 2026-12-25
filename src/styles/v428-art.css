@@ -1,0 +1,122 @@
+/* v4.28 货品插画（59 张 256×256 SVG）统一容器、回退与各页卡片适配。
+   所有容器都限制在父级宽度内并 overflow:hidden，390 窄屏不横向溢出；加载失败显示首字兜底，不出破图。 */
+.item-art{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;
+  overflow:hidden;line-height:1;vertical-align:middle;
+}
+.item-art .item-art-img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;
+}
+.item-art .item-art-fb{
+  display:none;align-items:center;justify-content:center;
+  width:100%;height:100%;font-style:normal;font-weight:900;font-size:16px;
+  color:var(--p-muted,#7C6E59);background:rgba(244,233,210,.55);
+  font-family:var(--p-kai,var(--font-serif,serif));
+}
+.item-art.is-fallback .item-art-img{display:none !important;}
+.item-art.is-fallback .item-art-fb{display:flex;}
+.item-art.is-fallback-old .item-art-img{display:none !important;}
+.item-art > svg.item-art-old{display:block;width:100%;height:100%;object-fit:contain;}
+
+/* 商店 / 课堂货架 */
+.v428-board .bay-head .specimen-art .item-art .item-art-img{object-fit:contain;}
+.specimen-art .item-art-fb{font-size:15px;}
+.flow-ic .item-art-fb{font-size:14px;}
+
+/* 课堂前后测 / 试吃 / 家庭 / 大字版 */
+.fc-scene .item-art-fb,.trial-scene .item-art-fb,.fm-art .item-art-fb{font-size:32px;}
+.el-figure .item-art{height:auto;min-height:120px;}
+.el-figure .item-art .item-art-img{width:100%;height:auto;max-height:320px;}
+.el-figure .item-art-fb{min-height:140px;font-size:36px;}
+
+/* 复盘 / 日志 / 日终复盘 */
+.rv-row-art{display:flex;align-items:flex-start;gap:8px;}
+.rv-row-art .rv-art{
+  flex:0 0 34px;width:34px;height:34px;border-radius:6px;overflow:hidden;
+  border:1px solid rgba(139,111,78,.28);background:rgba(244,233,210,.55);
+}
+.rv-row-art .rv-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.rv-row-art .rv-art .item-art-fb{font-size:14px;}
+.log-top{flex-wrap:nowrap;}
+.log-top .log-art{
+  flex:0 0 28px;width:28px;height:28px;border-radius:5px;overflow:hidden;
+  border:1px solid rgba(139,111,78,.28);background:rgba(244,233,210,.55);
+  font-style:normal;display:block;
+}
+.log-top .log-art .item-art-fb{font-size:13px;}
+.log-top b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.ai-rv-art{
+  flex:0 0 24px;width:24px;height:24px;border-radius:5px;overflow:hidden;
+  border:1px solid rgba(139,111,78,.25);background:rgba(244,233,210,.55);
+  font-style:normal;display:block;margin-top:1px;
+}
+.ai-rv-art .item-art-fb{font-size:12px;}
+.fc-review-list .fc-review-item{display:flex;align-items:flex-start;gap:7px;margin:3px 0;}
+.fc-review-art{
+  flex:0 0 28px;width:28px;height:28px;border-radius:5px;overflow:hidden;
+  border:1px solid rgba(139,111,78,.25);background:rgba(244,233,210,.55);
+}
+.fc-review-art .item-art-fb{font-size:13px;}
+
+/* 训练 / 每日挑战 / 诊断教练 / 病害档案 / 决策日志 / 救援复核 */
+.pg-sample-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.pg-sample-art{
+  flex:0 0 46px;width:46px;height:46px;border-radius:8px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.24);background:rgba(244,233,210,.6);
+}
+.pg-sample-row .pg-sample-q{flex:1 1 auto;min-width:0;margin:0;}
+.pg-sample-art .item-art-fb{font-size:18px;}
+.pg-train-ex li{overflow-wrap:anywhere;}
+.pg-train-li-art{
+  display:inline-block;width:24px;height:24px;margin-right:6px;
+  vertical-align:middle;border-radius:4px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.22);background:rgba(244,233,210,.55);
+}
+.pg-train-li-art .item-art-fb{font-size:12px;}
+.pg-quiz-art,.m-quiz-art,.ch-art{
+  width:100%;height:140px;max-width:100%;margin:0 0 10px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:12px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.18);background:rgba(244,233,210,.45);
+}
+.pg-quiz-art .item-art-fb,.m-quiz-art .item-art-fb,.ch-art .item-art-fb{font-size:34px;}
+.pg-bubble-row{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+.pg-coach-art{
+  flex:0 0 52px;width:52px;height:52px;border-radius:9px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.22);background:rgba(244,233,210,.55);
+}
+.pg-bubble-row .pg-bubble-user{flex:1 1 auto;min-width:0;max-width:calc(100% - 62px);overflow-wrap:anywhere;}
+.pg-coach-art .item-art-fb{font-size:20px;}
+.pg-dos-art{
+  width:100%;height:72px;flex:0 0 72px;border-radius:8px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.16);background:rgba(244,233,210,.45);
+  display:flex;align-items:center;justify-content:center;
+}
+.pg-dos-art .item-art-fb{font-size:26px;}
+.pg-dos-card.lock .pg-dos-art{opacity:.62;}
+.pg-dos-detail-art{overflow:hidden;background:#F4E9D2;}
+.pg-dos-detail-art .item-art-fb{font-size:26px;}
+.pg-log-top{flex-wrap:wrap;}
+.pg-log-art{
+  flex:0 0 30px;width:30px;height:30px;border-radius:6px;overflow:hidden;
+  border:1px solid rgba(74,55,40,.2);background:rgba(244,233,210,.55);
+  font-style:normal;display:block;
+}
+.pg-log-art .item-art-fb{font-size:13px;}
+.rs-scene-art .item-art{min-height:72px;}
+.rs-scene-art .item-art .item-art-img{max-width:190px;height:auto;max-height:96px;}
+.rs-scene-art .item-art-fb{font-size:26px;min-height:72px;}
+
+@media (max-width:640px){
+  .pg-quiz-art,.m-quiz-art,.ch-art{height:112px;}
+  .pg-dos-art{height:58px;flex-basis:58px;}
+  .pg-dos-detail-art{width:54px;height:54px;flex-basis:54px;}
+  .pg-coach-art{flex-basis:44px;width:44px;height:44px;}
+  .pg-bubble-row .pg-bubble-user{max-width:calc(100% - 54px);}
+  .rv-row-art .rv-art{flex-basis:30px;width:30px;height:30px;}
+  .fc-review-art{flex-basis:24px;width:24px;height:24px;}
+  .log-top .log-art{flex-basis:24px;width:24px;height:24px;}
+  .el-figure .item-art .item-art-img{max-height:240px;}
+}

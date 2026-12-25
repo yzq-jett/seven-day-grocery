@@ -14,7 +14,7 @@ import { app, esc } from "./dom.js";
 import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
-import { sceneSVG } from "./scenes.js";
+import { itemSVG } from "./scenes.js";
 
 const TRIAL_KEY = TRIAL_DONE_KEY;
 let T = null;
@@ -131,7 +131,7 @@ function paint(){
     </div>
     <div class="trial-body">
       <section class="trial-left">
-        <figure class="trial-scene">${sceneSVG(it.scene)}</figure>
+        <figure class="trial-scene">${itemSVG(TRIAL.itemId, { label:it.name })}</figure>
         <div class="trial-item">
           <span class="trial-tag">固定教学货 · 不随机</span>
           <h2>${esc(it.name)}</h2>

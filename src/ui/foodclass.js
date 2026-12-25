@@ -20,7 +20,7 @@ import { clockText } from "./hud.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { copyText } from "./modules.js";
-import { sceneSVG } from "./scenes.js";
+import { itemSVG, itemIdByName } from "./scenes.js";
 import {
   newAnonCode, newAttemptId, validPairAnswer,
   scoreAnswers, buildGameSummary, buildReceipt, previewReceiptImport,
@@ -345,7 +345,7 @@ function renderQuiz(kind){
     <main class="fc-quiz-grid">
       <h1 class="sr-only">${isPre ? "前测" : "后测"} · 第 ${cursor + 1} 题</h1>
       <section class="fc-card fc-qcard">
-        <div class="fc-scene">${sceneSVG(q.scene)}</div>
+        <div class="fc-scene">${itemSVG(q.itemId || q.scene, { label:q.name })}</div>
         <span class="fc-tag">情境 ${cursor + 1} / 5</span>
         <h2 class="fc-qname">${esc(q.name)}</h2>
         <p class="fc-prompt">${esc(q.prompt)}</p>
@@ -539,7 +539,7 @@ function drawLessonEnding(run, e, summary, state){
             ? `<p class="fc-review-line"><b>三选一处置正确 ${summary.disposalCorrect}/${summary.judgments}${gameDisposalPct == null ? "" : `（${gameDisposalPct}%）`}</b> · 极简版不选依据</p>`
             : `<p class="fc-review-line"><b>判断准确率</b>：本局没有记录判断依据。</p>`)}
         ${review ? `<p class="fc-review-line">${review.total} 次判断，判错 ${review.errors.length} 件${review.waste.length ? ` · 误扔 ${review.waste.length} 件` : ""}</p>` : ""}
-        ${review && review.errors.length ? `<ul class="fc-review-list">${review.errors.slice(0, 8).map(x => `<li><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${esc(x.note || "")}</li>`).join("")}</ul>` : ""}
+        ${review && review.errors.length ? `<ul class="fc-review-list">${review.errors.slice(0, 8).map(x => `<li class="fc-review-item"><span class="fc-review-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id })}</span><span><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${esc(x.note || "")}</span></li>`).join("")}</ul>` : ""}
         ${review ? `<div class="fc-review-tips">${review.tips.map(t => `<p>· ${esc(t)}</p>`).join("")}</div>` : ""}
         ${runImp ? impactBillHTML(runImp, "run") : ""}
       </section>

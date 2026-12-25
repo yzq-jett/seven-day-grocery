@@ -7,6 +7,7 @@
    - 失败保留照片与人工标签，标「BYOK 失败 · 纯人工核对（未调用模型）」并给具体原因。 */
 import { app } from "./dom.js";
 import { esc } from "./dom.js";
+import { itemSVG } from "./scenes.js";
 import {
   RESCUE_TAGS,
   RESCUE_RISK_FLAGS,
@@ -30,6 +31,7 @@ import { loadRescue, saveRescue, defaultRescueState } from "../game/rescue.js";
 
 const MAX_PHOTO = 4 * 1024 * 1024;
 const SCENARIO_MAP = new Map(RESCUE_SCENARIOS.map(s => [s.id, s]));
+const RESCUE_ART_ITEM = { white_chocolate:"chocolate", woodear:"woodear", bruised_apple:"apple1" };
 
 function scenarioById(id){
   return SCENARIO_MAP.get(id) || RESCUE_SCENARIOS[0];
@@ -152,7 +154,7 @@ function radiosHTML(name, options, value){
 
 function scenarioButtonsHTML(currentId){
   return RESCUE_SCENARIOS.map(s => `<button class="rs-scene${s.id === currentId ? " is-active" : ""}" type="button" data-rs-scenario="${esc(s.id)}" aria-pressed="${s.id === currentId ? "true" : "false"}">
-    <span class="rs-scene-art">${s.svg}</span>
+    <span class="rs-scene-art">${RESCUE_ART_ITEM[s.id] ? itemSVG(RESCUE_ART_ITEM[s.id], { label:s.title }) : s.svg}</span>
     <span class="rs-scene-title">${esc(s.title)}</span>
     <span class="rs-scene-question">${esc(s.question)}</span>
   </button>`).join("");

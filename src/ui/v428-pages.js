@@ -24,6 +24,7 @@ import { closeAllDrawers } from "./drawers.js";
 import { downloadData, esc } from "./dom.js";
 import { icon } from "./icons.js";
 import { route } from "./router.js";
+import { itemSVG, itemIdByName } from "./scenes.js";
 
 const TRUTH_TAG = { safe:"安全", borderline:"临界", microbe:"微生物", toxin:"毒素", lethal:"致命" };
 const TRUTH_MEAN = {
@@ -507,7 +508,10 @@ function openTrainingPage(){
     const opts = ["sell","process","discard"].map(k => ({ k, label:{ sell:"直接卖", process:"加工出售", discard:"扔掉" }[k] }));
     return `<section class="pg-train-sample">
       <div class="pg-sample-head"><b>农残与误区 · 随堂一示例</b><span>训练模式即时判分</span></div>
-      <p class="pg-sample-q">「${esc(sampleItem.prompt)}」</p>
+      <div class="pg-sample-row">
+        <span class="pg-sample-art" aria-hidden="true">${itemSVG(sampleItem.id, { label:sampleItem.name })}</span>
+        <p class="pg-sample-q">「${esc(sampleItem.prompt)}」</p>
+      </div>
       <div class="pg-sample-opts">
         ${opts.map((o, i) => `<button class="pg-sample-opt" type="button" data-a="${o.k}"><b>${"ABC"[i]}</b>${esc(o.label)}</button>`).join("")}
       </div>
@@ -528,7 +532,7 @@ function openTrainingPage(){
         <div class="pg-train-stat"><span>你的正确率</span><b>${s.total ? `${pct}% · 练过 ${s.total} 题` : "还没练过 · 0 题"}</b></div>
         <div class="pg-bar"><i style="width:${pct}%"></i></div>
         <div class="pg-train-tags"><span>${c.name}</span><span>共 ${pool.length} 份货</span></div>
-        <ul class="pg-train-ex">${pool.slice(0, 3).map(it => `<li>${esc(it.name)} · <span>${esc(it.agent || "")}</span></li>`).join("")}</ul>
+        <ul class="pg-train-ex">${pool.slice(0, 3).map(it => `<li><i class="pg-train-li-art" aria-hidden="true">${itemSVG(it.id, { label:it.name })}</i>${esc(it.name)} · <span>${esc(it.agent || "")}</span></li>`).join("")}</ul>
         <button class="pg-btn ${trainTone(c.id)}" type="button" data-start="${c.id}">开始练${esc(c.name)} →</button>
       </article>`;
     }).join("")}</div>${sampleHTML()}`;
@@ -570,6 +574,7 @@ function openTrainingPage(){
     }
     root.innerHTML = `<section class="pg-paper-card pg-quiz">
       <div class="pg-quiz-head"><span>${esc(cat ? cat.name : "")} · 练一类</span><b>${quiz.idx + 1} / ${quiz.list.length}</b></div>
+      <div class="pg-quiz-art" aria-hidden="true">${itemSVG(q.id, { label:q.name })}</div>
       <h2>${esc(q.name)}</h2>
       <p class="pg-quiz-prompt">${esc(q.prompt)}</p>
       <div class="pg-quiz-info">${(q.info || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
@@ -605,7 +610,7 @@ function openTrainingPage(){
 ================================================================ */
 const COACH_SCENARIOS = [
   {
-    id:"peanut", day:4, name:"变色花生", agent:"黄曲霉 / 黄曲霉毒素 B1",
+    id:"peanut", itemId:"peanut1", day:4, name:"变色花生", agent:"黄曲霉 / 黄曲霉毒素 B1",
     claim:"我觉得它还能吃：花生仁只是颜色有点暗，又没长绿毛，而且一会儿炒菜要大火炒 10 分钟。",
     diagnosis:"你的推理链断了一环。你把「高温杀菌」套在了真菌毒素身上——杀菌杀的是活菌，但花生变色 / 哈喇味提示的可能不是活菌问题。",
     question:"如果毒素已经在花生仁里面了，锅里再高的温度，能把它「蒸发」掉吗？",
@@ -617,7 +622,7 @@ const COACH_SCENARIOS = [
     hint:"先问自己：这里要解决的是「活菌」还是「已经产生的毒素」？"
   },
   {
-    id:"rice", day:3, name:"隔夜米饭", agent:"蜡样芽孢杆菌 / 蜡样芽孢菌素",
+    id:"rice", itemId:"ricebowl", day:3, name:"隔夜米饭", agent:"蜡样芽孢杆菌 / 蜡样芽孢菌素",
     claim:"我觉得热一下就行：米饭只是放了一晚，闻着没馊，回锅炒热就能吃。",
     diagnosis:"你的推理链断了一环。你把「加热」当成了万能键——蜡样芽孢杆菌的芽孢耐热，常温放置还会产生耐热毒素，回锅也不一定救得回来。",
     question:"「加热能灭活活菌」和「加热能去掉已经产生的毒素」，是一回事吗？",
@@ -629,7 +634,7 @@ const COACH_SCENARIOS = [
     hint:"先分清两类：活菌 vs 已经产生的毒素。"
   },
   {
-    id:"greens", day:2, name:"发蔫青菜", agent:"采后生理 · 失水",
+    id:"greens", itemId:"greens1", day:2, name:"发蔫青菜", agent:"采后生理 · 失水",
     claim:"我觉得它坏了：叶子都蔫了，看着不新鲜，直接扔掉最保险。",
     diagnosis:"你的推理链可能断在「看着坏 = 坏了」上。发蔫首先提示失水，不一定等于腐败；但也要看有没有发黏、异味、霉斑。",
     question:"你扔掉它，是因为它真的腐败了，还是只是因为它不好看？",
@@ -703,7 +708,10 @@ function openCoachPage(){
     picked = null;
     tagEl.textContent = `第 ${s.day} 天 · ${s.name}`;
     sceneEl.innerHTML = `
-      <div class="pg-bubble-user">${esc(s.claim)}</div>
+      <div class="pg-bubble-row">
+        <span class="pg-coach-art" aria-hidden="true">${itemSVG(s.itemId, { label:s.name })}</span>
+        <div class="pg-bubble-user">${esc(s.claim)}</div>
+      </div>
       <div class="pg-coach-diag">
         <div class="pg-diag-head"><span class="pg-badge red">教练诊断</span><b>你的推理链里断了一环。</b></div>
         <p>${esc(s.diagnosis)}</p>
@@ -907,8 +915,12 @@ function openDossierPage(state){
     const slice = list.slice(pageNo * per, pageNo * per + per);
     grid.innerHTML = slice.length ? slice.map(it => {
       const got = !!d[it.name];
+      const art = got
+        ? itemSVG(it.id, { label:it.name })
+        : `<span class="item-art is-fallback" role="img" aria-label="待解锁"><span class="item-art-fb" aria-hidden="true">？</span></span>`;
       return `<button class="pg-dos-card ${got ? "lit" : "lock"}" type="button" data-item="${it.id}" data-truth="${it.truth}">
         <div class="pg-dos-top"><span class="pg-dos-tag t-${it.truth}">${truthTag(it.truth)}</span><span class="pg-dos-state">${got ? "已收录" : "未收录"}</span></div>
+        <div class="pg-dos-art" aria-hidden="true">${art}</div>
         <h3>${got ? esc(it.name) : "？？？ 待解锁"}</h3>
         <p>${got ? `元凶：${esc(it.agent || "—")}` : "在经营中送检一次，即可收录此页"}</p>
         <div class="pg-dos-bottom">${got ? esc(firstLine(it.source || it.agent || "")) : "未收录"}</div>
@@ -989,7 +1001,7 @@ function openDossierDetailPage(it, backState){
     <div class="pg-dos-detail-grid">
       <section class="pg-dos-sheet">
         <div class="pg-dos-sheet-top">
-          <span class="pg-dos-ic" aria-hidden="true">${icon("petri")}</span>
+          <span class="pg-dos-ic pg-dos-detail-art" aria-hidden="true">${itemSVG(it.id, { label:it.name })}</span>
           <div>
             <span class="pg-status-pill t-${truth}">真实状态：${esc(TRUTH_LABEL[truth] || truth)} ${truth}</span>
             <h2>${esc(it.name)}</h2>
@@ -1075,6 +1087,7 @@ function openDecisionLogPage(){
       <div class="pg-log-time">第 ${x.day || "?"} 天<br>#${String(i + 1).padStart(2, "0")}</div>
       <div class="pg-log-main">
         <div class="pg-log-top">
+          <i class="pg-log-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id || "" })}</i>
           <b>${esc(x.id || "—")}</b>
           <span class="pg-log-tag">${esc(TRUTH_LABEL[x.truth] || x.truth || "—")}</span>
           ${x.basisLabel ? `<span class="pg-log-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</span>` : ""}

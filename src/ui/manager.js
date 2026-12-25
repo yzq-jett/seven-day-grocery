@@ -13,6 +13,7 @@ import { aiEntryHidden, setAiEntryHidden } from "../services/ai-entry-settings.j
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
+import { itemSVG, itemIdByName } from "./scenes.js";
 
 const AI_FALLBACK_NOTE = "AI 暂不可用，已回退本地检索。";
 const AI_REVIEW_FALLBACK_NOTE = "AI 暂不可用，已回退本地复盘。";
@@ -241,11 +242,11 @@ function aiDayReviewHTML(rv, ai, lesson){
   const tomorrow = isAI && ai.tomorrow ? ai.tomorrow : rv.tomorrow;
   const mistakes = rv.mistakes.length
     ? `<ul class="ai-rv-list">${rv.mistakes.map(m => `<li>
-        <b>${esc(m.name)}</b><span>${esc(m.actionLabel)} → ${esc(m.truthLabel)}${m.waste ? " · 误扔" : ""}${m.overnightDir ? ` · 过夜：${esc(m.overnightDir)}` : ""}</span><em>${esc(m.deltaText)}</em>
+        <i class="ai-rv-art" aria-hidden="true">${itemSVG(itemIdByName(m.name), { label:m.name })}</i><b>${esc(m.name)}</b><span>${esc(m.actionLabel)} → ${esc(m.truthLabel)}${m.waste ? " · 误扔" : ""}${m.overnightDir ? ` · 过夜：${esc(m.overnightDir)}` : ""}</span><em>${esc(m.deltaText)}</em>
       </li>`).join("")}</ul>`
     : `<p class="ai-rv-empty">${rv.total ? "今天没有误判。" : "今天没有判断记录。"}</p>`;
   const loss = `${rv.lossItems.length ? `<ul class="ai-rv-list">${rv.lossItems.map(x => `<li>
-      <b>${esc(x.name)}</b><span>${esc(x.actionLabel)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}</span><em>${esc(x.deltaText)}</em>
+      <i class="ai-rv-art" aria-hidden="true">${itemSVG(itemIdByName(x.name), { label:x.name })}</i><b>${esc(x.name)}</b><span>${esc(x.actionLabel)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}</span><em>${esc(x.deltaText)}</em>
     </li>`).join("")}</ul>` : ""}
     <p class="ai-rv-ledger">${esc(rv.ledgerText)}</p>`;
   const overnight = (rv.overnight && rv.overnight.length)

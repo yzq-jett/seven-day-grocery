@@ -11,6 +11,7 @@ import { openChallengeBoard, openClassBoard } from "./classboard.js";
 import { closeAllDrawers, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
+import { itemSVG } from "./scenes.js";
 
 function panel(title, sub, body, cls){
   closeAllDrawers();
@@ -69,6 +70,7 @@ function openChallenge(opts){
     body.innerHTML = `
       <div class="ch-progress"><span>第 ${state.idx + 1} / ${challenge.total} 题</span><i style="width:${Math.round(state.idx / challenge.total * 100)}%"></i></div>
       <div class="m-paper ch-card ch-q">
+        <div class="ch-art" aria-hidden="true">${itemSVG(q.id, { label:q.name })}</div>
         <b class="ch-name">${esc(q.name)}</b>
         <p class="ch-prompt">${esc(q.prompt)}</p>
         <div class="ch-info">${q.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>

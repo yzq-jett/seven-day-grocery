@@ -23,6 +23,7 @@ import { radarHTML } from "./radar.js";
 import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
 import { renderLethalPage } from "./v428-pages.js";
+import { itemSVG, itemIdByName } from "./scenes.js";
 
 let postersPromise = null;
 function getPosters(){
@@ -100,7 +101,7 @@ function renderEnding(){
           ${S.late ? `<p style="font-size:12px;color:var(--c-clay-ink-paper);margin-top:6px">⚠ 关店之后，还有 ${S.late} 笔账才到期——已经一并算进上面的数字。</p>` : ``}
           ${(S.log && S.log.length) ? reviewHTML(S.log) : ((filterSoldMistakes(S.mistakes).length) ? `<div class="review">
             <div class="rv-h">复盘 · 你放出去的坏货 ${filterSoldMistakes(S.mistakes).length} 份</div>
-            ${filterSoldMistakes(S.mistakes).map(m => `<div class="rv-row">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div>`).join("")}
+            ${filterSoldMistakes(S.mistakes).map(m => `<div class="rv-row rv-row-art"><span class="rv-art">${itemSVG(itemIdByName(m.name), { label:m.name })}</span><div class="rv-text">第 ${m.day} 天 · ${esc(m.name)}：${m.action === "sell" ? "直接卖了" : "加工后卖了"} → ${m.truth === "lethal" ? "致命，无解药" : m.truth === "toxin" ? "毒素型，加热也去不掉" : "微生物型，加热本可灭活"}</div></div>`).join("")}
           </div>` : ``)}
           ${(S.log && S.log.length) ? judgmentSkillsHTML(S.log) : ``}
         </section>
@@ -211,7 +212,7 @@ function reviewHTML(log){
   return `<div class="review log-review">
     <div class="rv-h">复盘 · ${r.total} 次判断，判错 ${r.errors.length} 件${r.waste.length ? ` · 误扔 ${r.waste.length} 件` : ""}</div>
     ${basisLine}
-    ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
+    ${r.errors.length ? r.errors.slice(0, 8).map(x => `<div class="rv-row rv-row-art"><span class="rv-art">${itemSVG(itemIdByName(x.id), { label:x.id })}</span><div class="rv-text"><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${actionLabel(x.action)} → ${esc(TRUTH_LABEL[x.truth] || x.truth)}${x.overnightDir ? ` · 过夜：${esc(x.overnightDir)}` : ""}<br><span class="rv-why">${esc(x.note)} · 知识点：${esc(x.agent || "—")}</span></div></div>`).join("") : `<div class="rv-row">没有安全判定错误。${r.waste.length ? "只有一些好货被误扔。" : ""}</div>`}
     ${r.errors.length > 8 ? `<div class="rv-row">还有 ${r.errors.length - 8} 件判错，完整记录见「决策日志」。</div>` : ""}
     <div class="rv-h" style="margin-top:12px">下次策略</div>
     ${r.tips.map(t => `<div class="rv-row">· ${esc(t)}</div>`).join("")}
@@ -223,7 +224,7 @@ function pathHTML(log){
   return `<details class="path-fold" id="pathFold">
     <summary><b>🧾 判断路径</b><span>${log.length} 次判断 · 每一单怎么走的</span></summary>
     <div class="path-list">${log.map((x, i) => `<div class="log-row ${x.correct ? "ok" : "bad"}">
-      <div class="log-top"><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
+      <div class="log-top"><i class="log-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id })}</i><b>#${String(i + 1).padStart(2, "0")} 第${x.day}天 · ${esc(x.id)}</b><span>${actionLabel(x.action)}</span></div>
       <div class="log-tags">${(x.intel || []).map(t => `<em>${esc(t)}</em>`).join("")}${x.overnightDir ? `<em class="carry">过夜：${esc(x.overnightDir)}</em>` : ""}<em class="truth">${esc(TRUTH_LABEL[x.truth] || x.truth)}</em><em class="${x.correct ? "good" : "bad"}">${x.correct ? "✓ 正确" : "✗ 错误"}${x.waste ? " · 误扔" : ""}</em>${x.basisLabel ? `<em class="basis-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</em>` : ""}${x.guessedRight ? `<em class="luck-tag">蒙对</em>` : ""}</div>
       <div class="log-res">${esc(x.note)}${logLoss(x) !== "无直接数值损失" ? " · " + esc(logLoss(x)) : ""}</div>
       <div class="log-know">知识点：${esc(x.agent || "—")}</div>

@@ -20,6 +20,7 @@ import { closeAllDrawers, galleryHTML, openSources, syncDrawerClose } from "./dr
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
 import { supplierAvatar } from "./avatars.js";
+import { itemSVG } from "./scenes.js";
 import { openBoard } from "./community.js";
 import { route } from "./router.js";
 import { V410 } from "../game/v410.js";
@@ -356,6 +357,7 @@ function openTraining(cat){
         <b>${quiz.idx + 1} / ${quiz.list.length}</b>
       </div>
       <div class="m-paper m-quiz">
+        <div class="m-quiz-art" aria-hidden="true">${itemSVG(q.id, { label:q.name })}</div>
         <b class="m-quiz-name">${esc(q.name)}</b>
         <p class="m-quiz-prompt">${esc(q.prompt)}</p>
         <div class="m-quiz-info">${q.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>

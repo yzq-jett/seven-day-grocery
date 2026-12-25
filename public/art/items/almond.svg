@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="苦杏仁">
+<g stroke="#3D2E23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="128" cy="216" rx="64" ry="8" fill="#3D2E23" stroke="none" opacity="0.1"/><g transform="translate(84 110) rotate(190) scale(0.56)">
+    <path d="M0 0 C14 -24 44 -30 68 -8 C46 16 16 16 0 0Z" fill="#8C9A5E" />
+    <path d="M6 -2 C24 -8 44 -10 60 -9" fill="#3D2E23" stroke="none" opacity=".55"/>
+  </g><g transform="translate(168 110) rotate(24) scale(0.84)">
+    <path d="M0 0 C-16 -10 -20 -32 -8 -48 C2 -60 18 -58 24 -44 C30 -30 24 -10 10 -2 C6 2 2 2 0 0Z" fill="#C6A677" />
+    <path d="M4 -6 C-4 -18 -4 -36 4 -50" fill="#FFF6E3" stroke="none" opacity=".42"/>
+    <path d="M2 -6 C8 -18 12 -32 8 -46" fill="none" stroke="#9E7A51" opacity=".55"/>
+    
+  </g><g transform="translate(128 86) rotate(4) scale(0.8)">
+    <path d="M0 0 C-16 -10 -20 -32 -8 -48 C2 -60 18 -58 24 -44 C30 -30 24 -10 10 -2 C6 2 2 2 0 0Z" fill="#D2B486" />
+    <path d="M4 -6 C-4 -18 -4 -36 4 -50" fill="#FFF6E3" stroke="none" opacity=".42"/>
+    <path d="M2 -6 C8 -18 12 -32 8 -46" fill="none" stroke="#9E7A51" opacity=".55"/>
+    
+  </g><g transform="translate(100 146) rotate(-24) scale(0.94)">
+    <path d="M0 0 C-16 -10 -20 -32 -8 -48 C2 -60 18 -58 24 -44 C30 -30 24 -10 10 -2 C6 2 2 2 0 0Z" fill="#C6A677" />
+    <path d="M4 -6 C-4 -18 -4 -36 4 -50" fill="#FFF6E3" stroke="none" opacity=".42"/>
+    <path d="M2 -6 C8 -18 12 -32 8 -46" fill="none" stroke="#9E7A51" opacity=".55"/>
+    
+  </g><g transform="translate(162 164) rotate(12) scale(0.9)">
+    <path d="M0 0 C-16 -10 -20 -32 -8 -48 C2 -60 18 -58 24 -44 C30 -30 24 -10 10 -2 C6 2 2 2 0 0Z" fill="#E1CBA0" />
+    <path d="M4 -6 C-4 -18 -4 -36 4 -50" fill="#FFF6E3" stroke="none" opacity=".42"/>
+    <path d="M2 -6 C8 -18 12 -32 8 -46" fill="none" stroke="#9E7A51" opacity=".55"/>
+    <path d="M2 -44 L10 -34 L2 -24 L12 -14 L6 -4" fill="none" stroke="#3D2E23" stroke-width="4.5"/>
+  </g><ellipse cx="198" cy="150" rx="12" ry="18" fill="#FBF7EE" transform="rotate(18 198 150)"/><ellipse cx="198" cy="150" rx="7" ry="12" fill="#E3D1AE" stroke="none" transform="rotate(18 198 150)"/><circle cx="126" cy="108" r="2.2" fill="#9E7A51" stroke="none" opacity="0.5"/><circle cx="108" cy="160" r="2" fill="#9E7A51" stroke="none" opacity="0.45"/>
+</g>
+</svg>

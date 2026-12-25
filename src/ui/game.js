@@ -26,7 +26,7 @@ import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { aiEntryHidden } from "../services/ai-entry-settings.js";
 import { bindDepthPanels, depthPanelHTML } from "./depth.js";
 import { route } from "./router.js";
-import { sceneSVG } from "./scenes.js";
+import { sceneSVG, itemSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
 import { withLazy } from "./loading.js";
 
@@ -128,7 +128,7 @@ function bayCardHTML(i, { lesson, st, price }){
     </div>
     <div class="bay-head">
       <figure class="scene-card specimen">
-        <div class="specimen-art">${sceneSVG(it.scene)}</div>
+        <div class="specimen-art">${itemSVG(q.id || it.id, { label:it.name })}</div>
       </figure>
       <div class="bay-head-text">
         <h3 class="bay-name">${esc(it.name)}</h3>
@@ -670,7 +670,7 @@ function flowDesc(rec){
 }
 function flowRowHTML(rec, opts){
   const lesson = !!(opts && opts.lesson);
-  const { item } = itemForRec(rec);
+  const { key, item } = itemForRec(rec);
   const verdict = verdictForRec(rec);
   const stamp = ledgerStamp(rec);
   const pickLabel = lesson ? "" : (rec.basisLabel || "");
@@ -682,14 +682,14 @@ function flowRowHTML(rec, opts){
     : (rec.action === "sell" || rec.action === "process")
       ? `利润 ${pTxt >= 0 ? "+" : ""}${pTxt} 元`
       : "留到明天再判断";
-  const { key, item: srcItem } = itemForRec(rec);
+  const srcItem = item;
   const dep = DEPTH[key] || {};
   const actionTxt = {sell:"卖掉",process:"加工出售",discard:"扔掉",ret:"退货",keep:"先放着"}[rec.action] || actionLabel(rec.action);
   const correctTxt = rec.basisCorrect === true ? "依据对得上" : rec.basisCorrect === false ? "依据不对" : "没有单独判断依据";
   const knowTxt = `${flowDesc(rec)}${rec.source || srcItem.source ? ` · 出处：${rec.source || srcItem.source}` : ""}`;
   return `<article class="flow-row" data-flow-idx="${rec.idx || 1}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(rec.id)} · 点击展开复盘">
     <div class="flow-line">
-      <div class="flow-ic" aria-hidden="true">${sceneSVG(item.scene || "apple1")}</div>
+      <div class="flow-ic" aria-hidden="true">${itemSVG(key, { label:rec.id })}</div>
       <div class="flow-main">
         <h3>${esc(rec.id)}</h3>
         <div class="flow-act${rec.correct ? " ok" : ""}">你的处置：<b>${esc(actionTxt)}</b> · ${esc(deltaTxt)}</div>

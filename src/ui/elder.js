@@ -12,7 +12,7 @@ import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, trialActions, trialBa
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { setRaw } from "../services/storage.js";
 import { app, esc } from "./dom.js";
-import { sceneSVG } from "./scenes.js";
+import { itemSVG } from "./scenes.js";
 
 let E = { view: "E0", basis: null, action: null, result: null };
 /* v4.25：第几样菜（0 苹果、1 米饭、2 花生）；renderE0 重置为 0 */
@@ -66,13 +66,12 @@ function currentSceneReady(){
   const s = currentExtra();
   return !!(s && ITEMS[s.itemId]);
 }
-function currentArtKey(){
+function currentItemId(){
   if(elderIdx === 0){
-    const it = trialItem();
-    return (it && it.scene) || "apple-bruise";
+    return ELDER.itemId || "apple1";
   }
   const s = currentExtra();
-  return (ITEMS[s.itemId] && ITEMS[s.itemId].scene) || s.scene;
+  return (s && s.itemId) || "";
 }
 
 /* ================================================================
@@ -150,8 +149,7 @@ function renderE1(){
   if(!currentSceneReady()){ renderMissingPractice(); return; }
   syncUrl("?elder=1");
   const copy = currentCopy();
-  let art = sceneSVG(currentArtKey());
-  art = art.replace('alt="货品插画"', `alt="${esc(copy.imageAlt)}"`);
+  const art = itemSVG(currentItemId(), { alt:copy.imageAlt, label:copy.imageAlt });
   const bases = trialBases().map(b => basisMeta(b.id));
   const kicker = `第 ${elderIdx + 1} 样 / 共 ${sceneCount()} 样 · 第 1 步，共 3 步`;
   paintPage(`<main class="el-main">
