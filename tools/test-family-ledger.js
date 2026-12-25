@@ -11,7 +11,7 @@ globalThis.localStorage = {
   get length(){ return raw.size; }
 };
 
-const { FAMILY, FAMILY_QUESTIONS } = await import("../src/data/family.js");
+const { FAMILY, FAMILY_QUESTIONS, FAMILY_CARD } = await import("../src/data/family.js");
 const family = await import("../src/game/family.js");
 const ledger = await import("../src/game/ledger.js");
 const { setS } = await import("../src/game/state.js");
@@ -27,6 +27,10 @@ function check(name, ok, detail = ""){
 const answers = {};
 FAMILY_QUESTIONS.forEach(q => { answers[q.itemId] = [q.basis, q.action]; });
 check("家庭卡：3 景答案完整", Object.keys(answers).length === 3 && family.answersComplete(answers));
+check("家庭卡 v4.29：每景有背面记忆句与 A5 版式文案字段",
+  FAMILY_QUESTIONS.every(q => typeof q.memory === "string" && q.memory.trim().length >= 10)
+  && FAMILY_CARD.previewHeadLeft && FAMILY_CARD.stampLanding && FAMILY_CARD.stampFront
+  && FAMILY_CARD.memoryTitle && FAMILY_CARD.previewFoot && Array.isArray(FAMILY_CARD.howto) && FAMILY_CARD.howto.length === 3);
 const made = family.createReceipt(answers);
 check("家庭卡：生成 FM1- 回执并解析成功",
   !!made && made.code.startsWith("FM1-") && family.parseReceipt(made.code).ok

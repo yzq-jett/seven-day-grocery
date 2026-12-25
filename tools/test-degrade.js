@@ -130,7 +130,7 @@ async function main(){
       check(`${tag} 仍显示本机成绩`, board.hasLocal && /7\/9/.test(board.text));
       check(`${tag} 每日榜无横向溢出`, !board.overflow);
 
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(260);
       await page.evaluate(`document.getElementById("homeMenuBtn").click()`);
       await sleep(320);
@@ -144,7 +144,7 @@ async function main(){
       check(`${tag} 课堂模式离线如实提示`, room.text.includes("本期榜单仅本机") && room.disabled === true);
       check(`${tag} 课堂模式提供重试`, room.retry === true);
 
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(240);
 
       /* v4.4 教练：没有服务端也能本地检索、带来源编号 */
@@ -166,14 +166,14 @@ async function main(){
       check(`${tag} 离线也能本地检索并带来源`, coach.cites.includes("S9") && /追问/.test(coach.text), coach.cites.join(","));
       check(`${tag} 离线模式标注如实`, /离线|未配置模型/.test(coach.badge), coach.badge.trim());
 
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(240);
       await page.evaluate(`document.getElementById("homeMenuBtn").click()`);
       await sleep(320);
       await page.evaluate(`document.getElementById("hmPhoto").click()`);
       await sleep(900);
       const photoInit = await page.evaluate(`(()=>{
-        const d=document.querySelector(".drawer");
+        const d=document.querySelector(".photo-page");
         const b=document.querySelector(".photo-drawer .ai-badge");
         return { text:d?d.innerText:"", manual:!!document.querySelector("#phManual"), badge:b?b.textContent:"", vision:!!document.querySelector("#phVision") };
       })()`);
@@ -196,7 +196,7 @@ async function main(){
       check(`${tag} 手动兜底生成风险点与 S9 依据`, !!photo && advice.cites.includes("S9") && /风险点/.test(advice.text));
       check(`${tag} 不判断能不能吃`, /不判断/.test(advice.text));
 
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(240);
 
       /* v4.9 无服务端：AI 使用面板与店长面板明确「本地模式」，计数 0 / 上限，不显示 Key/URL */
@@ -212,7 +212,7 @@ async function main(){
       check(`${tag} 无服务端 AI 使用面板显示本地模式与次数 0/40`, offUsage.open && /本地模式/.test(offUsage.text)
         && /本次会话已用 0 \/ 40 次/.test(offUsage.text) && /模型名：—/.test(offUsage.text) && /缓存命中 0 次/.test(offUsage.text));
       check(`${tag} 无服务端 AI 使用面板不泄露 Key/URL 且无横向滚动`, !offUsage.hScroll && !/QCR_AI|Bearer|api_key|mock-key/i.test(offUsage.text + offUsage.html));
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(240);
       await page.evaluate(`document.getElementById("aiManagerBtn").click()`);
       await sleep(650);
@@ -223,7 +223,7 @@ async function main(){
       })()`);
       check(`${tag} 无服务端店长面板仍可用且显示本地模式计数`, /本地模式/.test(offMgr.text) && /本次会话已用 0 \/ 40 次/.test(offMgr.text)
         && /本地规则/.test(offMgr.badge) && !offMgr.hScroll);
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(240);
 
       /* v4.8 离线：每日挑战仍可进入；班级榜明确不可用 */
@@ -234,7 +234,7 @@ async function main(){
         return { open:!!d, text:d ? d.innerText : "", hScroll:de.scrollWidth > innerWidth + 1, start:!!document.getElementById("chStart") };
       })()`);
       check(`${tag} 离线可进入每日挑战且无横向溢出`, chOff.open && chOff.start && !chOff.hScroll && /每日挑战/.test(chOff.text));
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(220);
       await page.evaluate(`document.getElementById("homeMenuBtn").click()`);
       await sleep(300);
@@ -245,7 +245,7 @@ async function main(){
         return { text:d ? d.innerText : "", join:!!document.getElementById("cbJoin"), create:!!document.getElementById("cbCreate"), submit:!!document.getElementById("cbSubmit") };
       })()`);
       check(`${tag} 离线班级榜明确显示数据不持久 · 榜单不可用并禁用`, /数据不持久 · 榜单不可用/.test(cbOff.text) && !cbOff.join && !cbOff.create && !cbOff.submit);
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+      await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`);
       await sleep(220);
 
       await page.evaluate(`document.getElementById("startBtn").click()`);
@@ -279,7 +279,7 @@ async function main(){
     check("v4.9 在线无 Key：AI 使用面板显示本地模式与接口已接未配置模型", noKeyUsage.open && /本地模式/.test(noKeyUsage.text)
       && /接口已接未配置模型/.test(noKeyUsage.text) && /本次会话已用 0 \/ 40 次/.test(noKeyUsage.text) && /模型名：—/.test(noKeyUsage.text)
       && !noKeyUsage.hScroll && !/QCR_AI|Bearer|api_key/i.test(noKeyUsage.text + noKeyUsage.html));
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
     await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(280);
     await page.evaluate(`document.getElementById("hmPhoto").click()`); await sleep(800);
     const noKeyPhoto = await page.evaluate(`(() => {
@@ -288,7 +288,7 @@ async function main(){
     })()`);
     check("v4.9 在线无 Key：拍照辅助显示未配置视觉模型 · 手动兜底且入口可点", /未配置视觉模型 · 手动兜底/.test(noKeyPhoto.badge)
       && noKeyPhoto.manual && !noKeyPhoto.vision && /手动选择/.test(noKeyPhoto.text));
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
     await page.evaluate(`document.getElementById("railChallenge").click()`); await sleep(350);
     await page.evaluate(`document.getElementById("chStart").click()`); await sleep(250);
     for(let i = 0; i < 5; i++){
@@ -309,7 +309,7 @@ async function main(){
       return { submit:{ status:b.status, data:await b.json() }, board:{ status:bd.status, data:await bd.json() } };
     })()`);
     check("v4.8 无 KV：提交/榜单接口 503 且不返回假数据", noKvApi.submit.status === 503 && noKvApi.submit.data.error === "storage_unavailable" && noKvApi.board.status === 503);
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
     await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
     await page.evaluate(`document.getElementById("hmClassBoard").click()`); await sleep(700);
     const noKvClass = await page.evaluate(`(() => {

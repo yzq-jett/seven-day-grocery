@@ -120,6 +120,14 @@ check("大字版：变色花生 discard 合适、process 不合适",
   && peanutProcess.actionStatus !== "合适" && peanutProcess.actionOk === false);
 check("大字版：额外场景文案不出现分数/排名/经营数值",
   !/排名|正确率|得分|利润|信任|健康值/.test(JSON.stringify(ELDER_EXTRA_SCENES)));
+check("大字版 v4.29：三卡并排展示字段齐全（短名 / 卡面句 / 3 依据 / 2 快捷处置）",
+  [ELDER.apple1, ...ELDER_EXTRA_SCENES].every(s =>
+    s.shortName && s.cardText && s.memory
+    && Array.isArray(s.basisChips) && s.basisChips.length === 3
+    && s.basisChips.every(b => extraBasisIds.includes(b.id) && b.label)
+    && Array.isArray(s.quickActions) && s.quickActions.length === 2
+    && s.quickActions.every(a => extraActionIds.includes(a.id) && a.label && (a.tone === "ok" || a.tone === "bad")))
+  && ELDER.apple1.shortName === "磕碰苹果" && ELDER_EXTRA_SCENES[0].shortName === "隔夜米饭" && ELDER_EXTRA_SCENES[1].shortName === "变色花生");
 
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);

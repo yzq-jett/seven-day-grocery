@@ -213,11 +213,9 @@ async function main(){
     check("家庭带回家卡：答题卡插画已接入", artOk(family), `${family.loaded}/${family.count}`);
 
     await nav(base + "?elder=1");
-    await waitFor(`!!document.getElementById("elderPickBtn")`);
-    await page.evaluate(`document.getElementById("elderPickBtn").click(); true`);
-    await waitFor(`!!document.querySelector(".el-figure")`);
-    const elder = await waitArt(".el-figure", 1);
-    check("大字版：做题页插画已接入且保留替代文本", artOk(elder) && await page.evaluate(`(() => { const i=document.querySelector(".el-figure img.item-art-img"); return !!(i && i.alt); })()`), `${elder.loaded}/${elder.count}`);
+    await waitFor(`document.querySelectorAll(".el-card-art .item-art").length === 3`);
+    const elder = await waitArt(".el-card-art", 3);
+    check("大字版：三卡并排插画已接入且保留替代文本", artOk(elder) && await page.evaluate(`(() => { const i=document.querySelector(".el-card-art img.item-art-img"); return !!(i && i.alt); })()`), `${elder.loaded}/${elder.count}`);
 
     await nav(base + "?rescue=1");
     await waitFor(`document.querySelectorAll(".rs-scene-art .item-art").length === 3`);

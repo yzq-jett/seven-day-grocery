@@ -47,6 +47,17 @@ const ELDER = {
     { id: "keep", label: "先放着", hint: "留到明天再看", status: "要留意", text: "它今天吃最好；放久了可能变软，别把好货放成坏货。" }
   ],
   apple1: {
+    shortName: "磕碰苹果",
+    cardText: "只磕坏一小块发褐，摸着还硬，没有毛。",
+    basisChips: [
+      { id: "mold", label: "看外皮" },
+      { id: "touch", label: "摸一摸" },
+      { id: "smell", label: "闻气味" }
+    ],
+    quickActions: [
+      { id: "sell", label: "能吃 · 削掉坏处", tone: "ok" },
+      { id: "discard", label: "不能吃 · 丢掉", tone: "bad" }
+    ],
     step1Title: "这袋苹果还能吃吗？",
     step1Text: "苹果磕了一块，磕碰的地方发褐，摸着还硬，没有霉，也没有酒味。",
     imageAlt: "一只表皮磕碰处发褐的苹果",
@@ -105,6 +116,17 @@ const ELDER_EXTRA_SCENES = [
     id: "rice",
     itemId: "ricebowl",
     scene: "rice-bowl",
+    shortName: "隔夜米饭",
+    cardText: "吃了留了一晚上，米粒有点发黏。",
+    basisChips: [
+      { id: "date", label: "看状态" },
+      { id: "touch", label: "摸一摸" },
+      { id: "smell", label: "闻气味" }
+    ],
+    quickActions: [
+      { id: "process", label: "热透再吃", tone: "ok" },
+      { id: "discard", label: "不能吃 · 丢掉", tone: "bad" }
+    ],
     step1Title: "这锅隔夜米饭还能吃吗？",
     step1Text: "昨晚的米饭留在电饭锅里，在室温下放了一夜。闻着没什么怪味，米粒有点发黏。",
     clues: "线索：室温放了一夜 · 闻着正常 · 米粒略发黏",
@@ -135,6 +157,17 @@ const ELDER_EXTRA_SCENES = [
     id: "peanut",
     itemId: "peanut1",
     scene: "peanut",
+    shortName: "变色花生",
+    cardText: "颜色发暗，闻着有股油哈味。",
+    basisChips: [
+      { id: "mold", label: "看颜色" },
+      { id: "touch", label: "摸一摸" },
+      { id: "smell", label: "闻气味" }
+    ],
+    quickActions: [
+      { id: "sell", label: "能吃", tone: "ok" },
+      { id: "discard", label: "不能吃 · 丢掉", tone: "bad" }
+    ],
     step1Title: "这袋花生还能吃吗？",
     step1Text: "柜子里翻出一袋花生：大约一成果仁变色、带灰绿斑，闻着有轻微哈喇味。家里人说把坏的挑出去、炒一炒就行。",
     clues: "线索：部分果仁灰绿斑 · 轻微哈喇味 · 想挑掉再炒",

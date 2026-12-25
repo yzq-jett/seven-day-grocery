@@ -385,24 +385,32 @@ async function main(){
     check("明日行情内参可展开", await page.evaluate(`!document.getElementById("mktInsightMore").hidden`));
     await backHome();
 
-    /* 11) 拍照辅助 / AI 店长（真实页面，不再是施工中） */
+    /* 11) 拍照辅助 / AI 店长（v4.29 起为独立页） / 能力雷达独立页 */
     await openFromMenu("ovPhoto");
-    await waitFor(`!!document.querySelector(".drawer")`);
-    check("拍照辅助打开真实抽屉", await page.evaluate(`/拍照|手动/.test(document.querySelector(".drawer")?.innerText || "")`));
-    await page.evaluate(`document.getElementById("drawerClose")?.click(); true`);
-    await sleep(200);
+    await waitFor(`!!document.getElementById("pagePhoto")`);
+    check("拍照辅助打开独立页", await page.evaluate(`/拍照|手动/.test(document.querySelector(".photo-page")?.innerText || "")`));
+    await backHome();
     await openFromMenu("ovAiManager");
-    await waitFor(`!!document.querySelector(".drawer")`);
-    check("AI 店长打开真实页面", await page.evaluate(`/店长|本地/.test(document.querySelector(".drawer")?.innerText || "")`));
-    await page.evaluate(`document.getElementById("drawerClose")?.click(); true`);
-    await sleep(200);
+    await waitFor(`!!document.getElementById("pageManager")`);
+    check("AI 店长打开独立页", await page.evaluate(`/店长|本地/.test(document.querySelector(".manager-page")?.innerText || "")`));
+    await backHome();
+    await openFromMenu("ovRadar");
+    await waitFor(`!!document.getElementById("pageRadar")`);
+    const radarPage = await page.evaluate(`({
+      axes:["真菌毒素","微生物","保质期","农残","机械伤","标签"].filter(n => (document.querySelector("#pageRadar .radar-svg")?.textContent || "").includes(n)).length,
+      svg:!!document.querySelector("#pageRadar .radar-svg"),
+      strong:!!document.querySelector("#pageRadar .pg-radar-card.strong"),
+      train:!!document.getElementById("radarTrainBtn")
+    })`);
+    check("能力雷达独立页：六维 + SVG + 强项/补强", radarPage.axes === 6 && radarPage.svg && radarPage.strong && radarPage.train, JSON.stringify(radarPage));
+    await backHome();
 
     /* 12) 移动端 390 宽：逐个页面检查横向溢出 */
     await page.send("Emulation.setDeviceMetricsOverride", { width:390, height:844, deviceScaleFactor:2, mobile:true });
     await page.send("Page.navigate", { url:base });
     await sleep(700);
     await openMenu();
-    const pageIds = ["ovAch","ovGal","ovRule","ovTrain","ovCoach","ovSrc","ovDossier","ovLog","ovMarket"];
+    const pageIds = ["ovAch","ovGal","ovRule","ovTrain","ovCoach","ovSrc","ovDossier","ovLog","ovMarket","ovRadar"];
     const over = [];
     for(const id of pageIds){
       if(!await page.evaluate(`!!document.querySelector(".ov-page")`)) await openMenu();

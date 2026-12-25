@@ -450,6 +450,24 @@ async function main(){
     ps = await posterState();
     check("生成图：再点同一个收起（0 面板 / 0 canvas / 高亮清空）", ps.panels === 0 && ps.canvases === 0 && ps.totalCanvas === 0 && ps.panelHidden && ps.pressed === "" && !ps.hasPoster, `hidden=${ps.panelHidden}`);
 
+    /* v4.29 结局分享卡：独立入口生成 1080×1440 海报，含结局名与评级 */
+    await page.evaluate(`document.getElementById("endingShareBtn").click()`); await sleep(520);
+    const shareCard = await page.evaluate(`(() => {
+      const p = document.getElementById("posterPreview"), cv = p ? p.querySelector("canvas") : null;
+      return { kind:p ? p.dataset.kind : "", w:cv ? cv.width : 0, h:cv ? cv.height : 0,
+        label:cv ? (cv.getAttribute("aria-label") || "") : "", n:(p ? p.querySelectorAll("canvas").length : 0),
+        title:(document.querySelector(".er-main-title h2") || {}).textContent || "",
+        grade:(document.querySelector(".er-grade-seal") || {}).textContent || "",
+        dataLen:cv ? cv.toDataURL("image/png").length : 0 };
+    })()`);
+    check("v4.29 结局分享卡：生成 1080×1440 海报，含结局名与评级",
+      shareCard.kind === "ending" && shareCard.n === 1 && shareCard.w === 1080 && shareCard.h === 1440
+      && shareCard.dataLen > 20000 && shareCard.title && shareCard.label.includes(shareCard.title) && shareCard.label.includes(shareCard.grade.trim()),
+      `${shareCard.kind} ${shareCard.w}×${shareCard.h} · ${shareCard.label} · ${shareCard.dataLen}B`);
+    await page.evaluate(`document.getElementById("endingShareBtn").click()`); await sleep(260);
+    const shareClosed = await page.evaluate(`({ hidden:document.getElementById("posterPreview").hidden, canvases:document.querySelectorAll(".poster-panel canvas").length })`);
+    check("v4.29 结局分享卡：再点同一入口收起且清空 canvas", shareClosed.hidden && shareClosed.canvases === 0);
+
     /* 生成失败只在该面板内报错，不保留旧图 */
     await clickPoster("mine");
     await page.evaluate(`window.__origToDataURL = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function(){ throw new Error("boom"); }; true`);
@@ -535,7 +553,7 @@ async function main(){
     check("v4.5.2 对局内问店长入口首屏可见、不挤占", askBtnLayout.ok && askBtnLayout.inV && askBtnLayout.h <= 40, askBtnLayout.ok ? `${askBtnLayout.h}px` : "missing");
     check("v4.5.2 问店长不给处置答案/不泄露隐藏状态", askBoundary.refused && !askBoundary.leaked && !askBoundary.ev && /不替你选处置/.test(askBoundary.txt));
     check("v4.6 无 Key 时对局问店长不请求模型接口、无外网请求", askNetAfter.model === askNetStart.model && askNetAfter.ext === askNetStart.ext, `model=${askNetAfter.model - askNetStart.model} ext=${askNetAfter.ext - askNetStart.ext}`);
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    await page.evaluate(`document.querySelector(".manager-page #pBack").click()`); await sleep(250);
     await batchResolve(page, { basis:"date", action:"sell", wait:600 });
     const rv = await page.evaluate(`(() => {
       const save = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}"), logs = (save.log || []).filter(x => x && x.day === 1);
@@ -835,12 +853,12 @@ async function main(){
       if(w === 390){
         await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(650);
         const mgr390 = await page.evaluate(`(() => {
-          const d = document.querySelector(".manager-drawer"), u = document.getElementById("mgrUsage"), de = document.documentElement;
-          return { usage:u?u.innerText:"", hScroll:de.scrollWidth > innerWidth + 1, drawerOvf:d ? d.scrollWidth > d.clientWidth + 1 : true };
+          const d = document.querySelector(".manager-page"), u = document.getElementById("mgrUsage"), de = document.documentElement;
+          return { usage:u?u.innerText:"", hScroll:de.scrollWidth > innerWidth + 1, pageOvf:d ? d.scrollWidth > d.clientWidth + 1 : true };
         })()`);
         check("390x844 店长 AI 使用提示无横向滚动", /本地模式/.test(mgr390.usage) && /本次会话已用 0 \/ 40 次/.test(mgr390.usage)
-          && !mgr390.hScroll && !mgr390.drawerOvf);
-        await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+          && !mgr390.hScroll && !mgr390.pageOvf);
+        await page.evaluate(`document.querySelector(".manager-page #pBack").click()`); await sleep(220);
       }
     }
 
@@ -1263,10 +1281,11 @@ async function main(){
       await page.send("Page.navigate", { url: base }); await sleep(780);
       await page.evaluate(`document.getElementById("aiManagerBtn").click()`); await sleep(450);
       const drawerV412 = await page.evaluate(`(() => {
-        const d = document.querySelector(".manager-drawer");
-        const body = d ? d.querySelector(".drawer-body") : null;
-        const small = [...(d ? d.querySelectorAll("button, input, a") : [])].filter(el => {
+        const d = document.querySelector(".manager-page");
+        const body = d ? d.querySelector(".p-body") : null;
+        const small = [...(body ? body.querySelectorAll("button, input, a") : [])].filter(el => {
           const r = el.getBoundingClientRect();
+          if(el.closest(".p-top") || el.closest(".p-head")) return false;
           return r.width > 0 && r.height > 0 && r.height < 44;
         }).map(el => (el.id || el.className || el.tagName) + ":" + Math.round(el.getBoundingClientRect().height));
         const overflow = d ? [...d.querySelectorAll("*")].filter(el => {
@@ -1283,7 +1302,7 @@ async function main(){
         `drawOver=${drawerV412.drawOver} bodyOver=${drawerV412.bodyOver} overflow=${drawerV412.overflow} small=${drawerV412.small.join(",")}`);
 
       /* 设置抽屉同样不横向溢出 */
-      await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+      await page.evaluate(`document.querySelector(".manager-page #pBack").click()`); await sleep(220);
       await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(380);
       const setV412 = await page.evaluate(`(() => {
         const d = document.querySelector(".ov-page");

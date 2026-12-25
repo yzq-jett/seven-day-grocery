@@ -12,7 +12,9 @@ import { achProgress, achState } from "../game/achievements.js";
 import { coachAnswer, diagnose } from "../game/coach.js";
 import { currentLog, logLoss, logMeta, logPayload, logToText } from "../game/log.js";
 import { priceSeries, todayChange } from "../game/market.js";
+import { radar, radarHighlights } from "../game/radar.js";
 import { dossier, filterSoldMistakes, gallery, hist, threatTotal } from "../game/progress.js";
+import { radarSVG } from "./radar.js";
 import { buildReview } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
 import { newGame, readSave, save, wipe } from "../game/session.js";
@@ -1177,6 +1179,86 @@ function openDecisionLogPage(){
 }
 
 /* ================================================================
+   9.5 能力雷达（v4.29 六维判断力画像）
+================================================================ */
+function openRadarPage(){
+  const activeLog = S && Array.isArray(S.log) && S.log.length ? S.log : null;
+  const lastHist = hist()[0];
+  const histLog = lastHist && Array.isArray(lastHist.log) && lastHist.log.length ? lastHist.log : null;
+  const log = activeLog || histLog || currentLog() || [];
+  const sourceLabel = activeLog ? "本局记录" : (histLog ? "最近一局" : "本机历史");
+  const r = radar(log);
+  const hi = radarHighlights(r);
+  const strong = hi.strong;
+  const weak = hi.weak;
+  const missingNames = hi.unscored.map(a => a.name);
+  const strongHTML = strong
+    ? `<div class="pg-radar-high">
+        <div class="pg-radar-medal good"><b>${strong.score}</b><span>分</span></div>
+        <div class="pg-radar-high-tx">
+          <b>${esc(strong.name)}</b>
+          <p>${esc(strong.desc)}</p>
+          <small>样本 ${strong.sample} 条 · ${esc(strong.formula)}</small>
+        </div>
+      </div>`
+    : `<div class="pg-radar-empty">
+        <b>还没有出分的强项</b>
+        <p>雷达按真实决策样本计算；样本少于 5 条时先留空，不拿一两条记录凑分。</p>
+      </div>`;
+  const weakHTML = weak
+    ? `<div class="pg-radar-high">
+        <div class="pg-radar-medal weak"><b>${weak.score}</b><span>分</span></div>
+        <div class="pg-radar-high-tx">
+          <b>建议补强：${esc(weak.name)}</b>
+          <p>${esc(weak.desc)}</p>
+          <small>${weak.sample} 条样本里「${esc(weak.issueLabel)}」${weak.wrong} 次 · ${esc(weak.formula)}</small>
+        </div>
+      </div>`
+    : `<div class="pg-radar-empty">
+        <b>${missingNames.length ? "先攒够样本再看补强项" : "六项都还没有出分"}</b>
+        <p>${missingNames.length ? `当前样本不足：${esc(missingNames.join("、"))}（每项至少 5 条真实判断）。` : "打完一局经营，六维雷达会按真实决策自动出分。"}</p>
+      </div>`;
+  const wrap = openPage({
+    id:"pageRadar",
+    page:"radar",
+    kicker:"能力雷达 · 判断力画像",
+    title:"你的判断力长什么样",
+    sub:"按历史判断样本汇总六个维度的表现；样本不足的维度如实标灰，不硬凑分数。",
+    stamp:`${esc(sourceLabel)}<br><b>实时计算</b>`,
+    stampCls:"plain",
+    body:`
+      <div class="pg-radar-grid">
+        <section class="pg-paper-card pg-radar-main">
+          <div class="pg-card-head">
+            <b>六维能力雷达</b>
+            <span>外圈 = 100 分 · 样本门槛 5 次 · ${esc(sourceLabel)}</span>
+          </div>
+          <div class="pg-radar-chart">${radarSVG(r)}</div>
+          <p class="pg-radar-foot">${r.total ? `共 ${r.total} 条决策记录 · 已出分 ${r.scored} / 6 项${r.overall == null ? "" : ` · 已出分项均分 ${r.overall}`}` : "还没有决策记录，雷达要打完一局才有形状。"}。所有分数只来自本机决策日志，不改结算、不联网、不排名。</p>
+        </section>
+        <aside class="pg-radar-side">
+          <section class="pg-paper-card pg-radar-card strong">
+            <div class="pg-card-head"><b>你的强项</b><span>已出分项里最高</span></div>
+            ${strongHTML}
+          </section>
+          <section class="pg-paper-card pg-radar-card weak">
+            <div class="pg-card-head"><b>建议补强</b><span>已出分项里最低</span></div>
+            ${weakHTML}
+            <button class="pg-btn green pg-radar-train-btn" id="radarTrainBtn" type="button">去训练模式练这一类 →</button>
+          </section>
+          <div class="pg-note-box">
+            <b>为什么有的格子是灰的？</b>
+            样本少于 5 次时，一次蒙对或蒙错就会把比例拉得很极端，雷达图选择诚实留空。样本够了会自动出现分数，不需要刷题凑数。
+            ${missingNames.length ? `<br><span class="pg-radar-miss">当前样本不足：${esc(missingNames.join("、"))}</span>` : ""}
+          </div>
+        </aside>
+      </div>`
+  });
+  const trainBtn = wrap.querySelector("#radarTrainBtn");
+  if(trainBtn) trainBtn.onclick = () => { sfxTap(); openTrainingPage(); };
+}
+
+/* ================================================================
    10. 市场行情
 ================================================================ */
 function openMarketPage(){
@@ -1297,5 +1379,6 @@ export {
   openDossierPage,
   openDossierDetailPage,
   openDecisionLogPage,
+  openRadarPage,
   openMarketPage
 };

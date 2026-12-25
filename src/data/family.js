@@ -44,6 +44,7 @@ export const FAMILY_QUESTIONS = [
     action: "discard",
     altBases: ["smell", "mold"],
     why: "灰绿斑提示霉变，可能已有黄曲霉毒素；挑出霉粒不能保证去净，炒制也破坏不了，整袋丢掉。",
+    memory: "灰绿斑提示霉变，可能带黄曲霉毒素；挑粒、清洗、回锅都去不掉，整袋丢。",
     source: "GB 2761-2017《食品安全国家标准 食品中真菌毒素限量》· 花生及其制品黄曲霉毒素 B1 限量 20 μg/kg",
     level: "国家标准"
   },
@@ -60,6 +61,7 @@ export const FAMILY_QUESTIONS = [
     action: "discard",
     altBases: ["smell", "touch", "date"],
     why: "米饭在室温放一夜，蜡样芽孢杆菌可能繁殖并产生耐热的毒素，回锅加热也去不掉，闻着没味不代表安全。",
+    memory: "常温放一夜的米饭可能带耐热毒素；闻着正常也别回锅硬救。",
     source: "《食品卫生学》· 蜡样芽孢杆菌",
     level: "教材"
   },
@@ -76,6 +78,7 @@ export const FAMILY_QUESTIONS = [
     action: "sell",
     altBases: ["smell", "mold", "touch", "date"],
     why: "蜂蜜结晶是葡萄糖析出的物理现象，不是发霉，也不等于掺糖；没有霉毛、没有酸味时可以直接吃。",
+    memory: "蜂蜜结晶是葡萄糖析出，不是发霉也不是掺糖；无霉毛、无异味可吃。",
     source: "食品化学·蜂蜜",
     level: "通识（不在 16 条出处内）"
   }
@@ -83,14 +86,34 @@ export const FAMILY_QUESTIONS = [
 
 export const FAMILY_CARD = {
   headerLeft: "七日菜店 · 家庭带回家卡",
+  previewHeadLeft: "七日菜店 · 家庭食安小卡",
+  previewHeadRight: "先选依据，再选处置",
   headerRight: "匿名 · 不计分 · 不排名",
   title: "带回家，一起判三样",
   intro: "先选依据，再选处置。每题两问，和家人商量着勾；不用写名字。做完翻到背面，一起对答案。",
+  introLine: "先选依据，再选处置。这里不计分、不排名。",
+  stampLanding: "带回家",
+  stampFront: "先揭晓",
+  landingSub: "3 个场景 · 约 3 分钟 · 匿名，不写姓名",
+  memoryTitle: "卡背面 · 一句话记住这三样",
+  previewFoot: "做完对照背面答案 · 生成 FM1 回执码交给老师",
   tip: "小提示：「日期」也包括放了多久、是否常温。",
   frontFoot: "只作科普练习，不替代专业判断；现实里拿不准就不吃。",
   turn: "做完翻面 → 对答案、看一句解释和出处",
   backTitle: "背面｜参考答案与出处（和家人一起看）",
   backFoot: "交回学校不用写名字：老师只统计参与份数，不排名、不公布分数。",
   boundary: "边界：本卡是科普练习，不替代专业判断。发霉、毒素、致命风险一律丢掉，不靠闻、尝、切掉或回锅处理；拿不准就不吃，必要时咨询专业人员。",
-  qrSlot: "二维码位 · 18×18 mm"
+  qrSlot: "二维码位 · 18×18 mm",
+  receiptTitle: "你的匿名回执码",
+  receiptKicker: "只统计参与份数",
+  receiptHint: "做完页面里的三样判断后自动生成专属回执码（此刻为版式图示）",
+  receiptCopy: "复制回执码",
+  howtoTitle: "这张卡怎么用",
+  howto: [
+    { n: "1", title: "带回家给爸妈看看", text: "先别替答案，让他们凭生活经验判一次。" },
+    { n: "2", title: "一起对答案讲依据", text: "卡背面附 3 条食安科普出处。" },
+    { n: "3", title: "贴冰箱上天天见", text: "A5 尺寸正好一张 A4 对折大小。" }
+  ],
+  wechatBtn: "在微信里查看电子答题版",
+  landingFoot: "只作科普练习，不替代专业判断；拿不准就不吃。"
 };

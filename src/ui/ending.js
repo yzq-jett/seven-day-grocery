@@ -25,7 +25,7 @@ import { withLazy } from "./loading.js";
 import { radarHTML } from "./radar.js";
 import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
-import { renderLethalPage, openRulebookPage } from "./v428-pages.js";
+import { renderLethalPage, openRulebookPage, openRadarPage } from "./v428-pages.js";
 import { itemSVG, itemIdByName } from "./scenes.js";
 
 let postersPromise = null;
@@ -182,13 +182,15 @@ function renderEnding(){
           </section>
           <section class="er-card er-share-note">
             <h3>把这局带回家</h3>
-            <p>下方可生成分享图、复盘图或经营周报；也可以把完整决策日志导出为文本。</p>
+            <p>点下方「生成结局海报」可导出带结局名、评级与关键数据的分享卡；也可生成分享图、复盘图或经营周报。</p>
+            <p class="er-share-tip">可生成结局海报发给同学，比比谁能打出 S+（不带排名压力）。</p>
           </section>
         </aside>
       </div>
       <div class="ending-foot">
         <div class="poster-dock" id="posterDock">
           <div class="poster-seg" role="group" aria-label="生成图（一次只开一张）">
+            <button class="seg-btn ending-share-btn" type="button" id="endingShareBtn">${icon("share")} 生成结局海报</button>
             <button class="seg-btn" type="button" data-poster="mine" aria-pressed="false">🖼 分享图 · 本局</button>
             <button class="seg-btn" type="button" data-poster="all" aria-pressed="false">🖼 分享图 · 档案</button>
             ${(S.log && S.log.length) ? `<button class="seg-btn" type="button" data-poster="review" aria-pressed="false">${icon("file")} 复盘图</button>` : ``}
@@ -232,6 +234,16 @@ function renderEnding(){
       }catch(err){ pm.posterError(kind); }
     };
   });
+  const endingShareBtn = document.getElementById("endingShareBtn");
+  if(endingShareBtn) endingShareBtn.onclick = async () => {
+    sfxTap();
+    const pm = await getPosters();
+    if(pm.posterKind() === "ending"){ pm.closePoster(); return; }
+    try{ if(pm.makeEndingShareCard(e) === false) pm.posterError("ending"); }
+    catch(err){ pm.posterError("ending"); }
+  };
+  const radarFullBtn = document.getElementById("radarFullBtn");
+  if(radarFullBtn) radarFullBtn.onclick = () => { sfxTap(); closePosterIfLoaded(); openRadarPage(); };
   const ds = document.getElementById("dailyShare");
   if(ds) ds.onclick = async () => {
     sfxTap();

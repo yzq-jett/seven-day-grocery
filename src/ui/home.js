@@ -296,7 +296,8 @@ function buildLegacyMenu(picked){
     item("hmAch", "trophy", "成就", `行为 · 收集 · 隐藏 · ${achCount()}/${ACHIEVEMENTS.length}`, "本机", "local"),
     item("hmGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `点开看当时怎么走到的 · ${gN}/${Object.keys(ENDINGS).length}`, "本机", "local"),
     item("hmArchive", "archive", "店史档案馆", `病害 · 结局 · 成就 · 战绩 · ${gN + dossierCount() + achCount()} 条`, "本机", "local"),
-    item("hmLog", "receipt", "决策日志", runLog.length ? `上一局每一单怎么走的 · ${runLog.length} 条` : "上一局每一单怎么走的", "本机", "local")
+    item("hmLog", "receipt", "决策日志", runLog.length ? `上一局每一单怎么走的 · ${runLog.length} 条` : "上一局每一单怎么走的", "本机", "local"),
+    item("hmRadar", "target", "能力雷达", "六维判断力画像 · 真实样本", "本机", "local")
   ].join("");
   const learnBody = [
     item("hmTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "本机", "local"),
@@ -374,6 +375,7 @@ function buildLegacyMenu(picked){
   go("#hmDos", openDossier);
   go("#hmGal", openGallery);
   go("#hmLog", openDecisionLog);
+  goLazy("#hmRadar", "能力雷达", () => import("./v428-pages.js"), m => m.openRadarPage());
   go("#hmSrc", openSources);
   go("#hmUpd", openChangelog);
   go("#hmInstall", installPWA);
@@ -484,7 +486,8 @@ function openOverview(picked){
     item("ovAch", "trophy", "成就墙", `行为 · 收集 · 隐藏 · 已点亮 ${achCount()}/${ACHIEVEMENTS.length}`, `${achCount()}/${ACHIEVEMENTS.length}`),
     item("ovGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `已点亮 ${gN}/${Object.keys(ENDINGS).length}`, `${gN}/${Object.keys(ENDINGS).length}`),
     item("ovDossier", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`, `${dossierCount()}/${threatTotal()}`),
-    item("ovLog", "receipt", "决策日志", "上一局每一单怎么走的", "复盘")
+    item("ovLog", "receipt", "决策日志", "上一局每一单怎么走的", "复盘"),
+    item("ovRadar", "target", "能力雷达", "六维判断力画像 · 真实样本", "六维")
   ].join("");
   const learnBody = [
     item("ovTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "3 类"),
@@ -525,7 +528,7 @@ function openOverview(picked){
     </header>
     <div class="ov-groups">
       ${group("Start", "开始与今日", "开张 · 试吃 · 每日一局 · 每日挑战 · 今日小报", startBody)}
-      ${group("Mine", "我的记录", "成就 · 结局图鉴 · 病害档案 · 决策日志", mineBody)}
+      ${group("Mine", "我的记录", "成就 · 结局图鉴 · 病害档案 · 决策日志 · 能力雷达", mineBody)}
       ${group("Learn", "学习与经营工具", "训练 · 诊断教练 · 科普依据 · 市场行情 · 规则手册 · 拍照辅助 · AI 店长", learnBody)}
       ${group("Class", "课堂、公益与设置", "校园课 · 教师端 · 家庭卡 · 低碳账本 · 大字版 · 复核台 · 联网班级 · 设置", classBody, `<p class="ov-legal" id="ovLegal" hidden>本作品为科普演示，不构成食品安全、医疗或经营建议。具体判断请以权威标准与专业机构意见为准；逐条依据见「科普依据」。</p>`)}
     </div>
@@ -564,6 +567,7 @@ function openOverview(picked){
   lazy("ovAch", "成就墙", P, m => m.openAchievementsPage());
   lazy("ovGal", "结局图鉴", P, m => m.openEndingsPage());
   lazy("ovLog", "决策日志", P, m => m.openDecisionLogPage());
+  lazy("ovRadar", "能力雷达", P, m => m.openRadarPage());
   lazy("ovTrain", "训练模式", P, m => m.openTrainingPage());
   lazy("ovCoach", "诊断教练", P, m => m.openCoachPage());
   lazy("ovSrc", "科普依据", P, m => m.openSourcesPage());

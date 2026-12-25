@@ -7,10 +7,11 @@
      - 图片只在内存里；没有视觉模型就手动选货品 / 症状，不假装识别成功；
      - 只输出风险点与建议查看的依据，不给能不能吃的结论。 */
 
+import { VERSION } from "../config.js";
 import { ITEMS } from "../data/items.js";
 import { coachAnswer, diagnose } from "../game/coach.js";
 import { currentLog } from "../game/log.js";
-import { photoAdvice, symptomList } from "../game/photo.js";
+import { categoryLabel, itemCategory, PHOTO_CATEGORIES, photoAdvice, symptomList } from "../game/photo.js";
 import { S } from "../game/state.js";
 import { api, aiStatus } from "../services/api.js";
 import { aiUsageHTML, getAiStatus } from "../services/ai-usage.js";
@@ -18,6 +19,7 @@ import { sfxPage, sfxTap } from "../services/sound.js";
 import { closeAllDrawers, openSources, syncDrawerClose } from "./drawers.js";
 import { esc } from "./dom.js";
 import { icon } from "./icons.js";
+import { itemIdByName, itemSVG } from "./scenes.js";
 
 function scrollToResult(selector){
   setTimeout(() => {
@@ -200,35 +202,77 @@ function visionErrorText(e){
 
 function itemOptions(){
   return Object.keys(ITEMS)
-    .map(id => ({ id, name:ITEMS[id].name }))
+    .map(id => ({ id, name:ITEMS[id].name, cat:itemCategory(id) }))
     .sort((a, b) => a.name.localeCompare(b.name, "zh"));
 }
 
+function closePhotoPage(){
+  const el = document.getElementById("pagePhoto");
+  if(el && el.parentNode) el.parentNode.removeChild(el);
+}
+
+/* v4.29：拍照辅助独立页（取景框 + 手动观察草稿），保留原内存处理与手动兜底逻辑 */
 function openPhotoAssist(){
   sfxPage();
+  closeAllDrawers();
   const symptoms = symptomList();
   const opts = itemOptions();
   const state = { image:null, candidates:null, confirmed:null, advice:null, note:"", busy:false,
-    itemId:opts[0] ? opts[0].id : "", symptoms:[] };
+    itemId:opts[0] ? opts[0].id : "", symptoms:[], category:null, touch:"", odor:"", temp:"" };
 
-  const wrap = panel("拍照辅助（手动兜底）",
-    "未配视觉模型时手动兜底：手动选货与症状；上传只在内存里处理。只给风险点与依据，不判断能不能吃。",
-    `<div id="photoBody"></div>`, "mod-drawer coach-drawer photo-drawer");
+  const TOUCH = ["发黏", "发硬", "正常"];
+  const ODOR = ["无味", "酸味", "哈喇味", "霉味"];
+  const TEMP = ["常温放置", "冷藏", "刚买回"];
+  const chipRow = (label, list, key) => `<div class="ph-opt-row"><span>${label}</span>${list.map(v => `<button class="cm-chip ph-opt ${state[key] === v ? "on" : ""}" type="button" data-opt="${esc(key)}" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+
+  const wrap = document.createElement("div");
+  wrap.className = "p-page ph-page photo-page photo-drawer";
+  wrap.id = "pagePhoto";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.setAttribute("aria-label", "拍照辅助");
+  wrap.innerHTML = `
+    <header class="p-top">
+      <div class="p-top-left">
+        <button class="p-back" id="pBack" type="button"><span aria-hidden="true">←</span> 返回</button>
+        <span class="p-kicker-pill">拍照辅助 · 把现实带进游戏</span>
+      </div>
+      <div class="p-top-right">
+        <span class="p-ver">${esc(VERSION)}</span>
+        <button class="p-top-btn" id="phRuleBtn" type="button">规则手册</button>
+        <button class="p-top-btn" id="phMenuBtn" type="button">菜单</button>
+      </div>
+    </header>
+    <section class="p-head">
+      <div class="p-head-main">
+        <h1>拍下它，或手动告诉我</h1>
+        <p class="p-sub">未配置视觉大模型时也能用：手动勾选货品和症状，系统把碎片整理成一张「观察草稿」，再送进 30 秒复核台。</p>
+      </div>
+      <div class="p-stamp plain ph-mode-stamp">本地选图<br><b>不上传原图</b></div>
+    </section>
+    <main class="p-body"><div class="ph-grid" id="photoBody"></div></main>
+    <footer class="p-foot">图片只存在于当前页面内存：不上传存储、不写日志、关闭页面即丢弃。只给风险点与依据，不判断能不能吃，也不构成食品安全建议。</footer>`;
+  document.body.appendChild(wrap);
   const body = wrap.querySelector("#photoBody");
   let mode = null;
 
-  const manualHTML = () => `
-    <h3 class="m-h">${icon("search")} 手动选择（兜底，始终可用）</h3>
-    <p class="ph-manual-hint">候选由玩家手选，不自动下结论；选好货品与症状后再生成风险点。</p>
-    <div class="ph-field">
-      <label for="phItem">这是哪一件货</label>
-      <select id="phItem">${opts.map(o => `<option value="${o.id}" ${o.id === state.itemId ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>
-    </div>
-    <div class="ph-field">
-      <label>看到了哪些变化（可多选）</label>
-      <div class="ph-syms">${symptoms.map(s => `<label class="ph-sym"><input type="checkbox" value="${s.id}" ${state.symptoms.indexOf(s.id) >= 0 ? "checked" : ""}><span>${esc(s.label)}</span></label>`).join("")}</div>
-    </div>
-    <div class="cm-actions"><button class="btn" id="phManual">${icon("spark")} 生成风险点</button></div>`;
+  const curOpts = () => state.category ? opts.filter(o => o.cat === state.category) : opts;
+  function ensureItem(){
+    const list = curOpts();
+    if(!list.some(o => o.id === state.itemId) && list[0]) state.itemId = list[0].id;
+    return list;
+  }
+  function draftText(){
+    const o = opts.find(x => x.id === state.itemId);
+    const nm = o ? o.name : "未选货品";
+    const cat = categoryLabel(state.category || (o ? o.cat : "other"));
+    const symLabels = state.symptoms.map(id => (symptoms.find(s => s.id === id) || {}).label).filter(Boolean);
+    const touch = state.touch ? `，手感${state.touch}` : "";
+    const temp = state.temp ? `，${state.temp}` : "";
+    const odor = state.odor ? `，气味${state.odor === "无味" ? "闻不出异味" : state.odor}` : "";
+    const seen = symLabels.length ? symLabels.join("、") : "暂未勾选明显变化";
+    return `「${nm}（${cat}），${seen}${touch}${temp}${odor}。」`;
+  }
 
   const adviceHTML = (advice, label) => `
     <div class="ph-out">
@@ -257,35 +301,68 @@ function openPhotoAssist(){
         : mode.chat
           ? "接口已接好，但未配置视觉模型 · 手动兜底：不会假装识别成功，候选由你手动选择。"
           : "接口已接好，当前未配置视觉模型 · 手动兜底：不会假装识别成功，候选由你手动选择。";
+    const list = ensureItem();
+    const cur = opts.find(x => x.id === state.itemId);
+    const draft = draftText();
     body.innerHTML = `
-      <div class="coach-head">
-        <div class="coach-head-top">
-          <span class="m-tag">辅助</span><b>图片 → 风险点</b>
-          ${badge}
+      <section class="pg-paper-card ph-left">
+        <div class="pg-card-head"><b>取景框</b><span>${state.image ? "已选图片 · 仅本页内存" : "光线充足，对准表面，把包装袋标签也拍一张"}</span></div>
+        <div class="ph-phone">
+          <div class="ph-phone-top"><span>${esc(cur ? cur.name : "等待选货")}</span><span class="ph-phone-dot">本地</span></div>
+          <div class="ph-viewfinder">
+            <i class="ph-c tl"></i><i class="ph-c tr"></i><i class="ph-c bl"></i><i class="ph-c br"></i>
+            <div class="ph-frame-art">${state.image ? `<img src="${state.image}" alt="待辅助的图片预览">` : itemSVG(state.itemId, { label:cur ? cur.name : "待判断货品" })}</div>
+            <div class="ph-frame-grid" aria-hidden="true"></div>
+          </div>
+          <div class="ph-shutter-row">
+            <label class="ph-shutter" for="phFile" aria-label="拍照或选择图片"><span></span></label>
+            <input id="phFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+            <span class="ph-shutter-tip">拍一张 / 选一张</span>
+          </div>
         </div>
+        ${state.image ? `<div class="ph-upload-actions"><button class="btn ghost ph-clear" id="phClear">${icon("close")} 移除图片</button>${vision ? `<button class="btn" id="phVision" ${state.busy ? "disabled" : ""}>${icon("spark")} ${state.busy ? "识别中…" : "用视觉模型识别"}</button>` : ""}</div>` : ``}
+        ${state.note ? `<p class="cm-msg">${esc(state.note)}</p>` : ``}
+        ${state.candidates ? `<div class="ph-cands">
+          <h3 class="m-h">${icon("target")} 候选货品（需你确认）</h3>
+          ${state.candidates.length ? state.candidates.map(c => `<label class="ph-cand">
+            <input type="radio" name="phCand" value="${c.itemId}">
+            <span class="ph-cand-main"><b>${esc(c.name)}</b><em>${esc(c.truthLabel || "")} · 置信度 ${Math.round((c.confidence || 0) * 100)}%</em>
+            ${c.reasons && c.reasons.length ? `<small>${c.reasons.map(r => esc(r)).join("；")}</small>` : ``}</span>
+          </label>`).join("") : `<p class="coach-nosrc">没有识别出可信候选。请用手动选择。</p>`}
+          ${state.candidates.length ? `<div class="cm-actions"><button class="btn" id="phConfirm">${icon("check")} 确认这件货</button></div>` : ``}
+        </div>` : ``}
+        <p class="ph-privacy">${icon("sources")} 图片只存在于当前页面内存：不上传存储、不写日志、关闭页面即丢弃。手动选择不需要任何图片。</p>
+      </section>
+      <section class="pg-paper-card ph-right">
+        <div class="pg-card-head"><b>手动观察草稿</b>${badge}</div>
         <p class="coach-sum">${sum}</p>
+        <div class="ph-field">
+          <label class="ph-q">1 这是哪一类东西？</label>
+          <div class="ph-cats">${PHOTO_CATEGORIES.map(c => `<button class="cm-chip ph-cat ${state.category === c.id ? "on" : ""}" type="button" data-cat="${c.id}">${esc(c.label)}</button>`).join("")}</div>
+        </div>
+        <div class="ph-field">
+          <label class="ph-q" for="phItem">具体是哪一件货 <small>（用于生成风险点）</small></label>
+          <select id="phItem">${list.map(o => `<option value="${o.id}" ${o.id === state.itemId ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>
+        </div>
+        <div class="ph-field">
+          <label class="ph-q">2 你实际看到了什么？<small>（多选，不替你下结论）</small></label>
+          <div class="ph-syms ph-sym-grid">${symptoms.map(s => `<label class="ph-sym"><input type="checkbox" value="${s.id}" ${state.symptoms.indexOf(s.id) >= 0 ? "checked" : ""}><span>${esc(s.label)}</span></label>`).join("")}</div>
+        </div>
+        <div class="ph-field">
+          <label class="ph-q">3 触感与气味<small>（可选填）</small></label>
+          ${chipRow("手感", TOUCH, "touch")}
+          ${chipRow("气味", ODOR, "odor")}
+          ${chipRow("温度", TEMP, "temp")}
+        </div>
+        <div class="ph-draft-box"><b>整理出的观察草稿：</b><span id="phDraftText">${esc(draft)}</span></div>
+        <p class="ph-next">下一步：带着这份草稿去 30 秒复核台，由规则判定处置；草稿只留在当前页面。</p>
+        <div class="ph-actions">
+          <button class="btn ph-to-rescue" id="phToRescue" type="button">带着这份草稿去 30 秒复核 →</button>
+          <button class="btn ghost ph-gen" id="phManual" type="button">${icon("spark")} 生成风险点</button>
+        </div>
+        <div id="phAdvice">${state.advice ? adviceHTML(state.advice, state.confirmed ? "已确认货品" : "手动选择") : ``}</div>
         <div id="phUsage" class="ai-usage-slot">${aiUsageHTML(getAiStatus(), { vision:true })}</div>
-      </div>
-      <div class="ph-upload">
-        <label class="ph-file" for="phFile">${icon("camera")} 选择 / 拍摄一张图片</label>
-        <input id="phFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-        <span class="ph-file-note">JPEG / PNG / WebP · ≤4 MB · 只在内存里处理</span>
-      </div>
-      ${state.image ? `<div class="ph-preview"><img src="${state.image}" alt="待辅助的图片预览"><button class="btn ghost ph-clear" id="phClear">${icon("close")} 移除图片</button></div>` : ``}
-      ${vision && state.image ? `<div class="cm-actions"><button class="btn" id="phVision" ${state.busy ? "disabled" : ""}>${icon("spark")} ${state.busy ? "识别中…" : "用视觉模型识别"}</button></div>` : ``}
-      ${state.note ? `<p class="cm-msg">${esc(state.note)}</p>` : ``}
-      ${state.candidates ? `<div class="ph-cands">
-        <h3 class="m-h">${icon("target")} 候选货品（需你确认）</h3>
-        ${state.candidates.length ? state.candidates.map(c => `<label class="ph-cand">
-          <input type="radio" name="phCand" value="${c.itemId}">
-          <span class="ph-cand-main"><b>${esc(c.name)}</b><em>${esc(c.truthLabel || "")} · 置信度 ${Math.round((c.confidence || 0) * 100)}%</em>
-          ${c.reasons && c.reasons.length ? `<small>${c.reasons.map(r => esc(r)).join("；")}</small>` : ``}</span>
-        </label>`).join("") : `<p class="coach-nosrc">没有识别出可信候选。请用手动选择。</p>`}
-        ${state.candidates.length ? `<div class="cm-actions"><button class="btn" id="phConfirm">${icon("check")} 确认这件货</button></div>` : ``}
-      </div>` : ``}
-      ${manualHTML()}
-      <div id="phAdvice">${state.advice ? adviceHTML(state.advice, state.confirmed ? "已确认货品" : "手动选择") : ``}</div>
-      <p class="ph-privacy">${icon("sources")} 图片只存在于当前页面内存：不上传存储、不写日志、关闭面板即丢弃。手动选择不需要任何图片。</p>`;
+      </section>`;
 
     const file = body.querySelector("#phFile");
     if(file) file.onchange = () => {
@@ -303,10 +380,25 @@ function openPhotoAssist(){
       reader.readAsDataURL(f);
     };
     const sel = body.querySelector("#phItem");
-    if(sel) sel.onchange = () => { state.itemId = sel.value; };
+    if(sel) sel.onchange = () => { state.itemId = sel.value; render(); };
+    body.querySelectorAll(".ph-cat").forEach(btn => {
+      btn.onclick = () => {
+        state.category = state.category === btn.dataset.cat ? null : btn.dataset.cat;
+        state.advice = null; state.confirmed = null;
+        render();
+      };
+    });
     body.querySelectorAll(".ph-sym input").forEach(x => {
       x.onchange = () => {
         state.symptoms = [...body.querySelectorAll(".ph-sym input:checked")].map(y => y.value);
+        render();
+      };
+    });
+    body.querySelectorAll(".ph-opt").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.opt, v = btn.dataset.val;
+        state[k] = state[k] === v ? "" : v;
+        render();
       };
     });
     const clear = body.querySelector("#phClear");
@@ -341,6 +433,7 @@ function openPhotoAssist(){
       if(!picked){ state.note = "先选中一件货，再生成风险点。"; render(); return; }
       state.confirmed = picked.value;
       state.itemId = picked.value;
+      state.category = null;
       state.advice = photoAdvice(picked.value, []);
       state.note = "";
       sfxTap();
@@ -362,8 +455,30 @@ function openPhotoAssist(){
 
   body.addEventListener("click", e => {
     const c = e.target && e.target.closest ? e.target.closest(".coach-cite") : null;
-    if(c){ closeAllDrawers(); openSources(parseInt(c.dataset.src, 10)); }
+    if(c){
+      const idx = parseInt(c.dataset.src, 10);
+      closePhotoPage();
+      openSources(idx);
+      return;
+    }
+    if(e.target && e.target.closest && e.target.closest("#phToRescue")){
+      const url = new URL(location.href);
+      url.search = "?rescue=1";
+      location.href = url.toString();
+    }
   });
+
+  wrap.querySelector("#pBack").onclick = () => { sfxTap(); closePhotoPage(); };
+  wrap.querySelector("#phRuleBtn").onclick = async () => {
+    sfxTap(); closePhotoPage();
+    const m = await import("./v428-pages.js");
+    m.openRulebookPage();
+  };
+  wrap.querySelector("#phMenuBtn").onclick = async () => {
+    sfxTap(); closePhotoPage();
+    const m = await import("./home.js");
+    if(m.openOverview) m.openOverview((S && S.season) || undefined);
+  };
 
   render();
   aiStatus(true).then(st => { mode = st; render(); });

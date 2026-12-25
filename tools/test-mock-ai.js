@@ -325,7 +325,7 @@ async function main(){
         && /已回退手动选择/.test(pf.note) && pf.cands.length === 0 && !pf.hasOut && pf.hasManual
         && /本次会话已用 1 \/ 40 次/.test(pf.usage), `耗时 ${elapsed}ms · ${pf.note}`);
     }
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
 
     /* 7.6) v4.9 AI 使用可见：模式 / 模型名 / 会话计数 / 缓存标注 / 不显示 Key 与 URL */
     mock.mode = "ok";
@@ -357,7 +357,7 @@ async function main(){
     check("v4.9 界面不出现 Key / 接口地址", !/mock-key-not-real/.test(uAfter.body) && !uAfter.html.includes(mockBase) && !/QCR_AI/.test(uAfter.body + uAfter.html));
 
     /* 设置里的 AI 使用情况面板 */
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
     await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(450);
     await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(260);
     const hasUsageEntry = await page.evaluate(`!!document.getElementById("hmAiUsage")`);
@@ -370,7 +370,7 @@ async function main(){
       && /AI 模式/.test(setUsage.txt) && /模型名：mock-model/.test(setUsage.txt) && /视觉模型：mock-model/.test(setUsage.txt)
       && /本次会话已用 1 \/ 40 次/.test(setUsage.txt) && /缓存命中 1 次/.test(setUsage.txt)
       && !/mock-key-not-real/.test(setUsage.body) && !setUsage.html.includes(mockBase) && !/QCR_AI/.test(setUsage.txt + setUsage.html), setUsage.txt.replace(/\n/g, " ").slice(0, 120));
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(220);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(220);
 
     /* 8) v4.8 mock REST KV + mock 模型全链路：每日挑战 → 班级榜 → AI 缓存写 KV */
     const kvMap = new Map();
@@ -449,7 +449,7 @@ async function main(){
     check("v4.8 mock KV 全链路：创建班级 → 提交挑战 → 榜单显示昵称与分数", createdOk && submittedOk && kvBoardInfo.rows >= 1 && /小满/.test(kvBoardInfo.board) && /分/.test(kvBoardInfo.board), `created=${createdOk} submitted=${submittedOk} rows=${kvBoardInfo.rows} board=${kvBoardInfo.board.replace(/\n/g," ").slice(0,80)}`);
     check("v4.8 mock KV 全链路：榜单只显示昵称与分数（无评级/错判）", !/评级|正确|错判|正确率|S\+|grade/.test(kvBoardInfo.board));
     check("v4.8 mock KV 全链路：按日期分键写入并带 14 天 TTL", kvMap.has(chKey) && !!scoreKey && kvTtl.get(chKey) === 14 * 24 * 3600 && kvTtl.get(scoreKey) === 14 * 24 * 3600, `keys=${kvKeys.filter(k => k.startsWith("qcr:v48:")).length}`);
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    await page.evaluate(`(document.querySelector(".manager-page #pBack")||document.querySelector(".photo-page #pBack")||document.querySelector(".drawer-mask")).click()`); await sleep(250);
 
     /* AI 缓存写入 mock KV：同一局面 + 归一化问题第二次命中，不再请求模型 */
     mock.mode = "ok";

@@ -73,27 +73,75 @@ function bootFamily(){
 function renderFamilyLanding(run){
   setTitle("家庭带回家卡");
   const hasDraft = !!(run && run.stage === "answering");
-  app.innerHTML = `<div class="fc-page fm-page">
-    <div class="fc-topbar">
-      <span class="fc-kicker">七日菜店 · 家庭版</span>
-      <button class="fc-linkbtn" id="fmPrintLink" type="button">打印 A5 家庭卡</button>
-      <button class="fc-linkbtn" id="fmHomeLink" type="button">回首页</button>
+  const previewScenes = FAMILY_QUESTIONS.map((q, i) => `<article class="fm-pv-scene">
+    <div class="fm-pv-art">${ITEMS[q.itemId] ? itemSVG(q.itemId, { label:q.shortTitle }) : ""}</div>
+    <div class="fm-pv-main">
+      <div class="fm-pv-top"><span>场景 ${i + 1}</span><b>${esc(q.shortTitle)}</b></div>
+      <p class="fm-pv-story">${esc(q.story)}</p>
+      <p class="fm-pv-clues">${q.clues.map(c => `<span>${esc(c)}</span>`).join("")}</p>
+      <div class="fm-pv-lines"><span>我选依据：________</span><span>我选处置：________</span></div>
     </div>
-    <main class="fc-card fc-narrow fm-landing-card">
-      <h1 class="fc-h1">带回家，一起判三样</h1>
-      <p class="fm-subtitle">3 个场景 · 约 3 分钟 · 匿名，不写姓名</p>
-      <p class="fc-lede">先选依据，再选处置。这里不计分、不排名；做完会生成一个 <code>FM1-</code> 回执码，交给老师只用于统计家庭参与份数。</p>
-      <div class="fc-tags"><span>3 个场景</span><span>约 3 分钟</span><span>匿名 · 不写姓名</span><span>不计分 · 不排名</span></div>
-      ${hasDraft ? `<p class="fc-resume">本机有一份未完成的草稿，可以继续上次填写，或重新开始。</p>` : ""}
-      <div class="fc-actions">
-        ${hasDraft
-          ? `<button class="btn fc-primary" id="fmContinueBtn" type="button">继续上次填写</button>
-             <button class="btn ghost" id="fmRestartBtn" type="button">重新开始</button>`
-          : `<button class="btn fc-primary" id="fmStartBtn" type="button">开始 3 题</button>`}
-        <button class="btn ghost" id="fmPrintBtn" type="button">打印 A5 家庭卡（正反面）</button>
+  </article>`).join("");
+  const memories = FAMILY_QUESTIONS.map(q => `<p><b>${esc(q.shortTitle)}</b>：${esc(q.memory)}</p>`).join("");
+  const howto = FAMILY_CARD.howto.map(h => `<li><i>${esc(h.n)}</i><div><b>${esc(h.title)}</b><span>${esc(h.text)}</span></div></li>`).join("");
+  app.innerHTML = `<div class="fc-page fm-page fm-v429">
+    <div class="fc-topbar fm-v429-top">
+      <span class="fc-kicker">七日菜店 · 家庭版</span>
+      <div class="fm-v429-top-btns">
+        <button class="fc-linkbtn" id="fmPrintLink" type="button">打印 A5 家庭卡</button>
+        <button class="fc-linkbtn" id="fmHomeLink" type="button">回首页</button>
       </div>
-      <p class="fc-privacy">全程在本机完成：不用登录、不写姓名、不上传任何内容，也不会影响你的游戏存档和课堂记录。</p>
-      <p class="fc-disclaimer">只作科普练习，不替代专业判断；拿不准就不吃。</p>
+    </div>
+    <header class="fm-v429-head">
+      <div>
+        <h1 class="fc-h1">带回家，一起判三样</h1>
+        <p class="fm-subtitle">${esc(FAMILY_CARD.landingSub)}</p>
+      </div>
+      <span class="fm-stamp" aria-hidden="true">${esc(FAMILY_CARD.stampLanding)}</span>
+    </header>
+    <main class="fm-v429-grid">
+      <section class="fm-v429-left" aria-label="家庭卡正面预览">
+        <div class="fm-pv-card">
+          <div class="fm-pv-head"><span>${esc(FAMILY_CARD.previewHeadLeft)}</span><span>${esc(FAMILY_CARD.previewHeadRight)}</span></div>
+          <div class="fm-pv-title-row">
+            <div>
+              <h2>${esc(FAMILY_CARD.title)}</h2>
+              <p>${esc(FAMILY_CARD.introLine)}</p>
+            </div>
+            <span class="fm-pv-stamp" aria-hidden="true">${esc(FAMILY_CARD.stampFront)}</span>
+          </div>
+          <div class="fm-pv-scenes">${previewScenes}</div>
+          <section class="fm-pv-back">
+            <b>${esc(FAMILY_CARD.memoryTitle)}</b>
+            <div class="fm-pv-memories">${memories}</div>
+          </section>
+          <p class="fm-pv-foot">${esc(FAMILY_CARD.previewFoot)}</p>
+        </div>
+        ${hasDraft ? `<p class="fc-resume">本机有一份未完成的草稿，可以继续上次填写，或重新开始。</p>` : ""}
+        <div class="fc-actions fm-v429-actions">
+          ${hasDraft
+            ? `<button class="btn fc-primary" id="fmContinueBtn" type="button">继续上次填写</button>
+               <button class="btn ghost" id="fmRestartBtn" type="button">重新开始</button>`
+            : `<button class="btn fc-primary" id="fmStartBtn" type="button">开始 3 题</button>`}
+          <button class="btn ghost" id="fmPrintBtn" type="button">打印 A5 家庭卡（正反面）</button>
+        </div>
+        <p class="fc-privacy">全程在本机完成：不用登录、不写姓名、不上传任何内容，也不会影响你的游戏存档和课堂记录。</p>
+        <p class="fc-disclaimer">${esc(FAMILY_CARD.landingFoot)}</p>
+      </section>
+      <aside class="fm-v429-side">
+        <section class="fm-side-card fm-side-receipt">
+          <h3>· ${esc(FAMILY_CARD.receiptTitle)}</h3>
+          <p class="fm-side-kicker">${esc(FAMILY_CARD.receiptKicker)}</p>
+          <div class="fm-code-box" aria-label="回执码版式图示">FM1- · · · ·</div>
+          <p class="fm-side-hint">${esc(FAMILY_CARD.receiptHint)}</p>
+          <button class="btn fc-primary fm-receipt-copy" disabled>${esc(FAMILY_CARD.receiptCopy)}</button>
+        </section>
+        <section class="fm-side-card">
+          <h3>· ${esc(FAMILY_CARD.howtoTitle)}</h3>
+          <ol class="fm-howto">${howto}</ol>
+        </section>
+        <button class="btn ghost fm-wechat-btn" id="fmStartSide" type="button">${esc(FAMILY_CARD.wechatBtn)}</button>
+      </aside>
     </main>
   </div>`;
   document.getElementById("fmHomeLink").onclick = () => { sfxTap(); setS(null); location.href = homeUrl(); };
@@ -107,6 +155,8 @@ function renderFamilyLanding(run){
   };
   const sb = document.getElementById("fmStartBtn");
   if(sb) sb.onclick = () => { sfxTap(); startFresh(); };
+  const ss = document.getElementById("fmStartSide");
+  if(ss) ss.onclick = () => { sfxTap(); hasDraft ? renderQuestion(run) : startFresh(); };
   const cb = document.getElementById("fmContinueBtn");
   if(cb) cb.onclick = () => { sfxTap(); renderQuestion(run); };
   const rb = document.getElementById("fmRestartBtn");
@@ -331,7 +381,11 @@ function renderFamilyResult(run){
 ================================================================ */
 function printSheetFront(){
   const qs = FAMILY_QUESTIONS.map((q, i) => `<article class="a5-scene">
-    <h2>场景 ${i + 1}｜${esc(q.title)}</h2>
+    <div class="a5-scene-head">
+      <span class="a5-num">${i + 1}</span>
+      <h2>${esc(q.num)}｜${esc(q.title)}</h2>
+      <span class="a5-art" aria-hidden="true">${ITEMS[q.itemId] ? itemSVG(q.itemId, { label:q.shortTitle }) : ""}</span>
+    </div>
     <p class="a5-story">${esc(q.story)}</p>
     <p class="a5-clues"><b>线索：</b>${esc(q.clues.join(" · "))}</p>
     <p class="a5-ask">① 最直接的依据（单选）</p>
@@ -339,15 +393,27 @@ function printSheetFront(){
     <p class="a5-ask">② 最合适的处置（单选）</p>
     <div class="a5-opts">${FAMILY_ACTION_OPTIONS.map(o => `<span>□${esc(o.label)}</span>`).join("")}</div>
   </article>`).join("");
+  const memories = FAMILY_QUESTIONS.map(q => `<p><b>${esc(q.shortTitle)}</b>：${esc(q.memory)}</p>`).join("");
   return `<section class="a5-sheet a5-front" id="a5Front" aria-label="家庭带回家卡 正面">
-    <header class="a5-head"><span>${esc(FAMILY_CARD.headerLeft)}</span><span>${esc(FAMILY_CARD.headerRight)}</span></header>
-    <h1 class="a5-title">${esc(FAMILY_CARD.title)}</h1>
+    <header class="a5-head"><span>${esc(FAMILY_CARD.previewHeadLeft)}</span><span>${esc(FAMILY_CARD.previewHeadRight)}</span></header>
+    <div class="a5-title-row">
+      <div>
+        <h1 class="a5-title">${esc(FAMILY_CARD.title)}</h1>
+        <p class="a5-intro-line">${esc(FAMILY_CARD.introLine)}</p>
+      </div>
+      <span class="a5-stamp" aria-hidden="true">${esc(FAMILY_CARD.stampFront)}</span>
+    </div>
     <p class="a5-intro">${esc(FAMILY_CARD.intro)}</p>
     <p class="a5-tip">${esc(FAMILY_CARD.tip)}</p>
-    ${qs}
+    <div class="a5-scenes">${qs}</div>
+    <section class="a5-memory">
+      <b>${esc(FAMILY_CARD.memoryTitle)}</b>
+      <div class="a5-memory-grid">${memories}</div>
+    </section>
     <footer class="a5-foot">
       <div>
         <p>${esc(FAMILY_CARD.frontFoot)}</p>
+        <p class="a5-preview-foot">${esc(FAMILY_CARD.previewFoot)}</p>
         <p class="a5-turn">${esc(FAMILY_CARD.turn)}</p>
       </div>
       <div class="a5-qr" role="img" aria-label="二维码预留位 18×18 毫米"><span>二维码位</span><span>18×18 mm</span></div>
@@ -356,14 +422,20 @@ function printSheetFront(){
 }
 function printSheetBack(){
   const as = FAMILY_QUESTIONS.map((q, i) => `<article class="a5-answer">
-    <h2>场景 ${i + 1}｜${esc(q.shortTitle)}</h2>
+    <div class="a5-scene-head">
+      <span class="a5-num">${i + 1}</span>
+      <h2>${esc(q.num)}｜${esc(q.shortTitle)}</h2>
+      <span class="a5-art" aria-hidden="true">${ITEMS[q.itemId] ? itemSVG(q.itemId, { label:q.shortTitle }) : ""}</span>
+    </div>
     <p class="a5-ans"><b>答案：</b>${esc(q.refBasisLabel)} → ${esc(actionLabel(q.action))}</p>
     <p class="a5-why"><b>为什么：</b>${esc(q.why)}</p>
+    <p class="a5-memory-line"><b>一句话记住：</b>${esc(q.memory)}</p>
     <p class="a5-src"><b>出处：</b>${esc(q.source)}｜${esc(q.level)}</p>
   </article>`).join("");
   return `<section class="a5-sheet a5-back" id="a5Back" aria-label="家庭带回家卡 背面">
     <header class="a5-head"><span>${esc(FAMILY_CARD.backTitle)}</span><span>${esc(FAMILY_CARD.headerRight)}</span></header>
-    ${as}
+    <div class="a5-back-title-row"><h2 class="a5-back-h">和家人一起看：三题参考答案</h2><span class="a5-stamp" aria-hidden="true">先揭晓</span></div>
+    <div class="a5-answers">${as}</div>
     <footer class="a5-back-foot">
       <p class="a5-return">${esc(FAMILY_CARD.backFoot)}</p>
       <p class="a5-boundary">${esc(FAMILY_CARD.boundary)}</p>

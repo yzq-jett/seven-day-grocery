@@ -8,7 +8,7 @@ import { buildDayImpact, buildRunImpact } from "../game/impact.js";
 import { dossier, threatTotal } from "../game/progress.js";
 import { buildReview, basisStats } from "../game/review.js";
 import { actionLabel } from "../game/rules.js";
-import { radar } from "../game/radar.js";
+import { radar, radarHighlights } from "../game/radar.js";
 import { judgmentSkills } from "../game/depth.js";
 import { S } from "../game/state.js";
 import { shareUrl } from "../game/share.js";
@@ -778,6 +778,153 @@ function makeWeekReport(){
   return true;
 }
 
+/* ---------- v4.29 结局分享卡：与结局揭晓页同一套纸感视觉（浅纸底 / 2px 深描边 / 印章） ----------
+   只取结局页已有信息：结局名、评级、三项指标、关键数据与六维雷达。导出 PNG，可保存或系统分享。 */
+function makeEndingShareCard(e){
+  if(!S || !e) return false;
+  sfxPage();
+  const W = 1080, H = 1440;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const season = (SEASONS[S.season] && SEASONS[S.season].name) || "秋收";
+  const r = buildReview(Array.isArray(S.log) ? S.log : []);
+  const rr = radar(Array.isArray(S.log) ? S.log : []);
+  const hi = radarHighlights(rr);
+  const good = e.bad ? "#B2553A" : "#3F6B45";
+  const gradeInk = e.bad ? "#9C3524" : (String(e.grade || "").charAt(0) === "S" ? "#8A5A12" : "#3F6B45");
+  const dayN = S.day || 7;
+  const logN = Array.isArray(S.log) ? S.log.length : 0;
+
+  /* 纸底 + 20px 细网格，与 .p-ending-reveal / .p-page 一致 */
+  g.fillStyle = "#EFE9DA"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(46,35,25,.055)"; g.lineWidth = 1;
+  for(let x = 0; x <= W; x += 20){ g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+  for(let y = 0; y <= H; y += 20){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+  g.strokeStyle = "#2E2319"; g.lineWidth = 3; g.strokeRect(26, 26, W - 52, H - 52);
+  g.strokeStyle = "rgba(46,35,25,.28)"; g.lineWidth = 1; g.setLineDash([7, 6]); g.strokeRect(40, 40, W - 80, H - 80); g.setLineDash([]);
+
+  const lightCard = (x, y, w, h, rad) => {
+    g.save();
+    g.fillStyle = "#FCF8EE"; roundRectPath(g, x, y, w, h, rad || 14); g.fill();
+    g.strokeStyle = "#2E2319"; g.lineWidth = 2.5; roundRectPath(g, x, y, w, h, rad || 14); g.stroke();
+    g.restore();
+  };
+
+  /* 顶栏 */
+  g.textAlign = "left"; g.fillStyle = "#2E2319"; g.font = "800 27px system-ui,sans-serif";
+  g.fillText("七日菜店 · 结局揭晓", 72, 104);
+  g.textAlign = "right"; g.fillStyle = "#6B4A1F"; g.font = "700 25px system-ui,sans-serif";
+  g.fillText(`${season} · 第 ${dayN} 天结束`, W - 72, 104);
+  g.strokeStyle = "rgba(46,35,25,.34)"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(72, 126); g.lineTo(W - 72, 126); g.stroke();
+
+  /* 评级印章 + 结局名 */
+  const scx = 178, scy = 292, sr = 96;
+  g.save();
+  g.translate(scx, scy); g.rotate(-0.07);
+  g.fillStyle = "#FCF8EE"; g.beginPath(); g.arc(0, 0, sr, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = gradeInk; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, sr, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = gradeInk; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, sr - 12, 0, Math.PI * 2); g.stroke();
+  g.textAlign = "center"; g.fillStyle = gradeInk; g.font = "900 68px " + SERIF;
+  g.fillText(String(e.grade || ""), 0, 12);
+  g.font = "800 20px system-ui,sans-serif";
+  g.fillText(e.bad ? "失败结局" : e.secret ? "隐藏结局" : "评级结局", 0, 52);
+  g.restore();
+
+  g.textAlign = "left";
+  g.fillStyle = "#5E4A32"; g.font = "700 22px system-ui,sans-serif";
+  g.fillText(`结局分享卡 · ${e.bad ? "失败结局" : e.secret ? "隐藏结局" : "评级结局"} · 第 ${dayN} 天`, 304, 210);
+  g.fillStyle = "#2E2319"; g.font = "900 68px " + SERIF;
+  g.fillText(String(e.title || ""), 300, 296, 700);
+  g.fillStyle = "#6B5A46"; g.font = "600 24px system-ui,sans-serif";
+  g.fillText(`${season} · 七天经营总结`, 302, 344);
+
+  /* 结局引语纸卡 */
+  lightCard(72, 420, W - 144, 148);
+  g.textAlign = "left"; g.fillStyle = "#6B4A1F"; g.font = "800 22px system-ui,sans-serif";
+  g.fillText("这局留下的那句话", 104, 462);
+  g.fillStyle = "#2E2319"; g.font = "600 25px system-ui,sans-serif";
+  const noteLines = wrapCanvas(g, `「${String(e.text || "").slice(0, 62)}」`, W - 208).slice(0, 2);
+  noteLines.forEach((ln, i) => g.fillText(ln, 104, 504 + i * 34));
+
+  /* 三项指标 */
+  const stats = [["健康", S.H, "#4F7A45"], ["利润", S.P, "#B9822C"], ["信任", S.T, "#3E6B94"]];
+  const sw = (W - 144 - 40) / 3, sy = 594, sh = 136;
+  stats.forEach((r, i) => {
+    const x = 72 + i * (sw + 20);
+    lightCard(x, sy, sw, sh, 12);
+    g.textAlign = "left"; g.fillStyle = "#4A3728"; g.font = "700 22px system-ui,sans-serif";
+    g.fillText(r[0], x + 24, sy + 38);
+    g.textAlign = "right"; g.fillStyle = "#2E2319"; g.font = "900 42px " + SERIF;
+    g.fillText(String(r[1]), x + sw - 24, sy + 62);
+    g.fillStyle = "rgba(46,35,25,.14)"; roundRectPath(g, x + 24, sy + 88, sw - 48, 14, 7); g.fill();
+    g.fillStyle = r[2]; roundRectPath(g, x + 24, sy + 88, (sw - 48) * Math.max(0, Math.min(100, Number(r[1]) || 0)) / 100, 14, 7); g.fill();
+    g.textAlign = "left"; g.fillStyle = "#6B5A46"; g.font = "500 18px system-ui,sans-serif";
+    g.fillText(`第 ${dayN} 天结算`, x + 24, sy + 122);
+  });
+
+  /* 关键数据纸卡 */
+  const kx = 72, ky = 758, kw = W - 144, kh = 392;
+  lightCard(kx, ky, kw, kh);
+  g.textAlign = "left"; g.fillStyle = "#2E2319"; g.font = "900 28px system-ui,sans-serif";
+  g.fillText("本局关键数据", kx + 32, ky + 48);
+  g.textAlign = "right"; g.fillStyle = "#6B5A46"; g.font = "600 20px system-ui,sans-serif";
+  g.fillText("取本局真实记录", kx + kw - 32, ky + 48);
+  const cells = [
+    ["判断次数", `${logN} 次`],
+    ["判对", `${r.correct} 次`],
+    ["判错", `${r.errors.length} 次`],
+    ["误扔好货", `${r.waste.length} 次`],
+    ["情报使用", `${(S.stats && S.stats.intel) || 0} 次`],
+    ["六维均分", rr.overall == null ? "样本不足" : `${rr.overall} 分`]
+  ];
+  const cw = (kw - 64) / 3, ch = 86;
+  cells.forEach((c, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const x = kx + 32 + col * cw, y = ky + 72 + row * ch;
+    if(col > 0){ g.strokeStyle = "rgba(46,35,25,.16)"; g.lineWidth = 1; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + ch - 8); g.stroke(); g.setLineDash([]); }
+    g.textAlign = "left"; g.fillStyle = "#6B5A46"; g.font = "600 20px system-ui,sans-serif";
+    g.fillText(c[0], x + 18, y + 26);
+    g.fillStyle = "#2E2319"; g.font = "800 34px " + SERIF;
+    g.fillText(c[1], x + 18, y + 68, cw - 28);
+  });
+  g.strokeStyle = "rgba(46,35,25,.22)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(kx + 32, ky + 254); g.lineTo(kx + kw - 32, ky + 254); g.stroke();
+  g.textAlign = "left"; g.fillStyle = "#4A3728"; g.font = "600 21px system-ui,sans-serif";
+  if(hi.strong && hi.weak){
+    g.fillText(`六维强项：${hi.strong.name} ${hi.strong.score} 分 · 待补强：${hi.weak.name} ${hi.weak.score} 分`, kx + 32, ky + 298);
+  }else if(hi.strong){
+    g.fillText(`六维强项：${hi.strong.name} ${hi.strong.score} 分 · 其余维度样本不足`, kx + 32, ky + 298);
+  }else{
+    g.fillText("六维能力雷达：当前样本不足，暂不给分（每项至少 5 条真实判断）", kx + 32, ky + 298);
+  }
+  const dimLine = rr.axes.map(a => `${a.short || a.name} ${a.score == null ? "—" : a.score}`).join(" · ");
+  g.fillStyle = "#6B5A46"; g.font = "500 18px system-ui,sans-serif";
+  g.fillText(dimLine, kx + 32, ky + 340, kw - 64);
+
+  /* 页脚 */
+  g.textAlign = "left"; g.fillStyle = "#5E4A32"; g.font = "500 19px system-ui,sans-serif";
+  g.fillText("科普演示 · 不构成食品安全或医疗建议", 72, H - 80);
+  g.textAlign = "right"; g.fillStyle = "#3E3125"; g.font = "700 19px system-ui,sans-serif";
+  g.fillText(`${VERSION} · 七日菜店`, W - 72, H - 80);
+
+  const dataUrl = cv.toDataURL("image/png");
+  const safeGrade = String(e.grade || "").replace(/[\\/:*?"<>|]/g, "");
+  const safeTitle = String(e.title || "结局").replace(/[\\/:*?"<>|]/g, "");
+  const fname = `七日菜店_结局海报_${safeGrade}_${safeTitle}.png`;
+  const blob = dataURLtoBlob(dataUrl);
+  const file = (typeof File !== "undefined") ? new File([blob], fname, { type:"image/png" }) : null;
+  let canNativeShare = false;
+  try{ canNativeShare = !!(file && navigator.canShare && navigator.canShare({ files:[file] })); }catch(err){}
+  const shareText = `《七日菜店》结局：${e.grade}「${e.title}」——健康 ${S.H} / 利润 ${S.P} / 信任 ${S.T}，${logN} 次判断、判错 ${r.errors.length} 件。\n${shareUrl(shareKey())}`;
+  showPoster("ending", {
+    canvas:cv, dataUrl, fname, alt:`结局分享卡 · ${e.grade} ${e.title}`,
+    canNativeShare, file, shareTitle:`七日菜店 · ${e.title}`, shareText,
+    hint: canNativeShare ? "手机可直接唤起系统分享面板；也可以先保存到相册。" : "当前浏览器不支持文件分享，点「分享」会直接保存 PNG。",
+    savedHint: "结局海报已保存。"
+  });
+  return true;
+}
+
 /* v4.19：预览浮层支持 Esc 关闭；抽屉打开时优先由抽屉处理 Esc */
 document.addEventListener("keydown", e => {
   if(e.key !== "Escape" || e.defaultPrevented) return;
@@ -788,4 +935,4 @@ document.addEventListener("keydown", e => {
   }
 });
 
-export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, makeResultCard, closePoster, posterError, posterKind };
+export { wrapCanvas, makeReviewPoster, roundRectPath, dataURLtoBlob, drawSeasonCorner, makePoster, posterBg, posterCard, makeWeekReport, makeResultCard, makeEndingShareCard, closePoster, posterError, posterKind };

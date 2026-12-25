@@ -8,15 +8,14 @@ import { ELDER, ELDER_EXTRA_SCENES } from "../data/elder.js";
 import { ITEMS } from "../data/items.js";
 import { judgeElderExtra } from "../game/elder-scenes.js";
 import { fmtNum, ledgerData } from "../game/ledger.js";
-import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, trialActions, trialBases, trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, trialBases, trialItem } from "../game/trial.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { setRaw } from "../services/storage.js";
 import { app, esc } from "./dom.js";
 import { itemSVG } from "./scenes.js";
 
-let E = { view: "E0", basis: null, action: null, result: null };
-/* v4.25：第几样菜（0 苹果、1 米饭、2 花生）；renderE0 重置为 0 */
-let elderIdx = 0;
+/* v4.29：三样菜并排展示；每张卡各自记住依据 / 处置 / 揭晓结果 */
+let E = { view: "E0", fontBig: false, cards: [] };
 
 function setTitle(t){
   try{ document.title = t ? `${t} · 七日菜店` : "七日菜店"; }catch(e){}
@@ -35,47 +34,28 @@ function basisMeta(id){
     hint: ELDER.basisHints[id] || (b && b.hint) || ""
   };
 }
-function elderActions(){
-  return trialActions().map(a => {
-    const meta = ELDER.actions.find(x => x.id === a.id);
-    return meta ? Object.assign({}, meta) : { id:a.id, label:a.label, hint:a.hint, status:"", text:"" };
-  });
-}
 function actionMeta(id){
   return ELDER.actions.find(x => x.id === id) || { id, label:id, hint:"", status:"", text:"" };
 }
 function itemReady(){
   return !!trialItem();
 }
-function appleCopy(){
-  return ELDER.apple1;
+function cardDefs(){
+  const apple = { key:"apple", itemId:ELDER.itemId || "apple1", copy:ELDER.apple1, extra:null, isApple:true };
+  const extras = ELDER_EXTRA_SCENES
+    .filter(s => s && ITEMS[s.itemId])
+    .map(s => ({ key:s.id, itemId:s.itemId, copy:Object.assign({}, ELDER.apple1, s), extra:s, isApple:false }));
+  return [apple, ...extras];
 }
-function sceneCount(){
-  return 1 + ELDER_EXTRA_SCENES.length;
+function resetCards(){
+  E.cards = cardDefs().map(() => ({ basis:null, action:null, result:null, error:"" }));
 }
-function currentExtra(){
-  return elderIdx > 0 ? (ELDER_EXTRA_SCENES[elderIdx - 1] || null) : null;
-}
-function currentCopy(){
-  if(elderIdx === 0) return appleCopy();
-  /* 额外场景未重复写的通用问句/提示沿用苹果题的同一套措辞 */
-  return Object.assign({}, ELDER.apple1, currentExtra());
-}
-function currentSceneReady(){
-  if(elderIdx === 0) return itemReady();
-  const s = currentExtra();
-  return !!(s && ITEMS[s.itemId]);
-}
-function currentItemId(){
-  if(elderIdx === 0){
-    return ELDER.itemId || "apple1";
-  }
-  const s = currentExtra();
-  return (s && s.itemId) || "";
+function card1Ready(){
+  return itemReady() && !!ITEMS[ELDER.itemId || "apple1"];
 }
 
 /* ================================================================
-   通用壳层
+   通用壳层（E4 / 缺货 / 冰箱贴沿用）
 ================================================================ */
 function paintPage(inner, live, view){
   E.view = view;
@@ -87,47 +67,6 @@ function paintPage(inner, live, view){
     <p class="el-live el-sr" id="elderLive" role="status" aria-live="polite">${esc(live || "")}</p>
   </div>`;
   try{ document.getElementById("elderTitle").focus({ preventScroll:true }); }catch(e){}
-}
-
-/* ================================================================
-   E0 · 大字版首页
-================================================================ */
-function renderE0(){
-  elderIdx = 0;
-  E = { view:"E0", basis:null, action:null, result:null };
-  setTitle(ELDER.docTitle);
-  syncUrl("?elder=1");
-  paintPage(`<main class="el-main" id="elderMain">
-    <h1 class="el-title" id="elderTitle" tabindex="-1">${esc(ELDER.title)}</h1>
-    <p class="el-lead">${esc(ELDER.lead[0])}<br>${esc(ELDER.lead[1])}</p>
-    <div class="el-main-actions" role="group" aria-label="主行动">
-      <button class="el-btn el-primary" id="elderPickBtn" type="button">${esc(ELDER.home.pick)}</button>
-      <button class="el-btn el-secondary" id="elderLedgerBtn" type="button">${esc(ELDER.home.ledger)}</button>
-      <button class="el-btn el-tertiary" id="elderBackBtn" type="button" aria-label="返回普通版首页">${esc(ELDER.home.back)}</button>
-    </div>
-    <p class="el-hint">今天看三样：磕碰苹果 · 隔夜米饭 · 变色花生</p>
-    <p class="el-rule">先看依据，再决定扔不扔。</p>
-    <p class="el-boundary-long">这是食品安全科普，不是医疗建议，也不能代替医生或专业机构的判断。</p>
-    <a class="el-magnet-link" id="elderMagnetBtn" href="?elder=1&amp;magnet=1">${esc(ELDER.home.magnet)}</a>
-  </main>`, "大字版首页", "E0");
-  document.getElementById("elderPickBtn").onclick = () => {
-    sfxTap();
-    elderIdx = 0;
-    if(!itemReady()){ renderMissingPractice(); return; }
-    E.basis = null; E.action = null; E.result = null;
-    renderE1();
-  };
-  document.getElementById("elderLedgerBtn").onclick = () => { sfxTap(); renderE4(); };
-  document.getElementById("elderBackBtn").onclick = () => {
-    sfxTap();
-    try{ history.replaceState({}, "", location.pathname); }catch(e){}
-    location.href = location.pathname;
-  };
-  document.getElementById("elderMagnetBtn").onclick = (ev) => {
-    if(ev && ev.preventDefault) ev.preventDefault();
-    sfxTap();
-    renderMagnet();
-  };
 }
 
 function renderMissingPractice(){
@@ -143,158 +82,188 @@ function renderMissingPractice(){
 }
 
 /* ================================================================
-   E1 · 第 1 步：选依据
+   E0 · 大字版：三样菜并排（v4.29 按效果图）
 ================================================================ */
-function renderE1(){
-  if(!currentSceneReady()){ renderMissingPractice(); return; }
-  syncUrl("?elder=1");
-  const copy = currentCopy();
-  const art = itemSVG(currentItemId(), { alt:copy.imageAlt, label:copy.imageAlt });
-  const bases = trialBases().map(b => basisMeta(b.id));
-  const kicker = `第 ${elderIdx + 1} 样 / 共 ${sceneCount()} 样 · 第 1 步，共 3 步`;
-  paintPage(`<main class="el-main">
-    <header class="el-header">
-      <button class="el-btn el-btn-small el-back" id="elderBackTop" type="button">返回</button>
-      <p class="el-kicker">${esc(kicker)}</p>
+function cardHTML(def, i){
+  const st = E.cards[i] || { basis:null, action:null, result:null, error:"" };
+  const copy = def.copy;
+  const art = itemSVG(def.itemId, { alt:copy.imageAlt || copy.shortName, label:copy.imageAlt || copy.shortName });
+  const chips = (copy.basisChips || []).map(b => {
+    const meta = basisMeta(b.id);
+    const on = st.basis === b.id;
+    return `<button class="el-btn el-option el-chip ${on ? "on" : ""}" type="button" data-i="${i}" data-b="${esc(b.id)}" aria-pressed="${on ? "true" : "false"}" title="${esc(meta.hint)}">${esc(b.label)}</button>`;
+  }).join("");
+  const acts = (copy.quickActions || []).map(a =>
+    `<button class="el-btn el-option el-act ${a.tone === "ok" ? "el-primary" : "el-danger"} ${st.basis ? "" : "is-locked"}" type="button" data-i="${i}" data-a="${esc(a.id)}" ${st.basis ? "" : `aria-disabled="true"`}>${esc(a.label)}</button>`
+  ).join("");
+  let reveal = "";
+  if(st.result){
+    const bm = basisMeta(st.basis);
+    const extra = def.extra;
+    const am = def.isApple
+      ? actionMeta(st.action)
+      : ((extra.actionFb && extra.actionFb[st.action]) || { label:st.action, status:"", text:"" });
+    const basisOk = !!st.result.basisOk;
+    const basisFb = def.isApple
+      ? (ELDER.basisFeedback[st.basis] || st.result.basisNote || "")
+      : (st.result.basisText || "");
+    const actionFb = def.isApple
+      ? (am.text || (st.result.actionNote && st.result.actionNote.text) || "")
+      : (st.result.actionText || "");
+    const actionStatus = am.status || "";
+    reveal = `<div class="el-reveal el-card-reveal" role="status">
+      <p class="el-result-line">依据：${esc(bm.label)} · <b class="${basisOk ? "el-good" : "el-warn"}">${basisOk ? "站得住" : "不太准"}</b></p>
+      <p class="el-feedback">${esc(basisFb)}</p>
+      <p class="el-result-line">处理：${esc(am.label)} · <b class="${actionStatus === "合适" ? "el-good" : "el-warn"}">${esc(actionStatus)}</b></p>
+      <p class="el-feedback">${esc(actionFb)}</p>
+      <p class="el-memory-mini"><b>一句话记住：</b>${esc(copy.memory)}</p>
+      <p class="el-limit-mini">${esc(copy.limit)}</p>
+      <button class="el-btn el-btn-small el-secondary el-again" type="button" ${i === 0 ? `id="elderAgainBtn"` : ""} data-i="${i}">重练这一样</button>
+    </div>`;
+  }else{
+    reveal = `<p class="el-card-tip">${st.error ? esc(st.error) : "先选一个判断依据，再决定扔不扔。"}</p>`;
+  }
+  return `<article class="el-card" data-i="${i}" aria-label="第 ${i + 1} 样：${esc(copy.shortName || copy.step1Title)}">
+    <header class="el-card-top">
+      <span class="el-card-num">第 ${i + 1} 样</span>
+      ${i === 0 ? `<span class="el-card-flag">正在看</span>` : ``}
     </header>
-    <h1 class="el-title" id="elderTitle" tabindex="-1">${esc(copy.step1Title)}</h1>
-    <p class="el-text">${esc(copy.step1Text)}</p>
-    <figure class="el-figure">${art}</figure>
-    <p class="el-clues">${esc(copy.clues)}</p>
-    <p class="el-question">${esc(copy.askBasis)}</p>
-    <div class="el-options" role="group" aria-label="判断依据（选一条）">
-      ${bases.map(b => `<button class="el-btn el-option" type="button" data-b="${esc(b.id)}">
-        <b>${esc(b.label)}</b><small>${esc(b.hint)}</small>
-      </button>`).join("")}
-    </div>
-    <p class="el-tip">${esc(copy.basisTip)}</p>
-  </main>`, "第 1 步，共 3 步", "E1");
-  document.getElementById("elderBackTop").onclick = () => { sfxTap(); renderE0(); };
-  app.querySelectorAll(".el-option[data-b]").forEach(btn => {
-    btn.onclick = () => {
-      sfxTap();
-      E.basis = btn.dataset.b;
-      E.action = null; E.result = null;
-      renderE2();
-    };
-  });
+    <div class="el-card-title"><span class="el-card-art">${art}</span><h2>${esc(copy.shortName || copy.step1Title)}</h2></div>
+    <p class="el-card-text">${esc(copy.cardText || copy.step1Text)}</p>
+    <p class="el-card-q">先选一个判断依据：</p>
+    <div class="el-options el-basis-chips" role="group" aria-label="第 ${i + 1} 样判断依据（选一条）">${chips}</div>
+    <div class="el-options el-act-btns" role="group" aria-label="第 ${i + 1} 样怎么处理">${acts}</div>
+    ${reveal}
+  </article>`;
 }
 
-/* ================================================================
-   E2 · 第 2 步：选处置
-================================================================ */
-function renderE2(){
-  if(!currentSceneReady()){ renderMissingPractice(); return; }
+function drawCards(){
+  const box = document.getElementById("elderCards");
+  if(!box) return;
+  box.innerHTML = (E.cards.length ? cardDefs() : []).map((def, i) => cardHTML(def, i)).join("");
+}
+
+function renderE0(){
+  if(!card1Ready()){ renderMissingPractice(); return; }
+  resetCards();
+  E.view = "E0";
+  setTitle(ELDER.docTitle);
   syncUrl("?elder=1");
-  const copy = currentCopy();
-  const picked = E.basis ? basisMeta(E.basis) : { label:"—" };
-  const acts = elderActions();
-  const kicker = `第 ${elderIdx + 1} 样 / 共 ${sceneCount()} 样 · 第 2 步，共 3 步`;
-  paintPage(`<main class="el-main">
-    <header class="el-header">
-      <button class="el-btn el-btn-small el-back" id="elderBackTop" type="button">返回</button>
-      <p class="el-kicker">${esc(kicker)}</p>
-    </header>
-    <h1 class="el-title" id="elderTitle" tabindex="-1">${esc(copy.step2Title || ELDER.apple1.step2Title)}</h1>
-    <p class="el-text">你刚才选的依据：<b>${esc(picked.label)}</b>。还可以回上一步改。</p>
-    <div class="el-options" role="group" aria-label="处置（选一条）">
-      ${acts.map(a => `<button class="el-btn el-option" type="button" data-a="${esc(a.id)}">
-        <b>${esc(a.label)}</b><small>${esc(a.hint)}</small>
-      </button>`).join("")}
-    </div>
-    <div class="el-nav">
-      <button class="el-btn el-secondary" id="elderPrevBtn" type="button">上一步</button>
-      <button class="el-btn el-tertiary" id="elderBackBottom" type="button">返回</button>
-    </div>
-  </main>`, "第 2 步，共 3 步", "E2");
-  document.getElementById("elderBackTop").onclick = () => { sfxTap(); renderE0(); };
-  document.getElementById("elderBackBottom").onclick = () => { sfxTap(); renderE0(); };
-  document.getElementById("elderPrevBtn").onclick = () => { sfxTap(); renderE1(); };
-  app.querySelectorAll(".el-option[data-a]").forEach(btn => {
-    btn.onclick = () => {
+  const defs = cardDefs();
+  const names = defs.map(d => d.copy.shortName || d.copy.step1Title).join(" · ");
+  app.innerHTML = `<div class="el-page el-three-page ${E.fontBig ? "el-big" : ""}" id="elderApp" data-view="E0">
+    <main class="el-main el-main-wide" id="elderMain">
+      <header class="el-three-top">
+        <div class="el-three-brand"><b>七日菜店</b><span class="el-badge">大字版</span></div>
+        <div class="el-three-tools">
+          <button class="el-btn el-secondary" id="elderFontBtn" type="button" aria-pressed="${E.fontBig ? "true" : "false"}">字体再大一点</button>
+          <button class="el-btn el-secondary" id="elderBackTop" type="button">← 返回</button>
+        </div>
+      </header>
+      <section class="el-three-head">
+        <div>
+          <h1 class="el-title" id="elderTitle" tabindex="-1">慢慢看，不着急。</h1>
+          <p class="el-three-sub">今天看三样：${esc(names)}</p>
+        </div>
+        <span class="el-stamp" aria-hidden="true">先看再决定</span>
+      </section>
+      <div class="el-cards" id="elderCards">${defs.map((def, i) => cardHTML(def, i)).join("")}</div>
+      <footer class="el-three-foot">
+        <div class="el-foot-copy">
+          <p class="el-rule">先选依据，再决定扔不扔。</p>
+          <p class="el-boundary-long">这里是食品安全科普，不代替医生判断。</p>
+        </div>
+        <div class="el-main-actions" role="group" aria-label="更多">
+          <button class="el-btn el-secondary" id="elderPickBtn" type="button">再看一遍</button>
+          <button class="el-btn el-secondary" id="elderLedgerBtn" type="button">${esc(ELDER.home.ledger)}</button>
+          <a class="el-btn el-tertiary" id="elderMagnetBtn" href="?elder=1&amp;magnet=1">${esc(ELDER.home.magnet)}</a>
+        </div>
+      </footer>
+    </main>
+    <p class="el-live el-sr" id="elderLive" role="status" aria-live="polite">大字版：三样菜并排判断</p>
+  </div>`;
+
+  const live = document.getElementById("elderLive");
+  const say = msg => { if(live) live.textContent = msg || ""; };
+  const cardsEl = document.getElementById("elderCards");
+  const redraw = () => { drawCards(); };
+  cardsEl.addEventListener("click", ev => {
+    const bBtn = ev.target.closest ? ev.target.closest(".el-option[data-b]") : null;
+    if(bBtn){
+      const i = Number(bBtn.dataset.i);
+      const st = E.cards[i];
+      if(!st) return;
       sfxTap();
-      const actionId = btn.dataset.a;
-      if(elderIdx === 0){
-        const r = judgeTrial(E.basis, actionId);
+      const same = st.basis === bBtn.dataset.b;
+      st.basis = same ? null : bBtn.dataset.b;
+      st.action = null; st.result = null; st.error = "";
+      say(`第 ${i + 1} 样，依据：${basisMeta(st.basis || "").label || "未选"}`);
+      redraw();
+      return;
+    }
+    const aBtn = ev.target.closest ? ev.target.closest(".el-option[data-a]") : null;
+    if(aBtn){
+      const i = Number(aBtn.dataset.i);
+      const st = E.cards[i];
+      const def = cardDefs()[i];
+      if(!st || !def) return;
+      if(!st.basis){ st.error = "先选一个判断依据，再决定扔不扔。"; redraw(); return; }
+      const actionId = aBtn.dataset.a;
+      let r = null;
+      if(def.isApple){
+        r = judgeTrial(st.basis, actionId);
         if(!r){ renderMissingPractice(); return; }
-        E.action = actionId;
-        E.result = r;
-        markTrialDone(E.basis, actionId);
-        renderE3();
-        return;
+        markTrialDone(st.basis, actionId);
+      }else{
+        r = judgeElderExtra(def.extra.id, st.basis, actionId);
       }
-      const scene = currentExtra();
-      const r = judgeElderExtra(scene.id, E.basis, actionId);
-      E.action = actionId;
-      E.result = r;
-      renderE3();
-    };
+      st.action = actionId;
+      st.result = r;
+      st.error = "";
+      sfxTap();
+      say(`第 ${i + 1} 样：${actionId === "discard" ? "选择丢掉" : "选择能吃"}，已揭晓`);
+      redraw();
+      const again = cardsEl.querySelector(`.el-again[data-i="${i}"]`) || cardsEl.querySelector("#elderAgainBtn");
+      if(again && again.scrollIntoView) try{ again.scrollIntoView({ block:"nearest" }); }catch(e){}
+      return;
+    }
+    const againBtn = ev.target.closest ? ev.target.closest(".el-again") : null;
+    if(againBtn){
+      const i = Number(againBtn.dataset.i);
+      const st = E.cards[i];
+      if(!st) return;
+      sfxTap();
+      st.basis = null; st.action = null; st.result = null; st.error = "";
+      say(`第 ${i + 1} 样已重置，重新选依据`);
+      redraw();
+    }
   });
-}
 
-/* ================================================================
-   E3 · 第 3 步：揭晓与一句解释
-================================================================ */
-function renderE3(){
-  if(!currentSceneReady() || !E.result || !E.action){ renderE1(); return; }
-  syncUrl("?elder=1");
-  const copy = currentCopy();
-  const r = E.result;
-  const bm = basisMeta(E.basis);
-  const isApple = elderIdx === 0;
-  const extra = isApple ? null : currentExtra();
-  const am = isApple ? actionMeta(E.action) : ((extra.actionFb && extra.actionFb[E.action]) || { label:E.action, status:"", text:"" });
-  const basisOk = !!r.basisOk;
-  const basisFb = isApple
-    ? (ELDER.basisFeedback[E.basis] || r.basisNote || "")
-    : (r.basisText || "");
-  const actionFb = isApple
-    ? (am.text || (r.actionNote && r.actionNote.text) || "")
-    : (r.actionText || "");
-  const actionStatus = am.status || "";
-  const isLast = elderIdx >= sceneCount() - 1;
-  const kicker = `第 ${elderIdx + 1} 样 / 共 ${sceneCount()} 样 · 第 3 步，共 3 步`;
-  const nextLabel = isLast ? "三样看完了，回首页" : "再看下一袋 →";
-  const extraNote = isApple ? "" : `<p class="el-note">第 1 袋的练习标记已记录，后两袋只在这次浏览里练习，不另存记录。</p>`;
-  paintPage(`<main class="el-main">
-    <header class="el-header">
-      <button class="el-btn el-btn-small el-back" id="elderBackTop" type="button">返回</button>
-      <p class="el-kicker">${esc(kicker)}</p>
-    </header>
-    <h1 class="el-title" id="elderTitle" tabindex="-1">${esc(copy.step3Title)}</h1>
-    <p class="el-text"><b>为什么：</b>${esc(copy.why)}</p>
-    <div class="el-reveal">
-      <div class="el-reveal-block">
-        <p class="el-result-line">你选的依据：${esc(bm.label)} · <b class="${basisOk ? "el-good" : "el-warn"}">${basisOk ? "站得住" : "不太准"}</b></p>
-        <p class="el-feedback">${esc(basisFb)}</p>
-      </div>
-      <div class="el-reveal-block">
-        <p class="el-result-line">你选的处理：${esc(am.label)} · <b class="${actionStatus === "合适" ? "el-good" : "el-warn"}">${esc(actionStatus)}</b></p>
-        <p class="el-feedback">${esc(actionFb)}</p>
-      </div>
-    </div>
-    <p class="el-memory"><b>一句话记住：</b>${esc(copy.memory)}</p>
-    <p class="el-limit">${esc(copy.limit)}</p>
-    <div class="el-main-actions">
-      <button class="el-btn el-primary" id="elderNextBtn" type="button">${esc(nextLabel)}</button>
-      <button class="el-btn el-secondary" id="elderAgainBtn" type="button">重练这一袋</button>
-      <button class="el-btn el-tertiary" id="elderBackBottom" type="button">返回</button>
-    </div>
-    ${extraNote}
-  </main>`, "第 3 步，共 3 步", "E3");
-  document.getElementById("elderBackTop").onclick = () => { sfxTap(); renderE0(); };
-  document.getElementById("elderBackBottom").onclick = () => { sfxTap(); renderE0(); };
-  document.getElementById("elderNextBtn").onclick = () => {
+  document.getElementById("elderFontBtn").onclick = ev => {
     sfxTap();
-    if(elderIdx >= sceneCount() - 1){ renderE0(); return; }
-    E.basis = null; E.action = null; E.result = null;
-    elderIdx += 1;
-    renderE1();
+    E.fontBig = !E.fontBig;
+    const page = document.getElementById("elderApp");
+    if(page) page.classList.toggle("el-big", E.fontBig);
+    const btn = ev.currentTarget;
+    if(btn) btn.setAttribute("aria-pressed", E.fontBig ? "true" : "false");
+    say(E.fontBig ? "字体已放大" : "字体已恢复");
   };
-  document.getElementById("elderAgainBtn").onclick = () => {
+  document.getElementById("elderBackTop").onclick = () => {
     sfxTap();
-    E.basis = null; E.action = null; E.result = null;
-    renderE1();
+    try{ history.replaceState({}, "", location.pathname); }catch(e){}
+    location.href = location.pathname;
+  };
+  document.getElementById("elderPickBtn").onclick = () => {
+    sfxTap();
+    resetCards();
+    redraw();
+    say("已重置，重新选依据");
+  };
+  document.getElementById("elderLedgerBtn").onclick = () => { sfxTap(); renderE4(); };
+  document.getElementById("elderMagnetBtn").onclick = (ev) => {
+    if(ev && ev.preventDefault) ev.preventDefault();
+    sfxTap();
+    renderMagnet();
   };
 }
 
@@ -379,10 +348,7 @@ function renderE4(){
   const tryBtn = document.getElementById("elderTryBtn");
   if(tryBtn) tryBtn.onclick = () => {
     sfxTap();
-    elderIdx = 0;
-    if(!itemReady()){ renderMissingPractice(); return; }
-    E.basis = null; E.action = null; E.result = null;
-    renderE1();
+    renderE0();
   };
 }
 
