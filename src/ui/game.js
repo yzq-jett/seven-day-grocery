@@ -35,7 +35,7 @@ const ACTION_TEXT = { sell:"直接卖", process:"加工出售", discard:"扔掉"
 
 /* v4.30.1 交互：「先查完、再统一处置」。
    查货 / 处置阶段与勾选只看内存（不新增 localStorage 键）；同一天刷新页面重新查货，不影响存档结构。 */
-const BATCH = { runId:null, day:0, map:{}, mobile:0, phase:"inspect", checked:{} };
+const BATCH = { runId:null, day:0, map:{}, mobile:0, phase:"inspect", checked:{}, skipped:false };
 function resetBatchIfNeeded(){
   if(!S) return;
   if(BATCH.runId !== S.runId || BATCH.day !== S.day){
@@ -45,6 +45,7 @@ function resetBatchIfNeeded(){
     BATCH.mobile = 0;
     BATCH.phase = "inspect";
     BATCH.checked = {};
+    BATCH.skipped = false;
   }
 }
 function pickOf(i){
@@ -121,6 +122,13 @@ function inspectWaitHTML(){
     <div><b>还没查这件</b><small>点卡片或下方大按钮，原地查看题面、线索与现有情报。</small></div>
   </div>`;
 }
+/* v4.31.2：允许跳过查货直接处置；未查的货保留「未查」标记，按题面与线索直接选依据与处置 */
+function inspectSkipHTML(){
+  return `<div class="inspect-skip" aria-label="未查：已跳过查货">
+    <span class="iw-mark">未查</span>
+    <div><b>已跳过查货</b><small>按题面与线索，直接选依据与处置。</small></div>
+  </div>`;
+}
 
 /* ---------- v4.30.1 经营页：查货阶段整批查完 → 处置阶段整批确认 ---------- */
 function bayCardParts(i, { lesson, st }){
@@ -149,7 +157,8 @@ function bayCardParts(i, { lesson, st }){
     ? (checked ? "已查 ✓" : "未查")
     : (lesson
       ? (ready ? "已选好" : "待选择")
-      : (checked ? (ready ? "已选好" : picked ? "已选依据" : "待处置") : "未查"));
+      : (checked ? (ready ? "已选好" : picked ? "已选依据" : "待处置")
+        : (ready ? "未查 · 已选好" : picked ? "未查 · 已选依据" : "未查")));
   const basisLabel = p.basis ? "已选依据" : "先选依据";
   const stampLabel = p.action
     ? `已选「${ACTION_TEXT[p.action]}」· 可再改`
@@ -175,6 +184,7 @@ function bayCardParts(i, { lesson, st }){
        ${actBtn("ret", "退货", `利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}`)}
        ${actBtn("keep", "先放着", `${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}`)}`;
   const resultHTML = checked ? inspectResultHTML(i, it, { dispose: !inspect }) : "";
+  const skipHTML = (!lesson && !inspect && !checked) ? inspectSkipHTML() : "";
   const inspectBtn = `<button class="focus-btn inspect-btn${checked ? " is-checked" : ""}" type="button" data-focus="${i}" aria-pressed="${checked ? "true" : "false"}" aria-label="${checked ? `已查：${esc(it.name)}，再看一遍` : `查这件：${esc(it.name)}`}">
     <span class="ib-ic" aria-hidden="true">${icon("search")}</span>
     <span class="ib-txt"><b>${checked ? "已查 ✓ · 再看一遍" : "查这件"}</b><small>${checked ? "结果留在卡片上，可继续查下一件" : "点卡片或这里，原地看题面、线索与情报"}</small></span>
@@ -185,7 +195,7 @@ function bayCardParts(i, { lesson, st }){
       <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
       <span class="bay-top-right">
         <span class="price-tag">${priceNow} 元</span>
-        <span class="bay-state${checked ? " is-checked" : ""}">${stateText}</span>
+        <span class="bay-state${checked ? " is-checked" : (!inspect && !lesson ? " is-unchecked" : "")}">${stateText}</span>
       </span>
     </div>
     <div class="bay-head">
@@ -203,7 +213,7 @@ function bayCardParts(i, { lesson, st }){
       <div class="look-label">题面</div>
       <h2 class="prompt">${esc(it.prompt)}</h2>
       <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      ${inspect ? (checked ? resultHTML : inspectWaitHTML()) : resultHTML}
+      ${inspect ? (checked ? resultHTML : inspectWaitHTML()) : (resultHTML || skipHTML)}
     </div>
     ${inspect ? inspectBtn : `
       ${lesson ? "" : `<div class="basis-row"${i === 0 ? ' id="basisRow"' : ""} role="group" aria-label="选择判断依据（五选一）">
@@ -230,24 +240,32 @@ function confirmBarHTML(){
   if(isInspectPhase()){
     const { total, done, remain, all } = inspectCount();
     const dots = Array.from({ length: total }, (_, i) => `<i class="${checkedOf(i) ? "on" : ""}"></i>`).join("");
+    const skipBtn = remain
+      ? `<button class="skip-inspect-btn" id="skipInspectBtn" type="button" aria-label="不查了，直接处置；未查的 ${remain} 件保留未查标记">不查了，直接处置</button>`
+      : "";
     return `<div class="confirm-bar inspect-bar" id="confirmBar" aria-label="先查完再统一处置，已查 ${done}/${total}，还差 ${remain} 件">
       <div class="confirm-left">
         <span class="confirm-title">先查完 · 再统一处置</span>
         <span class="confirm-dots" aria-hidden="true">${dots}</span>
         <span class="confirm-sub">已查 <b>${done}/${total}</b> · ${remain ? `还差 <b>${remain} 件</b>，点卡片或大按钮继续查` : "都查完了，进入统一处置"}</span>
       </div>
-      <button class="confirm-btn" id="startDisposeBtn" type="button" ${all ? "" : "disabled"}>${all ? `进入统一处置（${total}/${total}）→` : `还有 ${remain} 件未查`}</button>
+      <div class="confirm-actions">
+        ${skipBtn}
+        <button class="confirm-btn" id="startDisposeBtn" type="button" ${all ? "" : "disabled"}>${all ? `进入统一处置（${total}/${total}）→` : `还有 ${remain} 件未查`}</button>
+      </div>
     </div>`;
   }
   const { total, done, remain } = batchCounts();
   const lesson = lessonMode();
+  const uncheckedN = Math.max(0, total - inspectCount().done);
   const dots = Array.from({ length: total }, (_, i) => {
     const p = BATCH.map[i];
     return `<i class="${pickDone(p) ? "on" : (pickHalf(p) ? "half" : "")}"></i>`;
   }).join("");
+  const skipNote = (!lesson && uncheckedN > 0) ? ` · 未查 <b>${uncheckedN} 件</b>` : "";
   const sub = remain
-    ? `已选 <b>${done}/${total}</b>，还差 <b>${remain} 件</b> · ${lesson ? "每件选好卖 / 加工 / 扔才能一起确认" : "三格都选好才能同时盖章"}`
-    : `已选 <b>${done}/${total}</b> · ${lesson ? "都选好了，按下确认本日处理" : "三格都选好了，按下同时盖章"}`;
+    ? `已选 <b>${done}/${total}</b>，还差 <b>${remain} 件</b>${skipNote} · ${lesson ? "每件选好卖 / 加工 / 扔才能一起确认" : "三格都选好才能同时盖章"}`
+    : `已选 <b>${done}/${total}</b>${skipNote} · ${lesson ? "都选好了，按下确认本日处理" : "三格都选好了，按下同时盖章"}`;
   return `<div class="confirm-bar dispose-bar" id="confirmBar" aria-label="今日确认，已选 ${done}/${total}，还差 ${remain} 件">
     <div class="confirm-left">
       <span class="confirm-title">今日确认</span>
@@ -283,6 +301,20 @@ function refreshConfirmBar(){
   bindConfirm();
 }
 function bindConfirm(){
+  const skip = document.getElementById("skipInspectBtn");
+  if(skip){
+    skip.onclick = () => {
+      if(skip.disabled) return;
+      sfxTap();
+      BATCH.skipped = true;
+      BATCH.phase = "dispose";
+      BATCH.mobile = 0;
+      S.qi = 0;
+      save();
+      renderGame();
+      if(typeof window !== "undefined") window.scrollTo(0, 0);
+    };
+  }
   const start = document.getElementById("startDisposeBtn");
   if(start){
     start.onclick = () => {
@@ -290,6 +322,7 @@ function bindConfirm(){
       const { total, done } = inspectCount();
       if(done < total) return;
       sfxTap();
+      BATCH.skipped = false;
       BATCH.phase = "dispose";
       BATCH.mobile = 0;
       S.qi = 0;
@@ -317,6 +350,7 @@ function bindConfirm(){
     BATCH.mobile = 0;
     BATCH.phase = "inspect";
     BATCH.checked = {};
+    BATCH.skipped = false;
     route();
   };
 }
@@ -394,7 +428,10 @@ function bindBasisChip(chip){
       if(label) label.textContent = "已选依据";
       card.classList.add("picked");
       const stLabel = card.querySelector(".bay-state");
-      if(stLabel) stLabel.textContent = p.action ? "已选好" : "已选依据";
+      if(stLabel){
+        const skipMark = !lessonMode() && !checkedOf(i);
+        stLabel.textContent = p.action ? (skipMark ? "未查 · 已选好" : "已选好") : (skipMark ? "未查 · 已选依据" : "已选依据");
+      }
       const stampLabel = card.querySelector(".stamp-label");
       if(stampLabel) stampLabel.textContent = p.action ? `已选「${ACTION_TEXT[p.action]}」· 可再改` : "挑一个章，按下去";
       card.querySelectorAll(".act").forEach(btn => {
@@ -434,7 +471,10 @@ function bindActButton(btn){
       });
       card.classList.add("ready");
       const stLabel = card.querySelector(".bay-state");
-      if(stLabel) stLabel.textContent = "已选好";
+      if(stLabel){
+        const skipMark = !lessonMode() && !checkedOf(i);
+        stLabel.textContent = skipMark ? "未查 · 已选好" : "已选好";
+      }
       const stampLabel = card.querySelector(".stamp-label");
       if(stampLabel) stampLabel.textContent = `已选「${ACTION_TEXT[p.action]}」· 可再改`;
     }
@@ -486,11 +526,14 @@ async function renderGame(){
   const aiOn = !lesson && aiIntelEnabled();
   const inspectPhase = isInspectPhase();
   const { total, done } = inspectPhase ? inspectCount() : batchCounts();
+  const skippedUnchecked = (!lesson && !inspectPhase && BATCH.skipped) ? Math.max(0, total - inspectCount().done) : 0;
   const shelfSub = lesson
     ? "每个样品只选卖 / 加工 / 扔；全部选好，底部「今日确认」结算"
     : (inspectPhase
       ? "先逐件查货：点货卡或大按钮，结果留在卡片上；查完再统一处置"
-      : (total > 3 ? `第 ${S.day} 天一共 ${total} 件，左右滑动看全` : "逐件选依据与处置；全部选好，底部「今日确认」一次结算"));
+      : (skippedUnchecked > 0
+        ? `已跳过查货 · ${skippedUnchecked} 件保留「未查」标记；逐件选依据与处置，全部选好一次结算`
+        : (total > 3 ? `第 ${S.day} 天一共 ${total} 件，左右滑动看全` : "逐件选依据与处置；全部选好，底部「今日确认」一次结算")));
 
   app.innerHTML = `
   ${lesson ? hud() : gameHud()}
