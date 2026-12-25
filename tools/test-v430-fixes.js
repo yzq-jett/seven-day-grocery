@@ -198,8 +198,6 @@ async function main(){
     })()`);
     await waitFor(`!!document.getElementById("dayReview")`);
     await sleep(900);
-    await page.evaluate(`(() => { const f=document.getElementById("dayReviewFold"); if(f) f.open=true; return true; })()`);
-    await sleep(350);
     const contrast = await page.evaluate(`(() => {
       const parse = s => {
         const m = String(s).match(/rgba?\\(([^)]+)\\)/);
@@ -228,7 +226,7 @@ async function main(){
         }
         return rgb;
       };
-      const root = document.querySelector("#dayReviewFold .ledger-review");
+      const root = document.querySelector(".ledger-mid-sheet .ledger-review");
       const leaves = [...root.querySelectorAll("*")].filter(el => {
         if(el.children.length) return false;
         const t = (el.textContent || "").trim();

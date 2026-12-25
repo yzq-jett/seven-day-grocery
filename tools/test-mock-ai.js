@@ -191,8 +191,7 @@ async function main(){
       if(btn && !btn.disabled) btn.click();
       return true;
     })()`);
-    await waitFor(`!!document.getElementById("dayReviewFold")`, 4000);
-    await page.evaluate(`(() => { const f=document.getElementById("dayReviewFold"); if(f) f.open=true; return true; })()`);
+    await waitFor(`!!document.getElementById("dayReview")`, 4000);
     await sleep(300);
     const rvAI = await waitFor(`(() => { const c=document.querySelector("#dayReview"); return !!c && c.dataset.mode==="ai" && /mock 模型复盘/.test(c.innerText); })()`, 4000);
     const rvInfo = await page.evaluate(`(() => { const c=document.querySelector("#dayReview"); return { mode:c ? c.dataset.mode : "", txt:c ? c.innerText : "", head:c ? ((c.querySelector(".ai-review-head em")||{}).textContent||"") : "" }; })()`);

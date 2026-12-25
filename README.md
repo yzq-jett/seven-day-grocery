@@ -2,11 +2,11 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前发布版本：`v4.30.2`**（2026-12-25，数据一致性修复 · 秋收新粮不误伤苹果 · 查货文案与真实状态对齐；发布记录见 [`docs/releases/v4.30.2.md`](docs/releases/v4.30.2.md)，上一版记录见 [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)，更早记录见 [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)）
+**当前发布版本：`v4.31.0`**（2026-12-25，日终复盘三栏 · 中栏直接展开 · 手机先看复盘主体；发布记录见 [`docs/releases/v4.31.0.md`](docs/releases/v4.31.0.md)，上一版记录见 [`docs/releases/v4.30.2.md`](docs/releases/v4.30.2.md)，更早记录见 [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)）
 
 > 当前规模简介：**59 份货 / 23 次判断 / 57 条病害档案 / 13 结局**。
 >
-> 版本说明：版本单一来源统一为 **`4.30.2`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.30.2` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.30.1.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+> 版本说明：版本单一来源统一为 **`4.31.0`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.31.0` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.30.2.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
 >
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
@@ -83,10 +83,11 @@
 
 补充：菜单 → 课堂与设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
-### v4.13–v4.30.2 新增能力
+### v4.13–v4.31.0 新增能力
 
 | 版本 | 内容 |
 |---|---|
+| v4.31.0 | **日终复盘三栏 · 中栏直接展开 · 手机先看复盘主体**：桌面 1440 左栏今日流水、中栏按顺序直接展开「夜晚叙事 → AI 店长复盘 → 影响账单 → 今日知识点 → 结果卡」、右栏七日结局图鉴 + 明日预告；移除底部「夜晚叙事 / 日终复盘」逐条折叠区，今日知识点不再藏在隐藏面板；手机 390 单列顺序为中栏主体 → 左栏流水 → 右栏图鉴，首屏先看到夜晚叙事与复盘主体、无横向溢出；保留流水点击回放、打印今日结账簿、结果卡 PNG、AI 判断对比度（最低 7.63:1）与查货→统一处置交互；新增 `test:v4310` 7 条并接入 CI；不改 `session.js` 结算与第 6 天 `dailyLimit`，不新增 localStorage 键。 |
 | v4.30.2 | **数据一致性修复 · 秋收新粮不误伤苹果 · 查货文案与真实状态对齐**：定位「打蜡苹果 / 光亮苹果查完显示毒素型」根因——秋季事件 `autumn_rush` 只按 `truth=safe` 过滤，把任何安全货运行时改成毒素型，送检又沿用静态 `reason`；现限定只影响粮食类（flour1 / rice1 / rice2 / corn1 / peanut1 / peanut2）且只做安全或临界→毒素，无目标不触发；同类事件只加重不降级（spring_rain / summer_wrong / winter_freeze），目标随机改用 `rnd`、每日一局同种子可复现；送检文案随真实状态对齐，检测方法按状态选择；病害档案只收录 57 种真实病原（agent 为「—」的安全货不混入）；新增 `test:data` 17 条（59 件 id / 名称 / 插画 / 场景 / 状态 / 手册 / 依据 / 档案映射、全仓引用、59 件逐件处置无错位、情报 day_index 绑定、苹果送检安全、事件不降级与不误伤、57 档案计数、13 结局与 13 成就触发）并接入 CI。 |
 | v4.30.1 | **先查完再统一处置 · 首批 P0/P1 修复 · 口径确认收口**：正常七日经营新增两阶段交互——整张货卡可点 + 整行大按钮（桌面 64px / 手机 58px）原地查货，结果（题面线索 / 今日便条 / 已买情报）留在卡片并带「已查」标记，3 件可连续查；查完进入统一处置，结果常驻卡片、整批选依据与处置后一次「今日确认」；390 查货阶段所有货卡纵向铺开不隐藏已查件；修货品图（压住 v416 泄漏的 280px/16:9/cover）、打印/PDF（隔离大字版、等待字体与排版、纸张放宽）、日终复盘对比度、首页三摊标题与六入口横铺加高；用户确认口径写入 `docs/01-设计规范.md`，不再留待确认；新增 `test:v431` 10 条并接入 CI。 |
 | v4.30.0 | **教师端四 Tab 换皮 · 每日一局 / 每日挑战 / 试吃关 / 账本纸感 · 清理旧供货商入口**：`?lesson=result` 四个 Tab 与报告 / 指标 / 表格 / 导入 / 家庭区块统一纸底、标题卡、印章与白底描边 Tab；每日一局与每日挑战侧栏改纸感面板与暖纸卡；试吃关改纸感整屏与深色可读选项；家庭反浪费账本改纸底、标题卡、旋转「估算」章；移除旧抽屉 `hmSup` 供货商入口；新增 `test:v430` 12 条并接入 CI；不改结算、第 6 天 `dailyLimit`，不回退 A/B 页面。 |
@@ -158,12 +159,13 @@ sh run.sh
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 **v4.30.2 实测（2026-12-25，数据一致性修复 · 秋收新粮不误伤苹果 · 查货文案与真实状态对齐）**：
+无聚合 `npm test`，按需执行。以下为 **v4.31.0 实测（2026-12-25，日终复盘三栏 · 中栏直接展开 · 手机先看复盘主体）**：
 
 ```bash
-npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 98 文件 / 1663 KB
+npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 98 文件 / 1668 KB
 npm run test:data            # 17/17 通过（59 件货映射 / 全仓引用 / 逐件处置 / 情报索引 / 苹果送检 / 季节事件不降级 / 57 档案 / 13 结局与 13 成就）
 npm run test:smoke           # 255/255 通过（无头 Chrome，移动矩阵 + 大字版 / 家庭卡关键路径 + 结局分享卡）
+npm run test:v4310           # 7/7 通过（1440 三栏几何 / 中栏顺序 / 无折叠区 / 流水回放与打印 / 390 单列顺序与首屏可见）
 npm run test:v431            # 10/10 通过（1440/390 查货阶段 / 点卡片原地结果 / 连续查 3 件 / 情报进结果 / 统一处置 / 整批结算）
 npm run test:v430            # 12/12 通过（教师端四 Tab 换皮 / 每日一局 / 每日挑战 / 试吃关 / 账本 / 旧供货商入口清理）
 npm run test:fixes           # 12/12 通过（首页版式 / 日终复盘对比度 / 打印等待与冰箱贴·大字版·家庭卡·教师报告·账本 PDF）
@@ -181,11 +183,13 @@ npm run test:elder           # 29/29 通过（原 28 条 + v4.29 三卡展示字
 npm run test:depth           # 22/22 通过
 npm run test:rescue          # 38/38 通过（v4.24 复核台规则 / 卡片 / 独立存储隔离）
 npm run test:inspect         # 5/5 通过（v4.26 监管抽检 inspect_close 回归）
-sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1663 KB，deploy-node 同步 122 文件 / 1,924,525 字节
-npm run build:single         # 通过：dist-single/index.html 1,738.64 kB（gzip 454.27 kB）
+sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1,707,613 字节（≈1667.6 KB），deploy-node 同步 122 文件 / 1,929,623 字节（含 run.sh 共 123 文件 / 1,930,432 字节）
+npm run build:single         # 通过：dist-single/index.html 1,743.73 kB（gzip 455.27 kB）
 npm run test:mock            # 30/30 通过（已适配 v4.28 批量确认流程与 v4.29 独立页）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```
+
+v4.31.0 日终复盘三栏：桌面 1440 改为三栏——左今日流水（名称与处置上下排、不截断，点击仍可回放）、中栏按顺序直接展开「夜晚叙事 → AI 店长复盘 → 影响账单 → 今日知识点 → 结果卡」、右七日结局图鉴 + 明日预告；移除底部 `#nightNarrativeFold` / `#dayReviewFold` 逐条折叠区，今日知识点不再藏在隐藏面板；手机 390 单列顺序为中栏主体 → 左栏流水 → 右栏图鉴，首屏先看到夜晚叙事与复盘主体、无横向溢出；保留打印今日结账簿、结果卡、流水回放、AI 判断对比度（`.ledger-mid-sheet .ledger-review` 38 处文字最低 7.63:1）与 v4.30.1 查货→统一处置交互。全量测试：validate 通过、simulate 可运行、data 17/17、smoke 255/255、v4310 7/7、v431 10/10、fixes 12/12、art 33/33、v430 12/12、v429 26/26、pages 39/39、lesson 27/27、mock 30/30、degrade 44/44、api 137/137 及模块测试全通过；三套构建通过。详见 [`docs/releases/v4.31.0.md`](docs/releases/v4.31.0.md)。
 
 v4.30.2 数据一致性修复：用户反馈「打蜡苹果 / 光亮苹果查完显示毒素型」。复现确认不是货品自身设定（两者静态 `truth` 均为 `safe`），也不是查货结果索引错位（情报键 `day_index` 与货品一一对应）；根因是秋季季节事件 `autumn_rush`（新粮 · 烘干不足）只按 `truth=safe` 过滤，把任意安全货运行时改成 `toxin`，送检回执又沿用货品静态 `reason`，出现「变质 · 毒素型 + 水果打蜡是允许的保鲜手段」自相矛盾。修复：秋收事件限定只影响粮食类货品且只做安全/临界→毒素，无合适目标不触发；`spring_rain` 不再把微生物型降回临界，`summer_wrong` 只把本来安全的货改成微生物型，`winter_freeze` 无安全目标不触发；事件随机源统一用 `rnd`，每日一局同种子可复现；送检文案与检测方法随真实状态对齐；病害档案只收录 57 种真实病原；新增 `test:data` 17/17 并接入 CI。全量测试：validate 通过、simulate 可运行、data 17/17、smoke 255/255、v431 10/10、fixes 12/12、art 33/33、v430 12/12、v429 26/26、pages 39/39、lesson 27/27、mock 30/30、degrade 44/44、api 137/137；三套构建通过。详见 [`docs/releases/v4.30.2.md`](docs/releases/v4.30.2.md)。
 
@@ -220,9 +224,9 @@ npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.30.2 实测，详见 docs/releases/v4.30.2.md）：`dist/` 由 `sh build.sh` 产出（98 文件 / 1,702,515 字节 ≈ 1662.6 KB）；`dist-single/index.html` 1,738.64 kB（gzip 454.27 kB）；`deploy-node/` 已重建（同步 122 文件 / 1,924,525 字节 + 可执行 `run.sh`，合计 123 文件 / 1,925,334 字节），运行时 `src` 模块由 `server/` 相对 import 递归收集。
+构建产物（v4.31.0 实测，详见 docs/releases/v4.31.0.md）：`dist/` 由 `sh build.sh` 产出（98 文件 / 1,707,613 字节 ≈ 1667.6 KB）；`dist-single/index.html` 1,743.73 kB（gzip 455.27 kB）；`deploy-node/` 已重建（同步 122 文件 / 1,929,623 字节 + 可执行 `run.sh`，合计 123 文件 / 1,930,432 字节），运行时 `src` 模块由 `server/` 相对 import 递归收集。
 
-CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:data` / `test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、`test:pages`、`test:v429`、`test:v430`、`test:fixes`、`test:v431`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
+CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:data` / `test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、`test:pages`、`test:v429`、`test:v430`、`test:fixes`、`test:v431`、`test:v4310`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
 ## 目录结构
 
@@ -273,6 +277,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
 - [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.25.0：入口、素材占位、版本说明与 v4.13→v4.25.0 迭代简表）
+- [`docs/releases/v4.31.0.md`](docs/releases/v4.31.0.md)：v4.31.0 日终复盘三栏 / 中栏直接展开 / 手机先看复盘主体记录（含线上部署与自检）
 - [`docs/releases/v4.30.2.md`](docs/releases/v4.30.2.md)：v4.30.2 数据一致性修复 / 秋收新粮不误伤苹果 / 查货文案与真实状态对齐记录（含线上部署与自检）
 - [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)：v4.30.1 先查完再统一处置 / 首批 P0/P1 修复 / 口径确认收口记录（含线上部署与自检）
 - [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)：v4.30.0 教师端四 Tab 换皮 / 每日·挑战·试吃·账本纸感 / 清理旧供货商入口记录

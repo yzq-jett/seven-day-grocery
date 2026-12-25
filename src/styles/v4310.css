@@ -1,0 +1,129 @@
+/* 七日菜店 v4.31.0 · 日终复盘三栏
+   桌面 1440：左今日流水 / 中「夜晚叙事 → AI 店长复盘 → 影响账单 → 今日知识点 → 结果卡」/
+   右七日结局图鉴 + 明日预告；底部不再有逐条展开的折叠区。
+   手机 390：单列，顺序为 中栏主体 → 左栏流水 → 右栏图鉴，首屏先看到主体、无横向溢出。 */
+
+/* ---------- 桌面：三栏 ---------- */
+.ledger-page.v428-ledger .ledger-main{
+  display:grid;
+  grid-template-columns:minmax(300px,.92fr) minmax(0,1.42fr) minmax(250px,.78fr);
+  grid-template-areas:"flow mid atlas";
+  gap:12px;
+  align-items:stretch;
+  min-height:0;
+}
+.ledger-main > .ledger-flow-sheet{grid-area:flow;min-width:0;}
+.ledger-main > .ledger-mid-sheet{grid-area:mid;min-width:0;}
+.ledger-main > .atlas-sheet{grid-area:atlas;min-width:0;overflow-y:auto;}
+
+/* ---------- 中栏主体：直接展开、内部可滚 ---------- */
+.ledger-mid-sheet{padding:12px 14px 12px 16px;display:flex;flex-direction:column;}
+.ledger-mid-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding-right:4px;
+  scrollbar-width:thin;
+}
+.ledger-block{flex:0 0 auto;min-width:0;}
+.ledger-block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;}
+.ledger-mid-sheet .night-narrative{padding:0;font-size:13px;line-height:1.65;color:#3C2E22;}
+.ledger-mid-sheet .night-narrative h2{margin:2px 0 6px;font-size:20px;line-height:1.25;color:var(--p-ink);}
+.ledger-mid-sheet .night-narrative .nline{margin:3px 0;}
+.ledger-mid-sheet .night-narrative .fx-list{margin:8px 0 0;}
+.ledger-mid-sheet .night-ledger{margin:8px 0 0;}
+.ledger-mid-sheet .ledger-review{padding:0;gap:10px;}
+.ledger-mid-sheet .ledger-review .ai-review{padding:12px 13px !important;}
+.ledger-mid-sheet .ledger-review .impact-bill{margin:0 !important;padding:10px 12px !important;}
+
+/* ---------- 今日知识点（直接展开，不再是隐藏面板） ---------- */
+.ledger-knowledge{padding-top:2px;}
+.ledger-knowledge .sheet-head{margin-bottom:6px;align-items:flex-end;}
+.ledger-knowledge .sheet-head h2{margin:1px 0 0;font-size:18px;}
+.ledger-knowledge .ledger-sources{
+  max-height:none;
+  overflow:visible;
+  margin-top:0;
+  padding:8px 10px;
+  border:1.5px dashed #C8B28C;
+  border-radius:6px;
+  background:rgba(255,253,247,.82);
+}
+.ledger-knowledge .ledger-src-row{padding:5px 6px;}
+
+/* ---------- 结果卡（纸感按钮与说明，保留 #resultCardBtn / #posterPreview） ---------- */
+.ledger-result-block .result-dock{
+  margin:0;
+  padding:10px 0 0;
+  gap:6px;
+  border-top:1.5px dashed rgba(74,55,40,.3);
+  border-radius:0;
+}
+.ledger-page.v428-ledger .ledger-result-block .result-card-btn{
+  width:100%;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border:2px solid var(--p-wood);
+  border-radius:6px;
+  background:var(--p-card);
+  color:var(--p-ink);
+  font-family:var(--p-kai);
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.02em;
+  box-shadow:0 2px 0 rgba(46,33,23,.22), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.ledger-page.v428-ledger .ledger-result-block .result-card-btn:hover{background:#FFF2D8;}
+.ledger-page.v428-ledger .ledger-result-block .result-card-note{color:#5A4C3A;font-size:11.5px;line-height:1.5;}
+.ledger-result-block .poster-panel{margin-top:6px;}
+
+/* ---------- 左栏：名称与处置上下排，窄栏不截断；打印按钮整行 ---------- */
+.ledger-flow-sheet .flow-line{align-items:flex-start;}
+.ledger-flow-sheet .flow-line .flow-main{flex-direction:column;align-items:flex-start;gap:2px;}
+.ledger-flow-sheet .flow-line .flow-main h3{max-width:100%;font-size:15px;}
+.ledger-flow-sheet .flow-line .flow-act{white-space:normal;font-size:11px;line-height:1.35;overflow:visible;}
+.ledger-flow-sheet .sheet-actions{grid-template-columns:1fr;}
+.ledger-flow-sheet .sheet-actions .paper-btn{width:100%;}
+
+/* ---------- 手机 / 窄屏：单列 中栏主体 → 左栏流水 → 右栏图鉴 ---------- */
+@media (max-width:1180px){
+  .ledger-page.v428-ledger{
+    height:auto;
+    min-height:100dvh;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .ledger-page.v428-ledger .ledger-main{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-height:auto;
+  }
+  .ledger-page.v428-ledger .ledger-main > .sheet{
+    flex:0 0 auto;
+    width:100%;
+    height:auto;
+    min-height:auto;
+    overflow:visible;
+  }
+  .ledger-page.v428-ledger .ledger-main > .ledger-mid-sheet{order:1;padding:12px 10px 12px 14px;}
+  .ledger-page.v428-ledger .ledger-main > .ledger-flow-sheet{order:2;}
+  .ledger-page.v428-ledger .ledger-main > .atlas-sheet{order:3;overflow:visible;}
+  .ledger-mid-scroll{overflow:visible;padding-right:0;}
+  .ledger-flow-sheet .flow-list{overflow:visible;min-height:auto;}
+}
+
+@media (max-width:600px){
+  .ledger-page.v428-ledger .ledger-mid-sheet{padding:12px 10px;}
+  .ledger-mid-sheet .night-narrative h2{font-size:19px;}
+  .ledger-knowledge .sheet-head h2{font-size:18px;}
+  .ledger-mid-sheet .ledger-review .ai-review{padding:12px 11px !important;}
+  .ledger-mid-sheet .ledger-review .impact-bill{padding:10px 10px !important;}
+}

@@ -937,6 +937,13 @@ async function renderNight(){
       <small>${esc(rec.source || it.source || "暂无专项权威来源")}${dep.mech ? " · " + esc(dep.mech) : ""}</small>
     </div>`;
   }).join("");
+  const resultDockHTML = lesson ? "" : `<section class="ledger-block ledger-result-block" data-block="result" aria-label="结果卡">
+    <div class="result-dock" id="resultDock">
+      <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
+      <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
+      <div class="poster-panel" id="posterPreview" hidden></div>
+    </div>
+  </section>`;
   app.innerHTML = `
   <main class="ledger-page v428-ledger">
     <h1 class="sr-only">第 ${S.day} 天 · 日终结算 · 今日账本 · 收摊复盘</h1>
@@ -959,9 +966,43 @@ async function renderNight(){
         <div class="bar-ticket"><small>需要复盘</small><b>${reflect}<span>件</span></b></div>
       </div>
     </section>
-    <div class="ledger-main">
-      <div class="seam-seal" aria-hidden="true"><span>日终</span><span>核算</span></div>
-      <section class="sheet ledger-sheet" aria-label="今日 ${total} 笔处理流水">
+    <div class="ledger-main v4310-ledger-main">
+      <section class="sheet ledger-mid-sheet" aria-label="日终复盘主体">
+        <div class="ledger-mid-scroll">
+          <section class="ledger-block night-narrative" data-block="narrative" aria-label="夜晚叙事">
+            <div class="ledger-block-head">
+              <span class="hand-kicker">夜晚叙事</span>
+              <span class="sheet-note">第 ${S.day} 天 · 夜</span>
+            </div>
+            <h2>${esc(n.title)}</h2>
+            ${n.paras.map((p, i) => `<p class="nline">${esc(p)}</p>`).join("")}
+            ${n.fx.length ? `<div class="fx-list">${n.fx.map(f => `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span>${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+            <div class="ledger night-ledger">
+              <div>卖出<b>${S.ledger.sold}</b></div>
+              <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
+              <div>情报支出<b>${S.ledger.intelSpent}</b></div>
+            </div>
+          </section>
+          <div class="ledger-review">
+            ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger, lesson ? { lesson:true } : null), null, lesson)}
+            ${impactBillHTML(dayImp, "day")}
+          </div>
+          <section class="ledger-block ledger-knowledge" id="dayKnowledge" data-block="knowledge" aria-label="今日知识点">
+            <div class="sheet-head">
+              <div>
+                <span class="hand-kicker">今日知识点</span>
+                <h2>今天摸到的 ${total} 条知识点</h2>
+              </div>
+              <span class="sheet-note">依据与出处</span>
+            </div>
+            <div class="ledger-sources" id="daySourcesPanel">
+              ${sourceRows || `<p class="flow-empty">今天没有可列出的知识点。</p>`}
+            </div>
+          </section>
+          ${resultDockHTML}
+        </div>
+      </section>
+      <section class="sheet ledger-sheet ledger-flow-sheet" aria-label="今日 ${total} 笔处理流水">
         <div class="sheet-head">
           <div>
             <span class="hand-kicker">今日流水</span>
@@ -974,9 +1015,7 @@ async function renderNight(){
         </div>
         <div class="sheet-actions">
           <button class="paper-btn" id="printLedgerBtn" type="button">打印今日结账簿</button>
-          <button class="paper-btn" id="daySourcesBtn" type="button" aria-expanded="false" aria-controls="daySourcesPanel">查看 ${total} 条科普依据 ↗</button>
         </div>
-        <div class="ledger-sources" id="daySourcesPanel" hidden>${sourceRows || "<p>今天没有可列出的依据。</p>"}</div>
       </section>
       <section class="sheet atlas-sheet" aria-label="七日结局图鉴">
         <div class="sheet-head">
@@ -1007,32 +1046,6 @@ async function renderNight(){
         <div class="night-quote"><span>今日一句</span><p>${esc(quote)}</p></div>
       </section>
     </div>
-    <details class="ledger-fold" id="nightNarrativeFold">
-      <summary>夜晚叙事 · 今日流水 · 结果卡</summary>
-      <div class="night-narrative">
-        <div class="kicker">第 ${S.day} 天 · 夜</div>
-        <h2>${esc(n.title)}</h2>
-        ${n.paras.map((p, i) => `<p class="nline">${esc(p)}</p>`).join("")}
-        ${n.fx.length ? `<div class="fx-list">${n.fx.map(f => `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span>${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
-        <div class="ledger night-ledger">
-          <div>卖出<b>${S.ledger.sold}</b></div>
-          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
-          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
-        </div>
-        ${lesson ? "" : `<div class="result-dock" id="resultDock">
-          <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
-          <span class="result-card-note">1080×1350 竖版 · 今天的判断准确率、判错清单与一条复盘建议，可直接保存</span>
-          <div class="poster-panel" id="posterPreview" hidden></div>
-        </div>`}
-      </div>
-    </details>
-    <details class="ledger-fold" id="dayReviewFold">
-      <summary>日终复盘 · AI 店长与影响估算</summary>
-      <div class="ledger-review">
-        ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger, lesson ? { lesson:true } : null), null, lesson)}
-        ${impactBillHTML(dayImp, "day")}
-      </div>
-    </details>
     <footer class="footer">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准。</footer>
   </main>`;
   sfxNight();
@@ -1047,14 +1060,6 @@ async function renderNight(){
   };
   const printBtn = document.getElementById("printLedgerBtn");
   if(printBtn) printBtn.onclick = () => { sfxTap(); printPage(); };
-  const srcBtn = document.getElementById("daySourcesBtn");
-  const srcPanel = document.getElementById("daySourcesPanel");
-  if(srcBtn && srcPanel) srcBtn.onclick = () => {
-    sfxTap();
-    const open = srcPanel.hidden;
-    srcPanel.hidden = !open;
-    srcBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  };
   app.querySelectorAll(".flow-row").forEach((row, i) => {
     const detail = row.querySelector(".flow-detail");
     const replay = () => {
@@ -1062,13 +1067,7 @@ async function renderNight(){
       const open = row.classList.toggle("open");
       row.setAttribute("aria-expanded", open ? "true" : "false");
       if(detail) detail.hidden = !open;
-      if(open && srcPanel && srcBtn){
-        srcPanel.hidden = false;
-        srcBtn.setAttribute("aria-expanded", "true");
-        srcPanel.querySelectorAll(".ledger-src-row").forEach(x => x.classList.toggle("on", x.dataset.srcIdx === String(i)));
-        const target = srcPanel.querySelector(`[data-src-idx="${i}"]`);
-        if(target) target.scrollIntoView({ block:"nearest" });
-      }
+      app.querySelectorAll(".ledger-src-row").forEach(x => x.classList.toggle("on", open && x.dataset.srcIdx === String(i)));
     };
     row.onclick = replay;
     row.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); replay(); } };
