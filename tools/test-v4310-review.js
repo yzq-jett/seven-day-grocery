@@ -117,7 +117,7 @@ async function main(){
 
   try{
     /* ================================================================
-       1) 1440 三栏与中栏直接展开顺序
+       1) 1440 三栏（原型 A：372px / 1fr / 384px，gap 14）
     ================================================================ */
     await resolveDay(1440, 900);
     const desk = await page.evaluate(`(() => {
@@ -129,7 +129,10 @@ async function main(){
       const tops = blocks.map(b => b ? Math.round(b.getBoundingClientRect().top) : null);
       const scroll = q(".ledger-mid-scroll");
       const page = q(".ledger-page.v428-ledger");
-      const h2 = q(".night-narrative h2");
+      const flowRows = [...document.querySelectorAll(".ledger-flow-sheet .flow-row")];
+      const resultRect = R(q("#resultCardBtn"));
+      const atlasActions = q(".atlas-sheet .atlas-actions"), atlasRect = R(q(".atlas-sheet"));
+      const impact = q("#dayImpact"), impactHead = impact ? impact.querySelector(".ib-head") : null;
       return {
         rects:{ flow:R(flow), mid:R(mid), atlas:R(atlas) },
         vis:{ flow:vis(flow), mid:vis(mid), atlas:vis(atlas), blocks:blocks.map(vis) },
@@ -137,50 +140,63 @@ async function main(){
         ordered:blocks.every(Boolean) && tops.every((t, i) => i === 0 || t > tops[i - 1]),
         folds:document.querySelectorAll(".ledger-fold, #nightNarrativeFold, #dayReviewFold").length,
         middleScroll:scroll ? getComputedStyle(scroll).overflowY : "",
-        knowledgeRows:document.querySelectorAll("#dayKnowledge .ledger-src-row").length,
-        flowRows:document.querySelectorAll(".ledger-flow-sheet .flow-row").length,
+        midGap:scroll ? getComputedStyle(scroll).rowGap : "",
+        knowRows:document.querySelectorAll("#dayKnowledge .know-list li").length,
+        knowCard:!!q("#dayKnowledge.rv-card.know-card"),
+        rvCards:document.querySelectorAll(".ledger-mid-sheet .rv-card").length,
+        flowRows:flowRows.length,
+        flowFixed:flowRows.every(r => {
+          const d = r.querySelector(".flow-desc"), m = r.querySelector(".flow-meta");
+          return vis(d) && vis(m) && !!r.querySelector(".oc-badge");
+        }),
+        oldFlowFold:document.querySelectorAll(".ledger-flow-sheet .flow-detail, .ledger-flow-sheet .flow-caret").length,
+        flowBrief:!!q(".ledger-flow-sheet .flow-brief") && vis(q(".ledger-flow-sheet .flow-brief")),
+        flowNote:!!q(".ledger-flow-sheet .sheet-note") && /结论直接可见/.test(q(".ledger-flow-sheet .sheet-note").textContent || ""),
+        srcLink:!!q("#daySourcesBtn") && q("#daySourcesBtn").getAttribute("href") === "#dayKnowledge",
+        midHead:!!q(".ledger-mid-sheet > .sheet-head") && /今晚这一摊/.test((q(".ledger-mid-sheet > .sheet-head") || {}).textContent || ""),
+        impactTag:!!(impactHead && impactHead.querySelector(".m-tag") && /影响账单/.test(impactHead.querySelector(".m-tag").textContent || "")),
+        impactNoteVisible:!!q("#dayImpact .ib-note") && vis(q("#dayImpact .ib-note")) && !q("#dayImpact .ib-more"),
         atlasCells:document.querySelectorAll(".atlas-sheet .atlas-cell").length,
-        hasResult:!!q("#resultCardBtn") && vis(q("#resultCardBtn")),
+        atlasLocked:document.querySelectorAll(".atlas-sheet .atlas-cell.locked").length,
+        atlasLockSvg:document.querySelectorAll(".atlas-sheet .atlas-cell.locked svg").length,
+        resultBtn:!!q("#resultCardBtn") && resultRect && resultRect.w > 0 && resultRect.w < 240,
         hasPrint:!!q("#printLedgerBtn") && vis(q("#printLedgerBtn")),
         hasTomorrow:!!q(".tomorrow") && vis(q(".tomorrow")),
-        h2Top:h2 ? Math.round(h2.getBoundingClientRect().top) : -1,
-        innerH:innerHeight,
+        actionsBottomGap:atlasActions && atlasRect ? Math.round(atlasRect.bottom - R(atlasActions).bottom) : 999,
+        quoteAfterActions:!!(q(".atlas-sheet .night-quote") && atlasActions && R(q(".atlas-sheet .night-quote")).y >= R(atlasActions).bottom - 2),
+        resultRect, quoteRect:R(q(".atlas-sheet .night-quote")), actionsRect:atlasActions ? R(atlasActions) : null,
         hScroll:document.documentElement.scrollWidth > innerWidth + 1 || (page ? page.scrollWidth > page.clientWidth + 1 : true),
         midClip:mid ? mid.scrollWidth > mid.clientWidth + 1 : true
       };
     })()`);
     const sameRow = Math.abs(desk.rects.flow.y - desk.rects.mid.y) <= 2 && Math.abs(desk.rects.mid.y - desk.rects.atlas.y) <= 2;
     const colsOrder = desk.rects.flow.right <= desk.rects.mid.x + 1 && desk.rects.mid.right <= desk.rects.atlas.x + 1;
-    check("v4.31.0 1440 三栏并排：左今日流水 / 中复盘主体 / 右结局图鉴，无横向溢出",
-      sameRow && colsOrder && desk.vis.flow && desk.vis.mid && desk.vis.atlas && !desk.hScroll && !desk.midClip,
-      `flow=${desk.rects.flow.w} mid=${desk.rects.mid.w} atlas=${desk.rects.atlas.w} sameRow=${sameRow} h=${desk.hScroll}`);
-    check("v4.31.0 1440 中栏按顺序直接展开：夜晚叙事 → AI 店长复盘 → 影响账单 → 今日知识点 → 结果卡",
-      desk.ordered && desk.vis.blocks.every(Boolean) && desk.middleScroll === "auto" && desk.h2Top >= 0 && desk.h2Top < desk.innerH,
-      `tops=${desk.blockTops.join("/")} scroll=${desk.middleScroll}`);
-    check("v4.31.0 1440 底部不再有逐条展开折叠区，知识/流水/图鉴/结果卡/打印/预告齐全",
-      desk.folds === 0 && desk.knowledgeRows === 3 && desk.flowRows === 3 && desk.atlasCells === 13
-      && desk.hasResult && desk.hasPrint && desk.hasTomorrow,
-      `folds=${desk.folds} knowledge=${desk.knowledgeRows} flow=${desk.flowRows} atlas=${desk.atlasCells}`);
+    const gapL = desk.rects.mid.x - desk.rects.flow.right, gapR = desk.rects.atlas.x - desk.rects.mid.right;
+    check("v4.31.1 1440 三栏按原型比例：372px / 1fr / 384px，gap 14，左流水 / 中复盘 / 右图鉴",
+      sameRow && colsOrder && Math.abs(desk.rects.flow.w - 372) <= 2 && Math.abs(desk.rects.atlas.w - 384) <= 2
+      && Math.abs(gapL - 14) <= 1 && Math.abs(gapR - 14) <= 1 && desk.vis.flow && desk.vis.mid && desk.vis.atlas && !desk.hScroll && !desk.midClip,
+      `flow=${desk.rects.flow.w} mid=${desk.rects.mid.w} atlas=${desk.rects.atlas.w} gap=${gapL}/${gapR}`);
+    check("v4.31.1 1440 中栏标题与直接展开顺序：夜晚叙事 → AI 店长复盘 → 影响账单 → 今日知识点 → 结果卡",
+      desk.midHead && desk.ordered && desk.vis.blocks.every(Boolean) && desk.middleScroll === "auto"
+      && desk.midGap === "7px" && desk.rvCards === 4 && desk.knowCard && desk.knowRows === 3,
+      `tops=${desk.blockTops.join("/")} gap=${desk.midGap} rvCards=${desk.rvCards} know=${desk.knowRows}`);
+    check("v4.31.1 1440 左栏流水直接显示结论与依据芯片、一笔小结、查看依据锚点与打印；无旧折叠",
+      desk.flowRows === 3 && desk.flowFixed && desk.oldFlowFold === 0 && desk.flowBrief && desk.flowNote
+      && desk.srcLink && desk.hasPrint && desk.folds === 0,
+      `rows=${desk.flowRows} fixed=${desk.flowFixed} oldFold=${desk.oldFlowFold} brief=${desk.flowBrief}`);
+    check("v4.31.1 1440 影响账单常显估算口径并带「影响账单」标签；右栏图鉴锁标/明日预告/底部主按钮完整",
+      desk.impactTag && desk.impactNoteVisible && desk.atlasCells === 13 && desk.atlasLockSvg === desk.atlasLocked
+      && desk.hasTomorrow && desk.resultBtn && desk.quoteAfterActions && desk.actionsBottomGap <= 110,
+      `cells=${desk.atlasCells} lock=${desk.atlasLockSvg}/${desk.atlasLocked} bottomGap=${desk.actionsBottomGap} tag=${desk.impactTag} note=${desk.impactNoteVisible} resultW=${desk.resultRect ? desk.resultRect.w : 0} tomorrow=${desk.hasTomorrow} quote=${desk.quoteAfterActions}`);
 
-    /* 流水点击回放与打印入口保留 */
-    await page.evaluate(`(() => { const r = document.querySelector(".ledger-flow-sheet .flow-row"); if(r) r.click(); return true; })()`);
-    await sleep(200);
-    const flowOpen = await page.evaluate(`(() => {
-      const row = document.querySelector(".ledger-flow-sheet .flow-row");
-      const detail = row ? row.querySelector(".flow-detail") : null;
-      return { open:!!(row && row.classList.contains("open")), detail:!!(detail && !detail.hidden), text:detail ? detail.innerText : "" };
-    })()`);
-    check("v4.31.0 左栏流水点击仍可回放依据/处置/知识点",
-      flowOpen.open && flowOpen.detail && /你的依据/.test(flowOpen.text) && /一句知识点/.test(flowOpen.text),
-      flowOpen.text.replace(/\s+/g, " ").slice(0, 50));
     await page.evaluate(`window.__printCalls = 0; window.print = function(){ window.__printCalls += 1; }; true`);
     await page.evaluate(`document.getElementById("printLedgerBtn").click(); true`);
     await sleep(1100);
-    check("v4.31.0 打印今日结账簿按钮仍只触发一次 window.print",
+    check("v4.31.1 打印今日结账簿按钮仍只触发一次 window.print",
       await page.evaluate(`window.__printCalls === 1`), await page.evaluate(`String(window.__printCalls)`));
 
     /* ================================================================
-       2) 390 单列：中栏主体 → 左栏流水 → 右栏图鉴，首屏可见、无横向溢出
+       2) 390 单列（原型 A 顺序）：流水 → 复盘主体 → 图鉴
     ================================================================ */
     await resolveDay(390, 844);
     const mob = await page.evaluate(`(() => {
@@ -190,7 +206,9 @@ async function main(){
       const mid = q(".ledger-mid-sheet"), flow = q(".ledger-flow-sheet"), atlas = q(".atlas-sheet");
       const blocks = [q(".night-narrative"), q("#dayReview"), q("#dayImpact"), q("#dayKnowledge"), q("#resultDock")];
       const tops = blocks.map(b => b ? Math.round(b.getBoundingClientRect().top) : null);
-      const h2 = q(".night-narrative h2");
+      const firstRow = q(".ledger-flow-sheet .flow-row");
+      const firstDesc = firstRow ? firstRow.querySelector(".flow-desc") : null;
+      const firstStamp = firstRow ? firstRow.querySelector(".row-stamp") : null;
       const page = q(".ledger-page.v428-ledger");
       const order = [...document.querySelectorAll(".ledger-main > .sheet")].map(el => el.className);
       return {
@@ -200,25 +218,30 @@ async function main(){
         ordered:blocks.every(Boolean) && tops.every((t, i) => i === 0 || t > tops[i - 1]),
         order,
         folds:document.querySelectorAll(".ledger-fold, #nightNarrativeFold, #dayReviewFold").length,
-        h2:R(h2),
+        flowHead:R(q(".ledger-flow-sheet .sheet-head")),
+        firstRow:R(firstRow),
+        firstDesc:R(firstDesc),
+        firstStamp:R(firstStamp),
         innerH:innerHeight,
         hScroll:document.documentElement.scrollWidth > innerWidth + 1 || document.body.scrollWidth > innerWidth + 1 || (page ? page.scrollWidth > page.clientWidth + 1 : true),
         scrollable:(page ? page.scrollHeight > page.clientHeight : false) || document.documentElement.scrollHeight > innerHeight,
-        knowledgeRows:document.querySelectorAll("#dayKnowledge .ledger-src-row").length,
+        knowRows:document.querySelectorAll("#dayKnowledge .know-list li").length,
         flowRows:document.querySelectorAll(".ledger-flow-sheet .flow-row").length,
         atlasCells:document.querySelectorAll(".atlas-sheet .atlas-cell").length
       };
     })()`);
-    const stacked = mob.rects.mid.bottom <= mob.rects.flow.y + 1 && mob.rects.flow.bottom <= mob.rects.atlas.y + 1
-      && Math.abs(mob.rects.mid.x - mob.rects.flow.x) <= 1 && Math.abs(mob.rects.flow.x - mob.rects.atlas.x) <= 1;
-    check("v4.31.0 390 单列顺序：中栏主体 → 左栏流水 → 右栏图鉴，无横向溢出",
-      stacked && mob.order.length === 3 && /ledger-mid-sheet/.test(mob.order[0]) && /ledger-flow-sheet/.test(mob.order[1]) && /atlas-sheet/.test(mob.order[2])
+    const stacked = mob.rects.flow.bottom <= mob.rects.mid.y + 1 && mob.rects.mid.bottom <= mob.rects.atlas.y + 1
+      && Math.abs(mob.rects.flow.x - mob.rects.mid.x) <= 1 && Math.abs(mob.rects.mid.x - mob.rects.atlas.x) <= 1;
+    check("v4.31.1 390 单列顺序按原型：左栏流水 → 中栏复盘主体 → 右栏图鉴，无横向溢出",
+      stacked && mob.order.length === 3 && /ledger-flow-sheet/.test(mob.order[0]) && /ledger-mid-sheet/.test(mob.order[1]) && /atlas-sheet/.test(mob.order[2])
       && mob.vis.mid && mob.vis.flow && mob.vis.atlas && !mob.hScroll && mob.scrollable,
-      `order=${mob.order.map(s => s.split(" ").find(x => /mid|flow|atlas/.test(x))).join("→")} h=${mob.hScroll} scrollable=${mob.scrollable} vis=${JSON.stringify(mob.vis)} stacked=${stacked}`);
-    check("v4.31.0 390 首屏先看到中栏主体（夜晚叙事标题在首屏内），中栏顺序与内容完整",
-      mob.h2 && mob.h2.y >= 0 && mob.h2.y < mob.innerH && mob.ordered && mob.vis.blocks.every(Boolean)
-      && mob.folds === 0 && mob.knowledgeRows === 3 && mob.flowRows === 3 && mob.atlasCells === 13,
-      `h2Y=${mob.h2 ? mob.h2.y : -1}/${mob.innerH} tops=${mob.blockTops.join("/")}`);
+      `order=${mob.order.map(s => s.split(" ").find(x => /mid|flow|atlas/.test(x))).join("→")} h=${mob.hScroll} stacked=${stacked}`);
+    check("v4.31.1 390 首屏先看到流水与印章/结论，复盘顺序与内容完整",
+      mob.firstRow && mob.firstRow.y >= 0 && mob.firstRow.y < mob.innerH
+      && mob.firstDesc && mob.firstDesc.y >= 0 && mob.firstDesc.y < mob.innerH
+      && mob.firstStamp && mob.firstStamp.h > 0 && mob.ordered && mob.vis.blocks.every(Boolean)
+      && mob.folds === 0 && mob.knowRows === 3 && mob.flowRows === 3 && mob.atlasCells === 13,
+      `rowY=${mob.firstRow ? mob.firstRow.y : -1} descY=${mob.firstDesc ? mob.firstDesc.y : -1}/${mob.innerH} tops=${mob.blockTops.join("/")}`);
   }catch(e){
     console.log("日终复盘三栏回归异常：", e && e.stack || e);
     check("日终复盘三栏回归运行未抛异常", false, String(e && e.message || e));

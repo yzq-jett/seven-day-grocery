@@ -14,8 +14,9 @@ function impactBillHTML(imp, scope){
   if(!imp) return "";
   const title = scope === "run" ? "本局影响" : "本日影响";
   const id = scope === "run" ? "runImpact" : "dayImpact";
-  return `<section class="impact-bill" id="${id}" data-scope="${esc(scope)}" aria-label="${title}（估算）">
+  return `<section class="impact-bill${scope === "day" ? " rv-card" : ""}" id="${id}" data-scope="${esc(scope)}" aria-label="${title}（估算）">
     <div class="ib-head">
+      ${scope === "day" ? `<span class="m-tag">影响账单</span>` : ""}
       <b>${title}</b>
       <span class="ib-tag">估算</span>
       <button class="ib-copy" id="${id}Copy" type="button" aria-label="复制${title}分享文案">复制分享文案</button>
@@ -28,11 +29,13 @@ function impactBillHTML(imp, scope){
       <div class="ib-cell ib-carbon"><b>${imp.carbonKg}</b><span>碳排 kg CO<sub>2</sub>e</span></div>
     </div>
     <p class="ib-share" id="${id}Share">${co2SubHTML(esc(imp.shareText))}</p>
-    <details class="ib-more">
+    ${scope === "day"
+      ? `<p class="ib-note"><b>估算口径：</b>误扔好货 ${imp.wastedSafe} 份；${co2SubHTML(esc(imp.assumptionsText))}</p>`
+      : `<details class="ib-more">
       <summary>估算口径</summary>
       <p class="ib-safe">误扔好货 ${imp.wastedSafe} 份</p>
       <p class="ib-note">${co2SubHTML(esc(imp.assumptionsText))}</p>
-    </details>
+    </details>`}
   </section>`;
 }
 

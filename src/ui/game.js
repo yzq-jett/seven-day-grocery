@@ -866,34 +866,21 @@ function flowRowHTML(rec, opts){
     : (rec.action === "sell" || rec.action === "process")
       ? `利润 ${pTxt >= 0 ? "+" : ""}${pTxt} 元`
       : "留到明天再判断";
-  const srcItem = item;
-  const dep = DEPTH[key] || {};
   const actionTxt = {sell:"卖掉",process:"加工出售",discard:"扔掉",ret:"退货",keep:"先放着"}[rec.action] || actionLabel(rec.action);
-  const correctTxt = rec.basisCorrect === true ? "依据对得上" : rec.basisCorrect === false ? "依据不对" : "没有单独判断依据";
-  const knowTxt = `${flowDesc(rec)}${rec.source || srcItem.source ? ` · 出处：${rec.source || srcItem.source}` : ""}`;
-  return `<article class="flow-row" data-flow-idx="${rec.idx || 1}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(rec.id)} · 点击展开复盘">
-    <div class="flow-line">
+  return `<article class="flow-row" data-flow-idx="${rec.idx || 1}">
+    <div class="flow-top">
       <div class="flow-ic" aria-hidden="true">${itemSVG(key, { label:rec.id })}</div>
       <div class="flow-main">
         <h3>${esc(rec.id)}</h3>
         <div class="flow-act${rec.correct ? " ok" : ""}">你的处置：<b>${esc(actionTxt)}</b> · ${esc(deltaTxt)}</div>
       </div>
       <div class="row-stamp ${stamp.cls}">${stamp.label}</div>
-      <span class="flow-caret" aria-hidden="true">▾</span>
     </div>
-    <div class="flow-detail" hidden>
-      <p class="flow-desc">${esc(flowDesc(rec))}</p>
-      <dl class="flow-dl">
-        ${lesson ? "" : `<div><dt>你的依据</dt><dd>${esc(pickLabel || "未记录")}</dd></div>`}
-        <div><dt>你的处置</dt><dd>${esc(actionTxt)} · ${esc(deltaTxt)}</dd></div>
-        ${lesson ? "" : `<div><dt>依据对不对</dt><dd>${esc(correctTxt)}</dd></div>`}
-        <div><dt>一句知识点 + 出处</dt><dd>${esc(knowTxt)}</dd></div>
-      </dl>
-      <div class="flow-outcome outcome">
-        <span class="oc-badge ${verdict.cls}">${verdict.t}</span>
-        ${pickLabel ? `<p class="basis basis-pick"><b>判断依据</b>${esc(pickLabel)}${pickNote ? ` · ${pickNote}` : ""}${rec.guessedRight ? " · 处置对但依据不对（蒙对）" : rec.correct === false && rec.basisCorrect ? " · 依据对但处置不对" : ""}</p>` : ``}
-        <p>${esc(rec.result || "")}</p>
-      </div>
+    <p class="flow-desc">${esc(flowDesc(rec))}</p>
+    <div class="flow-meta flow-outcome outcome">
+      <span class="oc-badge ${verdict.cls}">${verdict.t}</span>
+      ${pickLabel ? `<span class="basis basis-pick chip ${rec.basisCorrect === false ? "bad" : rec.basisCorrect === true ? "good" : "warn"}"><b>判断依据</b>「${esc(pickLabel)}」${pickNote ? ` · ${pickNote}` : ""}${rec.guessedRight ? " · 蒙对" : rec.correct === false && rec.basisCorrect ? " · 依据对但处置不对" : ""}</span>` : ``}
+      <p class="flow-result">${esc(rec.result || "")}</p>
     </div>
   </article>`;
 }
@@ -928,15 +915,27 @@ async function renderNight(){
     const label = k === "H" ? "健康" : k === "P" ? "利润" : "信任";
     return `<span class="ledger-delta-chip"><em>${label}</em><b class="float-delta ${v > 0 ? "up" : "down"}">${v > 0 ? "+" : ""}${v}</b></span>`;
   }).join("");
-  const sourceRows = logs.map((rec, i) => {
+  const knowRows = logs.map((rec, i) => {
     const { key, item: it } = itemForRec(rec);
     const dep = DEPTH[key] || {};
-    return `<div class="ledger-src-row" data-src-idx="${i}">
+    const agent = rec.agent || it.agent || "";
+    const mech = dep.mech || TRUTH_DESC[rec.truth] || rec.result || "已记录这次处置。";
+    const point = agent && agent !== "—" ? `${agent}：${mech}` : mech;
+    return `<li data-src-idx="${i}">
       <b>${esc(rec.id)}</b>
-      <span>${esc(rec.agent || it.agent || "—")}</span>
-      <small>${esc(rec.source || it.source || "暂无专项权威来源")}${dep.mech ? " · " + esc(dep.mech) : ""}</small>
-    </div>`;
+      <div>
+        <p>${esc(point)}</p>
+        <small>出处：${esc(rec.source || it.source || "暂无专项权威来源")}</small>
+      </div>
+    </li>`;
   }).join("");
+  const wasteCnt = logs.filter(x => x.waste).length;
+  const wrongCnt = logs.filter(x => !x.correct && !x.waste).length;
+  const briefTail = [wasteCnt ? `误扔好货 ${wasteCnt} 件` : "", wrongCnt ? `处置偏了 ${wrongCnt} 件` : ""].filter(Boolean).join("，");
+  const briefHTML = logs.length ? `<div class="flow-brief">
+    <span class="hand-kicker">一笔小结</span>
+    <p>${total} 笔里 <b>${good} 笔妥当、${reflect} 笔要复盘</b>${briefTail ? `：${briefTail}` : ""}。为什么错、亏在哪、明天怎么改，都在中栏摊开了。</p>
+  </div>` : "";
   const resultDockHTML = lesson ? "" : `<section class="ledger-block ledger-result-block" data-block="result" aria-label="结果卡">
     <div class="result-dock" id="resultDock">
       <button class="btn ghost result-card-btn" id="resultCardBtn" type="button">${icon("file")} 生成结果卡 · PNG</button>
@@ -967,54 +966,54 @@ async function renderNight(){
       </div>
     </section>
     <div class="ledger-main v4310-ledger-main">
-      <section class="sheet ledger-mid-sheet" aria-label="日终复盘主体">
-        <div class="ledger-mid-scroll">
-          <section class="ledger-block night-narrative" data-block="narrative" aria-label="夜晚叙事">
-            <div class="ledger-block-head">
-              <span class="hand-kicker">夜晚叙事</span>
-              <span class="sheet-note">第 ${S.day} 天 · 夜</span>
-            </div>
-            <h2>${esc(n.title)}</h2>
-            ${n.paras.map((p, i) => `<p class="nline">${esc(p)}</p>`).join("")}
-            ${n.fx.length ? `<div class="fx-list">${n.fx.map(f => `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span>${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
-            <div class="ledger night-ledger">
-              <div>卖出<b>${S.ledger.sold}</b></div>
-              <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
-              <div>情报支出<b>${S.ledger.intelSpent}</b></div>
-            </div>
-          </section>
-          <div class="ledger-review">
-            ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger, lesson ? { lesson:true } : null), null, lesson)}
-            ${impactBillHTML(dayImp, "day")}
-          </div>
-          <section class="ledger-block ledger-knowledge" id="dayKnowledge" data-block="knowledge" aria-label="今日知识点">
-            <div class="sheet-head">
-              <div>
-                <span class="hand-kicker">今日知识点</span>
-                <h2>今天摸到的 ${total} 条知识点</h2>
-              </div>
-              <span class="sheet-note">依据与出处</span>
-            </div>
-            <div class="ledger-sources" id="daySourcesPanel">
-              ${sourceRows || `<p class="flow-empty">今天没有可列出的知识点。</p>`}
-            </div>
-          </section>
-          ${resultDockHTML}
-        </div>
-      </section>
       <section class="sheet ledger-sheet ledger-flow-sheet" aria-label="今日 ${total} 笔处理流水">
         <div class="sheet-head">
           <div>
             <span class="hand-kicker">今日流水</span>
             <h2>今日 ${total} 笔处置流水</h2>
           </div>
-          <span class="sheet-note">点击回放可看科普出处</span>
+          <span class="sheet-note">结论直接可见 · 知识点见中栏</span>
         </div>
         <div class="flow-list">
           ${logs.length ? logs.map(rec => flowRowHTML(rec, { lesson })).join("") : `<p class="flow-empty">今天没有处理记录。</p>`}
         </div>
+        ${briefHTML}
         <div class="sheet-actions">
           <button class="paper-btn" id="printLedgerBtn" type="button">打印今日结账簿</button>
+          <a class="paper-btn" id="daySourcesBtn" href="#dayKnowledge">查看 ${total} 条科普依据 ↓</a>
+        </div>
+      </section>
+      <section class="sheet ledger-mid-sheet" aria-label="今晚复盘">
+        <div class="sheet-head">
+          <div>
+            <span class="hand-kicker">日终复盘</span>
+            <h2>今晚这一摊，拆明白</h2>
+          </div>
+          <span class="sheet-note">不用逐条点开 · 直接读完</span>
+        </div>
+        <div class="ledger-mid-scroll review-stack">
+          <section class="ledger-block night-narrative rv-card night-card" data-block="narrative" aria-label="夜晚叙事">
+            <div class="rv-label"><span class="k">夜晚叙事</span><span class="d">第 ${S.day} 天 · 夜</span></div>
+            <h3>${esc(n.title)}</h3>
+            ${n.paras.map((p, i) => `<p class="nline">${esc(p)}</p>`).join("")}
+            ${n.fx.length ? `<div class="fx-list">${n.fx.map(f => `<div><span class="tag ${f.bad ? "bad" : "good"}">${esc(f.t)}</span><span>${f.bad ? "这件事，街坊会记很久。" : "有人替你说了一句好话。"}</span></div>`).join("")}</div>` : ``}
+            <div class="night-ledger">
+              <div><small>卖出</small><b>${S.ledger.sold}</b></div>
+              <div><small>丢弃 / 退回</small><b>${S.ledger.dumped}</b></div>
+              <div><small>情报支出</small><b>${S.ledger.intelSpent} 元</b></div>
+            </div>
+          </section>
+          <div class="ledger-review">
+            ${aiDayReviewHTML(buildDayReview(S.day, S.log, S.ledger, lesson ? { lesson:true } : null), null, lesson)}
+            ${impactBillHTML(dayImp, "day")}
+          </div>
+          <section class="ledger-block ledger-knowledge rv-card know-card" id="dayKnowledge" data-block="knowledge" aria-label="今日知识点">
+            <div class="rv-label"><span class="k">今日知识点</span><span class="d">${total} 条 · 都带出处</span></div>
+            <ul class="know-list" id="daySourcesPanel">
+              ${knowRows || `<li class="flow-empty">今天没有可列出的知识点。</li>`}
+            </ul>
+          </section>
+          ${resultDockHTML}
         </div>
       </section>
       <section class="sheet atlas-sheet" aria-label="七日结局图鉴">
@@ -1033,7 +1032,7 @@ async function renderNight(){
         <div class="atlas-grid" aria-label="${gKeys.length} 个结局：${lit} 个已点亮，${gKeys.length - lit} 个未解锁">
           ${gKeys.map(k => g[k]
             ? `<div class="atlas-cell lit">${esc(ENDINGS[k].title)}</div>`
-            : `<div class="atlas-cell locked"><i class="atlas-lock" aria-hidden="true">?</i><span>未解锁</span></div>`).join("")}
+            : `<div class="atlas-cell locked"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>未解锁</span></div>`).join("")}
         </div>
         <div class="tomorrow">
           <span class="tomorrow-label">明日预告 · 第 ${Math.min(8, S.day + 1)} 天</span>
@@ -1060,18 +1059,13 @@ async function renderNight(){
   };
   const printBtn = document.getElementById("printLedgerBtn");
   if(printBtn) printBtn.onclick = () => { sfxTap(); printPage(); };
-  app.querySelectorAll(".flow-row").forEach((row, i) => {
-    const detail = row.querySelector(".flow-detail");
-    const replay = () => {
-      sfxTap();
-      const open = row.classList.toggle("open");
-      row.setAttribute("aria-expanded", open ? "true" : "false");
-      if(detail) detail.hidden = !open;
-      app.querySelectorAll(".ledger-src-row").forEach(x => x.classList.toggle("on", open && x.dataset.srcIdx === String(i)));
-    };
-    row.onclick = replay;
-    row.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); replay(); } };
-  });
+  const srcBtn = document.getElementById("daySourcesBtn");
+  if(srcBtn) srcBtn.onclick = e => {
+    e.preventDefault();
+    sfxTap();
+    const target = document.getElementById("dayKnowledge");
+    if(target) target.scrollIntoView({ behavior:"smooth", block:"start" });
+  };
   const rest = document.getElementById("restTodayBtn");
   if(rest) rest.onclick = () => { sfxTap(); save(); setS(null); route(); };
   const quit = document.getElementById("quitBtn");

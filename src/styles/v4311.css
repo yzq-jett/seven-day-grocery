@@ -1,0 +1,552 @@
+/* 七日菜店 v4.31.1
+   1) 首页底部「更多玩法」整块居中（1200 宽块 + 左右等宽留白），不再偏左；
+   2) 日终复盘按方案 A 原型逐块对齐：
+      桌面 1440 三栏 372px / minmax(0,1fr) / 384px、gap 14；
+      中栏直接展开的 rv-card 流（夜晚叙事 → AI 店长 → 影响账单 → 今日知识点 → 结果卡）；
+      左栏流水直接显示结论与依据芯片 + 一笔小结 + 打印/查看科普依据；
+      右栏图鉴与明日预告收口；手机 390 单列顺序为 流水 → 复盘主体 → 图鉴。 */
+
+/* ================================================================
+   1. 首页「更多玩法」整块居中
+================================================================ */
+.v427-home .home-more-fold{
+  width:100% !important;
+  max-width:1200px !important;
+  margin:2px auto 0 !important;
+  align-self:center;
+}
+.v427-home .home-more-fold .more-head,
+.v427-home .home-more-fold .home-rail-wrap,
+.v427-home .home-more-fold .home-rail{width:100%;}
+
+/* ================================================================
+   2. 日终复盘桌面三栏比例（原型 A）
+================================================================ */
+.ledger-page.v428-ledger .ledger-main{
+  grid-template-columns:372px minmax(0,1fr) 384px;
+  gap:14px;
+}
+
+/* ---------- 中栏外壳与标题 ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet{padding:12px 14px 10px;}
+.ledger-page.v428-ledger .ledger-mid-sheet > .sheet-head{
+  align-items:flex-end;
+  gap:10px;
+  margin-bottom:8px;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet > .sheet-head h2{
+  margin:1px 0 0;
+  font-size:18px;
+  font-weight:900;
+  line-height:1.2;
+  letter-spacing:-.01em;
+  color:var(--p-ink);
+}
+.ledger-page.v428-ledger .ledger-mid-scroll{gap:7px;padding-right:2px;}
+
+/* ---------- 中栏通用 rv-card ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet .rv-card{
+  border:1.5px solid #D6C7AB;
+  border-radius:6px;
+  background:rgba(255,253,247,.82);
+  padding:8px 10px;
+  box-shadow:0 2px 0 rgba(74,55,40,.07);
+}
+.ledger-page.v428-ledger .rv-label{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;}
+.ledger-page.v428-ledger .rv-label .k{
+  font-family:var(--p-kai);
+  font-size:11px;
+  font-weight:900;
+  color:var(--p-red-deep);
+  letter-spacing:.06em;
+}
+.ledger-page.v428-ledger .rv-label .d{font-size:10px;font-weight:700;color:var(--p-muted);}
+
+/* ---------- 第 1 块：夜晚叙事 ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet .night-card{
+  background:linear-gradient(180deg,#FBF1DC 0%,rgba(255,253,247,.86) 100%) !important;
+  border-color:#CDB98F !important;
+  padding:8px 10px !important;
+}
+.ledger-page.v428-ledger .night-card h3{
+  margin:0 0 2px;
+  font-family:var(--p-kai);
+  font-size:15px;
+  font-weight:900;
+  line-height:1.3;
+  color:var(--p-ink);
+}
+.ledger-page.v428-ledger .night-card p{margin:1px 0;font-size:11px;line-height:1.5;color:#4C3B2C;}
+.ledger-page.v428-ledger .night-card .fx-list{margin:6px 0 0;font-size:10.5px;}
+.ledger-page.v428-ledger .night-card .night-ledger{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin-top:6px;
+  padding:4px 9px;
+  border:1.5px solid #D6C7AB;
+  border-radius:5px;
+  background:var(--p-card);
+}
+.ledger-page.v428-ledger .night-card .night-ledger > div{display:flex;align-items:baseline;gap:4px;}
+.ledger-page.v428-ledger .night-card .night-ledger small{font-size:9.5px;font-weight:700;color:var(--p-muted);}
+.ledger-page.v428-ledger .night-card .night-ledger b{
+  display:inline;
+  font-size:13.5px;
+  font-weight:900;
+  line-height:1.2;
+  color:var(--p-ink);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 第 2 / 3 块：AI 店长复盘 + 影响账单 ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review{gap:7px;padding:0;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review{
+  padding:8px 10px 9px !important;
+  border:1.5px solid #D6C7AB !important;
+  border-radius:6px !important;
+  box-shadow:0 2px 0 rgba(74,55,40,.07) !important;
+  background:#FBF5E6 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-head{margin-bottom:4px;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-head .m-tag{
+  padding:1px 7px !important;
+  border-radius:4px !important;
+  font-family:var(--p-kai);
+  font-size:10.5px !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-head em{font-size:10px !important;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-skip{
+  min-height:24px !important;
+  padding:0 2px !important;
+  border:0 !important;
+  background:transparent !important;
+  font-size:10.5px !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-sum{
+  margin:0 0 1px !important;
+  font-size:11.5px !important;
+  font-weight:800 !important;
+  line-height:1.45 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-basis-review{
+  margin:2px 0 4px !important;
+  padding:4px 7px !important;
+  border-radius:4px !important;
+  font-size:10.5px !important;
+  line-height:1.4 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+  gap:8px;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid > div{min-width:0;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid > div > b{
+  display:block;
+  margin-bottom:2px;
+  font-family:var(--p-kai);
+  font-size:10.5px !important;
+  font-weight:900 !important;
+  color:var(--p-red-deep) !important;
+  letter-spacing:.03em !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid > div:nth-child(3){
+  grid-column:1 / -1;
+  padding:5px 7px;
+  border:1.5px dashed rgba(74,55,40,.3);
+  border-radius:5px;
+  background:rgba(243,230,206,.5);
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-list{gap:3px !important;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-list li{
+  padding:3px 5px !important;
+  border:1px solid rgba(74,55,40,.14) !important;
+  border-radius:4px !important;
+  background:rgba(251,247,238,.9) !important;
+  font-size:10.5px !important;
+  line-height:1.35 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid p{font-size:10.5px !important;line-height:1.45 !important;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-ledger{font-size:10px !important;line-height:1.42 !important;}
+
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill{
+  margin:0 !important;
+  padding:8px 10px !important;
+  border:1.5px solid #D6C7AB !important;
+  border-radius:6px !important;
+  box-shadow:0 2px 0 rgba(74,55,40,.07) !important;
+  background:#FBF5E6 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-head{gap:6px;margin-bottom:5px;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-head .m-tag{
+  display:inline-flex;
+  align-items:center;
+  padding:1px 7px;
+  border:1.5px solid var(--p-wood);
+  border-radius:4px;
+  background:rgba(243,230,206,.75);
+  font-family:var(--p-kai);
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--p-wood);
+  white-space:nowrap;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-head b{font-size:12px !important;font-weight:900 !important;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-tag{
+  padding:0 5px !important;
+  border:1px solid var(--p-ochre) !important;
+  border-radius:3px !important;
+  background:transparent !important;
+  color:var(--p-ochre-deep) !important;
+  font-size:9.5px !important;
+  font-weight:800 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-copy{
+  margin-left:auto;
+  min-height:22px !important;
+  padding:0 7px !important;
+  border:1.5px solid var(--p-wood) !important;
+  border-radius:4px !important;
+  background:var(--p-card) !important;
+  color:var(--p-wood) !important;
+  font-family:var(--p-kai);
+  font-size:10px !important;
+  font-weight:800 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid{gap:5px !important;}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid > div{
+  padding:4px 5px !important;
+  border:1.5px solid #D6C7AB !important;
+  border-radius:5px !important;
+  background:#FBF5E6 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid b{
+  font-size:16px !important;
+  line-height:1.1 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid span{
+  margin-top:1px !important;
+  font-size:9px !important;
+  line-height:1.35 !important;
+  white-space:nowrap;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-share{
+  margin:5px 0 2px !important;
+  font-size:10.5px !important;
+  line-height:1.4 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-note{
+  margin:0 !important;
+  font-size:9.5px !important;
+  line-height:1.45 !important;
+  color:#3E3125 !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-note b{font-weight:900 !important;}
+
+/* ---------- 第 4 块：今日知识点 ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet .rv-card.know-card{padding:8px 10px !important;}
+.ledger-page.v428-ledger .know-list{
+  list-style:none;
+  margin:3px 0 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.ledger-page.v428-ledger .know-list li{
+  display:grid;
+  grid-template-columns:64px minmax(0,1fr);
+  column-gap:8px;
+  align-items:start;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+}
+.ledger-page.v428-ledger .know-list li > b{
+  padding-top:1px;
+  font-family:var(--p-kai);
+  font-size:11px;
+  font-weight:900;
+  line-height:1.25;
+  color:var(--p-wood);
+  overflow-wrap:anywhere;
+}
+.ledger-page.v428-ledger .know-list p{margin:0;font-size:10.5px;line-height:1.45;color:#4C3B2C;overflow-wrap:anywhere;}
+.ledger-page.v428-ledger .know-list small{
+  display:block;
+  margin-top:1px;
+  font-size:9.5px;
+  line-height:1.35;
+  color:var(--p-muted);
+  overflow-wrap:anywhere;
+}
+
+/* ---------- 第 5 块：结果卡 ---------- */
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .result-dock{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:6px 8px;
+  border:1.5px dashed rgba(74,55,40,.3);
+  border-radius:6px;
+  background:rgba(243,230,206,.45);
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .result-card-btn{
+  flex:0 0 auto;
+  width:auto !important;
+  min-height:30px !important;
+  padding:0 10px !important;
+  border:2px solid var(--p-wood) !important;
+  border-radius:6px !important;
+  background:var(--p-card) !important;
+  color:var(--p-wood) !important;
+  font-family:var(--p-kai) !important;
+  font-size:11.5px !important;
+  font-weight:900 !important;
+  box-shadow:0 2px 0 rgba(46,33,23,.2) !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .result-card-note{
+  font-size:9.5px !important;
+  line-height:1.4 !important;
+  color:var(--p-muted) !important;
+}
+.ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .poster-panel{flex:1 1 100%;width:100%;}
+
+/* ================================================================
+   3. 左栏流水：结论与依据芯片直接可见 + 一笔小结
+================================================================ */
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-list{
+  flex:0 1 auto;
+  gap:7px;
+  padding-right:2px;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-row{
+  padding:8px 10px 8px 9px;
+  border:1.5px solid #D6C7AB;
+  border-radius:6px;
+  background:rgba(255,253,247,.8);
+  box-shadow:0 2px 0 rgba(74,55,40,.08);
+  cursor:default;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-row:hover,
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-row:focus-visible{
+  background:rgba(255,253,247,.8);
+  box-shadow:0 2px 0 rgba(74,55,40,.08);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-top{display:flex;align-items:center;gap:9px;}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-ic{flex:0 0 42px;width:42px;height:42px;}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-main{flex:1 1 auto;min-width:0;}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-main h3{
+  margin:0;
+  font-size:15.5px;
+  font-weight:900;
+  line-height:1.2;
+  color:var(--p-ink);
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  max-width:none;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-act{
+  margin-top:1px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--p-red-deep);
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-act.ok{color:var(--p-green-deep);}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-act b{font-weight:900;}
+.ledger-page.v428-ledger .ledger-flow-sheet .row-stamp{
+  min-width:66px;
+  padding:5px 6px;
+  border:2px solid currentColor;
+  border-radius:5px;
+  font-size:12.5px;
+  line-height:1.1;
+  transform:rotate(-4deg);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-desc{
+  display:block;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+  margin:6px 0 4px;
+  font-size:11px;
+  line-height:1.5;
+  color:#5A4836;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 6px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  font-size:10px;
+  line-height:1.4;
+  overflow:visible;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .oc-badge{
+  display:inline-flex;
+  align-items:center;
+  margin:0;
+  padding:1px 6px;
+  border:1px solid currentColor;
+  border-radius:4px;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .oc-badge.good{
+  background:rgba(94,107,58,.08) !important;
+  color:#46512B !important;
+  border-color:currentColor !important;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .oc-badge.bad{
+  background:rgba(179,58,43,.06) !important;
+  color:#7A2419 !important;
+  border-color:currentColor !important;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .oc-badge.warn{
+  background:rgba(169,118,43,.08) !important;
+  color:#7C5318 !important;
+  border-color:currentColor !important;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .basis{
+  flex:0 1 auto;
+  margin:0;
+  padding:1px 6px;
+  border:1px solid currentColor;
+  border-radius:4px;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+  color:#7A2419;
+  background:rgba(179,58,43,.06);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .basis.good{
+  color:#46512B;
+  background:rgba(94,107,58,.08);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-outcome .basis.warn{
+  color:#7C5318;
+  background:rgba(169,118,43,.08);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-result{
+  flex:1 1 100%;
+  margin:1px 0 0;
+  font-size:10.5px;
+  line-height:1.45;
+  color:#5A4836;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-brief{
+  margin-top:7px;
+  padding:7px 9px;
+  border:1.5px dashed rgba(74,55,40,.3);
+  border-radius:6px;
+  background:rgba(243,230,206,.5);
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-brief .hand-kicker{font-size:10.5px;margin-bottom:2px;}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-brief p{margin:0;font-size:10.5px;line-height:1.5;color:#4C3B2C;}
+.ledger-page.v428-ledger .ledger-flow-sheet .flow-brief b{font-weight:900;color:var(--p-red-deep);}
+.ledger-page.v428-ledger .ledger-flow-sheet .sheet-actions{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding-top:10px;
+  margin-top:auto;
+}
+.ledger-page.v428-ledger .ledger-flow-sheet .sheet-actions .paper-btn{
+  width:100%;
+  min-height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 10px;
+  font-size:12px;
+  text-decoration:none;
+}
+
+/* ================================================================
+   4. 右栏：图鉴与明日预告
+================================================================ */
+.ledger-main > .atlas-sheet{padding:12px 14px;}
+.ledger-main > .atlas-sheet .sheet-head{margin-bottom:8px;}
+.ledger-main > .atlas-sheet .sheet-head h2{margin:1px 0 0;font-size:18px;font-weight:900;line-height:1.2;color:var(--p-ink);}
+.ledger-main > .atlas-sheet .sheet-note{white-space:nowrap;}
+.ledger-main > .atlas-sheet .atlas-stat .pre{font-family:var(--p-kai);font-size:11px;font-weight:700;color:var(--p-muted);}
+.ledger-main > .atlas-sheet .atlas-stat b{font-size:26px;font-weight:900;line-height:1;color:var(--p-red);}
+.ledger-main > .atlas-sheet .atlas-stat .of{font-size:11.5px;font-weight:800;color:var(--p-wood);}
+.ledger-main > .atlas-sheet .atlas-stat .hint{font-size:10px;color:var(--p-muted);}
+.ledger-main > .atlas-sheet .atlas-bar{height:8px;margin-top:5px;}
+.ledger-main > .atlas-sheet .atlas-grid{gap:4px;margin-top:7px;}
+.ledger-main > .atlas-sheet .atlas-cell{
+  min-height:32px;
+  gap:2px;
+  padding:2px 3px;
+  font-size:9.5px;
+  line-height:1.1;
+}
+.ledger-main > .atlas-sheet .atlas-cell.locked svg{width:11px;height:11px;opacity:.72;flex:0 0 auto;}
+.ledger-main > .atlas-sheet .atlas-cell.locked span{font-size:9px;font-weight:700;}
+.ledger-main > .atlas-sheet .tomorrow{margin-top:7px;padding:6px 8px;}
+.ledger-main > .atlas-sheet .tomorrow-label{font-size:10.5px;}
+.ledger-main > .atlas-sheet .tomorrow p{margin:2px 0 0;font-size:11px;line-height:1.45;}
+.ledger-main > .atlas-sheet .atlas-actions{margin-top:auto;padding-top:8px;gap:6px;}
+.ledger-main > .atlas-sheet .primary-btn{min-height:42px;font-size:14.5px;}
+.ledger-main > .atlas-sheet .secondary-btn{min-height:36px;font-size:12px;}
+.ledger-main > .atlas-sheet .night-quote span{font-size:10px;}
+.ledger-main > .atlas-sheet .night-quote p{font-size:11px;line-height:1.4;}
+
+/* ================================================================
+   5. 手机 / 窄屏：单列顺序改为 流水 → 复盘主体 → 图鉴（原型 A）
+================================================================ */
+@media (max-width:1180px){
+  .ledger-page.v428-ledger .ledger-main > .ledger-flow-sheet{order:1;}
+  .ledger-page.v428-ledger .ledger-main > .ledger-mid-sheet{order:2;}
+  .ledger-page.v428-ledger .ledger-main > .atlas-sheet{order:3;}
+}
+
+@media (max-width:900px){
+  .ledger-page.v428-ledger{padding:8px 10px 14px;gap:8px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet{padding:12px 10px 10px 14px;}
+  .ledger-page.v428-ledger .ledger-mid-sheet{padding:10px;}
+  .ledger-page.v428-ledger .sheet-head{flex-wrap:wrap;gap:2px 8px;margin-bottom:7px;}
+  .ledger-page.v428-ledger .sheet-head > div{min-width:0;}
+  .ledger-page.v428-ledger .sheet-note{white-space:normal;text-align:right;line-height:1.3;margin-left:auto;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .flow-top{gap:7px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .flow-main h3{font-size:14.5px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .flow-act{font-size:10px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .flow-desc{font-size:10px;line-height:1.45;margin:5px 0 4px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .row-stamp{min-width:56px;padding:3px 4px;font-size:10.5px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .sheet-actions{padding-top:8px;}
+  .ledger-page.v428-ledger .ledger-flow-sheet .sheet-actions .paper-btn{min-height:38px;font-size:11.5px;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .rv-card{padding:8px;border-radius:6px;}
+  .ledger-page.v428-ledger .night-card{padding:8px !important;}
+  .ledger-page.v428-ledger .night-card h3{font-size:14.5px;}
+  .ledger-page.v428-ledger .night-card p{font-size:10.5px;}
+  .ledger-page.v428-ledger .night-card .night-ledger{gap:8px;justify-content:space-between;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-rv-grid{grid-template-columns:minmax(0,1fr) !important;gap:6px !important;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .ai-review-head,
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-head{flex-wrap:wrap;gap:4px 6px;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid{gap:3px !important;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid > div{padding:4px 2px !important;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid b{font-size:14px !important;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-review .impact-bill .ib-grid span{font-size:8.5px !important;white-space:normal !important;line-height:1.2 !important;}
+  .ledger-page.v428-ledger .know-list li{grid-template-columns:54px minmax(0,1fr);column-gap:6px;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .result-dock{flex-direction:column;align-items:flex-start;gap:4px;}
+  .ledger-page.v428-ledger .ledger-mid-sheet .ledger-result-block .result-card-btn{min-height:34px !important;}
+  .ledger-page.v428-ledger .atlas-sheet{padding:10px;}
+  .ledger-page.v428-ledger .atlas-sheet .atlas-stat b{font-size:24px;}
+  .ledger-page.v428-ledger .atlas-sheet .atlas-cell{min-height:32px;font-size:8.5px;}
+  .ledger-page.v428-ledger .atlas-sheet .atlas-cell.locked span{font-size:8.5px;}
+  .ledger-page.v428-ledger .atlas-sheet .primary-btn{min-height:46px;font-size:15px;}
+  .ledger-page.v428-ledger .atlas-sheet .secondary-btn{min-height:40px;}
+}
