@@ -211,8 +211,8 @@ function renderHome(){
   rail("railDaily", "每日一局", () => import("./modules.js"), m => m.openDaily());
   rail("railChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
   rail("railNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
-  rail("railMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
-  rail("railTrain", "训练模式", () => import("./modules.js"), m => m.openTraining());
+  rail("railMarket", "市场行情", () => import("./v428-pages.js"), m => m.openMarketPage());
+  rail("railTrain", "训练模式", () => import("./v428-pages.js"), m => m.openTrainingPage());
 }
 
 /* 首页左侧菜单：次要入口全部收在这里，带数量角标 */
@@ -458,19 +458,19 @@ function openOverview(picked){
     item("ovNews", "news", "今日小报", "一张便条 · 指向一件货")
   ].join("");
   const mineBody = [
-    item("ovAch", "trophy", "成就", `行为 · 收集 · 隐藏 · 已点亮 ${achCount()}/${ACHIEVEMENTS.length}`, `${achCount()}/${ACHIEVEMENTS.length}`, true),
-    item("ovGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `已点亮 ${gN}/${Object.keys(ENDINGS).length}`, `${gN}/${Object.keys(ENDINGS).length}`, true),
-    item("ovDossier", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`),
-    item("ovLog", "receipt", "决策日志", "上一局每一单怎么走的", "待上线", true)
+    item("ovAch", "trophy", "成就墙", `行为 · 收集 · 隐藏 · 已点亮 ${achCount()}/${ACHIEVEMENTS.length}`, `${achCount()}/${ACHIEVEMENTS.length}`),
+    item("ovGal", "gallery", "结局图鉴", gN === 0 ? "完成一局后解锁" : `已点亮 ${gN}/${Object.keys(ENDINGS).length}`, `${gN}/${Object.keys(ENDINGS).length}`),
+    item("ovDossier", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`, `${dossierCount()}/${threatTotal()}`),
+    item("ovLog", "receipt", "决策日志", "上一局每一单怎么走的", "复盘")
   ].join("");
   const learnBody = [
-    item("ovTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "待上线", true),
-    item("ovCoach", "compass", "诊断教练", "本机规则诊断 + 一个追问", "待上线", true),
-    item("ovSrc", "sources", "科普依据", "出处与证据等级", "待上线", true),
-    item("ovMarket", "chart", "市场行情", "菜价走势 · 季节预告"),
-    item("ovRule", "book", "规则手册", "四种状态与每天解锁的规则", "待上线", true),
-    item("ovPhoto", "camera", "拍照辅助", "未配视觉模型时手动选货与症状", "待上线", true),
-    item("ovAiManager", "spark", "AI 店长", "本机模式 · 未配置模型时为本地规则", "待上线", true)
+    item("ovTrain", "target", "训练模式", "真菌 / 毒素 / 农残 · 只练一类", "3 类"),
+    item("ovCoach", "compass", "诊断教练", "本机规则诊断 + 一个追问", "本地"),
+    item("ovSrc", "sources", "科普依据", "16 条出处与证据等级", "16 条"),
+    item("ovMarket", "chart", "市场行情", "菜价走势 · 季节预告", "7 日"),
+    item("ovRule", "book", "规则手册", "四种状态与每天解锁的规则", "7 条"),
+    item("ovPhoto", "camera", "拍照辅助", "未配视觉模型时手动选货与症状", "手动"),
+    item("ovAiManager", "spark", "AI 店长", "本机模式 · 未配置模型时为本地规则", "本机")
   ].join("");
   const classBody = [
     item("ovFoodClass", "book", "校园食品安全课", "45 分钟 · 前测 + 七日体验 + 后测"),
@@ -496,7 +496,7 @@ function openOverview(picked){
     <header class="ov-top">
       <div class="ov-title-wrap">
         <h1 class="ov-title">功能总览</h1>
-        <span class="ov-sub">四组入口 · 先做能用的事，其余第 2 批上线</span>
+        <span class="ov-sub">四组入口 · 全部页面可直接打开</span>
       </div>
       <button class="ov-close" id="ovClose" type="button" aria-label="关闭功能总览">关闭 ✕</button>
     </header>
@@ -537,17 +537,18 @@ function openOverview(picked){
   lazy("ovDaily", "每日一局", () => import("./modules.js"), m => m.openDaily());
   lazy("ovChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
   lazy("ovNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
-  bind("ovAch", wip("成就墙"));
-  bind("ovGal", wip("结局图鉴"));
-  bind("ovLog", wip("决策日志"));
-  bind("ovTrain", wip("专项训练"));
-  bind("ovCoach", wip("诊断教练"));
-  bind("ovSrc", wip("科普依据"));
-  bind("ovRule", wip("规则手册"));
-  bind("ovPhoto", wip("拍照辅助"));
-  bind("ovAiManager", wip("AI 店长"));
-  lazy("ovDossier", "病害档案", () => import("./drawers.js"), m => m.openDossier());
-  lazy("ovMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
+  const P = () => import("./v428-pages.js");
+  lazy("ovAch", "成就墙", P, m => m.openAchievementsPage());
+  lazy("ovGal", "结局图鉴", P, m => m.openEndingsPage());
+  lazy("ovLog", "决策日志", P, m => m.openDecisionLogPage());
+  lazy("ovTrain", "训练模式", P, m => m.openTrainingPage());
+  lazy("ovCoach", "诊断教练", P, m => m.openCoachPage());
+  lazy("ovSrc", "科普依据", P, m => m.openSourcesPage());
+  lazy("ovRule", "规则手册", P, m => m.openRulebookPage());
+  lazy("ovPhoto", "拍照辅助", () => import("./coach.js"), m => m.openPhotoAssist());
+  lazy("ovAiManager", "AI 店长", () => import("./manager.js"), m => m.openManager({ from:"home" }));
+  lazy("ovDossier", "病害档案", P, m => m.openDossierPage());
+  lazy("ovMarket", "市场行情", P, m => m.openMarketPage());
   bind("ovFoodClass", closeThen(() => { location.href = location.pathname + "?lesson=1"; }));
   bind("ovTeacher", closeThen(() => { location.href = location.pathname + "?lesson=result"; }));
   bind("ovFamily", closeThen(() => { location.href = location.pathname + "?family=1"; }));
@@ -599,4 +600,4 @@ function openGallery(){
 
 /* ---------- 互动主屏 ---------- */
 
-export { renderHome, openHomeMenu, openGallery };
+export { renderHome, openHomeMenu, openGallery, openOverview };

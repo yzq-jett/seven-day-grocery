@@ -115,8 +115,8 @@ function restoreDrawerFocus(){
   }
 }
 function closeAllDrawers(){
-  const had = document.querySelector(".drawer, .drawer-mask, .ov-page, .wip-page");
-  document.querySelectorAll(".drawer-mask, .drawer, .ov-page, .wip-page").forEach(n => {
+  const had = document.querySelector(".drawer, .drawer-mask, .ov-page, .wip-page, .p-page");
+  document.querySelectorAll(".drawer-mask, .drawer, .ov-page, .wip-page, .p-page").forEach(n => {
     const p = n.parentElement;
     n.remove();
     if(p && p !== document.body && !p.children.length) p.remove();
@@ -169,7 +169,7 @@ new MutationObserver(syncDrawerClose).observe(document.body, { childList:true })
 document.addEventListener("keydown", e => {
   const drawer = document.querySelector(".drawer");
   if(e.key === "Escape"){
-    if(drawer){
+    if(drawer || document.querySelector(".p-page")){
       e.preventDefault();
       closeAllDrawers();
     }

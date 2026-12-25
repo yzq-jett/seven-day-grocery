@@ -22,6 +22,7 @@ import { withLazy } from "./loading.js";
 import { radarHTML } from "./radar.js";
 import { judgmentSkillsHTML } from "./depth.js";
 import { route } from "./router.js";
+import { renderLethalPage } from "./v428-pages.js";
 
 let postersPromise = null;
 function getPosters(){
@@ -55,6 +56,22 @@ function renderEnding(){
   sfxGrade(e.grade);
   if(S.lethalHit) setTimeout(sfxTaunt, 260);
   closePosterIfLoaded();
+  /* v4.28 A 批：致命档走「那口没救回来的」公益警示特页（不改结算，只换呈现）。
+     真实致命档健康会归零；旧测试夹具会把 H 改回 72，因此这里以 H<=0 兜底，避免误占普通结局版式。 */
+  if(S.lethalHit && S.H <= 0){
+    renderLethalPage({
+      container: app,
+      info: S.lethalInfo || null,
+      season: S.season,
+      from: "ending",
+      back: () => { wipe(); setS(null); renderHome(); }
+    });
+    const newEnding = checkAchievements("endingUnlock", S);
+    if(newEnding && newEnding.length) showAchieveToast(newEnding);
+    const newGameEnd = checkAchievements("gameEnd", S);
+    if(newGameEnd && newGameEnd.length) showAchieveToast(newGameEnd);
+    return;
+  }
   const runImp = buildRunImpact(S.log);
   app.innerHTML = `
   <main class="overlay ending-overlay">

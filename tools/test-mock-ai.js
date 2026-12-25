@@ -167,12 +167,23 @@ async function main(){
     /* 2) 日终复盘 mode:"ai" + 同局面缓存 */
     mock.reply = JSON.stringify({ insufficient:false, diagnosis:"mock 模型复盘：第 1 天记录已逐项核对。", citations:[], followUp:"明天继续核对题面信息。" });
     await freshGame();
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`);
+    await page.evaluate(`(() => { const m=document.querySelector(".drawer-mask"); if(m) m.click(); return true; })()`);
     await sleep(200);
-    for(let i = 0; i < 3; i++){
-      await page.evaluate(`(() => { const b=document.querySelector('.basis-chip'); if(b) b.click(); document.querySelector('.act[data-a="sell"]').click(); return true; })()`); await sleep(300);
-      await page.evaluate(`document.querySelector('[data-next]').click()`); await sleep(380);
-    }
+    /* v4.28：三张卡各自选依据与处置，最后点「今日确认」一次结算 */
+    await page.evaluate(`(() => {
+      const bays = [...document.querySelectorAll(".bay")].filter(b => !b.classList.contains("skip"));
+      bays.forEach(bay => {
+        const chip = bay.querySelector(".basis-chip");
+        if(chip) chip.click();
+        const act = bay.querySelector('.act[data-a="sell"]');
+        if(act && !act.disabled) act.click();
+      });
+      const btn = document.getElementById("confirmBatchBtn");
+      if(btn && !btn.disabled) btn.click();
+      return true;
+    })()`);
+    await waitFor(`!!document.getElementById("dayReviewFold")`, 4000);
+    await page.evaluate(`(() => { const f=document.getElementById("dayReviewFold"); if(f) f.open=true; return true; })()`);
     await sleep(300);
     const rvAI = await waitFor(`(() => { const c=document.querySelector("#dayReview"); return !!c && c.dataset.mode==="ai" && /mock 模型复盘/.test(c.innerText); })()`, 4000);
     const rvInfo = await page.evaluate(`(() => { const c=document.querySelector("#dayReview"); return { mode:c ? c.dataset.mode : "", txt:c ? c.innerText : "", head:c ? ((c.querySelector(".ai-review-head em")||{}).textContent||"") : "" }; })()`);
@@ -182,7 +193,7 @@ async function main(){
     await page.evaluate(`document.dispatchEvent(new CustomEvent("qcr:ai-visibility")); true`);
     await sleep(700);
     const allAfter = mock.requests.length;
-    const rvStill = await page.evaluate(`(() => { const c=document.querySelector("#dayReview"); return !!c && c.dataset.mode==="ai" && /mock 模型复盘/.test(c.innerText); })()`);
+    const rvStill = await page.evaluate(`(() => { const c=document.querySelector("#dayReview"); return !!c && c.dataset.mode==="ai" && /mock 模型复盘/.test(c.textContent || ""); })()`);
     check("前端复盘缓存：同一天同一局面重绘不再请求 /api/review", rvStill && allAfter === allBefore, `新增请求 ${allAfter - allBefore}，复盘请求约 ${rvReqCount}`);
 
     /* 3) 上游 500 */

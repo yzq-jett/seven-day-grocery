@@ -67,7 +67,9 @@ jobs:
           fi
 
       - name: Browser smoke tests
-        run: npm run test:smoke
+        run: |
+          npm run test:smoke
+          npm run test:pages
 
       - name: Check deployment constraints (≤99 files / ≤50 MiB)
         run: |

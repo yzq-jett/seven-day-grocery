@@ -8,8 +8,9 @@
 .v427-home,
 .v427-board,
 .v427-hud{
-  --p-paper:#E8D9BE;
-  --p-card:#FFF9EC;
+  --p-paper:#FFF6E3;
+  --p-card:#FBF7EE;
+  --p-card-2:#FFFDF8;
   --p-ink:#241C14;
   --p-wood:#4A3728;
   --p-wood-mid:#574230;

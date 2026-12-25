@@ -8,9 +8,11 @@
 .v428-board,
 .v428-ledger,
 .ov-page,
-.wip-page{
-  --p-paper:#E8D9BE;
-  --p-card:#FFF9EC;
+.wip-page,
+.p-page{
+  --p-paper:#FFF6E3;
+  --p-card:#FBF7EE;
+  --p-card-2:#FFFDF8;
   --p-ink:#241C14;
   --p-wood:#4A3728;
   --p-wood-mid:#574230;
