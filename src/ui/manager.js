@@ -256,9 +256,11 @@ function aiDayReviewHTML(rv, ai, lesson){
   const note = ai && ai.note ? `<p class="ai-review-note">${esc(ai.note)}</p>` : "";
   const rejected = isAI && ai.rejected ? `<p class="ai-review-note">已丢弃 ${esc(ai.rejected)} 条不可信引用。</p>` : "";
   const bs = rv.basis || null;
-  const basisLine = bs && bs.answered
-    ? `<p class="ai-basis-review" id="dayBasisReview">判断准确率（处置与依据都对）<b>${bs.judgeAccuracy}%</b> · 依据正确 ${bs.basisCorrect}/${bs.answered} · 处置正确 ${bs.disposalCorrect}/${bs.total}${bs.guessedRight ? ` · 蒙对 <b>${bs.guessedRight}</b> 件` : ""}</p>`
-    : `<p class="ai-basis-review" id="dayBasisReview">判断准确率：本日没有记录判断依据（旧存档从下一份货开始记录）。</p>`;
+  const basisLine = lesson && bs
+    ? `<p class="ai-basis-review" id="dayBasisReview">三选一处置正确 <b>${bs.disposalCorrect}/${bs.total}</b>${bs.disposalAccuracy == null ? "" : `（${bs.disposalAccuracy}%）`} · 极简版不选依据</p>`
+    : (bs && bs.answered
+      ? `<p class="ai-basis-review" id="dayBasisReview">判断准确率（处置与依据都对）<b>${bs.judgeAccuracy}%</b> · 依据正确 ${bs.basisCorrect}/${bs.answered} · 处置正确 ${bs.disposalCorrect}/${bs.total}${bs.guessedRight ? ` · 蒙对 <b>${bs.guessedRight}</b> 件` : ""}</p>`
+      : `<p class="ai-basis-review" id="dayBasisReview">判断准确率：本日没有记录判断依据（旧存档从下一份货开始记录）。</p>`);
   return `<section class="ai-review" id="dayReview" aria-label="AI 店长日终复盘" data-mode="${isAI ? "ai" : "local"}">
     <div class="ai-review-head">
       <span class="m-tag">${icon(lesson ? "book" : "spark")} ${lesson ? "日终复盘 · 本地规则" : "AI 店长 · 日终复盘"}</span>

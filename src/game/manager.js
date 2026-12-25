@@ -31,6 +31,10 @@ function lossesOf(logs){
     return acc;
   }, { h:0, t:0, p:0, delayed:0 });
 }
+function miniAdvice(lesson, total){
+  if(lesson) return total ? "今天没有误判，保持先看外观与已知信息，再决定卖 / 加工 / 扔。" : "今天还没有判断记录，明天从第一份货开始记录。";
+  return total ? "今天没有误判，保持先看外观与已知信息，拿不准再按需要买情报核实。" : "今天还没有判断记录，明天从第一份货开始记录。";
+}
 function ledgerText(logs, ledger){
   const l = lossesOf(logs);
   const parts = [];
@@ -50,7 +54,8 @@ function ledgerText(logs, ledger){
 }
 
 /* ---------- 日终复盘：只读当日 log + ledger ---------- */
-function buildDayReview(day, log, ledger){
+function buildDayReview(day, log, ledger, opts){
+  const lesson = !!(opts && opts.lesson);
   const logs = logsForDay(log, day);
   const total = logs.length;
   const wrongLogs = logs.filter(x => !x.correct);
@@ -96,9 +101,7 @@ function buildDayReview(day, log, ledger){
   if(byTruth.microbe) advice.push(`微生物型错了 ${byTruth.microbe} 次：这类要看是否已充分加热，直接卖或留过夜都不稳。`);
   if(byTruth.borderline) advice.push(`临界货错了 ${byTruth.borderline} 次：临界货的风险会随时间和温度放大，别留到明天。`);
   if(!advice.length){
-    advice.push(total
-      ? "今天没有误判，保持先看外观与已知信息，拿不准再按需要买情报核实。"
-      : "今天还没有判断记录，明天从第一份货开始记录。");
+    advice.push(miniAdvice(lesson, total));
   }
   const wrong = total - correct;
   /* v4.7 日终复盘联动：只统计当天日志里买过 AI 情报的记录，结算后才揭示对错 */

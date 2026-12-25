@@ -1554,6 +1554,22 @@
   box-shadow:0 0 0 2px var(--p-wood-dark);
 }
 
+/* v4.28 极简课堂：去掉右侧情报栏，货架占满整行；每件只有卖 / 加工 / 扔三章 */
+.v428-board.lesson-mini{
+  grid-template-columns:minmax(0,1fr) !important;
+}
+.v428-board.lesson-mini > .game-left{
+  grid-column:1;
+}
+.v428-board.lesson-mini .bay-head .scene-card{
+  width:54px;
+  height:54px;
+  flex-basis:54px;
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .v428-board.lesson-mini{grid-template-columns:minmax(0,1fr) !important;}
+}
+
 /* 横屏短高（如 844×390）：收掉 HUD 与题面，让依据与五章仍在首屏 */
 @media (max-height:560px){
   .hud{display:none !important;}

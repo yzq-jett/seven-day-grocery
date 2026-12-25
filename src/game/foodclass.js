@@ -5,7 +5,7 @@
    - 统计只做本机汇总，不做显著性检验、不展示 p 值。 */
 import { ENDINGS } from "../data/endings.js";
 import {
-  FC, BASIS_OPTIONS, ACTION_OPTIONS, QUESTIONS, LIKERT_LABELS,
+  FC, BASIS_OPTIONS, ACTION_OPTIONS, NO_BASIS, MINI_ACTION_IDS, QUESTIONS, LIKERT_LABELS,
   FEEDBACK_QUESTIONS, PRE_ORDER, POST_ORDER, BANNED_WORDS
 } from "../data/foodclass.js";
 import { getRaw, setRaw, removeKey } from "../services/storage.js";
@@ -63,9 +63,12 @@ function b64urlDecode(s){
 /* ---------- 前后测答案 ---------- */
 function clone(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
 
+/* v4.28 极简课堂：三选一答案编码为 [NO_BASIS, action]。
+   旧版五依据答案 [basis, action] 继续合法，统计按各自口径处理。 */
+function isNoBasis(basis){ return basis === NO_BASIS; }
 function validPairAnswer(pair){
   return Array.isArray(pair) && pair.length === 2
-    && BASIS_IDS.includes(pair[0]) && ACTION_IDS.includes(pair[1]);
+    && (BASIS_IDS.includes(pair[0]) || isNoBasis(pair[0])) && ACTION_IDS.includes(pair[1]);
 }
 function isAnswersComplete(answers){
   if(!answers || typeof answers !== "object") return false;
@@ -89,21 +92,23 @@ function answersFromArray(arr){
   return out;
 }
 
-/* 评分：B 依据命中（0-5）、A 处置命中（0-5）、S=B+A（0-10）、完整判断（0-5）、蒙对、Q1 误扔 */
+/* 评分：B 依据命中（0-5）、A 处置命中（0-5）、S=B+A（旧版 0-10 / 极简版 0-5）。
+   极简版 basis=NO_BASIS：依据不计分、不记蒙对；唯一计分项处置答对即视为「完整判断」。 */
 function scoreAnswers(answers){
   const per = QUESTIONS.map(q => {
     const p = answers && answers[q.itemId];
     const has = validPairAnswer(p);
     const basis = has ? p[0] : null;
     const action = has ? p[1] : null;
-    const basisOk = has && basis === q.basis;
+    const actionOnly = has && isNoBasis(basis);
+    const basisOk = has && !actionOnly && basis === q.basis;
     const actionOk = has && q.actions.includes(action);
     return {
       id: q.id, itemId: q.itemId, name: q.name,
-      basis, action, answered: has,
+      basis, action, answered: has, actionOnly,
       basisOk, actionOk,
-      both: basisOk && actionOk,
-      guessed: !basisOk && actionOk,
+      both: actionOnly ? actionOk : (basisOk && actionOk),
+      guessed: has && !actionOnly && !basisOk && actionOk,
       q1Waste: q.itemId === "chocolate" && action === "discard"
     };
   });
@@ -112,10 +117,13 @@ function scoreAnswers(answers){
   const both = per.filter(x => x.both).length;
   const guessed = per.filter(x => x.guessed).length;
   const answered = per.filter(x => x.answered).length;
+  const actionOnly = answered === QUESTIONS.length && per.every(x => x.actionOnly);
+  const basisApplicable = per.filter(x => x.answered && !x.actionOnly).length;
   return {
     basis, action, total: basis + action, both, guessed,
     q1Waste: per[0] && per[0].q1Waste ? 1 : 0,
-    answered, complete: answered === QUESTIONS.length, per
+    answered, complete: answered === QUESTIONS.length,
+    actionOnly, basisApplicable, maxPoints: actionOnly ? 5 : 10, per
   };
 }
 
@@ -628,6 +636,8 @@ function buildGameStats(gameList){
   const durations = list.map(r => Number(r.game.durationSec) || 0).filter(x => x > 0);
   const basisAnswered = sum(r => Number(r.game.basisAnswered) || 0);
   const bothCorrect = sum(r => Number(r.game.bothCorrect) || 0);
+  const judgments = sum(r => Number(r.game.judgments) || 0);
+  const disposalCorrect = sum(r => Number(r.game.disposalCorrect) || 0);
   const safeSeen = sum(r => Number(r.game.safeSeen) || 0);
   const wasteSafe = sum(r => Number(r.game.wasteSafe) || 0);
   const endingMap = {};
@@ -649,7 +659,10 @@ function buildGameStats(gameList){
     stopped: list.filter(r => r.game.status === "stopped").length,
     avgDurationSec: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : null,
     medianDurationSec: median(durations),
-    judgeAccuracy: basisAnswered ? pct(bothCorrect, basisAnswered) : null,
+    /* 极简版课堂游戏不选依据（ba=0）：判断准确率按三选一处置命中率计；旧记录仍按依据+处置都对 */
+    actionOnly: basisAnswered === 0 && judgments > 0,
+    disposalAccuracy: judgments ? pct(disposalCorrect, judgments) : null,
+    judgeAccuracy: basisAnswered ? pct(bothCorrect, basisAnswered) : (judgments ? pct(disposalCorrect, judgments) : null),
     wasteRate: safeSeen ? pct(wasteSafe, safeSeen) : null,
     perCapitaWaste: wasteSafe / n,
     intelUsers: list.filter(r => (Number(r.game.intelUsed) || 0) > 0).length,
@@ -676,17 +689,28 @@ function summarizeClassroom(records){
     validPairs: valid.length,
     feedbackComplete: fbList.length
   };
+  const judgePct = s => s.total / (s.actionOnly ? 5 : 10) * 100;
   const rows = valid.map(r => {
     const pre = scoreAnswers(r.pre.answers);
     const post = scoreAnswers(r.post.answers);
-    return { record: r, pre, post, delta: post.total - pre.total };
+    return {
+      record: r, pre, post,
+      delta: post.total - pre.total,
+      deltaPct: judgePct(post) - judgePct(pre)
+    };
   });
   const n = rows.length;
+  const mode = !n ? "empty"
+    : rows.every(r => r.pre.actionOnly && r.post.actionOnly) ? "actionOnly"
+      : rows.some(r => r.pre.actionOnly || r.post.actionOnly) ? "mixed" : "full";
   rows.sort((a, b) =>
-    b.delta - a.delta || b.post.total - a.post.total
+    b.deltaPct - a.deltaPct || b.post.total - a.post.total
     || String(a.record.anonCode || "").localeCompare(String(b.record.anonCode || ""))
   );
-  const avg = fn => n ? rows.reduce((s, r) => s + fn(r), 0) / n : null;
+  const avg = (fn, list) => {
+    const arr = list || rows;
+    return arr.length ? arr.reduce((s, r) => s + fn(r), 0) / arr.length : null;
+  };
   let metrics = null;
   if(n){
     const preTotal = rows.reduce((s, r) => s + r.pre.total, 0);
@@ -699,29 +723,39 @@ function summarizeClassroom(records){
     const postBoth = rows.reduce((s, r) => s + r.post.both, 0);
     const q1Pre = rows.filter(r => r.pre.q1Waste === 1).length;
     const q1Post = rows.filter(r => r.post.q1Waste === 1).length;
+    const preBasisRows = rows.filter(r => !r.pre.actionOnly);
+    const postBasisRows = rows.filter(r => !r.post.actionOnly);
+    const maxPoints = mode === "actionOnly" ? 5 : 10;
     metrics = {
-      judge: { pre: avg(r => r.pre.total / 10 * 100), post: avg(r => r.post.total / 10 * 100) },
-      basis: { pre: avg(r => r.pre.basis / 5 * 100), post: avg(r => r.post.basis / 5 * 100) },
+      mode, maxPoints,
+      basisApplicable: { pre: preBasisRows.length, post: postBasisRows.length },
+      judge: { pre: avg(r => judgePct(r.pre)), post: avg(r => judgePct(r.post)) },
+      basis: {
+        pre: preBasisRows.length ? avg(r => r.pre.basis / 5 * 100, preBasisRows) : null,
+        post: postBasisRows.length ? avg(r => r.post.basis / 5 * 100, postBasisRows) : null
+      },
       action: { pre: avg(r => r.pre.action / 5 * 100), post: avg(r => r.post.action / 5 * 100) },
       both: { pre: avg(r => r.pre.both / 5 * 100), post: avg(r => r.post.both / 5 * 100) },
       guessedPost: avg(r => r.post.guessed / 5 * 100),
       q1Waste: { preCount: q1Pre, postCount: q1Post, preRate: pct(q1Pre, n), postRate: pct(q1Post, n) },
-      improved: rows.filter(r => r.delta > 0).length,
-      same: rows.filter(r => r.delta === 0).length,
-      worse: rows.filter(r => r.delta < 0).length,
+      improved: rows.filter(r => r.deltaPct > 0).length,
+      same: rows.filter(r => r.deltaPct === 0).length,
+      worse: rows.filter(r => r.deltaPct < 0).length,
       meanPreTotal: preTotal / n,
       meanPostTotal: postTotal / n,
       preCounts: { basis:preBasis, action:preAction, both:preBoth, total:preTotal },
       postCounts: { basis:postBasis, action:postAction, both:postBoth, total:postTotal }
     };
   }
+  const miniMode = mode === "actionOnly";
   const perQuestion = QUESTIONS.map((q, qi) => {
     const preBasis = rows.filter(r => r.pre.per[qi].basisOk).length;
     const postBasis = rows.filter(r => r.post.per[qi].basisOk).length;
     const preAction = rows.filter(r => r.pre.per[qi].actionOk).length;
     const postAction = rows.filter(r => r.post.per[qi].actionOk).length;
-    const preBoth = rows.filter(r => r.pre.per[qi].basisOk && r.pre.per[qi].actionOk).length;
-    const postBoth = rows.filter(r => r.post.per[qi].basisOk && r.post.per[qi].actionOk).length;
+    const preBoth = rows.filter(r => r.pre.per[qi].both).length;
+    const postBoth = rows.filter(r => r.post.per[qi].both).length;
+    const actions = miniMode ? q.actions.filter(a => MINI_ACTION_IDS.includes(a)) : q.actions;
     return {
       id: q.id, itemId: q.itemId, name: q.name,
       preBasis, postBasis, preAction, postAction,
@@ -729,12 +763,12 @@ function summarizeClassroom(records){
       preBasisRate: pct(preBasis, n), postBasisRate: pct(postBasis, n),
       preActionRate: pct(preAction, n), postActionRate: pct(postAction, n),
       preBothRate: pct(preBoth, n), postBothRate: pct(postBoth, n),
-      basisLabel: (BASIS_OPTIONS.find(b => b.id === q.basis) || {}).label || q.basis,
-      actionLabel: q.actions.map(a => (ACTION_OPTIONS.find(x => x.id === a) || {}).label || a).join(" / ")
+      basisLabel: miniMode ? "极简版未选依据" : ((BASIS_OPTIONS.find(b => b.id === q.basis) || {}).label || q.basis),
+      actionLabel: actions.map(a => (ACTION_OPTIONS.find(x => x.id === a) || {}).label || a).join(" / ")
     };
   });
   return {
-    n,
+    n, mode,
     small: n > 0 && n < FC.smallSample,
     medium: n >= FC.smallSample && n < FC.fullSample,
     full: n >= FC.fullSample,
@@ -820,16 +854,21 @@ function buildSummaryText(summary, settings, date){
     lines.push(`本机汇总 · n=${summary.n}：有效配对不足 5 份，只列出原始记录，不计算平均变化。`);
   }else{
     const m = summary.metrics;
-    lines.push(`本机汇总 · n=${summary.n} 份有效配对${summary.medium ? "（小样本 n<10）" : ""}`);
-    lines.push(`判断得分率：${m.judge.pre.toFixed(1)}% → ${m.judge.post.toFixed(1)}%（${signedPp(m.judge.post - m.judge.pre)}），提高 ${m.improved} 人 / 不变 ${m.same} 人 / 下降 ${m.worse} 人（10 个计分点）`);
-    lines.push(`依据得分率：${m.basis.pre.toFixed(1)}% → ${m.basis.post.toFixed(1)}%（${signedPp(m.basis.post - m.basis.pre)}）`);
+    const mini = m.mode === "actionOnly";
+    lines.push(`本机汇总 · n=${summary.n} 份有效配对${summary.medium ? "（小样本 n<10）" : ""}${mini ? " · 极简版三选一（卖/加工/扔）" : ""}`);
+    lines.push(`${mini ? "判断得分率（三选一处置）" : "判断得分率"}：${m.judge.pre.toFixed(1)}% → ${m.judge.post.toFixed(1)}%（${signedPp(m.judge.post - m.judge.pre)}），提高 ${m.improved} 人 / 不变 ${m.same} 人 / 下降 ${m.worse} 人（${m.maxPoints} 个计分点）`);
+    if(mini || m.basis.pre == null || m.basis.post == null){
+      lines.push("依据得分率：极简版不选依据、不计分（FC1 依据字段记为 none）");
+    }else{
+      lines.push(`依据得分率：${m.basis.pre.toFixed(1)}% → ${m.basis.post.toFixed(1)}%（${signedPp(m.basis.post - m.basis.pre)}）`);
+    }
     lines.push(`处置得分率：${m.action.pre.toFixed(1)}% → ${m.action.post.toFixed(1)}%（${signedPp(m.action.post - m.action.pre)}）`);
-    lines.push(`完整判断率：${m.both.pre.toFixed(1)}% → ${m.both.post.toFixed(1)}%（${signedPp(m.both.post - m.both.pre)}）`);
+    lines.push(`完整判断率：${m.both.pre.toFixed(1)}% → ${m.both.post.toFixed(1)}%（${signedPp(m.both.post - m.both.pre)}）${mini ? "（三选一处置答对即计）" : ""}`);
     lines.push(`情境题 Q1 误扔选择：${m.q1Waste.preCount}/${summary.n} → ${m.q1Waste.postCount}/${summary.n}`);
     lines.push(`反馈 n=${summary.feedback.n}/${summary.n}${summary.feedback.n ? `：下次先核对依据 ${summary.feedback.q.q2.dist[1]}/${summary.feedback.n}；误区留存（Q5 同意 4–5）${summary.feedback.q.q5.agree}/${summary.feedback.n}` : "（未收到反馈）"}`);
     if(summary.game && summary.game.n){
       const g = summary.game;
-      lines.push(`游戏内表现（仅体验后，无前测基线）：n=${g.n}，完整走完 7 天 ${g.completed7} 人，提前结束 ${g.earlyEnded} 人，提前停止 ${g.stopped} 人；判断准确率 ${g.judgeAccuracy == null ? "—" : g.judgeAccuracy.toFixed(1) + "%"}；人均误扔好货 ${g.perCapitaWaste.toFixed(1)} 份`);
+      lines.push(`游戏内表现（仅体验后，无前测基线）：n=${g.n}，完整走完 7 天 ${g.completed7} 人，提前结束 ${g.earlyEnded} 人，提前停止 ${g.stopped} 人；${g.actionOnly ? "处置准确率" : "判断准确率"} ${g.judgeAccuracy == null ? "—" : g.judgeAccuracy.toFixed(1) + "%"}；人均误扔好货 ${g.perCapitaWaste.toFixed(1)} 份`);
     }
     lines.push("局限：本机汇总；非随机、单组前后测、无对照；同题仅换序，可能有练习效应；反馈为匿名自报；Q5 为近迁移；样本小，不能外推，也不构成食品安全或医疗建议。");
   }
@@ -864,9 +903,14 @@ function buildTeacherReport(summary, settings, family, date){
   const presentText = st.presentCount == null ? "未记录" : `${st.presentCount} 人`;
   const deviceText = st.deviceCount == null ? "未记录" : `${st.deviceCount} 台`;
 
+  const mode = m ? m.mode : (sm.mode || "empty");
+  const mini = mode === "actionOnly";
+  const hasBasisMetric = !!(m && m.basis && m.basis.pre != null && m.basis.post != null);
   const means = m ? {
     judgePre:m.judge.pre, judgePost:m.judge.post, judgeDelta:m.judge.post - m.judge.pre,
-    basisPre:m.basis.pre, basisPost:m.basis.post, basisDelta:m.basis.post - m.basis.pre,
+    basisPre:hasBasisMetric ? m.basis.pre : null,
+    basisPost:hasBasisMetric ? m.basis.post : null,
+    basisDelta:hasBasisMetric ? m.basis.post - m.basis.pre : null,
     actionPre:m.action.pre, actionPost:m.action.post, actionDelta:m.action.post - m.action.pre,
     bothPre:m.both.pre, bothPost:m.both.post, bothDelta:m.both.post - m.both.pre,
     improved:m.improved, same:m.same, worse:m.worse,
@@ -894,6 +938,7 @@ function buildTeacherReport(summary, settings, family, date){
   const limits = [];
   if(n < FC.smallSample) limits.push("n<5：只列原始记录，不计算均分、提升与逐题正确率。");
   else if(n < FC.fullSample) limits.push("小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。");
+  if(mini) limits.push("极简版三选一：卖/加工/扔；不选判断依据、不获取情报。依据字段在 FC1 中记为 none，不计依据分与蒙对；判断得分率按三选一处置计（5 个计分点）。");
   limits.push("不报告 p 值，不作统计检验或推断。");
   limits.push("不称因果：只描述本次课堂的前后变化，不把变化归因为课程或游戏本身。");
   limits.push("非随机、单组前后测、无对照；同题仅换序，可能有练习效应；家庭参与只计回收份数，不是参与率或效果指标；匿名自报未核验。");
@@ -910,18 +955,30 @@ function buildTeacherReport(summary, settings, family, date){
     advice = [
       `当前只有 n=${n} 份有效配对（n<5）：先补足到至少 5 份，再计算均分、提升与逐题正确率。`,
       "核对未完成前测/后测或未交回执的学生，必要时让他们在本机补做并重新生成 FC1- 回执。",
-      "样本补齐前，只用原始记录逐份查看学生的依据与处置，不作班级层面的统计结论或排名。"
+      mini
+        ? "样本补齐前，只用原始记录逐份查看学生的三选一处置，不作班级层面的统计结论或排名。"
+        : "样本补齐前，只用原始记录逐份查看学生的依据与处置，不作班级层面的统计结论或排名。"
     ];
   }else{
     advice = [];
     const t1 = topWrong[0], t2 = topWrong[1];
-    if(t1) advice.push(`重点回讲 ${t1.id} ${t1.name}：后测正确率 ${pctTextForReport(t1.postRate)}（${t1.postBoth}/${n} 人对），仍有 ${t1.errorCount} 人错；对照正确依据「${t1.basisLabel}」与处置「${t1.actionLabel}」，带学生按「先依据、后处置」说一遍。`);
-    if(t2) advice.push(`用 ${t2.id} ${t2.name} 做一次变式练习：后测正确率 ${pctTextForReport(t2.postRate)}（${t2.postBoth}/${n}），请学生先指出依据，再选处置，并说明为什么另一种处置不合适。`);
+    if(t1) advice.push(mini
+      ? `重点回讲 ${t1.id} ${t1.name}：后测正确率 ${pctTextForReport(t1.postRate)}（${t1.postBoth}/${n} 人对），仍有 ${t1.errorCount} 人错；对照正确处置「${t1.actionLabel}」，带学生说清卖 / 加工 / 扔各自的适用条件。`
+      : `重点回讲 ${t1.id} ${t1.name}：后测正确率 ${pctTextForReport(t1.postRate)}（${t1.postBoth}/${n} 人对），仍有 ${t1.errorCount} 人错；对照正确依据「${t1.basisLabel}」与处置「${t1.actionLabel}」，带学生按「先依据、后处置」说一遍。`);
+    if(t2) advice.push(mini
+      ? `用 ${t2.id} ${t2.name} 做一次变式练习：后测正确率 ${pctTextForReport(t2.postRate)}（${t2.postBoth}/${n}），请学生在卖 / 加工 / 扔里选一个并说明为什么另一种处置不合适。`
+      : `用 ${t2.id} ${t2.name} 做一次变式练习：后测正确率 ${pctTextForReport(t2.postRate)}（${t2.postBoth}/${n}），请学生先指出依据，再选处置，并说明为什么另一种处置不合适。`);
     if(m){
-      if(m.q1Waste.postCount > 0) advice.push(`情境题 Q1 仍有 ${m.q1Waste.postCount}/${n} 人选择「扔掉」（前测 ${m.q1Waste.preCount}/${n}）：下节课用「先核对依据，再决定卖/加工/扔」角色扮演，专门减少把安全货误扔。`);
-      else advice.push(`情境题 Q1 误扔为 0/${n}：用家庭带回家卡把「先核对依据，再决定处置」带到家庭，巩固迁移。`);
+      if(m.q1Waste.postCount > 0) advice.push(mini
+        ? `情境题 Q1 仍有 ${m.q1Waste.postCount}/${n} 人选择「扔掉」（前测 ${m.q1Waste.preCount}/${n}）：下节课用「先看题面线索，再决定卖/加工/扔」角色扮演，专门减少把安全货误扔。`
+        : `情境题 Q1 仍有 ${m.q1Waste.postCount}/${n} 人选择「扔掉」（前测 ${m.q1Waste.preCount}/${n}）：下节课用「先核对依据，再决定卖/加工/扔」角色扮演，专门减少把安全货误扔。`);
+      else advice.push(mini
+        ? `情境题 Q1 误扔为 0/${n}：用家庭带回家卡把「先看线索，再决定卖/加工/扔」带到家庭，巩固迁移。`
+        : `情境题 Q1 误扔为 0/${n}：用家庭带回家卡把「先核对依据，再决定处置」带到家庭，巩固迁移。`);
     }
-    while(advice.length < 3) advice.push("下节课前用 2 分钟回顾「气味、外观、触感、日期、切开看」五种依据，再进入七日体验。");
+    while(advice.length < 3) advice.push(mini
+      ? "下节课前用 2 分钟回顾三选一：先看题面里的外观与已知信息，再选卖 / 加工 / 扔。"
+      : "下节课前用 2 分钟回顾「气味、外观、触感、日期、切开看」五种依据，再进入七日体验。");
     advice = advice.slice(0, 3);
   }
 
@@ -934,6 +991,7 @@ function buildTeacherReport(summary, settings, family, date){
         : `家庭参与份数：${famTotal} 份（线上 ${online} + 纸质 ${paper}）`
     },
     empty, tiny, smallSample, enough,
+    mode, mappingNote: "极简版三选一映射：直接卖→sell、加工出售→process、扔掉→discard；依据字段固定 none（不选、不计分、不记蒙对）。旧版五依据 10 计分点 FC1 回执仍按原口径统计。",
     means, perQuestion, topWrong, rawRows,
     family: { online, paper, total:famTotal },
     misconceptionMap: buildMisconceptionMap(sm),
@@ -945,7 +1003,7 @@ function pctTextForReport(v){
 }
 
 export {
-  FC, BASIS_IDS, ACTION_IDS, ENDING_IDS, QUESTION_BY_ITEM,
+  FC, BASIS_IDS, ACTION_IDS, NO_BASIS, ENDING_IDS, QUESTION_BY_ITEM,
   newAnonCode, newAttemptId, isValidAnonCode, isValidAttemptId,
   b64urlEncode, b64urlDecode,
   validPairAnswer, isAnswersComplete, answerArray, answersFromArray,

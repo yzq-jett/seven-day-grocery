@@ -21,6 +21,7 @@
     "test:degrade": "node tools/test-degrade.js",
     "test:mock": "node tools/test-mock-ai.js",
     "test:pages": "node tools/test-v428-pages.js",
+    "test:lesson": "node tools/test-lesson-mini.js",
     "test:v410": "node tools/test-v410.js",
     "test:v411": "node tools/test-v411.js",
     "test:foodclass": "node tools/test-foodclass.js",

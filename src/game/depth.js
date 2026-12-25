@@ -5,7 +5,7 @@
    - buildMisconceptionMap(summary)：教师报告「班级误区地图」（M1–M6 × 前后测、Top 3 错题、3 条再教学活动）。
    不碰 DOM / 网络 / localStorage。 */
 import { ITEMS } from "../data/items.js";
-import { QUESTIONS, FC } from "../data/foodclass.js";
+import { QUESTIONS, FC, ACTION_OPTIONS, MINI_ACTION_IDS } from "../data/foodclass.js";
 import {
   DEPTH_META, MISCONCEPTIONS, MISCONCEPTION_ROWS, MISCONCEPTION_IDS,
   SKILL_STATUS, SKILL_STATUS_LABELS, SKILL_STATUS_SHORT, JUDGMENT_SKILLS,
@@ -158,13 +158,20 @@ function buildMisconceptionMap(summary){
     note: DEPTH_TEXT.m6Note
   };
 
-  /* Top 3 错题 / 10 个计分点：Q1–Q5 × {依据, 处置} */
+  /* Top 3 错题 / 计分点：旧版 Q1–Q5 × {依据, 处置} 共 10 个；极简版只算处置 5 个。
+     极简版依据字段固定 none，不把未选依据误计为「依据错误」。 */
+  const miniMode = rows.length > 0 && rows.every(r => r.pre && r.post && r.pre.actionOnly && r.post.actionOnly);
+  const miniActionKey = q => q.actions
+    .filter(a => MINI_ACTION_IDS.includes(a))
+    .map(a => (ACTION_OPTIONS.find(x => x.id === a) || {}).label || a).join(" / ");
   const points = [];
   QUESTIONS.forEach((q, qi) => {
-    const dims = [
-      { dimension: "basis", dimensionLabel: "依据", ok: per => per.basisOk },
-      { dimension: "action", dimensionLabel: "处置", ok: per => per.actionOk }
-    ];
+    const dims = miniMode
+      ? [{ dimension: "action", dimensionLabel: "处置", ok: per => per.actionOk }]
+      : [
+        { dimension: "basis", dimensionLabel: "依据", ok: per => per.basisOk },
+        { dimension: "action", dimensionLabel: "处置", ok: per => per.actionOk }
+      ];
     dims.forEach((d, di) => {
       let preWrong = 0, postWrong = 0;
       rows.forEach(r => {
@@ -172,12 +179,12 @@ function buildMisconceptionMap(summary){
         if(!d.ok(r.post.per[qi])) postWrong++;
       });
       points.push({
-        order: qi * 2 + di,
+        order: qi * dims.length + di,
         questionId: q.id, itemId: q.itemId, itemLabel: `${q.id} ${q.name}`,
         dimension: d.dimension, dimensionLabel: d.dimensionLabel,
         preWrong, postWrong, deltaCount: postWrong - preWrong,
         postRate: n ? round1(postWrong / n * 100) : null,
-        answerKey: ANSWER_KEYS[q.itemId] || ""
+        answerKey: miniMode ? miniActionKey(q) : (ANSWER_KEYS[q.itemId] || "")
       });
     });
   });
@@ -219,14 +226,18 @@ function buildMisconceptionMap(summary){
     fixedLimitations: n >= FC.fullSample ? DEPTH_TEXT.n10_plus : (n >= FC.smallSample ? DEPTH_TEXT.n5_9 : ""),
     m6Note: DEPTH_TEXT.m6Note,
     m6RowNote: DEPTH_TEXT.m6RowNote,
-    tableFootnote: DEPTH_TEXT.tableFootnote,
-    top3Empty: DEPTH_TEXT.top3Empty,
+    tableFootnote: miniMode
+      ? "错误人数只按三选一处置行为判定；极简版不选依据，依据未测、不计入 Top 3。"
+      : DEPTH_TEXT.tableFootnote,
+    top3Empty: miniMode
+      ? "n<5，不生成 Top 3 排行；请直接查看 5 个计分点（三选一处置）的原始错误人数或逐人记录。"
+      : DEPTH_TEXT.top3Empty,
     activitiesNote: DEPTH_TEXT.activitiesNote
   };
 
   return {
     reportVersion: DEPTH_META.reportVersion,
-    n, tier,
+    n, tier, mode: miniMode ? "actionOnly" : "full", pointCount: points.length,
     showRates, showPpChanges, showTop3,
     enough, empty: n === 0, tiny: n > 0 && n < FC.smallSample,
     rows: misRows, m6, topErrors, allItemCounts, activities, notices

@@ -146,6 +146,7 @@
 .fc-group h3{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--c-ink-900)}
 .fc-group + .fc-group{margin-top:14px}
 .fc-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fc-mini-opts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fc-opt{
   display:flex;flex-direction:column;align-items:flex-start;gap:2px;
   min-height:52px;padding:8px 10px;border-radius:10px;
@@ -376,6 +377,7 @@
   .fc-h1{font-size:22px}
   .fc-lede{font-size:13.5px}
   .fc-opts{grid-template-columns:1fr 1fr}
+  .fc-mini-opts{grid-template-columns:1fr}
   .fc-opt{padding:8px;min-height:56px}
   .fc-opt b{font-size:13px}
   .fc-opt small{font-size:12px}

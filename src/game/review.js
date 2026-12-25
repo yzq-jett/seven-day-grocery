@@ -27,7 +27,8 @@ function basisStats(log){
   };
 }
 
-function buildReview(log){
+function buildReview(log, opts){
+  const mini = !!(opts && opts.mini);
   const list = Array.isArray(log) ? log.filter(Boolean) : [];
   const errors = list.filter(x => !x.correct);
   const waste = list.filter(x => x.waste);
@@ -37,9 +38,9 @@ function buildReview(log){
   if(errors.some(x => x.truth === "toxin")) tips.push(`毒素型：加工/出售都救不回来，只有丢弃或退货（前 ${V410.RETURN_LAST_DAY} 天可退：利润 −${V410.RETURN_COST}、供货商信誉 −${V410.RETURN_TRUST_PENALTY}）。`);
   if(errors.some(x => x.truth === "microbe")) tips.push("微生物型：加工能灭活，直接卖等于把活菌送出去。");
   if(errors.some(x => x.truth === "borderline")) tips.push("临界货只适合当天处理，别留到明天。");
-  if(waste.length) tips.push("好货被扔也会掉信任；拿不准先送检或翻手册。");
-  if(basis.guessedRight) tips.push(`有 ${basis.guessedRight} 件是「蒙对」：处置对了，但判断依据没选对。下次先选能验证的依据，再拍板。`);
-  if(!tips.length) tips.push("这局没有安全误判；继续用送检确认高风险货，别只凭外观。");
+  if(waste.length) tips.push(mini ? "好货被扔也会掉信任；先看清题面有没有明确变质迹象。" : "好货被扔也会掉信任；拿不准先送检或翻手册。");
+  if(!mini && basis.guessedRight) tips.push(`有 ${basis.guessedRight} 件是「蒙对」：处置对了，但判断依据没选对。下次先选能验证的依据，再拍板。`);
+  if(!tips.length) tips.push(mini ? "这局没有安全误判；继续先看题面线索，再选卖 / 加工 / 扔，别只凭外观。" : "这局没有安全误判；继续用送检确认高风险货，别只凭外观。");
   return { errors, waste, tips, total:list.length, correct:list.length - errors.length, basis };
 }
 

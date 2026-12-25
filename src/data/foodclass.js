@@ -30,6 +30,12 @@ const ACTION_OPTIONS = [
   { id: "keep", label: "先放着", hint: "留到明天，明天再处理" }
 ];
 
+/* v4.28 极简课堂版：每个样品只给三个动作（卖 / 加工 / 扔）。
+   FC1- 兼容编码时，依据字段固定写 NO_BASIS（"none"），表示该版不选依据、不计依据分。 */
+const NO_BASIS = "none";
+const MINI_ACTION_IDS = ["sell", "process", "discard"];
+const MINI_ACTION_OPTIONS = MINI_ACTION_IDS.map(id => ACTION_OPTIONS.find(a => a.id === id));
+
 /* 规范顺序固定 Q1..Q5；数据与回执一律按此顺序，界面展示顺序可换 */
 const QUESTIONS = [
   {
@@ -118,15 +124,16 @@ const FEEDBACK_QUESTIONS = [
 ];
 
 const RULES_CARDS = [
-  "先选依据，再选处置。依据和处置分开记分；处置对、依据错，会记为「蒙对」。",
-  "7 天、23 次判断。前 5 天每天 3 份；第 6 天到 5 份但只来得及处理 3 份，余下 2 份带到第 7 天，第 7 天再到 3 份。",
-  "可以送检、问供货商、翻手册。本课堂不调用 AI，也不会联网提交任何数据。",
+  "极简版：每个样品只选一个动作——卖 / 加工 / 扔。不选依据，也不需要获取情报。",
+  "7 天、23 次判断。前 5 天每天 3 份；第 6 天 5 份也要当天处理完；第 7 天 3 份。",
+  "每份货的题面、外观与已知信息都会直接给出；本课堂不调用 AI，也不会联网提交任何数据。",
   "日终复盘可以快速翻过；约 26 分钟会有一次时间提醒。"
 ];
 
 const BANNED_WORDS = ["证明有效", "显著提升", "显著", "p<", "杜绝浪费", "根治", "100% 有效", "治愈", "保证安全", "大规模", "所有学生"];
 
 export {
-  FC, BASIS_OPTIONS, ACTION_OPTIONS, QUESTIONS, PRE_ORDER, POST_ORDER,
+  FC, BASIS_OPTIONS, ACTION_OPTIONS, NO_BASIS, MINI_ACTION_IDS, MINI_ACTION_OPTIONS,
+  QUESTIONS, PRE_ORDER, POST_ORDER,
   LIKERT_LABELS, FEEDBACK_QUESTIONS, RULES_CARDS, BANNED_WORDS
 };

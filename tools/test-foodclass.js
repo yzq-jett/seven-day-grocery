@@ -2,11 +2,11 @@
    覆盖：评分 / FC1- 回执编解码与校验 / 试吃关 M6 可选字段兼容 / 去重合并 /
         0 次判断「未完成」/ 教师报告分档与误区地图。纯逻辑，不依赖浏览器。 */
 import { ITEMS } from "../src/data/items.js";
-import { QUESTIONS, FC } from "../src/data/foodclass.js";
+import { QUESTIONS, FC, NO_BASIS, MINI_ACTION_IDS, MINI_ACTION_OPTIONS } from "../src/data/foodclass.js";
 import {
   scoreAnswers, buildGameSummary, buildReceipt, parseReceipt, validatePayload,
   previewReceiptImport, mergeReceipts, buildLocalRecord, summarizeClassroom,
-  buildTeacherReport, buildReceiptPayload
+  buildTeacherReport, buildReceiptPayload, buildSummaryText
 } from "../src/game/foodclass.js";
 
 const results = [];
@@ -117,6 +117,105 @@ const n0 = buildTeacherReport(summarizeClassroom([]), {}, { online: 0, paper: nu
 check("教师报告：n=0 显示空态，不给 0% 指标",
   n0.empty === true && n0.means === null && n0.perQuestion.length === 5
   && n0.advice[0].includes("先完成前测"));
+
+/* ---------- 7. v4.28 极简课堂三选一：FC1 兼容映射与统计口径 ---------- */
+const miniAccept = q => q.actions.find(a => MINI_ACTION_IDS.includes(a));
+const miniGoodAnswers = {};
+QUESTIONS.forEach(q => { miniGoodAnswers[q.itemId] = [NO_BASIS, miniAccept(q)]; });
+const miniWrongAnswers = {};
+QUESTIONS.forEach(q => { miniWrongAnswers[q.itemId] = [NO_BASIS, q.actions.includes("sell") ? "discard" : "sell"]; });
+
+check("极简版：动作选项正好是卖 / 加工 / 扔三项",
+  MINI_ACTION_OPTIONS.length === 3
+  && MINI_ACTION_OPTIONS.map(a => a.id).join(",") === "sell,process,discard");
+
+const sMini = scoreAnswers(miniGoodAnswers);
+check("极简版评分：仅处置计分（5/5），依据未测不计、不记蒙对",
+  sMini.actionOnly === true && sMini.action === 5 && sMini.basis === 0
+  && sMini.total === 5 && sMini.both === 5 && sMini.guessed === 0 && sMini.maxPoints === 5,
+  `basis=${sMini.basis} action=${sMini.action} total=${sMini.total} guessed=${sMini.guessed}`);
+const sMiniWrong = scoreAnswers(miniWrongAnswers);
+check("极简版评分：全错时处置 0/5、Q1 误扔计 1、不误记蒙对",
+  sMiniWrong.action === 0 && sMiniWrong.total === 0 && sMiniWrong.both === 0
+  && sMiniWrong.guessed === 0 && sMiniWrong.q1Waste === 1);
+check("极简版编码：依据字段仅接受 none 或旧版五依据",
+  validatePayload({
+    v: 1, aid: "fcl_20261223_abcd_123456", id: "K-ABCD", d: "2026-12-23",
+    pre: QUESTIONS.map(q => [NO_BASIS, miniAccept(q)]),
+    post: QUESTIONS.map(q => [NO_BASIS, miniAccept(q)]),
+    fb: null, game: null
+  }) === "");
+
+const miniGame = {
+  status: "ended", daysCompleted: 7, judgments: 23, endedEarly: false,
+  endingId: "steady", endingTitle: "稳", grade: "A",
+  basisAnswered: 0, basisCorrect: 0, disposalCorrect: 20, bothCorrect: 0,
+  guessedRight: 0, safeSeen: 5, wasteSafe: 1, accidents: 1, H: 10, P: 20, T: 30,
+  intelUsed: 0, durationSec: 1200,
+  wrongByType: { safe: 1, borderline: 0, microbe: 1, toxin: 0, lethal: 0 }
+};
+const miniCodes = ["K-AAAA", "K-BBBB", "K-CCCC", "K-DDDD", "K-EEEE"];
+const miniRecords = miniCodes.map((code, i) => ({
+  ...record,
+  attemptId: `fcl_20261223_abcd_12345${i}`,
+  anonCode: code,
+  pre: { answers: miniGoodAnswers },
+  post: { answers: miniGoodAnswers },
+  game: miniGame
+}));
+const miniCode = buildReceipt(miniRecords[0]);
+const miniParsed = parseReceipt(miniCode);
+check("极简版回执：FC1- 可生成并解析，答案编码为 [none, 动作]",
+  miniParsed.ok && miniParsed.payload.pre.length === 5
+  && miniParsed.payload.pre.every(pair => pair[0] === NO_BASIS)
+  && miniParsed.payload.post.every(pair => MINI_ACTION_IDS.includes(pair[1])),
+  miniParsed.ok ? "" : miniParsed.reason);
+const miniPreview = previewReceiptImport(miniCode, []);
+check("极简版回执：可被教师端导入为有效记录，游戏摘要 ba=0 保留",
+  miniPreview.valid === 1 && miniPreview.added === 1 && miniPreview.records.length === 1
+  && miniPreview.records[0].game && miniPreview.records[0].game.basisAnswered === 0
+  && miniPreview.records[0].game.disposalCorrect === 20);
+
+const miniSummary = summarizeClassroom(miniRecords);
+check("极简版汇总：mode=actionOnly，判断按 5 分制，依据指标为未测（null）",
+  miniSummary.n === 5 && miniSummary.mode === "actionOnly"
+  && miniSummary.metrics.maxPoints === 5
+  && miniSummary.metrics.judge.pre === 100 && miniSummary.metrics.judge.post === 100
+  && miniSummary.metrics.action.pre === 100
+  && miniSummary.metrics.basis.pre === null && miniSummary.metrics.basis.post === null
+  && miniSummary.metrics.guessedPost === 0);
+check("极简版游戏统计：无依据记录时按三选一处置准确率计算",
+  miniSummary.game.n === 5 && miniSummary.game.actionOnly === true
+  && Math.abs(miniSummary.game.judgeAccuracy - 20 / 23 * 100) < 0.01
+  && miniSummary.game.disposalAccuracy === miniSummary.game.judgeAccuracy,
+  `judgeAccuracy=${miniSummary.game.judgeAccuracy}`);
+
+const miniReport = buildTeacherReport(miniSummary, { className: "极简测试班" }, { online: 5, paper: null });
+check("极简版教师报告：口径兼容，均分 5 分制、依据留空为 null",
+  miniReport.mode === "actionOnly" && miniReport.means !== null
+  && miniReport.means.judgePre === 100 && miniReport.means.basisPre === null
+  && miniReport.means.actionPre === 100
+  && miniReport.mappingNote.includes("sell") && miniReport.mappingNote.includes("none"));
+check("极简版误区地图：仅统计 5 个处置计分点，Q5 答案键只列三选一动作",
+  miniReport.misconceptionMap.mode === "actionOnly"
+  && miniReport.misconceptionMap.pointCount === 5
+  && miniReport.misconceptionMap.allItemCounts.length === 5
+  && miniReport.perQuestion[4].actionLabel === "扔掉"
+  && miniReport.perQuestion[4].basisLabel.includes("未选依据"));
+const miniText = buildSummaryText(miniSummary, { className: "极简测试班" });
+check("极简版摘要：写明三选一与 none 映射，不出现未测依据的错误百分比",
+  miniText.includes("极简版三选一") && miniText.includes("none")
+  && !/依据得分率：\d/.test(miniText));
+
+/* 旧版五依据记录仍按原口径（full / 10 分制）汇总，不被极简版影响 */
+const oldSummary = summarizeClassroom([record, { ...record, attemptId: "fcl_20261223_abcd_654322", anonCode: "K-EFGI" }]);
+const oldReport = buildTeacherReport(oldSummary, { className: "旧版测试班" }, { online: 2, paper: null });
+check("兼容：旧版五依据记录仍为 full 口径、10 分制、依据有值",
+  oldSummary.mode === "full" && oldReport.mode === "full"
+  && oldSummary.metrics.maxPoints === 10
+  && oldSummary.metrics.basis.pre === 100
+  && oldReport.misconceptionMap.mode === "full"
+  && oldReport.misconceptionMap.pointCount === 10);
 
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);

@@ -4,7 +4,7 @@
    - 只使用 qcr_foodclass_v1 与 qcr_foodclass_run_v1；
    - 前测/后测 DOM 不出现真实状态、病害名、答案键、解释、出处或得分；
    - 复用正式对局的题面、判定、日终复盘与结局；课堂只在入口与收尾做隔离。 */
-import { FC, BASIS_OPTIONS, ACTION_OPTIONS, QUESTIONS, PRE_ORDER, POST_ORDER, LIKERT_LABELS, FEEDBACK_QUESTIONS, RULES_CARDS } from "../data/foodclass.js";
+import { FC, BASIS_OPTIONS, ACTION_OPTIONS, NO_BASIS, MINI_ACTION_IDS, MINI_ACTION_OPTIONS, QUESTIONS, PRE_ORDER, POST_ORDER, LIKERT_LABELS, FEEDBACK_QUESTIONS, RULES_CARDS } from "../data/foodclass.js";
 import { VERSION } from "../config.js";
 import { ending } from "../game/ending.js";
 import { buildRunImpact } from "../game/impact.js";
@@ -189,9 +189,9 @@ function openLessonLanding(){
           <p class="fc-lede">约 45 分钟：5 题前测 → 30 分钟七日经营 → 5 题后测 → 课堂结果。不是考试，不排名；所有记录只留在这台设备。</p>
           <div class="fc-tags"><span>约 45 分钟</span><span>不需要登录</span><span>数据只留本机</span><span>不接后端</span></div>
           <div class="fc-steps">
-            <div class="fc-step"><b>1</b><div><strong>前测 · 约 4 分钟</strong><p>5 个食品情境，凭直觉选依据和处置；不公布答案。</p></div></div>
-            <div class="fc-step"><b>2</b><div><strong>体验 · 约 30 分钟</strong><p>经营七天、做 23 次判断；固定货单，不调用 AI，不影响你的正式存档。</p></div></div>
-            <div class="fc-step"><b>3</b><div><strong>后测与结果 · 约 8 分钟</strong><p>再做同一组题（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。</p></div></div>
+            <div class="fc-step"><b>1</b><div><strong>前测 · 约 4 分钟</strong><p>5 个食品情境，每题只选卖 / 加工 / 扔；不公布答案。</p></div></div>
+            <div class="fc-step"><b>2</b><div><strong>体验 · 约 30 分钟</strong><p>经营七天、做 23 次判断；每个样品只选卖 / 加工 / 扔，不查情报；固定货单，不调用 AI，不影响你的正式存档。</p></div></div>
+            <div class="fc-step"><b>3</b><div><strong>后测与结果 · 约 8 分钟</strong><p>再做同一组三选一（顺序不同），填 5 题匿名反馈，查看本次课堂的真实变化。</p></div></div>
           </div>
           ${active ? `<p class="fc-resume">上次停在：${esc(stageLabel)}。继续会接着上次进度；重新开始会清除未完成进度，不影响已完成的课堂记录。</p>` : ""}
         </div>
@@ -248,8 +248,8 @@ function renderPreIntro(run){
     <main class="fc-card fc-narrow">
       <h1 class="fc-h1">先凭直觉，做 5 道情境题。</h1>
       <ul class="fc-list">
-        <li>每题两问：先选<b>最直接、最能支持判断的一条依据</b>，再选<b>最佳处置</b>。</li>
-        <li>最佳处置 = 既不让有风险的货进入餐桌，也不白白浪费还能安全救回的货。</li>
+        <li>极简版：每题只选一个处理动作——<b>卖 / 加工 / 扔</b>；不选依据，也不用查情报。</li>
+        <li>最佳动作 = 既不让有风险的货进入餐桌，也不白白浪费还能安全救回的货。</li>
         <li>前测不公布对错，也不会显示得分；请不要查资料或和同学讨论。</li>
         <li>不确定也可以选最接近的一项，不要空着。</li>
       </ul>
@@ -282,7 +282,7 @@ function renderPostIntro(run){
     </div>
     <main class="fc-card fc-narrow">
       <h1 class="fc-h1">再做一次同样的 5 个情境题。</h1>
-      <p class="fc-lede">题目和刚才相同，顺序不同。请独立作答，不翻看前测，不和同学讨论。提交后先填一份匿名反馈，再一起看讲解。</p>
+      <p class="fc-lede">题目和刚才相同，顺序不同；仍然每题只选卖 / 加工 / 扔。请独立作答，不翻看前测，不和同学讨论。提交后先填一份匿名反馈，再一起看讲解。</p>
       <div class="fc-actions">
         <button class="btn fc-primary" id="fcPostStart" type="button">开始后测</button>
         <button class="fc-linkbtn" id="fcPostBack" type="button">返回课堂首页（进度自动保留）</button>
@@ -312,17 +312,23 @@ function renderQuiz(kind){
   const state = run[kind] || { answers:{}, cursor:0 };
   run[kind] = state;
   if(!state.answers) state.answers = {};
+  /* 兼容升级前留下的旧版五选一进行中答案：统一迁成极简版 [none, 三选一动作]；退货/先放着需重选 */
+  Object.keys(state.answers).forEach(id => {
+    const p = state.answers[id];
+    if(!Array.isArray(p) || !p[1]) return;
+    if(MINI_ACTION_IDS.includes(p[1])) state.answers[id] = [NO_BASIS, p[1]];
+    else delete state.answers[id];
+  });
   let cursor = Number.isInteger(state.cursor) ? state.cursor : 0;
   cursor = Math.max(0, Math.min(order.length - 1, cursor));
   state.cursor = cursor;
   const itemId = order[cursor];
   const q = qByItem(itemId);
   const pair = getPair(state.answers, itemId);
-  const pickedBasis = pair[0] && BASIS_OPTIONS.some(b => b.id === pair[0]) ? pair[0] : null;
-  const pickedAction = pair[1] && ACTION_OPTIONS.some(a => a.id === pair[1]) ? pair[1] : null;
-  const pickedText = pickedBasis
-    ? `已选：${esc(fieldLabel(pickedBasis))}${pickedAction ? " · " + esc(actionLabel(pickedAction)) : " · 待选处置"}`
-    : "还没选：先选判断依据，处置按钮才会亮起";
+  const pickedAction = pair[1] && MINI_ACTION_OPTIONS.some(a => a.id === pair[1]) ? pair[1] : null;
+  const pickedText = pickedAction
+    ? `已选：${esc(actionLabel(pickedAction))}`
+    : "还没选：请选卖 / 加工 / 扔中的一个";
   const isLast = cursor === order.length - 1;
   const dots = order.map((id, i) => {
     const p = getPair(state.answers, id);
@@ -346,24 +352,16 @@ function renderQuiz(kind){
         <div class="fc-info-chips">${q.info.map(x => `<span>${esc(x)}</span>`).join("")}</div>
       </section>
       <section class="fc-card fc-acard">
-        <div class="fc-group" role="group" aria-label="最直接的判断依据（五选一）">
-          <h3>① 最直接的判断依据（单选）</h3>
-          <div class="fc-opts fc-basis-opts">
-            ${BASIS_OPTIONS.map(b => `<button class="fc-opt${pickedBasis === b.id ? " on" : ""}" type="button" data-b="${b.id}" aria-pressed="${pickedBasis === b.id ? "true" : "false"}">
-              <b>${esc(b.label)}</b><small>${esc(b.hint)}</small>
-            </button>`).join("")}
-          </div>
-        </div>
-        <div class="fc-group" role="group" aria-label="最佳处置（五选一）">
-          <h3>② 最佳处置（单选，先选依据后可选）</h3>
-          <div class="fc-opts fc-action-opts">
-            ${ACTION_OPTIONS.map(a => `<button class="fc-opt${pickedAction === a.id ? " on" : ""}" type="button" data-a="${a.id}" ${!pickedBasis ? "disabled" : ""} aria-pressed="${pickedAction === a.id ? "true" : "false"}">
+        <div class="fc-group" role="group" aria-label="处理动作（三选一：卖 / 加工 / 扔）">
+          <h3>你会怎么处理这份样品？（三选一）</h3>
+          <div class="fc-opts fc-action-opts fc-mini-opts">
+            ${MINI_ACTION_OPTIONS.map(a => `<button class="fc-opt${pickedAction === a.id ? " on" : ""}" type="button" data-a="${a.id}" aria-pressed="${pickedAction === a.id ? "true" : "false"}">
               <b>${esc(a.label)}</b><small>${esc(a.hint)}</small>
             </button>`).join("")}
           </div>
         </div>
         <p class="fc-picked" id="fcPicked" aria-live="polite">${pickedText}</p>
-        <p class="fc-quiz-note">${isPre ? "前测不公布对错，也不会显示得分；请独立作答。" : "提交后先填反馈，再显示答案与讲解。"}</p>
+        <p class="fc-quiz-note">${isPre ? "极简版只选动作，不选依据；前测不公布对错，也不会显示得分。" : "提交后先填反馈，再显示答案与讲解。"}</p>
         <div class="fc-quiz-nav">
           <button class="btn ghost" id="fcPrev" type="button" ${cursor === 0 ? "disabled" : ""}>← 上一题</button>
           <button class="btn fc-primary" id="fcNext" type="button">${isLast ? (isPre ? "提交前测" : "提交后测") : "下一题 →"}</button>
@@ -373,21 +371,10 @@ function renderQuiz(kind){
   </div>`;
 
   document.getElementById("fcQuizExit").onclick = () => { sfxTap(); saveRun(run); openLessonLanding(); };
-  app.querySelectorAll(".fc-basis-opts .fc-opt").forEach(btn => {
-    btn.onclick = () => {
-      sfxTap();
-      const old = getPair(state.answers, itemId);
-      const keepAction = old[1] && ACTION_OPTIONS.some(a => a.id === old[1]) ? old[1] : null;
-      state.answers[itemId] = [btn.dataset.b, keepAction];
-      saveRun(run);
-      renderQuiz(kind);
-    };
-  });
   app.querySelectorAll(".fc-action-opts .fc-opt").forEach(btn => {
     btn.onclick = () => {
-      if(btn.disabled || !pickedBasis) return;
       sfxTap();
-      state.answers[itemId] = [pickedBasis, btn.dataset.a];
+      state.answers[itemId] = [NO_BASIS, btn.dataset.a];
       saveRun(run);
       renderQuiz(kind);
     };
@@ -408,10 +395,10 @@ function submitQuiz(kind, run){
   const state = run[kind];
   const missing = countUnanswered(state.answers);
   if(missing > 0){
-    /* 5 题都要有依据 + 处置，回执才能完整配对；未答完留在当前页并提示 */
+    /* 5 题都要选一个动作，回执才能完整配对；未答完留在当前页并提示 */
     const picked = document.getElementById("fcPicked");
     if(picked){
-      picked.textContent = `还有 ${missing} 题未作答：每题的依据和处置都要选，答完 5 题才能提交。`;
+      picked.textContent = `还有 ${missing} 题未作答：每题选卖 / 加工 / 扔中的一个，答完 5 题才能提交。`;
       picked.classList.add("err");
     }
     return;
@@ -443,7 +430,7 @@ function renderPreDone(run){
     </div>
     <main class="fc-card fc-narrow">
       <h1 class="fc-h1">答案先不公布，现在去开店。</h1>
-      <p class="fc-lede">接下来 30 分钟，你是小区净菜店的店主。先看依据，再做处置——有些后果，要过两三天才找上门。</p>
+      <p class="fc-lede">接下来 30 分钟，你是小区净菜店的店主。每份货只选一个动作：卖 / 加工 / 扔——有些后果，要过两三天才找上门。</p>
       <div class="fc-rules">
         ${RULES_CARDS.map((r, i) => `<div class="fc-rule"><b>${i + 1}</b><p>${esc(r)}</p></div>`).join("")}
       </div>
@@ -512,8 +499,12 @@ function renderLessonEndingFromSummary(run){
 function drawLessonEnding(run, e, summary, state){
   setS(null);
   const earlyText = "这次经营提前结束了——在游戏里试错，比在餐桌上犯错便宜。去做后测。";
-  const review = state && Array.isArray(state.log) ? buildReview(state.log) : null;
+  const review = state && Array.isArray(state.log) ? buildReview(state.log, { mini:true }) : null;
   const bs = review ? review.basis : null;
+  const actionOnlyGame = summary && Number(summary.judgments) > 0 && Number(summary.basisAnswered) === 0;
+  const gameDisposalPct = summary && summary.judgments
+    ? Math.round(summary.disposalCorrect / summary.judgments * 100)
+    : null;
   const runImp = state && Array.isArray(state.log) ? buildRunImpact(state.log) : null;
   app.innerHTML = `<div class="fc-page fc-ending-page">
     <div class="fc-topbar">
@@ -534,7 +525,7 @@ function drawLessonEnding(run, e, summary, state){
         <div><b>${summary.H == null ? "—" : summary.H}</b><span>健康</span></div>
         <div><b>${summary.P == null ? "—" : summary.P}</b><span>利润</span></div>
         <div><b>${summary.T == null ? "—" : summary.T}</b><span>信任</span></div>
-        <div><b>${summary.bothCorrect}/${summary.basisAnswered}</b><span>判断准确率（依据与处置都对）</span></div>
+        <div><b>${actionOnlyGame ? `${summary.disposalCorrect}/${summary.judgments}` : `${summary.bothCorrect}/${summary.basisAnswered}`}</b><span>${actionOnlyGame ? "处置正确（三选一）" : "判断准确率（依据与处置都对）"}</span></div>
       </div>
       <div class="fc-actions">
         <button class="btn fc-primary" id="lessonPostBtn" type="button">去做后测</button>
@@ -542,7 +533,11 @@ function drawLessonEnding(run, e, summary, state){
       </div>
       <p class="fc-meta-line">本局只用于课堂，不影响你的正式存档与成就。</p>
       <section class="fc-ending-review" id="lessonReviewSec" hidden>
-        ${bs && bs.answered ? `<p class="fc-review-line"><b>判断准确率（处置与依据都对）${bs.judgeAccuracy}%</b> · 依据正确 ${bs.basisCorrect}/${bs.answered} · 处置正确 ${bs.disposalCorrect}/${bs.total}${bs.guessedRight ? ` · 蒙对 ${bs.guessedRight} 件` : ""}</p>` : `<p class="fc-review-line"><b>判断准确率</b>：本局没有记录判断依据。</p>`}
+        ${bs && bs.answered
+          ? `<p class="fc-review-line"><b>判断准确率（处置与依据都对）${bs.judgeAccuracy}%</b> · 依据正确 ${bs.basisCorrect}/${bs.answered} · 处置正确 ${bs.disposalCorrect}/${bs.total}${bs.guessedRight ? ` · 蒙对 ${bs.guessedRight} 件` : ""}</p>`
+          : (actionOnlyGame
+            ? `<p class="fc-review-line"><b>三选一处置正确 ${summary.disposalCorrect}/${summary.judgments}${gameDisposalPct == null ? "" : `（${gameDisposalPct}%）`}</b> · 极简版不选依据</p>`
+            : `<p class="fc-review-line"><b>判断准确率</b>：本局没有记录判断依据。</p>`)}
         ${review ? `<p class="fc-review-line">${review.total} 次判断，判错 ${review.errors.length} 件${review.waste.length ? ` · 误扔 ${review.waste.length} 件` : ""}</p>` : ""}
         ${review && review.errors.length ? `<ul class="fc-review-list">${review.errors.slice(0, 8).map(x => `<li><b>第 ${x.day} 天 · ${esc(x.id)}</b>：${esc(x.note || "")}</li>`).join("")}</ul>` : ""}
         ${review ? `<div class="fc-review-tips">${review.tips.map(t => `<p>· ${esc(t)}</p>`).join("")}</div>` : ""}
@@ -677,6 +672,8 @@ function renderSummary(run, opts){
   const post = scoreAnswers(record.post && record.post.answers);
   const receipt = buildReceipt(record);
   const stored = !!store.records.find(r => r && r.attemptId === run.attemptId);
+  const mini = pre.actionOnly && post.actionOnly;
+  const preMax = pre.maxPoints || 10, postMax = post.maxPoints || 10;
   const delta = post.total - pre.total;
   let changeText = "";
   if(delta > 0) changeText = `后测比前测多对了 ${delta} 个计分点。`;
@@ -685,10 +682,14 @@ function renderSummary(run, opts){
   const q1Pre = pre.q1Waste === 1 ? "是" : "否";
   const q1Post = post.q1Waste === 1 ? "是" : "否";
   const explain = QUESTIONS.map(q => {
-    const acceptable = q.actions.map(a => actionLabel(a)).join(" / ");
+    const miniActions = q.actions.filter(a => MINI_ACTION_IDS.includes(a));
+    const acceptable = (mini ? miniActions : q.actions).map(a => actionLabel(a)).join(" / ");
+    const actionLine = mini
+      ? `<p><b>可接受动作（三选一）：</b>${esc(acceptable)}${q.actions.length > 1 ? "（极简版只给扔掉，计正确）" : ""}</p>`
+      : `<p><b>首选依据：</b>${esc(fieldLabel(q.basis))}　<b>可接受处置：</b>${esc(acceptable)}${q.actions.length > 1 ? "（退货为首选，扔掉亦计正确）" : ""}</p>`;
     return `<div class="fc-explain-item">
       <h4>${q.id} · ${esc(q.name)} <span class="fc-truth-tag">${esc(q.truthLabel)}</span></h4>
-      <p><b>首选依据：</b>${esc(fieldLabel(q.basis))}　<b>可接受处置：</b>${esc(acceptable)}${q.actions.length > 1 ? "（退货为首选，扔掉亦计正确）" : ""}</p>
+      ${actionLine}
       <p><b>为什么：</b>${esc(q.why)}</p>
       <p><b>常见误区：</b>${esc(q.misconception)}</p>
       <p><b>出处 / 证据等级：</b>${esc(q.source)} · ${esc(q.level)}${q.sourceNote ? `（${esc(q.sourceNote)}）` : ""}</p>
@@ -702,12 +703,14 @@ function renderSummary(run, opts){
     <main class="fc-card fc-summary-card">
       ${(!stored || o.saved === false) ? `<p class="fc-warn">本机存储不可用：请不要刷新页面；完成后立即复制回执。</p>` : ""}
       <div class="fc-score-big">
-        <span>前测 <b>${pre.total}</b> / 10</span>
+        <span>前测 <b>${pre.total}</b> / ${preMax}</span>
         <span class="fc-arrow" aria-hidden="true">→</span>
-        <span>后测 <b>${post.total}</b> / 10</span>
+        <span>后测 <b>${post.total}</b> / ${postMax}</span>
       </div>
-      <p class="fc-score-sub">依据 ${pre.basis}/5 → ${post.basis}/5 · 处置 ${pre.action}/5 → ${post.action}/5 · 两问都对 ${pre.both}/5 → ${post.both}/5</p>
-      <p class="fc-score-sub">后测「蒙对」：${post.guessed} 题（处置对，依据没选对）</p>
+      ${mini
+        ? `<p class="fc-score-sub">极简版三选一：处置 ${pre.action}/5 → ${post.action}/5 · 依据未测（不选依据、不记蒙对）</p>`
+        : `<p class="fc-score-sub">依据 ${pre.basis}/5 → ${post.basis}/5 · 处置 ${pre.action}/5 → ${post.action}/5 · 两问都对 ${pre.both}/5 → ${post.both}/5</p>
+      <p class="fc-score-sub">后测「蒙对」：${post.guessed} 题（处置对，依据没选对）</p>`}
       <p class="fc-change-line">${esc(changeText)}</p>
       <div class="fc-q1-box">
         <b>情境题误扔</b>
@@ -724,7 +727,7 @@ function renderSummary(run, opts){
           <button class="btn ghost" id="fcCopyReceipt" type="button">${icon("copy")} 复制回执</button>
           <button class="btn ghost" id="fcDownloadReceipt" type="button">下载回执 .txt</button>
         </div>
-        <p class="fc-receipt-note">只含匿名编号、选项、游戏汇总与 5 题反馈，不含姓名。</p>
+        <p class="fc-receipt-note">只含匿名编号、选项、游戏汇总与 5 题反馈，不含姓名。${mini ? "极简版选项只含卖 / 加工 / 扔，依据字段固定记为 none。" : ""}</p>
         <p class="fc-copy-msg" id="fcCopyMsg" role="status" aria-live="polite"></p>
       </section>
       <div class="fc-actions">
@@ -825,6 +828,28 @@ function q1WasteCard(summary){
 
 function rawTableHTML(summary){
   if(!summary.rows.length) return `<p class="fc-empty-line">暂无可列出的原始记录。</p>`;
+  const mini = summary.mode === "actionOnly";
+  if(mini){
+    return `<div class="fc-table-wrap"><table class="fc-table fc-raw-table">
+      <caption>逐人原始记录（匿名编号，极简版三选一）</caption>
+      <thead><tr>
+        <th>编号</th><th>前测处置</th><th>前测总分（/5）</th>
+        <th>后测处置</th><th>后测总分（/5）</th>
+        <th>Q1 误扔（前/后）</th><th>体验</th>
+      </tr></thead>
+      <tbody>${summary.rows.map(r => {
+        const rec = r.record, g = rec.game || {};
+        const statusTxt = g.status === "stopped" ? "提前停止" : (g.status === "ended" && Number(g.daysCompleted) >= 7 ? "完整 7 天" : "提前结束");
+        return `<tr>
+          <td>${esc(rec.anonCode || "—")}</td>
+          <td>${r.pre.action}/5</td><td>${r.pre.total}/5</td>
+          <td>${r.post.action}/5</td><td>${r.post.total}/5</td>
+          <td>${r.pre.q1Waste ? "是" : "否"} / ${r.post.q1Waste ? "是" : "否"}</td>
+          <td>${esc(statusTxt)}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  }
   return `<div class="fc-table-wrap"><table class="fc-table fc-raw-table">
     <caption>逐人原始记录（匿名编号，原始计数）</caption>
     <thead><tr>
@@ -848,8 +873,10 @@ function rawTableHTML(summary){
 
 function dumbbellHTML(summary){
   const rows = summary.n <= 20 ? summary.rows : summary.rows.slice(0, 20);
+  const maxPoints = summary.mode === "actionOnly" ? 5 : 10;
   const rowHTML = r => {
-    const prePct = r.pre.total / 10 * 100, postPct = r.post.total / 10 * 100;
+    const preMax = r.pre.actionOnly ? 5 : 10, postMax = r.post.actionOnly ? 5 : 10;
+    const prePct = r.pre.total / preMax * 100, postPct = r.post.total / postMax * 100;
     const g = r.record.game || {};
     const tag = g.status === "stopped" ? `<em class="fc-mini-tag">提前停止</em>` : (g.endedEarly ? `<em class="fc-mini-tag">提前结束</em>` : "");
     return `<div class="fc-dumb-row">
@@ -859,10 +886,10 @@ function dumbbellHTML(summary){
         <i class="fc-dumb-pre" style="left:${prePct.toFixed(1)}%"></i>
         <i class="fc-dumb-post" style="left:${postPct.toFixed(1)}%"></i>
       </div>
-      <span class="fc-dumb-val">${r.pre.total}/10 → ${r.post.total}/10</span>
+      <span class="fc-dumb-val">${r.pre.total}/${preMax} → ${r.post.total}/${postMax}</span>
     </div>`;
   };
-  return `<div class="fc-dumb" role="img" aria-label="逐人前后测变化（0–100%）">
+  return `<div class="fc-dumb" role="img" aria-label="逐人前后测变化（0–100%，极简版按 ${maxPoints} 分制）">
     <div class="fc-legend"><span><i class="fc-lg-pre"></i>前测</span><span><i class="fc-lg-post"></i>后测</span><span class="fc-legend-note">0%</span><span class="fc-legend-note">100%</span></div>
     ${rows.map(rowHTML).join("")}
     ${summary.rows.length > 20 ? `<p class="fc-more-note">其余 ${summary.rows.length - 20} 人已折叠，完整明细见下方表格。</p>` : ""}
@@ -870,6 +897,17 @@ function dumbbellHTML(summary){
 }
 
 function perQuestionHTML(summary){
+  if(summary.mode === "actionOnly"){
+    return `<div class="fc-table-wrap"><table class="fc-table">
+      <caption>分题前后对比（三选一处置命中人数 / 样本数，百分比见括号）</caption>
+      <thead><tr><th>题目</th><th>处置命中 · 前 → 后</th><th>正确动作（三选一）</th></tr></thead>
+      <tbody>${summary.perQuestion.map(q => `<tr>
+        <td><b>${q.id}</b> ${esc(q.name)}</td>
+        <td>${q.preAction}/${summary.n}（${pctText(q.preActionRate)}）→ ${q.postAction}/${summary.n}（${pctText(q.postActionRate)}）</td>
+        <td>${esc(q.actionLabel)}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+  }
   return `<div class="fc-table-wrap"><table class="fc-table">
     <caption>分题前后对比（命中人数 / 样本数，百分比见括号）</caption>
     <thead><tr><th>题目</th><th>依据命中 · 前 → 后</th><th>处置命中 · 前 → 后</th><th>正确键</th></tr></thead>
@@ -915,9 +953,11 @@ function gameHTML(summary){
     <div class="fc-game-stat"><span>完整走完 7 天</span><b>${g.completed7} 人</b></div>
     <div class="fc-game-stat"><span>提前结束 / 提前停止</span><b>${g.earlyEnded} / ${g.stopped} 人</b></div>
     <div class="fc-game-stat"><span>平均 / 中位用时</span><b>${durationText(g.avgDurationSec)} / ${durationText(g.medianDurationSec)}</b></div>
-    <div class="fc-game-stat"><span>游戏内判断准确率</span><b>${pctText(g.judgeAccuracy)}</b></div>
+    <div class="fc-game-stat"><span>${g.actionOnly ? "游戏内处置准确率（三选一）" : "游戏内判断准确率"}</span><b>${pctText(g.judgeAccuracy)}</b></div>
     <div class="fc-game-stat"><span>误扔好货率 / 人均份数</span><b>${pctText(g.wasteRate)} / ${g.perCapitaWaste.toFixed(1)} 份</b></div>
-    <div class="fc-game-stat"><span>求证（情报）使用</span><b>${g.intelUsers}/${g.n} 人 · 人均 ${g.avgIntel.toFixed(1)} 次</b></div>
+    ${g.actionOnly
+      ? `<div class="fc-game-stat"><span>求证（情报）使用</span><b>极简版不提供（0 次）</b></div>`
+      : `<div class="fc-game-stat"><span>求证（情报）使用</span><b>${g.intelUsers}/${g.n} 人 · 人均 ${g.avgIntel.toFixed(1)} 次</b></div>`}
     <div class="fc-game-stat"><span>发生事故 / 致命失误</span><b>${g.accidentPeople} / ${g.lethalPeople} 人</b></div>
   </div>
   <div class="fc-game-lists">
@@ -1014,13 +1054,14 @@ function misMapHTML(r){
     const top = (mm.topErrors || []).map(e => `<li data-rank="${e.rank}">
         <b>${e.rank}. ${esc(e.itemLabel)} · ${esc(e.dimensionLabel)}</b>｜前 ${misRateText(e.preWrong, n, true, null)} → 后 ${misRateText(e.postWrong, n, true, e.postRate)}｜变化 ${deltaCountText(e.deltaCount)}｜参考答案：${esc(e.answerKey)}
       </li>`).join("");
-    topBlock = `<h4 class="fc-mis-sub">Top 3 错题（按后测错误人数；10 个计分点）</h4>
+    const pointLabel = `${mm.pointCount || 10} 个计分点${mm.mode === "actionOnly" ? "（三选一处置）" : ""}`;
+    topBlock = `<h4 class="fc-mis-sub">Top 3 错题（按后测错误人数；${esc(pointLabel)}）</h4>
       ${top ? `<ol class="fc-report-top fc-mis-top">${top}</ol>` : `<p class="fc-report-note">${esc(notices.top3Empty || "")}</p>`}`;
   }else{
     const counts = (mm.allItemCounts || []).map(p => `<li>${esc(p.questionId)} ${esc(p.dimensionLabel)}：前 ${p.preWrong}/${n} → 后 ${p.postWrong}/${n}</li>`).join("");
     topBlock = `<h4 class="fc-mis-sub">Top 3 错题</h4>
       <p class="fc-report-note">${esc(notices.top3Empty || "")}</p>
-      <h4 class="fc-mis-sub">10 个计分点原始错误人数（不排序）</h4>
+      <h4 class="fc-mis-sub">${mm.pointCount || 10} 个计分点原始错误人数（不排序${mm.mode === "actionOnly" ? "；极简版仅处置" : ""}）</h4>
       <ul class="fc-mis-counts">${counts}</ul>`;
   }
   const bottomLimit = mm.tier === "n10_plus" && notices.fixedLimitations
@@ -1035,11 +1076,13 @@ function misMapHTML(r){
 /* v4.18 教师报告包：A4 可打印报告区（数据来自 buildTeacherReport） */
 function teacherReportHTML(r){
   const meta = r.meta;
+  const mini = r.mode === "actionOnly";
+  const maxPoints = mini ? 5 : 10;
   const meansHTML = r.means
     ? `<div class="fc-report-hero">
-        <div class="fc-report-stat"><span>前测均分</span><b>${pctText(r.means.judgePre)}</b><small>10 分制 ${(r.means.judgePre / 10).toFixed(1)} 分</small></div>
+        <div class="fc-report-stat"><span>前测均分</span><b>${pctText(r.means.judgePre)}</b><small>${maxPoints} 分制 ${(r.means.judgePre / 10 * maxPoints).toFixed(1)} 分</small></div>
         <div class="fc-report-arrow" aria-hidden="true">→</div>
-        <div class="fc-report-stat"><span>后测均分</span><b>${pctText(r.means.judgePost)}</b><small>10 分制 ${(r.means.judgePost / 10).toFixed(1)} 分</small></div>
+        <div class="fc-report-stat"><span>后测均分</span><b>${pctText(r.means.judgePost)}</b><small>${maxPoints} 分制 ${(r.means.judgePost / 10 * maxPoints).toFixed(1)} 分</small></div>
         <div class="fc-report-stat fc-report-gain"><span>提升</span><b>${signedPp(r.means.judgeDelta)}</b><small>提高 ${r.means.improved} 人 · 不变 ${r.means.same} 人 · 下降 ${r.means.worse} 人</small></div>
       </div>
       ${r.smallSample ? `<p class="fc-report-flag">小样本（5≤n≤9）：数字波动大，仅作本次课堂观察，不作推广依据。</p>` : ""}
@@ -1047,10 +1090,12 @@ function teacherReportHTML(r){
         <caption>分项得分率（%）</caption>
         <thead><tr><th>指标</th><th>前测</th><th>后测</th><th>变化</th></tr></thead>
         <tbody>
-          <tr><td>判断得分率（依据 + 处置，÷10）</td><td>${pctText(r.means.judgePre)}</td><td>${pctText(r.means.judgePost)}</td><td>${signedPp(r.means.judgeDelta)}</td></tr>
-          <tr><td>依据得分率（÷5）</td><td>${pctText(r.means.basisPre)}</td><td>${pctText(r.means.basisPost)}</td><td>${signedPp(r.means.basisDelta)}</td></tr>
+          <tr><td>${mini ? "判断得分率（三选一处置，÷5）" : "判断得分率（依据 + 处置，÷10）"}</td><td>${pctText(r.means.judgePre)}</td><td>${pctText(r.means.judgePost)}</td><td>${signedPp(r.means.judgeDelta)}</td></tr>
+          ${mini
+            ? `<tr><td>依据得分率</td><td colspan="3">未测（极简版不选依据，FC1 记为 none）</td></tr>`
+            : `<tr><td>依据得分率（÷5）</td><td>${pctText(r.means.basisPre)}</td><td>${pctText(r.means.basisPost)}</td><td>${signedPp(r.means.basisDelta)}</td></tr>`}
           <tr><td>处置得分率（÷5）</td><td>${pctText(r.means.actionPre)}</td><td>${pctText(r.means.actionPost)}</td><td>${signedPp(r.means.actionDelta)}</td></tr>
-          <tr><td>完整判断率（两问都对，÷5）</td><td>${pctText(r.means.bothPre)}</td><td>${pctText(r.means.bothPost)}</td><td>${signedPp(r.means.bothDelta)}</td></tr>
+          <tr><td>${mini ? "判断正确率（三选一答对，÷5）" : "完整判断率（两问都对，÷5）"}</td><td>${pctText(r.means.bothPre)}</td><td>${pctText(r.means.bothPost)}</td><td>${signedPp(r.means.bothDelta)}</td></tr>
         </tbody>
       </table>`
     : r.empty
@@ -1060,13 +1105,13 @@ function teacherReportHTML(r){
          <p class="fc-report-note">当前有效配对 n=${meta.n} 份。先补足到至少 5 份再计算均分与提升；以下为原始记录（匿名编号）。</p>
          <table class="fc-report-table fc-report-raw">
            <caption>原始记录（匿名编号，原始得分）</caption>
-           <thead><tr><th>编号</th><th>前测总分（/10）</th><th>后测总分（/10）</th><th>变化</th></tr></thead>
+           <thead><tr><th>编号</th><th>前测总分（/${maxPoints}）</th><th>后测总分（/${maxPoints}）</th><th>变化</th></tr></thead>
            <tbody>${r.rawRows.map(x => `<tr><td>${esc(x.code)}</td><td>${x.pre}</td><td>${x.post}</td><td>${x.delta > 0 ? "+" : ""}${x.delta}</td></tr>`).join("")}</tbody>
          </table>`;
 
   const perQHTML = r.enough
     ? `<table class="fc-report-table">
-        <caption>正确率 = 依据与处置都答对的人数 ÷ n（n=${meta.n}）</caption>
+        <caption>${mini ? "正确率 = 三选一处置答对人数 ÷ n" : "正确率 = 依据与处置都答对的人数 ÷ n"}（n=${meta.n}）</caption>
         <thead><tr><th>题目</th><th>前测正确率</th><th>后测正确率</th><th>变化</th></tr></thead>
         <tbody>${r.perQuestion.map(q => `<tr>
           <td><b>${q.id}</b> ${esc(q.name)}</td>
@@ -1080,7 +1125,7 @@ function teacherReportHTML(r){
   const topHTML = r.enough
     ? `<ol class="fc-report-top">${r.topWrong.map(q => `<li>
         <b>${q.id} ${esc(q.name)}</b>：后测错 ${q.errorCount}/${meta.n} 人（正确率 ${pctText(q.postRate)}）；前测 ${pctText(q.preRate)} → 后测 ${pctText(q.postRate)}（${signedPp(q.delta)}）。
-        <span class="fc-report-key">正确依据：${esc(q.basisLabel)}；正确处置：${esc(q.actionLabel)}。</span>
+        <span class="fc-report-key">${mini ? `正确动作（三选一）：${esc(q.actionLabel)}。` : `正确依据：${esc(q.basisLabel)}；正确处置：${esc(q.actionLabel)}。`}</span>
       </li>`).join("")}</ol>`
     : `<p class="fc-report-note">${r.empty ? "暂无有效配对" : "n<5：只列原始记录"}，暂不列出 Top 3 错题。</p>`;
 
@@ -1095,6 +1140,7 @@ function teacherReportHTML(r){
     <p class="fc-report-stamp">A4 纵向 · 仅打印本报告</p>
   </header>
   <p class="fc-report-declare"><b>数据声明：</b>数据只存本机、匿名、不排名。记录只保存在本机浏览器（localStorage），学生以匿名编号出现，不收集真实姓名，不上传服务器，不做个人或班级排名。</p>
+  <p class="fc-report-declare fc-report-mapping"><b>FC1- 编码与统计口径：</b>${esc(r.mappingNote || "")}</p>
   <section class="fc-report-block fc-rb-info">
     <h3>课堂信息</h3>
     <dl class="fc-report-meta">
@@ -1152,7 +1198,7 @@ const LIMITS_HTML = `<section class="fc-limits" aria-label="数据说明与局�
   <ul>
     <li>本页为<b>本机汇总</b>：只统计这台设备上完成/导入的匿名回执，未交回执或中途退出者可能不在其中；实到人数以教师记录为准。</li>
     <li>设计为<b>单组前后测</b>：同一组 5 题，后测仅换序；没有对照组、没有随机分配，不能把变化全部归因于课程或游戏。</li>
-    <li>前后测各 5 题、10 个计分点；判断得分率 = 依据与处置合计命中 ÷ 10；完整判断率 = 两问都对 ÷ 5。小样本下 1 人即可改变 5–10 个百分点，请同时看人数与原始计数。</li>
+    <li>前后测各 5 题。旧版为 10 个计分点（依据 + 处置，判断得分率 = 合计命中 ÷ 10，完整判断率 = 两问都对 ÷ 5）；极简版为 5 个计分点（每题只选卖 / 加工 / 扔，依据不选不计、记为 none，判断得分率 = 处置命中 ÷ 5）。小样本下 1 人即可改变 10–20 个百分点，请同时看人数与原始计数。</li>
     <li>情境题「误扔」只指 Q1 白霜巧克力选「扔掉」；游戏内误扔与反馈意愿是另外两层证据，不能等同于现实浪费行为减少。</li>
     <li>反馈为匿名自报，可跳过；行为意愿不等于真实行为；后测紧接体验，未追踪长期保持。</li>
     <li>Q5 结块面粉在游戏第 1 天固定出现，其余 4 题不在本局货单中；Q5 可能受直接接触影响。</li>
@@ -1186,17 +1232,18 @@ function renderResultPage(){
       ${rawTableHTML(summary)}`;
   }else{
     const m = summary.metrics;
+    const mini = summary.mode === "actionOnly";
     body = `${summary.medium ? `<p class="fc-warn">小样本（n<10）：数字跳动大，仅作本次课堂观察。</p>` : ""}
       <section class="fc-section">
         <h2>核心指标</h2>
         <div class="fc-metrics">
-          ${metricCard("判断得分率", "judge", summary, { raw:`合计命中 ${m.preCounts.total}/${n * 10} → ${m.postCounts.total}/${n * 10}` })}
-          ${metricCard("依据得分率", "basis", summary, { raw:`合计命中 ${m.preCounts.basis}/${n * 5} → ${m.postCounts.basis}/${n * 5}` })}
+          ${metricCard(mini ? "判断得分率（三选一）" : "判断得分率", "judge", summary, { raw:`合计命中 ${m.preCounts.total}/${n * m.maxPoints} → ${m.postCounts.total}/${n * m.maxPoints}` })}
+          ${mini ? "" : metricCard("依据得分率", "basis", summary, { raw:`合计命中 ${m.preCounts.basis}/${n * 5} → ${m.postCounts.basis}/${n * 5}` })}
           ${metricCard("处置得分率", "action", summary, { raw:`合计命中 ${m.preCounts.action}/${n * 5} → ${m.postCounts.action}/${n * 5}` })}
-          ${metricCard("完整判断率", "both", summary, { raw:`两问都对 ${m.preCounts.both}/${n * 5} → ${m.postCounts.both}/${n * 5}` })}
+          ${mini ? "" : metricCard("完整判断率", "both", summary, { raw:`两问都对 ${m.preCounts.both}/${n * 5} → ${m.postCounts.both}/${n * 5}` })}
           ${q1WasteCard(summary)}
         </div>
-        <p class="fc-summary-line">提高 <b>${m.improved}</b> 人 · 不变 <b>${m.same}</b> 人 · 下降 <b>${m.worse}</b> 人（按 10 个计分点）</p>
+        <p class="fc-summary-line">提高 <b>${m.improved}</b> 人 · 不变 <b>${m.same}</b> 人 · 下降 <b>${m.worse}</b> 人（按 ${m.maxPoints} 个计分点${mini ? "，三选一处置" : ""}）</p>
       </section>
       <section class="fc-section">
         <h2>前后对比</h2>
