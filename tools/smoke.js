@@ -41,10 +41,25 @@ function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 /* v4.28：经营页改成「三张卡各自选依据 + 处置，最后点今日确认一次结算」。
    测试用这个助手按卡片下标选择依据与处置，再点底部今日确认。
    basis / action 可以是字符串（全部同选）或按下标给的数组；skip 卡自动跳过。 */
+/* v4.30.1：先逐件查货（点大按钮），再进入统一处置阶段；已处于处置或课堂极简模式时直接跳过。 */
+async function enterDispose(page, wait = 420){
+  const info = await page.evaluate(`(() => {
+    if(document.querySelector(".act-grid")) return { skipped:true };
+    const btns = [...document.querySelectorAll(".inspect-btn")];
+    btns.forEach(b => b.click());
+    const start = document.getElementById("startDisposeBtn");
+    const started = !!(start && !start.disabled);
+    if(started) start.click();
+    return { skipped:false, inspected:btns.length, started };
+  })()`);
+  await sleep(wait);
+  return info;
+}
 async function batchResolve(page, opts = {}){
   const basis = opts.basis ?? "date";
   const action = opts.action ?? "sell";
   const wait = opts.wait ?? 520;
+  await enterDispose(page);
   const info = await page.evaluate(`(() => {
     const pick = (v, i) => Array.isArray(v) ? (v[i] ?? v[v.length - 1]) : v;
     const bays = [...document.querySelectorAll(".bay")].filter(b => !b.classList.contains("skip"));
@@ -73,7 +88,13 @@ async function waitFor(page, sel, timeout = 2500){
   return false;
 }
 async function focusBay(page, i){
-  await page.evaluate(`(() => { const b=document.querySelector('.focus-btn[data-focus="${i}"]'); if(b) b.click(); return true; })()`);
+  await page.evaluate(`(() => {
+    const b=document.querySelector('.focus-btn[data-focus="${i}"]');
+    if(b){ b.click(); return true; }
+    const dots=[...document.querySelectorAll(".shelf-progress .progress-wood i")];
+    if(dots[i]){ dots[i].click(); return true; }
+    return false;
+  })()`);
   await sleep(360);
 }
 
@@ -162,6 +183,7 @@ async function main(){
 
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(800);
+      await enterDispose(page, 360);
       const game = await page.evaluate(`(() => {
         const bays = [...document.querySelectorAll(".bay")];
         const shown = bays.filter(b => getComputedStyle(b).display !== "none");
@@ -304,6 +326,7 @@ async function main(){
 
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(900);
+      await enterDispose(page, 360);
       const gl = await page.evaluate(`(() => {
         const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
         const q = s => document.querySelector(s), Q = s => [...document.querySelectorAll(s)];
@@ -584,6 +607,7 @@ async function main(){
       return { ok:true, inV:r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, overflow:document.documentElement.scrollWidth > innerWidth + 1 };
     })()`);
     await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(800);
+    await enterDispose(page, 360);
     const mobGame = await page.evaluate(`(() => {
       const b = document.getElementById("askManagerBtn"); if(!b) return { ok:false };
       const q = s => document.querySelector(s), inV = el => { const x = el.getBoundingClientRect(); return x.top >= -1 && x.bottom <= innerHeight + 1 && x.left >= -1 && x.right <= innerWidth + 1; };
@@ -600,6 +624,7 @@ async function main(){
       await page.evaluate(`localStorage.clear();${on ? 'localStorage.setItem("qcr_ai_intel_on","1");' : ""}true`);
       await page.send("Page.navigate", { url: base }); await sleep(800);
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+      await enterDispose(page, 360);
     };
 
     /* 1) 默认关闭：入口隐藏、零扣费、零请求 */
@@ -871,6 +896,7 @@ async function main(){
       await page.evaluate(`localStorage.clear(); true`);
       await page.send("Page.navigate", { url: base }); await sleep(800);
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(700);
+      await enterDispose(page, 360);
     };
 
     /* 1) 退货：利润 −6、供货商信誉 −1、H/T 与 wasteSafe 不变、文案一致 */
@@ -926,6 +952,7 @@ async function main(){
     await batchResolve(page, { basis:"date", action:"keep", wait:560 });
     await page.evaluate(`document.getElementById("nightBtn").click()`); await sleep(650);
     await page.evaluate(`document.getElementById("openShopBtn").click()`); await sleep(650);
+    await enterDispose(page, 360);
     const nightNext = await page.evaluate(`(() => {
       const s = JSON.parse(localStorage.getItem("qcr_save_v3") || "{}");
       const carried = (s.queue || []).filter(x => x.carried);
@@ -1223,6 +1250,7 @@ async function main(){
     })()`);
     await page.send("Page.navigate", { url: base }); await sleep(750);
     await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(850);
+    await enterDispose(page, 360);
     const oldGame = await page.evaluate(`(() => {
       const s=JSON.parse(localStorage.getItem("qcr_save_v3")||"{}");
       return { chips:document.querySelector(".bay").querySelectorAll(".basis-chip").length, hasRow:!!document.querySelector(".basis-row"),
@@ -1254,6 +1282,7 @@ async function main(){
 
       /* 对局：五处置与依据 chips 始终在视口内、≥44px、可点、不裁字 */
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(760);
+      await enterDispose(page, 360);
       const gameV412 = await page.evaluate(`(() => {
         const R = el => { const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, right:r.right, bottom:r.bottom, h:r.height }; };
         const inV = r => r.x >= -1 && r.right <= innerWidth + 1 && r.y >= -1 && r.bottom <= innerHeight + 1;
@@ -1408,6 +1437,7 @@ async function main(){
       await page.evaluate(`localStorage.clear(); true`);
       await page.send("Page.navigate", { url: base }); await sleep(750);
       await page.evaluate(`document.getElementById("startBtn").click()`); await sleep(650);
+      await enterDispose(page, 360);
       const baseM = await page.evaluate(RIGHT_MEASURE);
       await page.evaluate(`document.querySelectorAll(".basis-chip")[0].click()`); await sleep(120);
       await page.evaluate(`document.querySelector('.intel-btn[data-k="ask"]').click()`); await sleep(450);

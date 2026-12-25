@@ -136,6 +136,15 @@ async function main(){
   };
   const batchResolve = async action => {
     await page.evaluate(`(() => {
+      if(!document.querySelector(".act-grid")){
+        [...document.querySelectorAll(".inspect-btn")].forEach(b => b.click());
+        const start = document.getElementById("startDisposeBtn");
+        if(start && !start.disabled) start.click();
+      }
+      return true;
+    })()`);
+    await sleep(420);
+    await page.evaluate(`(() => {
       const bays = [...document.querySelectorAll(".bay")].filter(b => !b.classList.contains("skip"));
       bays.forEach(bay => {
         const chip = bay.querySelector(".basis-chip");

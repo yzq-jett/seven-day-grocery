@@ -2,11 +2,11 @@
 
 把「看着坏了，其实能吃」的食品安全判断做成七天经营决策游戏：你是小区净菜店店主，每天面对到货的生鲜，在利润、健康和街坊信任之间做判断。它属于社会公益取向的科普作品——让玩家在低成本试错里减少误扔、认识不同变质类型、理解退货与浪费背后的代价，并习惯先看可核查依据再下判断。
 
-**当前发布版本：`v4.30.0`**（2026-12-25，教师端四 Tab 换皮 · 每日一局 / 每日挑战 / 试吃关 / 账本纸感 · 清理旧抽屉供货商入口；发布记录见 [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)，上一版记录见 [`docs/releases/v4.29.0.md`](docs/releases/v4.29.0.md)，更早记录见 [`docs/releases/v4.28.1.md`](docs/releases/v4.28.1.md)）
+**当前发布版本：`v4.30.1`**（2026-12-25，七日经营「先查完再统一处置」· 首批 P0/P1 修复 · 口径确认收口；发布记录见 [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)，上一版记录见 [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)，更早记录见 [`docs/releases/v4.29.0.md`](docs/releases/v4.29.0.md)）
 
 > 当前规模简介：**59 份货 / 23 次判断 / 57 条病害档案 / 13 结局**。
 >
-> 版本说明：版本单一来源统一为 **`4.30.0`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.30.0` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.29.0.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
+> 版本说明：版本单一来源统一为 **`4.30.1`**——`package.json` / `package-lock.json`、`/api/health`、首页版本角标、`tools/validate.js` 版本守卫、README / SUBMISSION_KIT / 部署文档与 `src/data/changelog.js` 首条一致。`v4.14`–`v4.30.1` 在同一分支按版本各保留 1 条更新日志；历史发布记录（`docs/releases/v4.13`–`v4.30.0.md` 与 changelog 旧条目）保留当时版本号，仅作历史留痕。开发说明见 [`src/data/changelog.js`](src/data/changelog.js)。
 >
 > 本作品为科普演示，不构成食品安全、医疗或经营建议；游戏内结论不替代专业机构、监管标准与检测结果。
 
@@ -83,10 +83,11 @@
 
 补充：菜单 → 课堂与设置 → 「AI 使用情况」显示当前模式、模型名、本次会话已用次数与上限（默认 40）及缓存命中次数；失败请求计入已用次数，缓存命中不计入；不显示费用、接口地址与密钥。
 
-### v4.13–v4.30.0 新增能力
+### v4.13–v4.30.1 新增能力
 
 | 版本 | 内容 |
 |---|---|
+| v4.30.1 | **先查完再统一处置 · 首批 P0/P1 修复 · 口径确认收口**：正常七日经营新增两阶段交互——整张货卡可点 + 整行大按钮（桌面 64px / 手机 58px）原地查货，结果（题面线索 / 今日便条 / 已买情报）留在卡片并带「已查」标记，3 件可连续查；查完进入统一处置，结果常驻卡片、整批选依据与处置后一次「今日确认」；390 查货阶段所有货卡纵向铺开不隐藏已查件；修货品图（压住 v416 泄漏的 280px/16:9/cover）、打印/PDF（隔离大字版、等待字体与排版、纸张放宽）、日终复盘对比度、首页三摊标题与六入口横铺加高；用户确认口径写入 `docs/01-设计规范.md`，不再留待确认；新增 `test:v431` 10 条并接入 CI。 |
 | v4.30.0 | **教师端四 Tab 换皮 · 每日一局 / 每日挑战 / 试吃关 / 账本纸感 · 清理旧供货商入口**：`?lesson=result` 四个 Tab 与报告 / 指标 / 表格 / 导入 / 家庭区块统一纸底、标题卡、印章与白底描边 Tab；每日一局与每日挑战侧栏改纸感面板与暖纸卡；试吃关改纸感整屏与深色可读选项；家庭反浪费账本改纸底、标题卡、旋转「估算」章；移除旧抽屉 `hmSup` 供货商入口；新增 `test:v430` 12 条并接入 CI；不改结算、第 6 天 `dailyLimit`，不回退 A/B 页面。 |
 | v4.29.0 | **六维能力雷达 · 结局分享卡 · AI 店长与拍照辅助独立页 · 大字版三卡并排 · 家庭卡 A5 视觉对齐**：`game/radar.js` 四维扩六维（真菌毒素警觉 / 微生物风险 / 保质期与储存 / 农残与清洗 / 机械伤识别 / 标签与真伪），沿用真实日志与货品档案、样本 <5 如实留空，新增「能力雷达」独立页；结局页新增浅纸底 1080×1440 结局分享卡（结局名 / 评级 / 关键数据 / 六维摘要，可保存或系统分享）；AI 店长与拍照辅助从抽屉迁为独立页并保留本地规则 / 隐私边界；大字版改三样菜并排卡片（正文 ≥18px、点击区 ≥56px）；家庭卡落地与 A5 正反面按效果图对齐、真实题面与出处全部保留；新增 `test:v429` 26 条并接入 CI；不改结算、第 6 天 dailyLimit，不新增 localStorage 键。 |
 | v4.28.1 | **课堂极简三选一 · 59 张货品插画 · 视觉走查 Batch A–D**：`?lesson=1` 前测 / 后测 / 七日经营每个样品只给「卖 / 加工 / 扔」三动作，不展示情报 / 依据 / 五章，FC1- 回执依据字段固定 `none` 并兼容教师统计；接入 59 张 256×256 透明底货品 SVG（静态目录 + 映射 + 缺图回退 + SW 预缓存）；按走查报告统一纸底 `#EFE9DA` / 20px 网格 / 1372 内容宽 / 34px sans 标题 / 矩形双线印章 / 顶栏与卡片描边，重做结局揭晓，恢复首页信息行与课堂步骤，修复经营页货架头对比度、右栏 292px 与处置按钮 3+2 并排，成就墙 12 卡 + 隐藏横条、结局图鉴一屏、病害档案 18/页、决策日志按天节选，补 390 移动端验收；新增 `docs/01-设计规范.md` 统一口径与真实数据冲突清单。 |
@@ -156,11 +157,12 @@ sh run.sh
 
 ## 测试与质量门禁
 
-无聚合 `npm test`，按需执行。以下为 **v4.30.0 实测（2026-12-25，教师端四 Tab 换皮 · 每日 / 挑战 / 试吃 / 账本纸感 · 清理旧供货商入口）**：
+无聚合 `npm test`，按需执行。以下为 **v4.30.1 实测（2026-12-25，先查完再统一处置 · 首批 P0/P1 修复 · 口径确认收口）**：
 
 ```bash
-npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 98 文件 / 1638 KB
+npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 98 文件 / 1660 KB
 npm run test:smoke           # 255/255 通过（无头 Chrome，移动矩阵 + 大字版 / 家庭卡关键路径 + 结局分享卡）
+npm run test:v431            # 10/10 通过（1440/390 查货阶段 / 点卡片原地结果 / 连续查 3 件 / 情报进结果 / 统一处置 / 整批结算）
 npm run test:v430            # 12/12 通过（教师端四 Tab 换皮 / 每日一局 / 每日挑战 / 试吃关 / 账本 / 旧供货商入口清理）
 npm run test:fixes           # 12/12 通过（首页版式 / 日终复盘对比度 / 打印等待与冰箱贴·大字版·家庭卡·教师报告·账本 PDF）
 npm run test:v429            # 26/26 通过（六维雷达 / 店长独立页 / 拍照辅助独立页 / 大字版三卡 / 家庭卡 A5 打印）
@@ -177,11 +179,13 @@ npm run test:elder           # 29/29 通过（原 28 条 + v4.29 三卡展示字
 npm run test:depth           # 22/22 通过
 npm run test:rescue          # 38/38 通过（v4.24 复核台规则 / 卡片 / 独立存储隔离）
 npm run test:inspect         # 5/5 通过（v4.26 监管抽检 inspect_close 回归）
-sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1643 KB，deploy-node 122 文件 / 1,902,628 字节
-npm run build:single         # 通过：dist-single/index.html 1,718.76 kB（gzip 449.02 kB）
+sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1660 KB，deploy-node 122 文件 / 1,919,773 字节
+npm run build:single         # 通过：dist-single/index.html 1,735.93 kB（gzip 453.23 kB）
 npm run test:mock            # 30/30 通过（已适配 v4.28 批量确认流程与 v4.29 独立页）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```
+
+v4.30.1 先查完再统一处置 + 首批 P0/P1 修复 + 口径确认收口：正常七日经营整张货卡可点 + 整行大按钮原地查货，查货结果（题面线索 / 便条 / 已买情报）留在卡片并带「已查」标记，可连续查完；390 查货阶段所有货卡纵向铺开不隐藏已查件；查完进入统一处置，查货结果常驻卡片、整批一次确认仍走原结算；同步修复货品图不显示、打印/PDF 不完整、日终复盘对比度与首页版式；用户确认的 15 条口径写入 `docs/01-设计规范.md`，不再留待确认。全量测试：validate 通过、simulate 可运行、v431 10/10、fixes 12/12、art 33/33、smoke 255/255、v430 12/12、v429 26/26、pages 39/39、lesson 27/27、mock 30/30、degrade 44/44；`sh build.sh`、`build:single`、`check:deploy` 通过；本机 deploy-node 巡检 health `v4.30.1`、SW `v4.30.1-sw1` 与全部路由 200。详见 [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)。
 
 v4.30.0 教师端四 Tab 换皮 + 每日一局 / 每日挑战 / 试吃关 / 账本纸感 + 清理旧抽屉供货商入口：`?lesson=result` 四 Tab、标题卡印章、指标 / 表格 / 设置 / 导入 / 家庭区块统一纸底与暖纸卡，A4 打印仍只输出 `#fcReport`；每日一局与每日挑战侧栏改纸感面板，试吃关改纸感整屏，家庭反浪费账本改纸底与旋转「估算」章；移除 `home.js` 旧菜单 `hmSup` 供货商入口，保留内部数据逻辑；新增 `test:v430` 12/12 并接入 CI。全量测试：validate 通过、smoke 255/255、v430 12/12、v429 26/26、pages 39/39、art 32/32、lesson 27/27、mock 30/30、degrade 44/44；`sh build.sh` 与 `build:single` 通过；本机 deploy-node 巡检 health `v4.30.0`、SW `v4.30.0-sw1` 与页面均 200。详见 [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)。
 
@@ -212,9 +216,9 @@ npm run test:mock     # 30/30 通过（本地 mock OpenAI 兼容服务 + mock KV
 npm run eval:coach    # 31/31 通过（引用准确率 18/18、拒答正确率 13/13、编造来源 0）
 ```
 
-构建产物（v4.30.0 实测，详见 docs/releases/v4.30.0.md）：`dist/` 由 `sh build.sh` 产出（98 文件 / 1638 KB）；`dist-single/index.html` 1,712.15 kB（gzip 447.88 kB）；`deploy-node/` 已重建（122 文件 / 1,897,088 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
+构建产物（v4.30.1 实测，详见 docs/releases/v4.30.1.md）：`dist/` 由 `sh build.sh` 产出（98 文件 / 1660 KB）；`dist-single/index.html` 1,735.93 kB（gzip 453.23 kB）；`deploy-node/` 已重建（122 文件 / 1,919,773 字节，含可执行 `run.sh`），运行时 `src` 模块由 `server/` 相对 import 递归收集。
 
-CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、`test:pages`、`test:v429`、`test:v430`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
+CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时执行模块语法检查、`check:deploy-deps`、`validate`、`simulate`、`test:v410` / `test:v411` / `test:foodclass` / `test:family-ledger` / `test:elder` / `test:depth` / `test:rescue`、`build`、`test:api`、`test:degrade`、`test:smoke`、`test:pages`、`test:v429`、`test:v430`、`test:fixes`、`test:v431`、部署体积约束（`dist/` ≤99 文件 / ≤50 MiB）、`build:single` 以及 manifest / Service Worker / 单文件内联检查。
 
 ## 目录结构
 
@@ -265,6 +269,7 @@ CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在 push / PR 时�
 - [`AI_RUNBOOK.md`](AI_RUNBOOK.md) / [`AI_TEST_RESULT.md`](AI_TEST_RESULT.md)：模型配置与调用步骤、拍照辅助现状、实测记录
 - [`EVAL_v4.4.md`](EVAL_v4.4.md)：本地教练检索评测；[`PRIVACY_v4.4.md`](PRIVACY_v4.4.md)：隐私边界与数据保留
 - [`SUBMISSION_KIT.md`](SUBMISSION_KIT.md)：提交素材清单（v4.25.0：入口、素材占位、版本说明与 v4.13→v4.25.0 迭代简表）
+- [`docs/releases/v4.30.1.md`](docs/releases/v4.30.1.md)：v4.30.1 先查完再统一处置 / 首批 P0/P1 修复 / 口径确认收口记录（含线上部署与自检）
 - [`docs/releases/v4.30.0.md`](docs/releases/v4.30.0.md)：v4.30.0 教师端四 Tab 换皮 / 每日·挑战·试吃·账本纸感 / 清理旧供货商入口记录
 - [`docs/releases/v4.29.0.md`](docs/releases/v4.29.0.md)：v4.29.0 六维能力雷达 / 结局分享卡 / AI 店长与拍照辅助独立页 / 大字版三卡 / 家庭卡 A5 对齐记录（含线上部署与自检）
 - [`docs/releases/v4.28.1.md`](docs/releases/v4.28.1.md)：v4.28.1 课堂极简三选一 / 59 张货品插画 / 视觉走查 Batch A–D 记录

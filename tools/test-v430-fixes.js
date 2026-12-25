@@ -177,6 +177,15 @@ async function main(){
     await waitFor(`document.querySelectorAll(".bay").length >= 3`);
     await sleep(450);
     await page.evaluate(`(() => {
+      if(!document.querySelector(".act-grid")){
+        [...document.querySelectorAll(".inspect-btn")].forEach(b => b.click());
+        const start = document.getElementById("startDisposeBtn");
+        if(start && !start.disabled) start.click();
+      }
+      return true;
+    })()`);
+    await sleep(450);
+    await page.evaluate(`(() => {
       const bays = [...document.querySelectorAll(".bay")];
       bays.forEach(bay => {
         const chip = bay.querySelector(".basis-chip"); if(chip) chip.click();

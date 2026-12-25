@@ -171,6 +171,15 @@ async function main(){
     await sleep(200);
     /* v4.28：三张卡各自选依据与处置，最后点「今日确认」一次结算 */
     await page.evaluate(`(() => {
+      if(!document.querySelector(".act-grid")){
+        [...document.querySelectorAll(".inspect-btn")].forEach(b => b.click());
+        const start = document.getElementById("startDisposeBtn");
+        if(start && !start.disabled) start.click();
+      }
+      return true;
+    })()`);
+    await sleep(450);
+    await page.evaluate(`(() => {
       const bays = [...document.querySelectorAll(".bay")].filter(b => !b.classList.contains("skip"));
       bays.forEach(bay => {
         const chip = bay.querySelector(".basis-chip");

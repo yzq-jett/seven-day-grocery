@@ -33,9 +33,9 @@ import { withLazy } from "./loading.js";
 const BAY_STAMPS = [["sell","直接卖"],["process","加工出售"],["discard","扔掉"],["ret","退货"],["keep","先放着"]];
 const ACTION_TEXT = { sell:"直接卖", process:"加工出售", discard:"扔掉", ret:"退货", keep:"先放着" };
 
-/* v4.28 批量选择状态：三张卡各自先选依据、再选处置，全部选好后一次结算。
-   只存在内存里（不新增 localStorage 键）；同一天刷新页面会重新选择，不影响存档结构。 */
-const BATCH = { runId:null, day:0, map:{}, mobile:0 };
+/* v4.30.1 交互：「先查完、再统一处置」。
+   查货 / 处置阶段与勾选只看内存（不新增 localStorage 键）；同一天刷新页面重新查货，不影响存档结构。 */
+const BATCH = { runId:null, day:0, map:{}, mobile:0, phase:"inspect", checked:{} };
 function resetBatchIfNeeded(){
   if(!S) return;
   if(BATCH.runId !== S.runId || BATCH.day !== S.day){
@@ -43,6 +43,8 @@ function resetBatchIfNeeded(){
     BATCH.day = S.day;
     BATCH.map = {};
     BATCH.mobile = 0;
+    BATCH.phase = "inspect";
+    BATCH.checked = {};
   }
 }
 function pickOf(i){
@@ -50,6 +52,8 @@ function pickOf(i){
   return BATCH.map[i];
 }
 function lessonMode(){ return !!(S && S.mode === "lesson"); }
+function isInspectPhase(){ return !lessonMode() && BATCH.phase !== "dispose"; }
+function checkedOf(i){ return !!(BATCH.checked && BATCH.checked[i]); }
 function pickDone(p){
   if(!p) return false;
   return lessonMode() ? !!p.action : !!(p.basis && p.action);
@@ -70,6 +74,14 @@ function batchCounts(){
   }
   return { total, done, remain: total - done };
 }
+function inspectCount(){
+  const total = batchLimit();
+  let done = 0;
+  for(let i = 0; i < total; i++){
+    if(checkedOf(i)) done++;
+  }
+  return { total, done, remain: total - done, all: total > 0 && done >= total };
+}
 function isMobileBoard(){
   return !!(window.matchMedia && window.matchMedia("(max-width:820px)").matches);
 }
@@ -78,21 +90,65 @@ function actionCls(a){
   return a === "sell" ? "sell" : a === "process" ? "process" : a === "discard" ? "toss" : a === "ret" ? "ret" : "keep";
 }
 
-/* ---------- v4.28 经营页：三张窄卡（手机只显示当前一件大货卡） ---------- */
-function bayCardHTML(i, { lesson, st, price }){
+/* ---------- v4.30.1 查货结果：题面 / 线索 / 便条 / 已买情报，原地留在卡片上 ---------- */
+function intelForIdx(i){
+  const key = S.day + "_" + i;
+  return (S.intel && S.intel[key]) || {};
+}
+function inspectResultHTML(i, it, opts){
+  const st = intelForIdx(i);
+  const dispose = !!(opts && opts.dispose);
+  const rows = [`<div class="ir-row seen"><b>看到</b><span>${(it.info || []).map(esc).join("；") || "未见明显异常"}</span></div>`];
+  const noticeHit = S.notice && S.notice.name && S.notice.name === it.name ? S.notice : null;
+  if(noticeHit) rows.push(`<div class="ir-row notice"><b>便条</b><span>${esc(noticeHit.text)}</span></div>`);
+  if(st.testing) rows.push(`<div class="ir-row"><b>送检</b><span>试纸浸入样品，显色中…约 1 秒出结果</span></div>`);
+  if(st.ask) rows.push(`<div class="ir-row"><b>供货商</b><span>“${esc(st.ask.text)}”</span></div>`);
+  if(st.manual) rows.push(`<div class="ir-row"><b>手册</b><span>排除到两种：${st.manual.opts.map(esc).join(" / ")}</span></div>`);
+  if(st.test) rows.push(`<div class="ir-row"><b>送检</b><span><em class="truth ${st.test.truth}">${TRUTH_LABEL[st.test.truth]}</em> ${esc(st.test.text)}</span></div>`);
+  if(st.ai) rows.push(`<div class="ir-row"><b>AI 情报</b><span>可信度 ${esc(st.ai.confidence)} · 区间 ${esc(st.ai.range)} · ${esc(st.ai.hint)}</span></div>`);
+  if(rows.length === 1) rows.push(`<div class="ir-empty">未买额外情报；按题面与线索判断。</div>`);
+  return `<div class="inspect-result${dispose ? " in-dispose" : ""}" aria-label="已查：查货结果">
+    <div class="ir-head"><span class="ir-title">查货结果</span><span class="checked-stamp">已查 ✓</span></div>
+    <div class="ir-body">
+      ${rows.join("")}
+    </div>
+  </div>`;
+}
+function inspectWaitHTML(){
+  return `<div class="inspect-wait">
+    <span class="iw-mark">未查</span>
+    <div><b>还没查这件</b><small>点卡片或下方大按钮，原地查看题面、线索与现有情报。</small></div>
+  </div>`;
+}
+
+/* ---------- v4.30.1 经营页：查货阶段整批查完 → 处置阶段整批确认 ---------- */
+function bayCardParts(i, { lesson, st }){
   const q = S.queue[i];
   const it = Object.assign({}, ITEMS[q.id] || {}, q);
   const p = pickOf(i);
+  const inspect = !lesson && isInspectPhase();
+  const checked = !lesson && checkedOf(i);
   const ready = lesson ? !!p.action : !!(p.basis && p.action);
   const picked = lesson ? !!p.action : !!p.basis;
   const isMobileCur = i === BATCH.mobile;
-  const cls = ["bay", isMobileCur ? "cur" : "", ready ? "ready" : "", picked ? "picked" : ""].filter(Boolean).join(" ");
+  const cls = [
+    "bay",
+    isMobileCur ? "cur" : "",
+    inspect ? "inspect-step" : "",
+    checked ? "checked" : "",
+    inspect ? "" : (ready ? "ready" : ""),
+    inspect ? "" : (picked ? "picked" : "")
+  ].filter(Boolean).join(" ");
   const priceNow = calcSellPrice();
   const stageText = `${it.carried ? `昨日存货 · ${it.overnightDir || "已经放了一夜"}` : "今日到货"}`;
   const capText = it.carried
     ? `过夜 · ${it.overnightDir || "已放一夜"}`
     : it.prompt;
-  const stateText = lesson ? (ready ? "已选好" : "待选择") : (ready ? "已选好" : picked ? "已选依据" : "待选择");
+  const stateText = inspect
+    ? (checked ? "已查 ✓" : "未查")
+    : (lesson
+      ? (ready ? "已选好" : "待选择")
+      : (checked ? (ready ? "已选好" : picked ? "已选依据" : "待处置") : "未查"));
   const basisLabel = p.basis ? "已选依据" : "先选依据";
   const stampLabel = p.action
     ? `已选「${ACTION_TEXT[p.action]}」· 可再改`
@@ -117,18 +173,24 @@ function bayCardHTML(i, { lesson, st, price }){
        ${actBtn("discard", "扔掉", "利润 −8")}
        ${actBtn("ret", "退货", `利润 −${V410.RETURN_COST} · 供货商信誉 −${V410.RETURN_TRUST_PENALTY}${S.day > V410.RETURN_LAST_DAY ? " · 已不可退" : " · 仅前四天"}`)}
        ${actBtn("keep", "先放着", `${S.day >= 7 ? "今晚就结算了，留不到明天" : "留到明天 · 状态会变化"}`)}`;
-  return `<article class="${cls}" data-bay="${i}">
+  const resultHTML = checked ? inspectResultHTML(i, it, { dispose: !inspect }) : "";
+  const inspectBtn = `<button class="focus-btn inspect-btn${checked ? " is-checked" : ""}" type="button" data-focus="${i}" aria-pressed="${checked ? "true" : "false"}" aria-label="${checked ? `已查：${esc(it.name)}，再看一遍` : `查这件：${esc(it.name)}`}">
+    <span class="ib-ic" aria-hidden="true">${icon("search")}</span>
+    <span class="ib-txt"><b>${checked ? "已查 ✓ · 再看一遍" : "查这件"}</b><small>${checked ? "结果留在卡片上，可继续查下一件" : "点卡片或这里，原地看题面、线索与情报"}</small></span>
+    <span class="ib-go" aria-hidden="true">›</span>
+  </button>`;
+  const html = `
     <div class="bay-top">
       <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
       <span class="bay-top-right">
         <span class="price-tag">${priceNow} 元</span>
-        ${lesson ? "" : `<button class="focus-btn" type="button" data-focus="${i}" aria-label="查看第 ${i + 1} 件的情报">查这件</button>`}
-        <span class="bay-state">${stateText}</span>
+        <span class="bay-state${checked ? " is-checked" : ""}">${stateText}</span>
       </span>
     </div>
     <div class="bay-head">
       <figure class="scene-card specimen">
         <div class="specimen-art">${itemSVG(q.id || it.id, { label:it.name })}</div>
+        ${checked ? `<span class="checked-ribbon" aria-hidden="true">已查</span>` : ""}
       </figure>
       <div class="bay-head-text">
         <h3 class="bay-name">${esc(it.name)}</h3>
@@ -140,23 +202,42 @@ function bayCardHTML(i, { lesson, st, price }){
       <div class="look-label">题面</div>
       <h2 class="prompt">${esc(it.prompt)}</h2>
       <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-
+      ${inspect ? (checked ? resultHTML : inspectWaitHTML()) : resultHTML}
     </div>
-    ${lesson ? "" : `<div class="basis-row"${i === 0 ? ' id="basisRow"' : ""} role="group" aria-label="选择判断依据（五选一）">
-      <span class="basis-label"${i === 0 ? ' id="basisLabel"' : ""}>${basisLabel}</span>
-      ${BASES.map(b => `<button class="basis-chip${p.basis === b.id ? " on" : ""}" type="button" data-b="${b.id}" data-idx="${i}" aria-pressed="${p.basis === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
-    </div>`}
-    <div class="stamp-area">
-      <div class="stamp-label">${esc(stampLabel)}</div>
-      <div class="act-grid${!lesson && st.testing && i === S.qi ? " is-testing" : ""}" ${!lesson && st.testing && i === S.qi ? 'style="pointer-events:none"' : ""}>
-        ${actionsHTML}
+    ${inspect ? inspectBtn : `
+      ${lesson ? "" : `<div class="basis-row"${i === 0 ? ' id="basisRow"' : ""} role="group" aria-label="选择判断依据（五选一）">
+        <span class="basis-label"${i === 0 ? ' id="basisLabel"' : ""}>${basisLabel}</span>
+        ${BASES.map(b => `<button class="basis-chip${p.basis === b.id ? " on" : ""}" type="button" data-b="${b.id}" data-idx="${i}" aria-pressed="${p.basis === b.id ? "true" : "false"}" aria-label="判断依据：${b.label}">${b.label}</button>`).join("")}
+      </div>`}
+      <div class="stamp-area">
+        <div class="stamp-label">${esc(stampLabel)}</div>
+        <div class="act-grid${!lesson && st.testing && i === S.qi ? " is-testing" : ""}" ${!lesson && st.testing && i === S.qi ? 'style="pointer-events:none"' : ""}>
+          ${actionsHTML}
+        </div>
       </div>
-    </div>
-    ${isMobileCur && p.action ? `<button class="next-bay-btn" id="nextBayBtn" type="button">下一件 →</button>` : ``}
-  </article>`;
+      ${isMobileCur && p.action ? `<button class="next-bay-btn" id="nextBayBtn" type="button">下一件 →</button>` : ``}
+    `}
+  `;
+  return { cls, html };
+}
+function bayCardHTML(i, opts){
+  const { cls, html } = bayCardParts(i, opts);
+  return `<article class="${cls}" data-bay="${i}">${html}</article>`;
 }
 
 function confirmBarHTML(){
+  if(isInspectPhase()){
+    const { total, done, remain, all } = inspectCount();
+    const dots = Array.from({ length: total }, (_, i) => `<i class="${checkedOf(i) ? "on" : ""}"></i>`).join("");
+    return `<div class="confirm-bar inspect-bar" id="confirmBar" aria-label="先查完再统一处置，已查 ${done}/${total}，还差 ${remain} 件">
+      <div class="confirm-left">
+        <span class="confirm-title">先查完 · 再统一处置</span>
+        <span class="confirm-dots" aria-hidden="true">${dots}</span>
+        <span class="confirm-sub">已查 <b>${done}/${total}</b> · ${remain ? `还差 <b>${remain} 件</b>，点卡片或大按钮继续查` : "都查完了，进入统一处置"}</span>
+      </div>
+      <button class="confirm-btn" id="startDisposeBtn" type="button" ${all ? "" : "disabled"}>${all ? `进入统一处置（${total}/${total}）→` : `还有 ${remain} 件未查`}</button>
+    </div>`;
+  }
   const { total, done, remain } = batchCounts();
   const lesson = lessonMode();
   const dots = Array.from({ length: total }, (_, i) => {
@@ -166,7 +247,7 @@ function confirmBarHTML(){
   const sub = remain
     ? `已选 <b>${done}/${total}</b>，还差 <b>${remain} 件</b> · ${lesson ? "每件选好卖 / 加工 / 扔才能一起确认" : "三格都选好才能同时盖章"}`
     : `已选 <b>${done}/${total}</b> · ${lesson ? "都选好了，按下确认本日处理" : "三格都选好了，按下同时盖章"}`;
-  return `<div class="confirm-bar" id="confirmBar" aria-label="今日确认，已选 ${done}/${total}，还差 ${remain} 件">
+  return `<div class="confirm-bar dispose-bar" id="confirmBar" aria-label="今日确认，已选 ${done}/${total}，还差 ${remain} 件">
     <div class="confirm-left">
       <span class="confirm-title">今日确认</span>
       <span class="confirm-dots" aria-hidden="true">${dots}</span>
@@ -176,6 +257,24 @@ function confirmBarHTML(){
   </div>`;
 }
 
+function refreshShelfProgress(){
+  const inspect = isInspectPhase();
+  const { total, done } = inspect ? inspectCount() : batchCounts();
+  const shelf = app.querySelector(".shelf-progress");
+  if(!shelf) return;
+  const wood = shelf.querySelector(".progress-wood");
+  if(wood){
+    wood.setAttribute("aria-label", `${inspect ? "今日已查" : "今日已选"} ${done} 件，共 ${total} 件`);
+    wood.innerHTML = Array.from({ length: total }, (_, i) => {
+      const p = BATCH.map[i];
+      const on = inspect ? checkedOf(i) : pickDone(p);
+      const half = inspect ? false : pickHalf(p);
+      return `<i class="${on ? "done" : (half ? "half" : "")}"></i>`;
+    }).join("");
+  }
+  const note = shelf.querySelector(".progress-note");
+  if(note) note.textContent = `${inspect ? "已查" : "已选"} ${done} / ${total}`;
+}
 function refreshConfirmBar(){
   const bar = document.getElementById("confirmBar");
   if(!bar) return;
@@ -183,6 +282,22 @@ function refreshConfirmBar(){
   bindConfirm();
 }
 function bindConfirm(){
+  const start = document.getElementById("startDisposeBtn");
+  if(start){
+    start.onclick = () => {
+      if(start.disabled) return;
+      const { total, done } = inspectCount();
+      if(done < total) return;
+      sfxTap();
+      BATCH.phase = "dispose";
+      BATCH.mobile = 0;
+      S.qi = 0;
+      save();
+      renderGame();
+      if(typeof window !== "undefined") window.scrollTo(0, 0);
+    };
+    return;
+  }
   const btn = document.getElementById("confirmBatchBtn");
   if(!btn) return;
   btn.onclick = () => {
@@ -199,132 +314,68 @@ function bindConfirm(){
     resolveBatch(picks);
     BATCH.map = {};
     BATCH.mobile = 0;
+    BATCH.phase = "inspect";
+    BATCH.checked = {};
     route();
   };
 }
 
-async function renderGame(){
-  if(S.phase === "morning") return renderMorning();
-  if(S.phase === "night") return renderNight();
-  resetBatchIfNeeded();
-
-  const it = curItem(), st = getIntel();
-  const lesson = S.mode === "lesson";
-  const aiOn = !lesson && aiIntelEnabled();
+function intelPanelHTML(it, st, aiOn){
   const aiCost = calcIntelCost();
   const aiUsed = S.aiIntelUsed || 0;
-  const limit = batchLimit();
-  const { total, done } = batchCounts();
-
-  app.innerHTML = `
-  ${lesson ? hud() : gameHud()}
-  <main class="board v427-board v428-board${lesson ? " lesson-mini" : ""}">
-    <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · 同时处理今日货品</h1>
-    <div class="game-left">
-      <section class="evidence shelf" aria-label="今日货架">
-        <div class="shelf-head">
-          <b>今日货架 · ${S.queue.length} 格</b>
-          <span class="shelf-sub">${lesson ? "每个样品只选卖 / 加工 / 扔；全部选好，底部「今日确认」结算" : (total > 3 ? `第 ${S.day} 天一共 ${total} 件，左右滑动看全` : "三格各自选依据、选处置；三格都选好，底部「今日确认」才点亮")}</span>
-          <span class="shelf-progress">
-            <span class="progress-wood" aria-label="今日已选 ${done} 件，共 ${total} 件">${Array.from({ length: total }, (_, i) => {
-              const p = BATCH.map[i];
-              return `<i class="${pickDone(p) ? "done" : (pickHalf(p) ? "half" : "")}"></i>`;
-            }).join("")}</span>
-            <span class="progress-note">已选 ${done} / ${total}</span>
-          </span>
-          <span class="shelf-rail" aria-label="货架左右翻看">
-            <button class="shelf-arrow prev" id="shelfPrev" type="button" aria-label="看前面一批货">‹</button>
-            <span class="shelf-dots" id="shelfDots" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i === 0 ? "on" : ""}" data-dot="${i}"></i>`).join("")}</span>
-            <button class="shelf-arrow next" id="shelfNext" type="button" aria-label="看后面一批货">›</button>
-          </span>
-          ${!lesson && !aiEntryHidden() ? `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>` : ""}
-        </div>
-        ${total > 3 ? `<div class="shelf-hint" id="shelfHint">第 ${S.day} 天一共 ${total} 件，左右滑动看全</div>` : ``}
-        <div class="bays" id="shelfBays">
-          ${S.queue.map((_, i) => bayCardHTML(i, { lesson, st, price:calcSellPrice() })).join("")}
-        </div>
-        ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
-      </section>
+  return `<div class="intel-top">
+      <h3>今日情报</h3>
+      <span class="intel-target">第 ${Math.min(S.qi + 1, S.queue.length)} 件 · ${esc(it.name)}</span>
     </div>
-    ${lesson ? "" : `<aside class="decide has-act">
-      <div class="panel intel-panel">
-        <div class="intel-top">
-          <h3>今日情报</h3>
-          <span class="intel-target">第 ${Math.min(S.qi + 1, S.queue.length)} 件 · ${esc(it.name)}</span>
-        </div>
-        <div class="intel-block notice-block">
-          <div class="ib-head"><span class="ib-no">便条</span><b>今日便条</b></div>
-          ${S.notice ? `<details class="notice-fold" id="noticeFold">
-            <summary><span class="nl-k">${esc(S.notice.text)}</span></summary>
-            <button class="notice-line" id="noticeBtn">
-              <span class="nl-t">${esc(S.notice.text)}</span>
-              ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
-            </button>
-          </details>` : `<p class="intel-empty">今天没有便条。</p>`}
-        </div>
-        <div class="intel-block ask-block">
-          <div class="ib-head"><span class="ib-no">供货商</span><b>问供货商</b></div>
-          <div class="intel-btns">
-            <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
-              <span class="ic">${icon("phone")}</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
-            </button>
-          </div>
-        </div>
-        <div class="intel-block test-block">
-          <div class="ib-head"><span class="ib-no">送检</span><b>送检结果</b></div>
-          <div class="intel-btns${aiOn ? " has-ai" : ""}">
-            <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
-              <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
-            </button>
-            <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
-              <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
-            </button>
-            ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""} aria-label="AI 情报（本地规则 · 未调用模型）">
-              <span class="ic">${icon("spark")}</span><span>AI 情报<em class="ai-local-tag">本地规则 · 未调用模型</em><small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
-            </button>` : ``}
-          </div>
-          ${intelListHTML(st)}
-        </div>
+    <div class="intel-block notice-block">
+      <div class="ib-head"><span class="ib-no">便条</span><b>今日便条</b></div>
+      ${S.notice ? `<details class="notice-fold" id="noticeFold">
+        <summary><span class="nl-k">${esc(S.notice.text)}</span></summary>
+        <button class="notice-line" id="noticeBtn">
+          <span class="nl-t">${esc(S.notice.text)}</span>
+          ${S.notice.who ? `<span class="nl-sig">—— ${esc(S.notice.who)}</span>` : ``}
+        </button>
+      </details>` : `<p class="intel-empty">今天没有便条。</p>`}
+    </div>
+    <div class="intel-block ask-block">
+      <div class="ib-head"><span class="ib-no">供货商</span><b>问供货商</b></div>
+      <div class="intel-btns">
+        <button class="intel-btn ${st.ask ? "done" : ""}" data-k="ask">
+          <span class="ic">${icon("phone")}</span><span>问供货商<small>${st.ask ? "已问过 · 点一下回看" : S.day >= 7 ? "供货商电话停机了" : "免费 · " + (S.supplier ? S.supplier.name + "今日" + (S.supplier.trust >= 7 ? "基本实诚" : S.supplier.trust >= 4 ? "有时说不清楚" : "十句里三句假") : "")}</small></span>
+        </button>
       </div>
-      <div class="panel ledger-panel">
-        <h3>今日流水</h3>
-        <div class="ledger">
-          <div>今日卖出<b>${S.ledger.sold}</b></div>
-          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
-          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
-        </div>
+    </div>
+    <div class="intel-block test-block">
+      <div class="ib-head"><span class="ib-no">送检</span><b>送检结果</b></div>
+      <div class="intel-btns${aiOn ? " has-ai" : ""}">
+        <button class="intel-btn ${st.test ? "done" : ""}" data-k="test" ${(S.P < 10 && !st.test) || st.testing || (S.testedToday >= 1 && !st.test) ? "disabled" : ""}>
+          <span class="ic">${icon("flask")}</span><span>送检<small>${st.test ? "已拿到结论 · 点一下回看" : st.testing ? "检测中…" : S.testedToday >= 1 ? "今天已送检过 · 一天只有一趟" : S.P < 10 ? "利润不够（需要 10）" : "利润 −10 · 拿到真相"}</small></span>
+        </button>
+        <button class="intel-btn ${st.manual ? "done" : ""}" data-k="manual">
+          <span class="ic">${icon("book")}</span><span>翻手册<small>${st.manual ? "已查过 · 点一下回看" : "免费 · 只能排除到两种"}</small></span>
+        </button>
+        ${aiOn ? `<button class="intel-btn ai ${st.ai ? "done" : ""}" data-k="ai" ${(!st.ai && (aiUsed >= AI_INTEL_MAX_PER_RUN || S.P < aiCost)) ? "disabled" : ""} aria-label="AI 情报（本地规则 · 未调用模型）">
+          <span class="ic">${icon("spark")}</span><span>AI 情报<em class="ai-local-tag">本地规则 · 未调用模型</em><small>${st.ai ? "已拿到判断 · 点一下回看" : aiUsed >= AI_INTEL_MAX_PER_RUN ? "本局已买 " + AI_INTEL_MAX_PER_RUN + " 次 · 已达上限" : S.P < aiCost ? "利润不够（需要 " + aiCost + "）" : "利润 −" + aiCost + " · 本局 " + aiUsed + "/" + AI_INTEL_MAX_PER_RUN + " · 带可信度判断"}</small></span>
+        </button>` : ``}
       </div>
-      <details class="decide-more" id="decideMore">
-        <summary>这几天的账 · 店签<span>长记录默认收起</span></summary>
-        <div class="panel journal">
-          <h3>这几天的账</h3>
-          ${S.journal.slice(-4).map(j => `<div>${esc(j)}</div>`).join("") || "<div>还没有记录。</div>"}
-        </div>
-        <div class="signoff">${pick(SIGNOFF)}</div>
-      </details>
-    </aside>`}
-  </main>
-  ${confirmBarHTML()}`;
-
-  bindGameHud();
-  const askBtn = document.getElementById("askManagerBtn");
-  if(askBtn) askBtn.onclick = async () => {
-    const m = await withLazy("问店长", () => import("./manager.js"));
-    m.openManager({ from:"game" });
-  };
+      ${intelListHTML(st)}
+    </div>`;
+}
+function bindIntelPanel(){
   app.querySelectorAll(".intel-btn").forEach(b => b.onclick = () => {
     buyInfo(b.dataset.k); route();
   });
-  app.querySelectorAll(".focus-btn").forEach(b => b.onclick = () => {
-    sfxTap();
-    const i = Number(b.dataset.focus) || 0;
-    BATCH.mobile = i;
-    S.qi = i;
-    save();
-    route();
-  });
-  /* 依据：只高亮当前卡，不结算 */
-  app.querySelectorAll(".basis-chip").forEach(chip => chip.onclick = () => {
+}
+function syncIntelPanel(){
+  if(lessonMode()) return;
+  const panel = app.querySelector(".intel-panel");
+  if(!panel) return;
+  panel.innerHTML = intelPanelHTML(curItem(), getIntel(), aiIntelEnabled());
+  bindIntelPanel();
+}
+
+function bindBasisChip(chip){
+  chip.onclick = () => {
     if(S.phase !== "day" || S.outcome) return;
     const i = Number(chip.dataset.idx) || 0;
     const p = pickOf(i);
@@ -352,20 +403,22 @@ async function renderGame(){
         btn.disabled = false;
       });
     }
+    refreshShelfProgress();
     hideBasisHint(card ? card.querySelector(".basis-row") : null);
-  });
-  /* 处置章：只高亮，不结算；三张都选好后底部确认才可点 */
-  app.querySelectorAll(".act").forEach(btn => btn.onclick = e => {
+  };
+}
+function bindActButton(btn){
+  btn.onclick = e => {
     if(e && e.stopPropagation) e.stopPropagation();
     if(btn.disabled) return;
     const i = Number(btn.dataset.idx) || 0;
     const p = pickOf(i);
-    if(!lesson && !p.basis){ showBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null); return; }
-    if(!lesson) hideBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null);
+    if(!lessonMode() && !p.basis){ showBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null); return; }
+    if(!lessonMode()) hideBasisHint(btn.closest(".bay") ? btn.closest(".bay").querySelector(".basis-row") : null);
     sfxTap();
     p.action = btn.dataset.a;
     BATCH.mobile = i;
-    if(lesson){
+    if(lessonMode()){
       S.qi = i;
       save();
       renderGame();
@@ -384,11 +437,133 @@ async function renderGame(){
       const stampLabel = card.querySelector(".stamp-label");
       if(stampLabel) stampLabel.textContent = `已选「${ACTION_TEXT[p.action]}」· 可再改`;
     }
+    refreshShelfProgress();
     refreshConfirmBar();
+  };
+}
+function bindBayCard(card){
+  const i = Number(card.dataset.bay) || 0;
+  const inspectBtn = card.querySelector(".inspect-btn");
+  if(inspectBtn) inspectBtn.onclick = e => {
+    if(e && e.stopPropagation) e.stopPropagation();
+    inspectItem(i);
+  };
+  card.querySelectorAll(".basis-chip").forEach(bindBasisChip);
+  card.querySelectorAll(".act").forEach(bindActButton);
+}
+function inspectItem(i){
+  if(!isInspectPhase() || S.phase !== "day" || S.outcome) return;
+  const already = checkedOf(i);
+  sfxTap();
+  BATCH.checked[i] = true;
+  BATCH.mobile = i;
+  S.qi = i;
+  save();
+  const card = app.querySelector(`.bay[data-bay="${i}"]`);
+  if(card){
+    const parts = bayCardParts(i, { lesson:false, st:getIntel(), price:calcSellPrice() });
+    card.className = parts.cls;
+    card.innerHTML = parts.html;
+    bindBayCard(card);
+    if(!already){
+      card.classList.add("just-checked");
+      setTimeout(() => { if(card && card.isConnected) card.classList.remove("just-checked"); }, 700);
+    }
+  }
+  refreshShelfProgress();
+  refreshConfirmBar();
+  syncIntelPanel();
+}
+
+async function renderGame(){
+  if(S.phase === "morning") return renderMorning();
+  if(S.phase === "night") return renderNight();
+  resetBatchIfNeeded();
+
+  const it = curItem(), st = getIntel();
+  const lesson = S.mode === "lesson";
+  const aiOn = !lesson && aiIntelEnabled();
+  const inspectPhase = isInspectPhase();
+  const { total, done } = inspectPhase ? inspectCount() : batchCounts();
+  const shelfSub = lesson
+    ? "每个样品只选卖 / 加工 / 扔；全部选好，底部「今日确认」结算"
+    : (inspectPhase
+      ? "先逐件查货：点货卡或大按钮，结果留在卡片上；查完再统一处置"
+      : (total > 3 ? `第 ${S.day} 天一共 ${total} 件，左右滑动看全` : "逐件选依据与处置；全部选好，底部「今日确认」一次结算"));
+
+  app.innerHTML = `
+  ${lesson ? hud() : gameHud()}
+  <main class="board v427-board v428-board${lesson ? " lesson-mini" : ""}${inspectPhase ? " phase-inspect" : " phase-dispose"}">
+    <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · ${inspectPhase ? "先逐件查货，再统一处置" : "统一处置今日货品"}</h1>
+    <div class="game-left">
+      <section class="evidence shelf" aria-label="今日货架">
+        <div class="shelf-head">
+          <b>今日货架 · ${S.queue.length} 格</b>
+          <span class="shelf-sub">${esc(shelfSub)}</span>
+          <span class="shelf-progress">
+            <span class="progress-wood" aria-label="今日${inspectPhase ? "已查" : "已选"} ${done} 件，共 ${total} 件">${Array.from({ length: total }, (_, i) => {
+              const p = BATCH.map[i];
+              const on = inspectPhase ? checkedOf(i) : pickDone(p);
+              const half = inspectPhase ? false : pickHalf(p);
+              return `<i class="${on ? "done" : (half ? "half" : "")}"></i>`;
+            }).join("")}</span>
+            <span class="progress-note">${inspectPhase ? "已查" : "已选"} ${done} / ${total}</span>
+          </span>
+          <span class="shelf-rail" aria-label="货架左右翻看">
+            <button class="shelf-arrow prev" id="shelfPrev" type="button" aria-label="看前面一批货">‹</button>
+            <span class="shelf-dots" id="shelfDots" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i === 0 ? "on" : ""}" data-dot="${i}"></i>`).join("")}</span>
+            <button class="shelf-arrow next" id="shelfNext" type="button" aria-label="看后面一批货">›</button>
+          </span>
+          ${!lesson && !aiEntryHidden() ? `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>` : ""}
+        </div>
+        ${total > 3 ? `<div class="shelf-hint" id="shelfHint">第 ${S.day} 天一共 ${total} 件，左右滑动看全</div>` : ``}
+        <div class="bays" id="shelfBays">
+          ${S.queue.map((_, i) => bayCardHTML(i, { lesson, st, price:calcSellPrice() })).join("")}
+        </div>
+        ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
+      </section>
+    </div>
+    ${lesson ? "" : `<aside class="decide has-act">
+      <div class="panel intel-panel">${intelPanelHTML(it, st, aiOn)}</div>
+      <div class="panel ledger-panel">
+        <h3>今日流水</h3>
+        <div class="ledger">
+          <div>今日卖出<b>${S.ledger.sold}</b></div>
+          <div>丢弃/退回<b>${S.ledger.dumped}</b></div>
+          <div>情报支出<b>${S.ledger.intelSpent}</b></div>
+        </div>
+      </div>
+      <details class="decide-more" id="decideMore">
+        <summary>这几天的账 · 店签<span>长记录默认收起</span></summary>
+        <div class="panel journal">
+          <h3>这几天的账</h3>
+          ${S.journal.slice(-4).map(j => `<div>${esc(j)}</div>`).join("") || "<div>还没有记录。</div>"}
+        </div>
+        <div class="signoff">${pick(SIGNOFF)}</div>
+      </details>
+    </aside>`}
+  </main>
+  ${confirmBarHTML()}`;
+
+  bindGameHud();
+  const askBtn = document.getElementById("askManagerBtn");
+  if(askBtn) askBtn.onclick = async () => {
+    const m = await withLazy("问店长", () => import("./manager.js"));
+    m.openManager({ from:"game" });
+  };
+  bindIntelPanel();
+  /* 查货阶段：点整张货卡或大按钮都能查；原地更新当前卡与底部进度，不整页跳转 */
+  app.querySelectorAll(".bay").forEach(card => {
+    const i = Number(card.dataset.bay) || 0;
+    card.onclick = e => {
+      if(!isInspectPhase()) return;
+      if(e.target && e.target.closest && e.target.closest("button, a, summary, input, .intel-panel")) return;
+      inspectItem(i);
+    };
+    bindBayCard(card);
   });
   bindConfirm();
-  /* v4.28 货架横向滚动轮：左右箭头 + 进度点（第 6 天 5 件一屏看 3 张） */
-  /* 手机：点顶部进度点也能切换当前大货卡 */
+  /* 点顶部进度点：查货阶段定位到对应货卡，处置阶段切换当前大货卡 */
   app.querySelectorAll(".shelf-progress .progress-wood i").forEach((dot, i) => {
     dot.style.cursor = "pointer";
     dot.onclick = () => {
@@ -396,6 +571,12 @@ async function renderGame(){
       BATCH.mobile = i;
       S.qi = i;
       save();
+      if(isInspectPhase()){
+        const card = app.querySelector(`.bay[data-bay="${i}"]`);
+        if(card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+        syncIntelPanel();
+        return;
+      }
       route();
     };
   });

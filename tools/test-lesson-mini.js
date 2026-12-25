@@ -310,6 +310,13 @@ async function main(){
     await nav(base);
     await waitFor(`!!document.getElementById("startBtn")`);
     await page.evaluate(`document.getElementById("startBtn").click(); true`);
+    await waitFor(`!!document.querySelector(".inspect-btn")`);
+    await page.evaluate(`(() => {
+      [...document.querySelectorAll(".inspect-btn")].forEach(b => b.click());
+      const start = document.getElementById("startDisposeBtn");
+      if(start && !start.disabled) start.click();
+      return true;
+    })()`);
     await waitFor(`!!document.querySelector(".v428-board .act-grid")`);
     const normal = await page.evaluate(`(() => {
       const bays = [...document.querySelectorAll(".v428-board .bay")];

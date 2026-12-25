@@ -250,6 +250,15 @@ async function main(){
 
       await page.evaluate(`document.getElementById("startBtn").click()`);
       await sleep(800);
+      await page.evaluate(`(() => {
+        if(!document.querySelector(".act-grid")){
+          [...document.querySelectorAll(".inspect-btn")].forEach(b => b.click());
+          const start = document.getElementById("startDisposeBtn");
+          if(start && !start.disabled) start.click();
+        }
+        return true;
+      })()`);
+      await sleep(420);
       const game = await page.evaluate(`(()=>{
         const bays = [...document.querySelectorAll(".bay")];
         const acts = [...(bays[0] || document).querySelectorAll(".act")];
