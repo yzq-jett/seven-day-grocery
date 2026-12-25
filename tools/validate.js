@@ -388,9 +388,11 @@ if (!/CHALLENGE_TTL_SECONDS\s*=\s*CHALLENGE_RETENTION_DAYS \* 24 \* 3600/.test(b
 if (!/qcr:v48:challenge:/.test(boardSrc) || !/qcr:v48:class:/.test(boardSrc)) errors.push("榜单/班级未按日期分键");
 if (!/qcr:v48:aicache:/.test(read("server", "ai-cache.js"))) errors.push("AI 缓存未使用独立 KV 键");
 const pkgJson = JSON.parse(read("package.json"));
-if (pkgJson.version !== "4.31.2") errors.push(`package.json 版本应为 4.31.2，实际 ${pkgJson.version}`);
+if (pkgJson.version !== "4.31.3") errors.push(`package.json 版本应为 4.31.3，实际 ${pkgJson.version}`);
 const lockJson = JSON.parse(read("package-lock.json"));
-if (lockJson.version !== "4.31.2" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.31.2")) errors.push("package-lock.json 版本应为 4.31.2");
+if (lockJson.version !== "4.31.3" || (lockJson.packages && lockJson.packages[""] && lockJson.packages[""].version !== "4.31.3")) errors.push("package-lock.json 版本应为 4.31.3");
+if (!swTxt.includes('const SW_VERSION = "v4.31.3-sw1"')) errors.push("Service Worker SW_VERSION 应为 v4.31.3-sw1");
+if (!/if \(hit && hit\.ok\) return hit;/.test(swTxt) || !/if \(res && res\.ok\)/.test(swTxt)) errors.push("Service Worker 未守卫非 2xx 响应，不能写进缓存");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.1"')) errors.push("更新日志缺少 v4.12.1 条目");
 if (!read("src", "data", "changelog.js").includes("对比度热修") || !read("src", "data", "changelog.js").includes("桌面右栏收纳")) errors.push("v4.12.1 更新日志内容不完整");
 if (!read("src", "data", "changelog.js").includes('v:"v4.12.0"')) errors.push("更新日志缺少 v4.12.0 条目");
@@ -640,11 +642,11 @@ if (!legacyTrial.done || legacyTrial.observed || trialM6Observation("1") !== nul
 ["v4.23.3 课堂误区地图", "v4.23.3 家庭卡关键路径", "v4.23.3 账本关键路径", "v4.23.3 大字版关键路径", "v4.23.3 试吃关 M6 记录"].forEach(k => {
   if (!smokeTxt.includes(k)) errors.push(`v4.23.3 冒烟测试缺少断言：${k}`);
 });
-["test:foodclass", "test:family-ledger", "test:elder", "test:depth", "test:rescue", "test:data", "test:v4310", "test:v4311", "test:v4312"].forEach(k => {
+["test:foodclass", "test:family-ledger", "test:elder", "test:depth", "test:rescue", "test:data", "test:v4310", "test:v4311", "test:v4312", "test:v4313"].forEach(k => {
   if (!pkgJson.scripts || !pkgJson.scripts[k]) errors.push(`package.json 缺少测试脚本 ${k}`);
 });
 const ciTxt = exists(".github", "workflows", "ci.yml") ? read(".github", "workflows", "ci.yml") : "";
-["npm run test:data", "npm run test:smoke", "npm run test:api", "npm run test:degrade", "npm run test:foodclass", "npm run test:family-ledger", "npm run test:elder", "npm run test:depth", "npm run test:rescue", "npm run test:v4310", "npm run test:v4311", "npm run test:v4312"].forEach(k => {
+["npm run test:data", "npm run test:smoke", "npm run test:api", "npm run test:degrade", "npm run test:foodclass", "npm run test:family-ledger", "npm run test:elder", "npm run test:depth", "npm run test:rescue", "npm run test:v4310", "npm run test:v4311", "npm run test:v4312", "npm run test:v4313"].forEach(k => {
   if (!ciTxt.includes(k)) errors.push(`CI 缺少步骤：${k}`);
 });
 ["v4.24 首页复核入口", "v4.24 复核台三场景", "v4.24 复核台气味不确定", "v4.24 打印根", "v4.24 375 无横向滚动", "v4.24 存储隔离"].forEach(k => {

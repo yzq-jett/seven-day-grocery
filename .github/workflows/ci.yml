@@ -78,6 +78,7 @@ jobs:
           npm run test:v4310
           npm run test:v4311
           npm run test:v4312
+          npm run test:v4313
 
       - name: Check deployment constraints (≤99 files / ≤50 MiB)
         run: |

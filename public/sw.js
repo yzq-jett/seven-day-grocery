@@ -1,8 +1,9 @@
 /* 七日菜店 · Service Worker（v3.0：Vite 构建版）
    缓存名由版本号 + index.html 的 Last-Modified / ETag 自动生成；
    导航 network-first（强制回源，不读 HTTP 缓存），静态资源 cache-first；
+   只缓存 2xx 成功响应，非 2xx 不写缓存、命中旧错误缓存时删除并回源（v4.31.3）；
    新 SW 接管后清理旧缓存，并主动重载仍停在旧页面的窗口。 */
-const SW_VERSION = "v4.31.2-sw1";
+const SW_VERSION = "v4.31.3-sw1";
 const PREFIX = "qcr-";
 const ASSETS = [
   "./manifest.webmanifest",
@@ -163,14 +164,21 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
-        const copy = res.clone();
-        activeCache().then(cache => cache.put(req, copy)).catch(() => {});
-        return res;
-      });
-    })
-  );
+  /* v4.31.3：只缓存 2xx 成功响应。v4.31.2 及以前会把部署间隙拿到的 404 写进缓存，
+     hashed 资源随后一直命中这个 404，页面只剩「跳到主要内容」空白；
+     命中非 2xx 旧缓存时先删掉再回源，已中毒的客户端也能自愈。 */
+  event.respondWith((async () => {
+    const hit = await caches.match(req);
+    if (hit && hit.ok) return hit;
+    if (hit) {
+      const cache = await activeCache().catch(() => null);
+      if (cache) await cache.delete(req).catch(() => {});
+    }
+    const res = await fetch(req);
+    if (res && res.ok) {
+      const copy = res.clone();
+      activeCache().then(cache => cache.put(req, copy)).catch(() => {});
+    }
+    return res;
+  })());
 });
