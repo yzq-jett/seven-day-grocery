@@ -1276,17 +1276,18 @@ function renderResultPage(){
     return `<button class="fc-tab${on ? " is-active" : ""}" id="${id}" type="button" role="tab" aria-selected="${on ? "true" : "false"}" aria-controls="fcPanel${key.charAt(0).toUpperCase()}${key.slice(1)}" tabindex="${on ? 0 : -1}" data-fc-tab="${key}">${label}</button>`;
   };
   const panelAttrs = (key, id, tabId) => `id="${id}" role="tabpanel" aria-labelledby="${tabId}" tabindex="0"${activeTab === key ? "" : " hidden"}`;
-  app.innerHTML = `<div class="fc-page fc-result-page">
+  app.innerHTML = `<div class="fc-page fc-result-page fc-paper-page">
     <div class="fc-topbar">
       <span class="fc-kicker">校园食品安全课（本机课堂版）· 课堂结果</span>
       <button class="fc-linkbtn" id="fcResultLanding" type="button">返回课堂首页</button>
     </div>
     <main class="fc-result-main">
-      <div class="fc-result-head">
-        <div>
+      <div class="fc-result-head pp-head">
+        <div class="pp-head-main">
           <h1 class="fc-h1">这堂课，发生了什么变化？</h1>
           <p class="fc-result-meta" id="fcResultMeta">${esc(meta)}</p>
         </div>
+        <div class="p-stamp plain dark fc-stamp" aria-hidden="true">本机汇总<br><b>匿名不排名</b></div>
       </div>
       ${flash ? `<p class="fc-flash" role="status">${esc(flash)}</p>` : ""}
       <div class="fc-toolbar no-print">

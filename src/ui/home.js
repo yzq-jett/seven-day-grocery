@@ -305,7 +305,6 @@ function buildLegacyMenu(picked){
     item("hmSrc", "sources", "科普依据", "16 条出处与证据等级", "本机", "local"),
     item("hmDos", "petri", "病害档案", `送检一次，收录一种 · ${dossierCount()}/${threatTotal()}`, "本机", "local"),
     item("hmMarket", "chart", "市场行情", "菜价走势 · 季节预告", "本机", "local"),
-    item("hmSup", "truck", "供货商档案", "信誉 · 履约 · 专属货源", "本机", "local"),
     item("hmRule", "book", "规则手册", "四种状态与每天解锁的规则", "本机", "local"),
     item("hmPhoto", "camera", "拍照辅助", "未配视觉模型时手动选货与症状", "本机", "local")
   ].join("");
@@ -389,7 +388,6 @@ function buildLegacyMenu(picked){
   goLazy("#hmChallenge", "每日挑战", () => import("./challenge.js"), m => m.openChallenge());
   goLazy("#hmNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
   goLazy("#hmMarket", "市场行情", () => import("./modules.js"), m => m.openMarket());
-  goLazy("#hmSup", "供货商档案", () => import("./modules.js"), m => m.openSuppliers());
   goLazy("#hmBoard", "每日榜", () => import("./community.js"), m => m.openBoard());
   goLazy("#hmClass", "联网班级", () => import("./community.js"), m => m.openClassroom());
   goLazy("#hmClassBoard", "班级榜", () => import("./classboard.js"), m => m.openClassBoard());

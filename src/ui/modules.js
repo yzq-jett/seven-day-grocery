@@ -443,7 +443,7 @@ function openDaily(sharedKey, opts){
       <p class="m-note-foot">种子：${esc(String(active && S.seed ? S.seed : (rec && rec.seed) || "—"))} · 每日 0 点（UTC+8）换题 · 分享链接保留最近 7 天。</p>
     </div>
     <p class="m-tip">链接里带日期、种子与校验码：改日期或改种子都会校验失败，不能靠改 URL 换题。</p>`;
-  const wrap = panel("每日一局", "按日期播种的七日局：同一批货，比谁判得准。", body, "mod-drawer");
+  const wrap = panel("每日一局", "按日期播种的七日局：同一批货，比谁判得准。", body, "mod-drawer daily-drawer");
   const cp = wrap.querySelector("#mCopy");
   if(cp) cp.onclick = () => {
     copyText(shareText(rec)).then(ok => {

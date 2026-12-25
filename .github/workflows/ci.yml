@@ -71,6 +71,7 @@ jobs:
           npm run test:smoke
           npm run test:pages
           npm run test:v429
+          npm run test:v430
 
       - name: Check deployment constraints (≤99 files / ≤50 MiB)
         run: |

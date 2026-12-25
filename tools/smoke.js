@@ -908,16 +908,17 @@ async function main(){
       retPost.out.replace(/\n/g, " ").slice(0, 70));
     await page.evaluate(`document.getElementById("quitBtn").click()`); await sleep(450);
     await page.evaluate(`document.getElementById("homeMenuBtn").click()`); await sleep(300);
-    await page.evaluate(`document.getElementById("hmSup").click()`); await sleep(400);
-    const supDrawer = await page.evaluate(`(() => {
-      const d = document.querySelector(".mod-drawer");
-      return { text:d ? d.innerText : "", hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+    const supLegacy = await page.evaluate(`(() => {
+      const ov = document.querySelector(".ov-page");
+      return {
+        oldEntry:!!document.getElementById("hmSup"),
+        text:ov ? ov.innerText : "",
+        hScroll:document.documentElement.scrollWidth > innerWidth + 1
+      };
     })()`);
-    const trustText = `${retPre.supTrust - 1}/10`;
-    check("v4.10 供货商档案显示扣减后的信誉与退货规则说明",
-      supDrawer.text.includes(trustText) && /退货每次扣当前供货商信誉 1 点/.test(supDrawer.text) && !supDrawer.hScroll,
-      trustText);
-    await page.evaluate(`document.querySelector(".drawer-mask").click()`); await sleep(250);
+    check("v4.30 旧抽屉供货商入口已清掉（#hmSup 不存在、总览不再出现供货商档案）",
+      !supLegacy.oldEntry && !/供货商档案/.test(supLegacy.text) && !supLegacy.hScroll);
+    await page.evaluate(`document.querySelector("#ovClose") && document.querySelector("#ovClose").click()`); await sleep(250);
 
     /* 2) 留夜：次日只显示两种方向、不含精确状态/档位；售价不变；复盘含方向 */
     await freshV410(1440, 900);
