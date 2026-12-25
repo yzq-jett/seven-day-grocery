@@ -6,7 +6,7 @@
    - 纯本地 Canvas / window.print / clipboard，不调用 /api、AI 或第三方脚本。 */
 import { IMPACT_ASSUMPTIONS, fmtNum, ledgerData } from "../game/ledger.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
-import { app, esc } from "./dom.js";
+import { app, esc, printPage } from "./dom.js";
 import { copyText } from "./modules.js";
 import { openTrial } from "./trial.js";
 
@@ -180,16 +180,7 @@ function bindLedger(){
 
 function doPrint(){
   sfxTap();
-  if(typeof window.print !== "function"){
-    const warn = document.getElementById("lgPrintWarn");
-    if(warn) warn.hidden = false;
-    return;
-  }
-  try{ window.print(); }
-  catch(e){
-    const warn = document.getElementById("lgPrintWarn");
-    if(warn) warn.hidden = false;
-  }
+  printPage(document.getElementById("lgPrintWarn"));
 }
 
 /* ================================================================

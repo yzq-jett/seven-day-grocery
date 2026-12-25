@@ -766,7 +766,195 @@
 }
 
 /* ================================================================
-   5. 打印保护：保留既有 A4 / A5 打印口径
+   5. 首页版式：六个玩法入口直接横铺、卡片加高、三摊标题放大
+================================================================ */
+.v427-home .home-more-fold{
+  display:block !important;
+  flex:0 0 auto !important;
+  margin:2px 0 0 !important;
+}
+.v427-home .more-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  margin:0 0 8px;
+  padding:0 2px;
+}
+.v427-home .more-head .more-left{display:inline-flex;align-items:center;gap:8px;}
+.v427-home .more-head .more-title{
+  font-size:15px !important;
+  font-weight:900;
+  color:#2E2319 !important;
+  letter-spacing:.04em;
+}
+.v427-home .more-head .more-count{
+  display:inline-flex;
+  align-items:center;
+  height:20px;
+  padding:0 8px;
+  border:1.5px solid #3E3125;
+  border-radius:999px;
+  background:#FCF8EE;
+  color:#3E3125;
+  font-size:11px;
+  font-weight:800;
+}
+.v427-home .more-head .more-all{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:32px;
+  border:0;
+  background:transparent;
+  color:#8A2A1E;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:800;
+  cursor:pointer;
+}
+.v427-home .more-head .more-all:hover{color:#5E1C14;text-decoration:underline;text-underline-offset:2px;}
+.v427-home .home-rail-wrap{
+  max-height:none !important;
+  overflow:visible !important;
+  margin-top:0 !important;
+  transition:none !important;
+}
+.v427-home .home-rail{
+  display:grid !important;
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:10px !important;
+  width:100% !important;
+  max-width:none !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+.v427-home .rail-item{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  gap:5px !important;
+  min-width:0;
+  min-height:112px !important;
+  padding:14px 14px !important;
+  border:2px solid #3E3125 !important;
+  border-radius:8px !important;
+  background:#FCF8EE !important;
+  box-shadow:0 3px 0 rgba(46,35,25,.16) !important;
+  text-align:left !important;
+}
+.v427-home .rail-item svg{width:20px !important;height:20px !important;color:#B33A2B !important;}
+.v427-home .rail-item b{font-size:15px !important;font-weight:900 !important;line-height:1.25 !important;color:#2E2319 !important;}
+.v427-home .rail-item small{font-size:12px !important;line-height:1.4 !important;color:#5A4C3A !important;}
+.v427-home .card .kicker{
+  font-size:18px !important;
+  padding:4px 12px 5px !important;
+  line-height:1.25 !important;
+}
+.v427-home .rescue-title{font-size:23px !important;}
+.v427-home .class-title{font-size:15px !important;line-height:1.45 !important;}
+
+@media (max-width:820px){
+  .v427-home .home-rail{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
+  .v427-home .home-rail .rail-item:last-child,
+  .v427-home .home-rail .rail-item:nth-child(5){grid-column:auto !important;}
+  .v427-home .rail-item{min-height:104px !important;padding:12px 12px !important;}
+  .v427-home .card .kicker{font-size:17px !important;}
+}
+
+/* ================================================================
+   6. 日终复盘与影响账单：纸感浅底上改为高对比深墨字
+================================================================ */
+.ledger-review .ai-review,
+.ledger-review .impact-bill{
+  background:#FBF5E6 !important;
+  border:2px solid #3E3125 !important;
+  border-radius:8px !important;
+  box-shadow:0 2px 0 rgba(46,35,25,.12) !important;
+  color:#2E2319 !important;
+}
+.ledger-review .ai-review{padding:14px 15px !important;}
+.ledger-review .ai-review-head .m-tag{
+  color:#2E2319 !important;
+  border-color:#3E3125 !important;
+  background:#F3E6CE !important;
+}
+.ledger-review .ai-review-head em{color:#5A4C3A !important;}
+.ledger-review .ai-review-skip{
+  min-height:36px;
+  color:#8A2A1E !important;
+  font-weight:800;
+}
+.ledger-review .ai-review-skip:disabled{color:#5A4C3A !important;}
+.ledger-review .ai-review-body{
+  max-height:none !important;
+  overflow:visible !important;
+  padding-right:0 !important;
+}
+.ledger-review .ai-review-sum{
+  color:#2E2319 !important;
+  font-size:13px !important;
+  line-height:1.65 !important;
+}
+.ledger-review .ai-basis-review{
+  color:#23402F !important;
+  background:#E8F0E3 !important;
+  border:1.5px solid #3F6B4A !important;
+  border-radius:6px !important;
+  padding:8px 10px !important;
+  font-size:12px !important;
+}
+.ledger-review .ai-basis-review b{color:#1F3528 !important;font-weight:900 !important;}
+.ledger-review .ai-rv-grid > div > b{color:#2E2319 !important;letter-spacing:.06em !important;}
+.ledger-review .ai-rv-list li{color:#3E3125 !important;font-size:12px !important;}
+.ledger-review .ai-rv-list li b{color:#2E2319 !important;}
+.ledger-review .ai-rv-list li em{color:#8A2A1E !important;font-weight:800 !important;}
+.ledger-review .ai-rv-empty,
+.ledger-review .ai-rv-grid p{color:#3E3125 !important;font-size:12px !important;}
+.ledger-review .ai-rv-ledger{color:#2E2319 !important;font-size:12px !important;font-weight:700;}
+.ledger-review .ai-review-note{
+  color:#6B4512 !important;
+  background:#F8EFD9 !important;
+  border-left:3px solid #B9822C !important;
+  border-radius:4px !important;
+  padding:6px 8px !important;
+  font-size:12px !important;
+}
+.ledger-review .ai-review .coach-cite{
+  background:#FCF8EE !important;
+  border:1.5px solid #3E3125 !important;
+  color:#2E2319 !important;
+}
+.ledger-review .ai-review .coach-cite-id{color:#8A2A1E !important;}
+.ledger-review .ai-review .coach-cite-tx b{color:#2E2319 !important;}
+.ledger-review .ai-review .coach-cite-tx em{color:#5A4C3A !important;}
+.ledger-review .impact-bill .ib-head b{color:#2E2319 !important;}
+.ledger-review .impact-bill .ib-tag{
+  color:#2E2319 !important;
+  background:#F3E6CE !important;
+  border:1.5px solid #3E3125 !important;
+}
+.ledger-review .impact-bill .ib-copy{color:#8A2A1E !important;font-weight:800 !important;}
+.ledger-review .impact-bill .ib-copy:hover{color:#5E1C14 !important;}
+.ledger-review .impact-bill .ib-copy.ok{color:#1F5A35 !important;}
+.ledger-review .impact-bill .ib-grid > div{
+  background:#F3EBDD !important;
+  border:1.5px solid rgba(46,35,25,.25) !important;
+}
+.ledger-review .impact-bill .ib-grid b{color:#2E2319 !important;}
+.ledger-review .impact-bill .ib-grid span,
+.ledger-review .impact-bill .ib-grid small{color:#3E3125 !important;}
+.ledger-review .impact-bill .ib-grid > div:nth-child(3)::after{background:rgba(46,35,25,.28) !important;}
+.ledger-review .impact-bill .ib-share{color:#2E2319 !important;font-size:12px !important;}
+.ledger-review .impact-bill .ib-more{border-top-color:rgba(46,35,25,.3) !important;}
+.ledger-review .impact-bill .ib-more > summary{color:#2E2319 !important;font-size:12px !important;}
+.ledger-review .impact-bill .ib-safe,
+.ledger-review .impact-bill .ib-note{color:#3E3125 !important;font-size:12px !important;}
+
+/* ================================================================
+   7. 打印保护：保留既有 A4 / A5 打印口径
 ================================================================ */
 @media print{
   .fc-page.fc-result-page{

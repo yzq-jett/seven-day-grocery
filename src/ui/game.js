@@ -18,7 +18,7 @@ import { buyInfo, cur, curItem, getIntel, nextDay, resolveBatch } from "../game/
 import { S, setS } from "../game/state.js";
 import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
 import { save } from "../game/session.js";
-import { app, esc } from "./dom.js";
+import { app, esc, printPage } from "./dom.js";
 import { openAchievements, openDrawer } from "./drawers.js";
 import { gameHud, hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
@@ -862,7 +862,7 @@ async function renderNight(){
     catch(err){ posterError("result"); }
   };
   const printBtn = document.getElementById("printLedgerBtn");
-  if(printBtn) printBtn.onclick = () => { sfxTap(); window.print(); };
+  if(printBtn) printBtn.onclick = () => { sfxTap(); printPage(); };
   const srcBtn = document.getElementById("daySourcesBtn");
   const srcPanel = document.getElementById("daySourcesPanel");
   if(srcBtn && srcPanel) srcBtn.onclick = () => {

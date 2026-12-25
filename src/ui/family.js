@@ -16,7 +16,7 @@ import {
 } from "../game/family.js";
 import { S, setS } from "../game/state.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
-import { app, downloadData, esc } from "./dom.js";
+import { app, downloadData, esc, printPage } from "./dom.js";
 import { copyText } from "./modules.js";
 import { itemSVG } from "./scenes.js";
 
@@ -462,7 +462,7 @@ function openFamilyPrint(){
       ${printSheetBack()}
     </main>
   </div>`;
-  document.getElementById("fmPrintNow").onclick = () => { sfxTap(); try{ window.print(); }catch(e){} };
+  document.getElementById("fmPrintNow").onclick = () => { sfxTap(); printPage(); };
   document.getElementById("fmPrintBackFamily").onclick = () => { sfxTap(); location.href = familyUrl(); };
   document.getElementById("fmPrintBackLesson").onclick = () => { sfxTap(); location.href = location.pathname + "?lesson=result"; };
 }

@@ -15,7 +15,7 @@ import { dateKey } from "../game/seed.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { getRaw } from "../services/storage.js";
 import { TRIAL_DONE_KEY, trialM6Observation } from "../game/trial.js";
-import { app, downloadData, esc } from "./dom.js";
+import { app, downloadData, esc, printPage } from "./dom.js";
 import { clockText } from "./hud.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
@@ -1459,7 +1459,7 @@ function renderResultPage(){
     refreshReport();
     /* A4 打印前展开报告内折叠的再教学活动，保证 3 条活动随报告一起打印 */
     document.querySelectorAll("#fcReport details").forEach(d => { d.open = true; });
-    try{ window.print(); }catch(e){}
+    printPage();
   };
   document.getElementById("fcClearData").onclick = () => {
     sfxTap();

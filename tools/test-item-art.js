@@ -161,14 +161,42 @@ async function main(){
     await waitFor(`document.querySelectorAll(".bay").length >= 3`);
     const bay = await waitArt(".bay .specimen-art", 3);
     check("商店经营：每张货卡显示对应货品插画且加载成功（非 data URI）", artOk(bay) && bay.items.every(Boolean), `${bay.loaded}/${bay.count} · ${bay.items.slice(0, 3).join("/")}`);
+    await sleep(380);
+    const bayRendered = await page.evaluate(`(() => {
+      return [...document.querySelectorAll(".bay:not(.skip)")].map(b => {
+        const img = b.querySelector(".specimen-art img.item-art-img");
+        const box = b.querySelector(".specimen-art");
+        const r = img ? img.getBoundingClientRect() : null;
+        const br = box ? box.getBoundingClientRect() : null;
+        const cs = img ? getComputedStyle(img) : null;
+        return {
+          nw: img ? img.naturalWidth : 0,
+          w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
+          boxH: br ? Math.round(br.height) : 0,
+          fit: cs ? cs.objectFit : "", display: cs ? cs.display : "", opacity: cs ? cs.opacity : "", visibility: cs ? cs.visibility : ""
+        };
+      });
+    })()`);
+    const sq = x => x.nw > 0 && x.w >= 30 && x.h >= 30 && x.boxH <= 60 && x.h / x.w >= 0.8 && x.h / x.w <= 1.25
+      && x.fit === "contain" && x.display !== "none" && x.opacity === "1" && x.visibility === "visible";
+    check("商店经营 1440：货品图真实渲染为方形可见（naturalWidth>0，非细长裁切）",
+      bayRendered.length === 3 && bayRendered.every(sq), JSON.stringify(bayRendered));
     check("商店经营 1440 无横向溢出", await noOverflow());
 
     await width(390, 844);
     await page.evaluate(`window.scrollTo(0, 0); true`);
     await sleep(250);
     const store390 = await noOverflow();
-    const bay390 = await page.evaluate(`(() => { const imgs=[...document.querySelectorAll(".bay .specimen-art img.item-art-img")]; return { n:imgs.length, ok:imgs.every(i=>i.complete && i.naturalWidth>0), overflow:document.documentElement.scrollWidth>innerWidth+1 }; })()`);
-    check("商店经营 390 无横向溢出且插画正常", store390 && !bay390.overflow && bay390.n >= 3 && bay390.ok, `imgs=${bay390.n}`);
+    const bay390 = await page.evaluate(`(() => {
+      const imgs = [...document.querySelectorAll(".bay .specimen-art img.item-art-img")];
+      const visible = imgs.filter(i => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+      const info = visible.map(i => { const r = i.getBoundingClientRect(); const cs = getComputedStyle(i); return { nw:i.naturalWidth, w:Math.round(r.width), h:Math.round(r.height), fit:cs.objectFit }; });
+      const hidden = imgs.filter(i => !visible.includes(i));
+      return { n:imgs.length, visibleN:visible.length, info, hiddenOk:hidden.every(i => i.complete || i.naturalWidth > 0), overflow:document.documentElement.scrollWidth>innerWidth+1 };
+    })()`);
+    check("商店经营 390 无横向溢出且插画正常", store390 && !bay390.overflow && bay390.n >= 3 && bay390.visibleN >= 1
+      && bay390.info.every(i => i.nw > 0 && i.w >= 30 && i.h >= 30 && i.h / i.w >= 0.8 && i.h / i.w <= 1.25 && i.fit === "contain"),
+      `imgs=${bay390.n} visible=${bay390.visibleN} ${JSON.stringify(bay390.info)}`);
 
     await width(1440, 1000);
     await batchResolve("sell");

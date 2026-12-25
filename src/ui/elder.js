@@ -11,7 +11,7 @@ import { fmtNum, ledgerData } from "../game/ledger.js";
 import { TRIAL_DONE_KEY, buildTrialDoneRecord, judgeTrial, trialBases, trialItem } from "../game/trial.js";
 import { sfxPage, sfxTap } from "../services/sound.js";
 import { setRaw } from "../services/storage.js";
-import { app, esc } from "./dom.js";
+import { app, esc, printPage } from "./dom.js";
 import { itemSVG } from "./scenes.js";
 
 /* v4.29：三样菜并排展示；每张卡各自记住依据 / 处置 / 揭晓结果 */
@@ -388,16 +388,7 @@ function renderMagnet(){
   document.getElementById("elderMagnetBack").onclick = () => { sfxTap(); renderE0(); };
   document.getElementById("elderMagnetPrint").onclick = () => {
     sfxTap();
-    if(typeof window.print !== "function"){
-      const w = document.getElementById("elMagnetWarn");
-      if(w) w.hidden = false;
-      return;
-    }
-    try{ window.print(); }
-    catch(e){
-      const w = document.getElementById("elMagnetWarn");
-      if(w) w.hidden = false;
-    }
+    printPage(document.getElementById("elMagnetWarn"));
   };
   try{ document.getElementById("elderMagnetSheet").focus({ preventScroll:true }); }catch(e){}
 }

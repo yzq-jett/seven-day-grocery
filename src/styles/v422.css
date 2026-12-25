@@ -1018,22 +1018,22 @@ body:has(.el-page),
     color:#111 !important;
   }
   .lg-page > *:not(.lg-print-sheet),
-  .el-page > *:not(.el-magnet-sheet){
+  .el-page.el-magnet-page > *:not(.el-magnet-sheet){
     display:none !important;
   }
   .lg-print-sheet,
   .el-magnet-sheet{
     display:flex !important;
     width:148mm !important;
-    height:210mm !important;
-    min-height:0 !important;
-    max-height:210mm !important;
+    height:auto !important;
+    min-height:210mm !important;
+    max-height:none !important;
     margin:0 !important;
     border:0 !important;
     box-shadow:none !important;
-    overflow:hidden !important;
-    break-inside:avoid;
-    page-break-inside:avoid;
+    overflow:visible !important;
+    break-inside:auto;
+    page-break-inside:auto;
     break-after:auto;
     page-break-after:auto;
   }

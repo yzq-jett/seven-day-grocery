@@ -257,17 +257,32 @@
   overflow:hidden;
 }
 .v428-board .bay-head .specimen-art{
-  width:100%;
-  height:100%;
+  flex:0 0 auto !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:auto !important;
   padding:0 !important;
-  overflow:hidden;
+  overflow:hidden !important;
+}
+.v428-board .bay-head .specimen-art .item-art{
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  aspect-ratio:auto !important;
 }
 .v428-board .bay-head .specimen-art svg,
-.v428-board .bay-head .specimen-art img{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
+.v428-board .bay-head .specimen-art img,
+.v428-board .bay-head .specimen-art .item-art .item-art-img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
 }
 .v428-board .bay-head-text{flex:1 1 auto;min-width:0;}
 .v428-board .bay-head .bay-name{

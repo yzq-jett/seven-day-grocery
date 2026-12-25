@@ -162,9 +162,10 @@ sh run.sh
 npm run validate             # 通过：59 货 · 13 结局 · 13 成就 · 57 档案 · 16 出处 · 7 天 23 判断；dist 98 文件 / 1638 KB
 npm run test:smoke           # 255/255 通过（无头 Chrome，移动矩阵 + 大字版 / 家庭卡关键路径 + 结局分享卡）
 npm run test:v430            # 12/12 通过（教师端四 Tab 换皮 / 每日一局 / 每日挑战 / 试吃关 / 账本 / 旧供货商入口清理）
+npm run test:fixes           # 12/12 通过（首页版式 / 日终复盘对比度 / 打印等待与冰箱贴·大字版·家庭卡·教师报告·账本 PDF）
 npm run test:v429            # 26/26 通过（六维雷达 / 店长独立页 / 拍照辅助独立页 / 大字版三卡 / 家庭卡 A5 打印）
 npm run test:pages           # 39/39 通过（A 批 10 个独立页 + 能力雷达 / 店长 / 拍照辅助独立页 + 移动端无横向溢出）
-npm run test:art             # 32/32 通过（59 张货品插画接入 / 缺图回退 / 移动端）
+npm run test:art             # 33/33 通过（59 张货品插画接入 / 真实渲染方形可见 / 缺图回退 / 移动端）
 npm run test:lesson          # 27/27 通过（课堂极简三选一 / FC1 兼容映射）
 npm run test:api             # 137/137 通过
 npm run test:degrade         # 44/44 通过
@@ -176,8 +177,8 @@ npm run test:elder           # 29/29 通过（原 28 条 + v4.29 三卡展示字
 npm run test:depth           # 22/22 通过
 npm run test:rescue          # 38/38 通过（v4.24 复核台规则 / 卡片 / 独立存储隔离）
 npm run test:inspect         # 5/5 通过（v4.26 监管抽检 inspect_close 回归）
-sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1638 KB，deploy-node 122 文件 / 1,897,088 字节
-npm run build:single         # 通过：dist-single/index.html 1,712.15 kB（gzip 447.88 kB）
+sh build.sh                  # 通过：npm ci + build + build:deploy；dist 98 文件 / 1643 KB，deploy-node 122 文件 / 1,902,628 字节
+npm run build:single         # 通过：dist-single/index.html 1,718.76 kB（gzip 449.02 kB）
 npm run test:mock            # 30/30 通过（已适配 v4.28 批量确认流程与 v4.29 独立页）
 npm run check:deploy-deps    # 通过：server → src 运行时依赖闭包
 ```

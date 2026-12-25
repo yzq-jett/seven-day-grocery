@@ -208,9 +208,9 @@
   .fm-print-page{display:block!important;min-height:0!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important}
   .fm-print-stage{display:block!important;margin:0!important;padding:0!important}
   .a5-sheet{
-    width:148mm!important;height:210mm!important;min-height:0!important;max-height:210mm!important;
+    width:148mm!important;height:auto!important;min-height:210mm!important;max-height:none!important;
     margin:0!important;border:0!important;box-shadow:none!important;
-    overflow:hidden!important;break-inside:avoid;page-break-inside:avoid;
+    overflow:visible!important;break-inside:auto;page-break-inside:auto;
     break-after:page;page-break-after:always;
   }
   .a5-sheet:last-child{break-after:auto;page-break-after:auto}

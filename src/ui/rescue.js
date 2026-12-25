@@ -5,8 +5,7 @@
    - 只通过 src/game/rescue.js 写 qcr_rescue_v1；Key / 照片只在内存；
    - 自定义照片 BYOK 默认 smell/soak=不确定，确认前不会出 can_eat / trim_then_eat；
    - 失败保留照片与人工标签，标「BYOK 失败 · 纯人工核对（未调用模型）」并给具体原因。 */
-import { app } from "./dom.js";
-import { esc } from "./dom.js";
+import { app, esc, printPage } from "./dom.js";
 import { itemSVG } from "./scenes.js";
 import {
   RESCUE_TAGS,
@@ -574,7 +573,7 @@ function bootRescue(){
     const copy = app.querySelector("#rescueCopy");
     if(copy) copy.onclick = copyCard;
     const print = app.querySelector("#rescuePrint");
-    if(print) print.onclick = () => { window.print(); };
+    if(print) print.onclick = () => { printPage(); };
     const again = app.querySelector("#rescueAgain");
     if(again) again.onclick = () => {
       if(state.scenarioId === "custom"){

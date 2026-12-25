@@ -157,7 +157,7 @@ function renderHome(){
       </section>
 
       <div class="home-more-fold open" id="homeMoreFold">
-        <div class="more-bar" id="homeMoreBtn" aria-expanded="true" aria-controls="homeMoreRail" aria-label="更多玩法，共 6 个">
+        <div class="more-head">
           <span class="more-left">
             <span class="more-title">更多玩法</span>
             <span class="more-count">6 个</span>

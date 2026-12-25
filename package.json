@@ -23,6 +23,7 @@
     "test:pages": "node tools/test-v428-pages.js",
     "test:v429": "node tools/test-v429-pages.js",
     "test:v430": "node tools/test-v430-skins.js",
+    "test:fixes": "node tools/test-v430-fixes.js",
     "test:lesson": "node tools/test-lesson-mini.js",
     "test:art": "node tools/test-item-art.js",
     "test:v410": "node tools/test-v410.js",

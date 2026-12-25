@@ -18,5 +18,27 @@ function shakeEl(el, key){
   el.classList.remove("shake"); void el.offsetWidth;
   el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 620);
 }
+/* 打印前等待字体与下一帧排版，避免异步渲染/字体替换导致打印预览空白或截断 */
+function printPage(warnEl){
+  if(typeof window.print !== "function"){
+    if(warnEl) warnEl.hidden = false;
+    return false;
+  }
+  const run = () => {
+    try{ window.print(); }
+    catch(e){ if(warnEl) warnEl.hidden = false; }
+  };
+  const fonts = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))])
+    : Promise.resolve();
+  Promise.resolve(fonts).then(() => {
+    if(typeof requestAnimationFrame === "function"){
+      requestAnimationFrame(() => requestAnimationFrame(run));
+    }else{
+      setTimeout(run, 32);
+    }
+  });
+  return true;
+}
 
-export { app, esc, downloadData, shakeEl };
+export { app, esc, downloadData, shakeEl, printPage };
