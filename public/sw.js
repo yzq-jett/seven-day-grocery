@@ -2,7 +2,7 @@
    缓存名由版本号 + index.html 的 Last-Modified / ETag 自动生成；
    导航 network-first（强制回源，不读 HTTP 缓存），静态资源 cache-first；
    新 SW 接管后清理旧缓存，并主动重载仍停在旧页面的窗口。 */
-const SW_VERSION = "v4.26.0-sw1";
+const SW_VERSION = "v4.27.0-sw1";
 const PREFIX = "qcr-";
 const ASSETS = [
   "./manifest.webmanifest",

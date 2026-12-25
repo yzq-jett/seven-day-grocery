@@ -77,6 +77,38 @@ function hud(){
     </div>
   </header>`;
 }
+function gameHud(){
+  const total = S.queue.length;
+  const done = S.outcome ? Math.min(S.qi + 1, total) : Math.min(S.qi, total);
+  const dots = Array.from({length:7}, (_, i) => `<i class="${i < S.day ? "on" : ""}"></i>`).join("");
+  const bars = S.queue.map((_, i) => `<i class="${i < done ? "done" : (i === S.qi && !S.outcome ? "half" : "")}"></i>`).join("");
+  return `<header class="hud v427-hud" aria-label="第 ${S.day} 天货架">
+    <span class="nail n1"></span><span class="nail n2"></span>
+    <span class="nail n3"></span><span class="nail n4"></span>
+    <div class="head-left">
+      <span class="kicker">主摊 · 七日经营</span>
+      <div class="day-row"><b>第 ${S.day} 天</b><span>/ 共 7 天</span><span class="day-dots" aria-hidden="true">${dots}</span><span class="sr-only">第 ${S.day} / 7 天</span></div>
+      <div class="head-sub-line">
+        <span class="head-sub">第 ${Math.min(S.qi + 1, total)} / ${total} 件 · 今日还剩 ${Math.max(0, total - done)} 件</span>
+        <span class="progress-wood" aria-label="今日已处理 ${done} 件，共 ${total} 件">${bars}</span>
+        <span class="progress-note">已处理 ${done} / ${total}</span>
+      </div>
+    </div>
+    <div class="stat-tickets" aria-label="摊位计数：健康 ${S.H}，利润 ${S.P}，信任 ${S.T}">
+      <div class="stat-ticket t-health">${statBar("健康", S.H, "h")}</div>
+      <div class="stat-ticket t-profit">${statBar("利润", S.P, "p")}</div>
+      <div class="stat-ticket t-trust">${statBar("信任", S.T, "t")}</div>
+    </div>
+    <div class="hud-tools">
+      <button class="icon-btn" id="ruleBtn" title="规则手册" aria-label="规则手册">${icon("book")}<span class="ic-tx"> 手册 (${allRules().length})</span></button>
+      <button class="icon-btn ach" id="achBtn" title="查看全部成就" aria-label="成就 ${achCount()}/${ACHIEVEMENTS.length} · 查看全部成就">${icon("trophy")}<span class="ic-tx"> 成就 ${achCount()}/${ACHIEVEMENTS.length}</span></button>
+      <button class="icon-btn" id="logHudBtn" title="决策日志" aria-label="决策日志">${icon("receipt")}<span class="ic-tx"> 日志</span></button>
+      <button class="icon-btn" id="marketBtn" title="市场行情" aria-label="市场行情">${icon("chart")}<span class="ic-tx"> 行情</span></button>
+      <button class="mute" id="quitBtn" title="暂存并回到首页" aria-label="暂存并回到首页">${icon("pause")}</button>
+      <button class="mute" id="muteBtn" title="音效开关" aria-label="音效开关">${icon(MUTED ? "mute" : "sound")}</button>
+    </div>
+  </header>`;
+}
 function allRules(){
   const r = RULES_BASE.slice();
   const s = curSeason();
@@ -88,4 +120,4 @@ function allRules(){
 
 /* ---------- 首页 ---------- */
 
-export { statBar, playDelta, maybeGuide, hud, allRules, clockText };
+export { statBar, playDelta, maybeGuide, hud, gameHud, allRules, clockText };

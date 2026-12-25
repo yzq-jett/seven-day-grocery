@@ -1,5 +1,5 @@
 import { REPLAY, RULES_DAILY, SEASONS, SEASON_COLOR, SIGNOFF } from "../data/copy.js";
-import { TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
+import { ITEMS, TRUTH_DESC, TRUTH_LABEL } from "../data/items.js";
 import { DEPTH, SOURCES } from "../data/sources.js";
 import { calcIntelCost, calcSellPrice } from "../game/pricing.js";
 import { AI_INTEL_MAX_PER_RUN } from "../game/ai-intel.js";
@@ -17,7 +17,7 @@ import { sfxDoor, sfxNight, sfxTap } from "../services/sound.js";
 import { save } from "../game/session.js";
 import { app, esc } from "./dom.js";
 import { openAchievements, openDrawer } from "./drawers.js";
-import { hud, maybeGuide, playDelta } from "./hud.js";
+import { gameHud, hud, maybeGuide, playDelta } from "./hud.js";
 import { icon } from "./icons.js";
 import { bindImpactCopy, impactBillHTML } from "./impact.js";
 import { aiEntryHidden } from "../services/ai-entry-settings.js";
@@ -26,6 +26,83 @@ import { route } from "./router.js";
 import { sceneSVG } from "./scenes.js";
 import { sourceStrip } from "./source-meta.js";
 import { withLazy } from "./loading.js";
+
+const BAY_STAMPS = [["sell","直接卖"],["process","加工出售"],["discard","扔掉"],["ret","退货"],["keep","先放着"]];
+function bayRec(i){
+  if(!S || !Array.isArray(S.log)) return null;
+  for(let k = S.log.length - 1; k >= 0; k--){
+    const l = S.log[k];
+    if(l && l.day === S.day && Number(l.idx) === i + 1) return l;
+  }
+  return null;
+}
+function actionCls(a){
+  return a === "sell" ? "sell" : a === "process" ? "process" : a === "discard" ? "toss" : a === "ret" ? "ret" : "keep";
+}
+function baysHTML({ lesson, outcome }){
+  const total = S.queue.length;
+  return S.queue.map((q, i) => {
+    const it = Object.assign({}, ITEMS[q.id] || {}, q);
+    const isCur = i === S.qi;
+    const rec = bayRec(i);
+    const done = !!rec && (i < S.qi || (isCur && !!outcome));
+    const skip = !done && !isCur && S.dailyLimit && i >= S.dailyLimit;
+    const selected = isCur && !outcome;
+    const price = calcSellPrice();
+    const capText = `标本 No.${String(i + 1).padStart(2, "0")} · ${it.carried ? `过夜 · ${it.overnightDir || "已放一夜"}` : "今晨到货"}`;
+    const cls = ["bay", isCur ? "cur" : "", done ? "done" : "", selected ? "selected" : "", skip ? "skip" : ""].filter(Boolean).join(" ");
+    if(isCur){
+      const stageText = `${it.carried ? `昨日存货 · ${it.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}`;
+      return `<article class="${cls}" data-bay="${i}">
+        <div class="bay-top">
+          <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
+          <span class="bay-top-right">
+            ${!lesson && !aiEntryHidden() ? `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>` : ""}
+            ${done ? `<span class="bay-state">已盖章</span>` : `<span class="wood-tag">第 ${S.qi + 1} / ${total} 件</span>`}
+          </span>
+        </div>
+        <div class="item-stage">
+          <figure class="scene-card specimen">
+            <div class="specimen-art">${sceneSVG(it.scene)}</div>
+            <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>${capText}</span></figcaption>
+          </figure>
+          <span class="price-tag">${price} 元</span>
+        </div>
+        <div class="shelf-plank"></div>
+        <div class="bay-info">
+          <span class="stage-tag">${stageText}</span>
+          <h3 class="bay-name">${esc(it.name)}</h3>
+          <div class="look-label">题面</div>
+          <h2 class="prompt">${esc(it.prompt)}</h2>
+          <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+        </div>
+        ${done ? `<div class="done-foot"><span>已处理</span><b>${esc(actionLabel(rec.action))} · 盖章完成</b></div><div class="done-seal" aria-hidden="true">${esc(actionLabel(rec.action))}</div>` : ""}
+      </article>`;
+    }
+    return `<article class="${cls}" data-bay="${i}">
+      <div class="bay-top">
+        <span class="kicker">货品 ${String(i + 1).padStart(2, "0")}</span>
+        ${done ? `<span class="bay-state">已盖章</span>` : `<span class="bay-state">${skip ? "今日跳过" : "待处置"}</span>`}
+      </div>
+      <div class="item-stage">
+        <div class="item-icon" aria-hidden="true">${sceneSVG(it.scene)}</div>
+        <span class="price-tag">${price} 元</span>
+      </div>
+      <div class="shelf-plank"></div>
+      <div class="bay-info">
+        <h3 class="bay-name">${esc(it.name)}</h3>
+        <div class="look-label">外观描述</div>
+        <p class="bay-prompt">${esc(it.prompt)}</p>
+      </div>
+      ${done
+        ? `<div class="done-foot"><span>已处理</span><b>${esc(actionLabel(rec.action))} · 盖章完成</b></div><div class="done-seal" aria-hidden="true">${esc(actionLabel(rec.action))}</div>`
+        : `<div class="stamp-area ghost" aria-hidden="true">
+            <div class="stamp-label">${skip ? "今日来不及，这格跳过" : "轮到这格再盖章："}</div>
+            <div class="stamp-grid">${BAY_STAMPS.map(([a, t]) => `<span class="stamp-btn ${actionCls(a)}">${t}</span>`).join("")}</div>
+          </div>`}
+    </article>`;
+  }).join("");
+}
 
 async function renderGame(){
   if(S.phase === "morning") return renderMorning();
@@ -40,30 +117,23 @@ async function renderGame(){
   const aiUsed = S.aiIntelUsed || 0;
 
   app.innerHTML = `
-  ${hud()}
-  <main class="board">
+  ${gameHud()}
+  <main class="board v427-board">
     <h1 class="sr-only">七日经营 · 第 ${S.day} 天 · 判断这份货</h1>
     <div class="game-left${outcome ? " has-out" : ""}">
-      <section class="evidence ${outcome ? "has-out" : ""}">
-      <div class="plate-head">
-        <span class="stage-tag">${c.carried ? `昨日存货 · ${c.overnightDir || "已经放了一夜"}` : "今日到货"}${S.dailyLimit ? ` · 今天只来得及处理 ${S.dailyLimit} 份` : ""}</span>
-        <div class="plate-tools">
-          ${lesson || aiEntryHidden() ? "" : `<button class="ask-manager-btn" id="askManagerBtn" type="button" aria-label="问店长 · 问 AI 店长（未配置模型时为本地规则）" title="问店长（位于货品详情右上角）">${icon("spark")}<span>问店长</span></button>`}
-          <span class="plate-no">No.${String(S.qi + 1).padStart(2, "0")} / ${String(S.queue.length).padStart(2, "0")}</span>
+      <section class="evidence shelf ${outcome ? "has-out" : ""}" aria-label="今日货架">
+        <div class="shelf-head">
+          <b>今日货架 · ${S.queue.length} 格</b>
+          <span class="shelf-progress">
+            <span class="progress-wood" aria-label="今日已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} 件，共 ${S.queue.length} 件">${S.queue.map((_, i) => `<i class="${i < (outcome ? S.qi + 1 : S.qi) ? "done" : (i === S.qi && !outcome ? "half" : "")}"></i>`).join("")}</span>
+            <span class="progress-note">已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} / ${S.queue.length}</span>
+          </span>
+          <span class="shelf-sub">第 ${Math.min(S.qi + 1, S.queue.length)} 件正在处置 · 已处理 ${outcome ? Math.min(S.qi + 1, S.queue.length) : S.qi} 件</span>
         </div>
-      </div>
-      <h2 class="prompt">${esc(it.prompt)}</h2>
-      <details class="scene-fold" ${foldOpen ? "open" : ""}>
-        <summary class="scene-sum">${icon("leaf")}看货：${esc(it.name)}</summary>
-        <figure class="scene-card specimen">
-          <div class="specimen-art">${sceneSVG(it.scene)}</div>
-          <figcaption class="specimen-cap"><b>${esc(it.name)}</b><span>标本 No.${String(S.qi + 1).padStart(2, "0")} · ${c.carried ? `过夜 · ${c.overnightDir || "已放一夜"}` : "今晨到货"}</span></figcaption>
-        </figure>
-      </details>
-      <div class="infos">${it.info.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      <div class="goods-progress" role="group" aria-label="今日货架">${S.queue.map((_, i) =>
-        `<i class="${i < S.qi ? "done" : i === S.qi ? "cur" : (S.dailyLimit && i >= S.dailyLimit ? "skip" : "")}"><b>${String(i + 1).padStart(2, "0")}</b><span>${i < S.qi ? "已看" : i === S.qi ? "当前" : (S.dailyLimit && i >= S.dailyLimit ? "跳过" : "待看")}</span></i>`).join("")}</div>
-      ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
+        <div class="bays">
+          ${baysHTML({ lesson, outcome })}
+        </div>
+        ${S.carried.length ? `<div class="carry-note">仓库里还有 <b>${S.carried.length}</b> 份留到明天的货。放得越久，越说不准。</div>` : ``}
       </section>
       ${outcome ? "" : `      <div class="panel act-panel">
         <h3>处置这份货</h3>

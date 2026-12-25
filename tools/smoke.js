@@ -212,30 +212,21 @@ async function main(){
         const R = el => { if(!el) return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right, bottom:r.bottom }; };
         const q = s => document.querySelector(s);
         const vw = innerWidth, vh = innerHeight;
-        const sheet = R(q(".hero-sheet")), sign = R(q("#startBtn")), task = R(q("#taskCard")), bar = R(q(".hero-bar")), menu = R(q("#homeMenuBtn"));
+        const sheet = R(q(".hero-sign")), start = R(q("#startBtn")), task = R(q("#taskCard")), bar = R(q(".topbar")), menu = R(q("#homeMenuBtn"));
+        const cards = [...document.querySelectorAll(".cards > .card")].map(R);
         const inter = (a, b) => !!(a && b && a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1);
         const inView = r => !!r && r.y >= -1 && r.bottom <= vh + 1 && r.x >= -1 && r.right <= vw + 1;
-        let board = null;
-        const svg = q(".art-wide svg");
-        if(svg){
-          for(const g of svg.querySelectorAll("g")){
-            if((g.getAttribute("transform") || "").includes("translate(120 96)")){
-              const b = g.getBBox(), m = g.getScreenCTM();
-              const a = new DOMPoint(b.x, b.y).matrixTransform(m), c = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
-              board = { x:a.x, y:a.y, right:c.x, bottom:c.y };
-              break;
-            }
-          }
-        }
+        const board = R(q(".hero-sign"));
         const hitIn = (r, sel) => { if(!r) return false; const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return !!(el && el.closest && el.closest(sel)); };
+        const cardsClear = cards.length === 3 && cards.every(c => c && !inter(c, sheet) && !inter(c, bar) && !inter(c, menu)) && cards.every((c, i) => cards.every((d, j) => i === j || !inter(c, d)));
         return {
           vw, vh,
           hOverflow: document.documentElement.scrollWidth > vw + 1,
           sheetRatio: sheet ? sheet.w / vw : 0,
           h1: parseFloat(getComputedStyle(q(".hero h1")).fontSize),
-          sheetIn: inView(sheet), signIn: inView(sign), taskIn: inView(task), menuIn: inView(menu),
-          noOverlap: !inter(sheet, sign) && !inter(sheet, task) && !inter(sign, task) && !inter(bar, sheet) && !inter(bar, sign) && !inter(bar, task),
-          startClickable: hitIn(sign, "#startBtn"),
+          sheetIn: inView(sheet), signIn: inView(start), taskIn: inView(task), menuIn: inView(menu),
+          noOverlap: cardsClear && !inter(sheet, bar) && !inter(task, bar),
+          startClickable: hitIn(start, "#startBtn"),
           menuClickable: hitIn(menu, "#homeMenuBtn"),
           boardClear: !!board && !!bar && board.y >= bar.bottom - 1 && !inter(board, menu)
         };

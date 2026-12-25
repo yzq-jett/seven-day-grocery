@@ -3,7 +3,6 @@ import { ACHIEVEMENTS } from "../data/achievements.js";
 import { SEASONS, SEASON_COLOR, SEASON_ORDER } from "../data/copy.js";
 import { DAYS, TOTAL_JUDGE } from "../data/days.js";
 import { ENDINGS } from "../data/endings.js";
-import { ITEMS } from "../data/items.js";
 import { achCount } from "../game/achievements.js";
 import { dailyDone, dailyRecord } from "../game/daily.js";
 import { currentLog } from "../game/log.js";
@@ -17,16 +16,14 @@ import { MUTED, setMute, sfxPage, sfxTap } from "../services/sound.js";
 import { hasSave, load, readSave, save, wipe } from "../game/session.js";
 import { app, esc } from "./dom.js";
 import { closeAllDrawers, galleryHTML, openAchievements, openChangelog, openDecisionLog, openDossier, openDrawer, openSources } from "./drawers.js";
-import { heroArt, heroTall } from "./hero.js";
 import { icon } from "./icons.js";
 import { withLazy } from "./loading.js";
 import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, setAiEntryHidden } from "../services/ai-entry-settings.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
-import { TRIAL_DONE_KEY, parseTrialDone, trialItem } from "../game/trial.js";
+import { TRIAL_DONE_KEY, parseTrialDone } from "../game/trial.js";
 import { getRaw } from "../services/storage.js";
-import { sceneSVG } from "./scenes.js";
 
 function trialDone(){
   try{ return parseTrialDone(getRaw(TRIAL_DONE_KEY)).done; }catch(e){ return false; }
@@ -49,81 +46,98 @@ function renderHome(){
   const drec = dailyRecord(dk);
   const dRunning = !!(sv && sv.mode === "daily" && sv.dateKey === dk && !drec);
   const crec = challengeRecord(dk);
-  const bag = trialItem() || ITEMS.apple1;
   const tried = trialDone();
-  /* 三态：首次 = 试吃主 / 开张文字链；已试吃 = 开张主 / 再看试吃；进行中 = 继续主 / 新局文字链 */
+  /* 三态：首次 = 开张主 / 试吃次；已试吃 = 开张主 / 再看试吃；进行中 = 继续主 / 新局 */
   const state = hasSave ? "saved" : (tried ? "tried" : "fresh");
-  const primaryHTML = state === "fresh"
-    ? `<button class="home-primary" id="trialBtn" type="button"><span>30 秒判断这袋菜</span><small>不写正式存档 · 不计成就 · 不调 AI</small></button>`
-    : `<button class="home-primary" id="startBtn" type="button"><span>${state === "saved" ? "继续营业" : "开张"}</span><small>${state === "saved" ? `第 ${day} 天 · 今日 ${todayN} 份${carriedN ? ` + ${carriedN} 份隔夜` : ""}` : "7 天 · 23 次判断"}</small></button>`;
-  const secondaryHTML = state === "fresh"
-    ? `<button class="home-link" id="startBtn" type="button">跳过试吃，直接开张 →</button>`
-    : state === "tried"
-      ? `<button class="home-link" id="trialBtn" type="button">再看一遍试吃 →</button>`
-      : `<button class="home-link" id="trialBtn" type="button">开张新的一局 →</button>`;
+  const startLabel = state === "saved" ? "继续营业" : "开张营业";
+  const startSub = state === "saved"
+    ? `第 ${day} 天 · 今日 ${todayN} 份${carriedN ? ` + ${carriedN} 份隔夜` : ""}`
+    : "7 天 · 23 次判断";
+  const trialLabel = state === "saved" ? "开张新的一局" : state === "tried" ? "再看一遍试吃" : "先试吃一口";
   app.innerHTML = `
-  <div class="home v421-home v426-home">
-    <section class="hero">
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-wide">${heroArt()}</div>
-        <div class="art-tall">${heroTall()}</div>
-      </div>
-      <div class="hero-scrim"></div>
-      <div class="hero-bar">
-        <button class="home-menu-btn" id="homeMenuBtn" aria-label="打开菜单">${icon("menu")}<span>菜单</span></button>
-        <div class="hero-bar-right">
+  <div class="home v427-home">
+    <main class="page hero">
+      <header class="topbar">
+        <div class="brand">校园食品安全公益课 · 七日菜店</div>
+        <div class="top-right">
           ${aiEntryHidden() ? "" : `<button class="ai-home-btn" id="aiManagerBtn" type="button" aria-label="AI 店长 本机模式 · 打开 AI 店长（未配置模型时为本地规则）" title="AI 店长 · 本机模式（未配置模型时为本地规则）">${icon("spark")}<span>AI 店长</span><em class="ai-home-mode">本机模式</em></button>`}
-          <div class="brand"><span class="dot"></span><span class="brand-tx">校园食品安全公益课 · 七日菜店</span><span class="ver">${VERSION}</span></div>
+          <span class="ver">${VERSION}</span>
+          <button class="menu-btn" id="homeMenuBtn" type="button" aria-label="打开菜单">
+            <span class="menu-ic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>菜单</span>
+          </button>
         </div>
-      </div>
-      <main class="hero-stage">
-        <div class="hero-sheet">
-          <h1>看着坏了，<br><em>其实能吃</em>。</h1>
+      </header>
+
+      <section class="hero-sign" aria-label="七日菜店">
+        <span class="nail n1"></span><span class="nail n2"></span>
+        <span class="nail n3"></span><span class="nail n4"></span>
+        <div class="hero-panel">
+          <span class="hero-seal" aria-hidden="true"><span>公</span><span>益</span></span>
+          <h1>看着坏了，<em>其实能吃</em></h1>
+          <p class="tagline">别扔错，也别吃错 · AI 观察 / 规则判定 / 人来拍板</p>
         </div>
-        <p class="hero-tagline">别扔错，也别吃错 · AI 观察 / 规则判定 / 人来拍板</p>
-        <div class="home-stalls">
-          <section class="stall stall-main" aria-label="主摊 · 七日经营">
-            <div class="stall-head"><span class="stall-tag">主摊</span><b>七日经营</b></div>
-            <div class="today-bag" id="taskCard">
-              <div class="td-art" aria-hidden="true">${sceneSVG(bag.scene)}</div>
-              <div class="td-copy">
-                <p class="td-kicker">今日一袋 · 试吃固定货</p>
-                <p class="td-line">表皮有磕碰，果肉没坏</p>
-                <p class="td-meta">先判断，再处置 · 不写正式存档</p>
-              </div>
-            </div>
-            <div class="hero-actions">
-              ${primaryHTML}
-              ${secondaryHTML}
-            </div>
-          </section>
-          <section class="stall stall-rescue" aria-label="急诊摊 · 30 秒复核">
-            <div class="stall-head"><span class="stall-tag">急诊摊</span><b>30 秒复核</b></div>
-            <button class="home-rescue-card" id="railRescue" type="button" aria-label="30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定｜3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印">
-              <span class="rs-hero-ic" aria-hidden="true">${icon("target")}</span>
-              <span class="rs-hero-tx">
-                <b>30 秒复核 · 别扔错别吃错</b><small>AI 只做观察，规则来判定</small><span class="rs-hero-sub">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
-              </span>
+      </section>
+
+      <section class="cards" aria-label="三个入口">
+        <button class="card rescue" id="railRescue" type="button" aria-label="急诊摊 · 30 秒复核｜先看再扔｜30 秒复核 · 别扔错别吃错｜AI 只做观察，规则来判定｜3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印">
+          <span class="kicker">急诊摊 · 30 秒复核</span>
+          <span class="stamp" aria-hidden="true"><span>先</span><span>看</span><span>再</span><span>扔</span></span>
+          <span class="rescue-body">
+            <b class="rescue-title">30 秒复核 · 别扔错别吃错</b>
+            <small class="rescue-sub">AI 只做观察，规则来判定</small>
+            <span class="rs-hero-sub rescue-meta">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
+          </span>
+          <span class="rescue-foot">
+            <span class="go-arrow" aria-hidden="true">→</span>
+          </span>
+        </button>
+
+        <section class="card main-stall" id="taskCard" aria-label="主摊 · 七日经营">
+          <div class="card-top">
+            <span class="kicker">主摊 · 七日经营</span>
+            <span class="side-tag">本机存档</span>
+          </div>
+          <div class="mid-actions">
+            <button class="btn btn-primary" id="startBtn" type="button" aria-label="${startLabel} · ${startSub}">
+              <span>${startLabel}</span><span class="btn-arrow" aria-hidden="true">→</span>
             </button>
-          </section>
-          <section class="stall stall-class" aria-label="公益摊 · 校园课堂">
-            <div class="stall-head"><span class="stall-tag">公益摊</span><b>校园课堂</b></div>
-            <p class="home-class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
-            <div class="home-class-actions">
-              <button class="hc-btn hc-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">进入学生课堂（前测 → 七日 → 后测）</button>
-              <button class="hc-btn" id="homeTeacherEntry" type="button">教师报告 · 汇总回执</button>
-              <button class="hc-btn" id="homeFamilyEntry" type="button">家庭带回家卡</button>
+            <button class="btn btn-secondary" id="trialBtn" type="button">
+              <span>${trialLabel}</span><span class="btn-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <p class="mid-stats"><b>7</b> 天 · 每天 <b>3</b> 次判断 · <b>13</b> 种结局</p>
+        </section>
+
+        <section class="card class-stall" aria-label="公益摊 · 校园课堂">
+          <div class="card-top">
+            <span class="kicker">公益摊 · 校园课堂</span>
+          </div>
+          <div class="class-body">
+            <p class="class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
+            <div class="class-actions">
+              <button class="btn btn-class-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">
+                <span>进入学生课堂（前测 → 七日 → 后测）</span><span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn-class" id="homeTeacherEntry" type="button">
+                <span>教师报告 · 汇总回执</span><span class="btn-arrow" aria-hidden="true">›</span>
+              </button>
+              <button class="btn btn-class" id="homeFamilyEntry" type="button">
+                <span>家庭带回家卡</span><span class="btn-arrow" aria-hidden="true">›</span>
+              </button>
             </div>
-          </section>
-        </div>
-      </main>
-    </section>
-    <section class="home-more" aria-label="更多入口">
-      <div class="home-strip">
-        <span class="hs-stats">59 份货 · 13 结局 · 科普演示</span>
-      </div>
+          </div>
+        </section>
+      </section>
+
       <div class="home-more-fold" id="homeMoreFold">
-        <button class="home-more-btn" id="homeMoreBtn" type="button" aria-expanded="false" aria-controls="homeMoreRail"><span class="hmf-ic">${icon("menu")}</span><span class="hmf-tx"><b>更多玩法</b><small>每日一局 · 每日挑战 · 今日小报 · 市场行情 · 训练模式</small></span><span class="hmf-caret" aria-hidden="true">▾</span></button>
+        <button class="more-bar" id="homeMoreBtn" type="button" aria-expanded="false" aria-controls="homeMoreRail" aria-label="更多玩法，共 5 个">
+          <span class="more-left">
+            <span class="more-title">更多玩法</span>
+            <span class="more-count">5 个</span>
+          </span>
+          <span class="more-caret" aria-hidden="true">˅</span>
+        </button>
         <div class="home-rail-wrap" id="homeMoreRail">
           <nav class="home-rail" aria-label="今日与档案">
             <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
@@ -134,8 +148,9 @@ function renderHome(){
           </nav>
         </div>
       </div>
-      <p class="footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。</p>
-    </section>
+
+      <p class="footer footer-note">本作品为科普演示，不构成食品安全或医疗建议。具体判断请以权威标准与专业机构意见为准；逐条依据见菜单里的「科普依据」。</p>
+    </main>
   </div>`;
   let picked = savedSeason;
   document.getElementById("startBtn").onclick = () => {
