@@ -22,6 +22,7 @@ import { challengeRecord } from "../game/challenge.js";
 import { aiEntryHidden, setAiEntryHidden } from "../services/ai-entry-settings.js";
 import { aiIntelEnabled, setAiIntelEnabled } from "../game/ai-intel-settings.js";
 import { route } from "./router.js";
+import { itemSVG } from "./scenes.js";
 import { TRIAL_DONE_KEY, parseTrialDone } from "../game/trial.js";
 import { getRaw } from "../services/storage.js";
 
@@ -86,6 +87,12 @@ function renderHome(){
           <span class="rescue-body">
             <b class="rescue-title">30 秒复核 · 别扔错别吃错</b>
             <small class="rescue-sub">AI 只做观察，规则来判定</small>
+            <span class="rescue-scenes">
+              <span class="rescue-scene"><i>饭</i>隔夜米饭<em>看 · 闻 · 摸</em>›</span>
+              <span class="rescue-scene"><i>果</i>磕碰水果<em>切开再判断</em>›</span>
+              <span class="rescue-scene"><i>仁</i>变色花生<em>别只看颜色</em>›</span>
+            </span>
+            <span class="rescue-chips" aria-label="四个复核动作"><span>看</span><span>闻</span><span>摸</span><span>查</span></span>
             <span class="rs-hero-sub rescue-meta">3 个生活场景 · 本地零 Key 可玩 · 处置卡可打印</span>
           </span>
           <span class="rescue-foot">
@@ -97,6 +104,17 @@ function renderHome(){
           <div class="card-top">
             <span class="kicker">主摊 · 七日经营</span>
             <span class="side-tag">本机存档</span>
+          </div>
+          <div class="main-feats">
+            <span class="main-feat"><b>01</b>59 份食材档案，每份都有真实依据</span>
+            <span class="main-feat"><b>02</b>先看外观线索，再定处置</span>
+            <span class="main-feat"><b>03</b>市集传闻与今日情报，别只听一面</span>
+          </div>
+          <div class="main-art-strip">
+            <span class="item-art" aria-hidden="true">${itemSVG("apple1", { label:"磕碰苹果" })}</span>
+            <span class="item-art" aria-hidden="true">${itemSVG("ricebowl", { label:"隔夜米饭" })}</span>
+            <span class="item-art" aria-hidden="true">${itemSVG("peanut1", { label:"变色花生" })}</span>
+            <small>每天 3 份货，7 天走完一局。</small>
           </div>
           <div class="mid-actions">
             <button class="btn btn-primary" id="startBtn" type="button" aria-label="${startLabel} · ${startSub}">
@@ -115,6 +133,14 @@ function renderHome(){
           </div>
           <div class="class-body">
             <p class="class-title">校园公益课堂 · 匿名本机 · 可直接打印</p>
+            <div class="class-steps" aria-label="课堂流程：前测 → 经营 → 后测">
+              <span class="class-step"><b>前测 5 题</b><small>三选一</small></span>
+              <span class="class-step"><b>经营 7 天</b><small>卖 / 加工 / 扔</small></span>
+              <span class="class-step"><b>后测 5 题</b><small>找回执票</small></span>
+            </div>
+            <div class="class-topics" aria-label="课堂主题">
+              <span>真菌毒素</span><span>微生物</span><span>农残清洗</span><span>天然毒素</span>
+            </div>
             <div class="class-actions">
               <button class="btn btn-class-primary" id="lessonEntry" type="button" aria-label="进入学生课堂（前测 → 七日 → 后测）">
                 <span>进入学生课堂（前测 → 七日 → 后测）</span><span class="btn-arrow" aria-hidden="true">→</span>
@@ -130,14 +156,14 @@ function renderHome(){
         </section>
       </section>
 
-      <div class="home-more-fold" id="homeMoreFold">
-        <button class="more-bar" id="homeMoreBtn" type="button" aria-expanded="false" aria-controls="homeMoreRail" aria-label="更多玩法，共 5 个">
+      <div class="home-more-fold open" id="homeMoreFold">
+        <div class="more-bar" id="homeMoreBtn" aria-expanded="true" aria-controls="homeMoreRail" aria-label="更多玩法，共 6 个">
           <span class="more-left">
             <span class="more-title">更多玩法</span>
-            <span class="more-count">5 个</span>
+            <span class="more-count">6 个</span>
           </span>
-          <span class="more-caret" aria-hidden="true">˅</span>
-        </button>
+          <button class="more-all" id="railAll" type="button">全部玩法 · 功能总览 ›</button>
+        </div>
         <div class="home-rail-wrap" id="homeMoreRail">
           <nav class="home-rail" aria-label="今日与档案">
             <button class="rail-item" id="railDaily" type="button">${icon("calendar")}<b>每日一局</b><small>${drec ? `已完成 · ${esc(drec.grade)}` : dRunning ? "进行中" : dateLabel(dk) + " 可开"}</small></button>
@@ -145,6 +171,7 @@ function renderHome(){
             <button class="rail-item" id="railNews" type="button">${icon("news")}<b>今日小报</b><small>便条指向一件货</small></button>
             <button class="rail-item" id="railMarket" type="button">${icon("chart")}<b>市场行情</b><small>菜价与季节预告</small></button>
             <button class="rail-item" id="railTrain" type="button">${icon("target")}<b>训练模式</b><small>只练一类</small></button>
+            <button class="rail-item" id="railManager" type="button">${icon("spark")}<b>AI 店长</b><small>本地规则 · 零联网</small></button>
           </nav>
         </div>
       </div>
@@ -188,13 +215,8 @@ function renderHome(){
     location.href = location.pathname + "?rescue=1";
   };
   document.getElementById("homeMenuBtn").onclick = () => openOverview(picked);
-  const moreBtn = document.getElementById("homeMoreBtn"), moreFold = document.getElementById("homeMoreFold");
-  if(moreBtn && moreFold) moreBtn.onclick = () => {
-    sfxTap();
-    const open = !moreFold.classList.contains("open");
-    moreFold.classList.toggle("open", open);
-    moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  };
+  const railAll = document.getElementById("railAll");
+  if(railAll) railAll.onclick = () => { sfxTap(); openOverview(picked); };
   const aiBtn = document.getElementById("aiManagerBtn");
   if(aiBtn) aiBtn.onclick = async () => {
     const m = await withLazy("AI 店长", () => import("./manager.js"));
@@ -213,6 +235,7 @@ function renderHome(){
   rail("railNews", "今日小报", () => import("./modules.js"), m => m.openNotice());
   rail("railMarket", "市场行情", () => import("./v428-pages.js"), m => m.openMarketPage());
   rail("railTrain", "训练模式", () => import("./v428-pages.js"), m => m.openTrainingPage());
+  rail("railManager", "AI 店长", () => import("./manager.js"), m => m.openManager({ from:"home" }));
 }
 
 /* 首页左侧菜单：次要入口全部收在这里，带数量角标 */

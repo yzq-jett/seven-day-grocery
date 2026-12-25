@@ -317,6 +317,14 @@ async function main(){
     await waitFor(`!!document.getElementById("startBtn")`);
     await page.evaluate(`document.getElementById("startBtn").click(); true`);
     await waitFor(`!!document.querySelector(".ending-card")`);
+    const endReveal = await page.evaluate(`(() => {
+      const days = document.querySelectorAll(".p-ending-reveal .er-day").length;
+      const stats = document.querySelectorAll(".p-ending-reveal .er-stats .er-stat").length;
+      const tips = document.querySelectorAll(".p-ending-reveal .er-tips li").length;
+      const cols = document.querySelector(".p-ending-reveal .ending-cols");
+      return { days, stats, tips, display:cols ? getComputedStyle(cols).display : null, hScroll:document.documentElement.scrollWidth > innerWidth + 1 };
+    })()`);
+    check("结局揭晓新页：D1–D7 回顾 + 右栏三指标 + 3 句提醒 + 桌面两栏", endReveal.days === 7 && endReveal.stats === 3 && endReveal.tips === 3 && endReveal.display === "grid" && !endReveal.hScroll, JSON.stringify(endReveal));
     const endReview = await waitArt(".rv-row-art .rv-art", 1);
     check("结局复盘：误判卡片显示货品插画", artOk(endReview), `${endReview.loaded}/${endReview.count}`);
     const endLog = await page.evaluate(`(() => {

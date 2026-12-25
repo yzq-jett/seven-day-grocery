@@ -72,6 +72,7 @@ function openPage(opts){
   wrap.setAttribute("aria-modal", "true");
   wrap.setAttribute("aria-label", opts.aria || opts.title || "页面");
   const stamp = opts.stamp ? `<div class="p-stamp ${opts.stampCls || ""}">${opts.stamp}</div>` : "";
+
   wrap.innerHTML = `
     <header class="p-top">
       <div class="p-top-left">
@@ -110,7 +111,11 @@ function bindPageShell(wrap, backFn){
     const c = ctxState();
     openOverview((c && c.season) || "autumn");
   };
-  if(back) back.focus({ preventScroll:true });
+  if(back){
+    back.classList.add("prog-focus");
+    back.focus({ preventScroll:true });
+    back.addEventListener("keydown", () => back.classList.remove("prog-focus"), { once:true });
+  }
 }
 
 /* ================================================================
@@ -124,11 +129,9 @@ const ACH_ICON = {
 };
 function achCardHTML(a, st){
   const got = !!(st[a.id] && st[a.id].unlocked);
-  const title = got ? a.title : (a.secret ? "？？？" : a.title);
-  const hint = got ? a.desc : (a.secret ? "继续经营，某些选择会自己找上门" : (ACH_HINT[a.id] || "继续游玩来解锁"));
-  const prog = String(achProgress(a));
-  const nums = prog.split("/").map(Number);
-  const pct = nums.length === 2 && nums[1] > 0 ? Math.max(0, Math.min(100, Math.round(nums[0] / nums[1] * 100))) : 0;
+  const onlyHiddenTitle = a.id === "lethal_warned";
+  const title = (got || !onlyHiddenTitle) ? a.title : "？？？";
+  const hint = got ? a.desc : (ACH_HINT[a.id] || "继续游玩来解锁");
   return `<article class="pg-ach-card ${got ? "lit" : "lock"}${a.secret ? " secret" : ""}" data-tier="${esc(a.tier)}" data-ach="${esc(a.id)}">
     <span class="pg-ach-ic" aria-hidden="true">${icon(ACH_ICON[a.id] || "trophy")}</span>
     <div class="pg-ach-main">
@@ -138,12 +141,19 @@ function achCardHTML(a, st){
       </div>
       <h3>${esc(title)}</h3>
       <p>${esc(hint)}</p>
-      <div class="pg-ach-prog">
-        <span>进度 ${esc(prog)}</span>
-        <div class="pg-bar" role="img" aria-label="进度 ${esc(prog)}"><i style="width:${pct}%"></i></div>
-      </div>
     </div>
   </article>`;
+}
+const ACH_VIEW_ORDER = [
+  "first_test","lethal_saved","instinct_clear","no_waste","full_dossier",
+  "four_seasons","lethal_triple","endings_all","rookie_death","season_runner",
+  "season_survive","regular_friend","lethal_warned"
+];
+function achOrdered(){
+  return ACHIEVEMENTS.slice().sort((a, b) => {
+    const ia = ACH_VIEW_ORDER.indexOf(a.id), ib = ACH_VIEW_ORDER.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
 }
 function openAchievementsPage(tier){
   const st = achState();
@@ -152,9 +162,13 @@ function openAchievementsPage(tier){
   const cnt = t => t === "all" ? ACHIEVEMENTS.length : ACHIEVEMENTS.filter(a => a.tier === t).length;
   const tabs = [["all","全部"],["行为","行为"],["收集","收集"],["隐藏","隐藏"]]
     .map(([k, label]) => `<button class="pg-tab${cur === k ? " on" : ""}" type="button" data-tier="${k}">${label} ${cnt(k)}</button>`).join("");
-  const lockedSecret = ACHIEVEMENTS.filter(a => a.secret && !(st[a.id] && st[a.id].unlocked));
-  const banner = lockedSecret.length
-    ? `还有 <b>${lockedSecret.length}</b> 枚隐藏成就等你发现：${lockedSecret[0].id === "lethal_warned" ? `「${esc(lockedSecret[0].title)}」——提示：多翻翻规则手册` : "先继续经营，某些选择会自己找上门"}`
+  const hiddenLeft = ACHIEVEMENTS.filter(a => a.secret && !(st[a.id] && st[a.id].unlocked));
+  const warned = ACHIEVEMENTS.find(a => a.id === "lethal_warned");
+  const warnedLocked = !!(warned && !(st.lethal_warned && st.lethal_warned.unlocked));
+  const banner = hiddenLeft.length
+    ? (warnedLocked
+      ? `还有 <b>1</b> 枚隐藏成就等你发现：${esc(warned.title.replace(" ⚠", ""))}——提示：多翻翻规则手册`
+      : `还有 <b>${hiddenLeft.length}</b> 枚隐藏成就等你发现：先继续经营，某些选择会自己找上门`)
     : `13 枚成就全部点亮。失败教训本身也会发光。`;
   const wrap = openPage({
     id:"pageAchievements",
@@ -174,7 +188,10 @@ function openAchievementsPage(tier){
   });
   const grid = wrap.querySelector("#achGrid");
   const draw = () => {
-    const list = cur === "all" ? ACHIEVEMENTS : ACHIEVEMENTS.filter(a => a.tier === cur);
+    const all = achOrdered();
+    const list = cur === "all"
+      ? all.filter(a => a.id !== "lethal_warned")
+      : all.filter(a => a.tier === cur);
     grid.innerHTML = list.map(a => achCardHTML(a, st)).join("");
     wrap.querySelectorAll(".pg-tab").forEach(b => b.classList.toggle("on", b.dataset.tier === cur));
   };
@@ -206,11 +223,12 @@ function openEndingsPage(){
   const cards = keys.map(k => {
     const e = ENDINGS[k], got = !!g[k];
     const label = k === "lethal" ? "特殊" : e.bad ? "失败" : e.secret ? "隐藏" : "评级";
+    const labelText = k === "master" ? "隐藏 · 评级最高" : label;
     const hint = END_HINT[k] || "继续经营来解锁";
     return `<button class="pg-end-card ${got ? "lit" : "lock"}${e.secret ? " secret" : ""}${k === "lethal" ? " lethal" : ""}" type="button" data-ending-id="${k}">
       <div class="pg-end-top">
         <span class="pg-grade">${esc(e.grade)}</span>
-        <span class="pg-end-label">${label}</span>
+        <span class="pg-end-label">${esc(labelText)}</span>
       </div>
       <h3>${esc(e.title)}</h3>
       <p>${got ? esc(firstLine(e.text)) : `解锁条件提示：${esc(hint)}`}</p>
@@ -226,8 +244,7 @@ function openEndingsPage(){
     stamp:`已点亮<br><b>${gotN} / ${keys.length}</b>`,
     stampCls:"red",
     body:`
-      <div class="pg-end-grid" id="endGrid">${cards}</div>
-      <div class="pg-dark-banner pg-tip-banner"><b>聪明提示</b><p>「凭直觉活下来」和「零浪费的账本」往往互相冲突——靠运气省下的情报费，迟早要在别处交学费。</p></div>`
+      <div class="pg-end-grid" id="endGrid">${cards}<div class="pg-dark-banner pg-tip-banner"><b>聪明提示</b><p>「凭直觉活下来」和「零浪费的账本」往往互相冲突——靠运气省下的情报费，迟早要在别处交学费。</p></div></div>`
   });
   wrap.querySelectorAll(".pg-end-card").forEach(b => b.onclick = () => {
     const k = b.dataset.endingId;
@@ -395,7 +412,11 @@ function bindLethal(root, opts){
     const info = o.info || {};
     openSourcesPage(lethalSourceIndex(info));
   };
-  if(back) back.focus({ preventScroll:true });
+  if(back){
+    back.classList.add("prog-focus");
+    back.focus({ preventScroll:true });
+    back.addEventListener("keydown", () => back.classList.remove("prog-focus"), { once:true });
+  }
 }
 function openLethalEndingPage(opts){
   closeAllDrawers();
@@ -449,14 +470,14 @@ function openRulebookPage(){
   const ruleRows = list => list.map(r => r.locked
     ? `<div class="pg-rule-row lock"><span class="pg-rule-n">${r.n}</span><b>第 ${r.n} 条：</b><span>${esc(r.lockHint)}</span></div>`
     : `<div class="pg-rule-row"><span class="pg-rule-n">${r.n}</span><b>第 ${r.n} 条：</b><span>${esc(r.text)}</span></div>`).join("");
-  const wrap = openPage({
+  openPage({
     id:"pageRulebook",
     page:"rulebook",
     kicker:"规则手册 · 翻毛边的小册子",
     title:"先把「四种状态」说清楚",
     sub:"每天你都会多读懂一页。最重要的一课：「临界」不是「坏了一半」，而是「正在变坏的路上」。",
     stamp:`已解锁<br><b>${openList.length} / ${rules.length} 条规则</b>`,
-    stampCls:"green",
+    stampCls:"plain dark",
     body:`
       <div class="pg-state-grid">${states}</div>
       <div class="pg-rule-cols">
@@ -471,11 +492,6 @@ function openRulebookPage(){
         </section>
       </div>`
   });
-  const srcLink = document.createElement("div");
-  srcLink.className = "pg-rule-actions";
-  srcLink.innerHTML = `<button class="pg-btn ghost" id="ruleToSources" type="button">${icon("sources")} 看全部 16 条科普依据</button>`;
-  wrap.querySelector(".p-body").appendChild(srcLink);
-  wrap.querySelector("#ruleToSources").onclick = () => { sfxTap(); openSourcesPage(); };
 }
 
 /* ================================================================
@@ -870,7 +886,7 @@ function openDossierPage(state){
   const d = dossier();
   const all = threatItems();
   const gotN = all.filter(it => d[it.name]).length;
-  const per = 12;
+  const per = 18;
   const wrap = openPage({
     id:"pageDossier",
     page:"dossier",
@@ -888,7 +904,7 @@ function openDossierPage(state){
       </div>
       <div class="pg-dos-grid" id="dosGrid"></div>
       <div class="pg-dos-foot">
-        <div><b>集齐 ${all.length} 种 = 解锁隐藏成就「病原图鉴全收录」</b><span>图标与纸感沿用账本风格 · 每页 12 种，完整图鉴可在左右翻页检索</span></div>
+        <div><b>集齐 ${all.length} 种 = 解锁隐藏成就「病原图鉴全收录」</b><span>图标与纸感沿用账本风格 · 每页 18 种，完整图鉴可在左右翻页检索</span></div>
         <div class="pg-dos-nav">
           <input id="dosSearch" type="search" placeholder="搜病原名 / 食材名…" value="${esc(query)}" aria-label="搜索病害档案">
           <button class="pg-btn" id="dosPrev" type="button">上一页</button>
@@ -919,10 +935,10 @@ function openDossierPage(state){
         ? itemSVG(it.id, { label:it.name })
         : `<span class="item-art is-fallback" role="img" aria-label="待解锁"><span class="item-art-fb" aria-hidden="true">？</span></span>`;
       return `<button class="pg-dos-card ${got ? "lit" : "lock"}" type="button" data-item="${it.id}" data-truth="${it.truth}">
-        <div class="pg-dos-top"><span class="pg-dos-tag t-${it.truth}">${truthTag(it.truth)}</span><span class="pg-dos-state">${got ? "已收录" : "未收录"}</span></div>
+        <div class="pg-dos-top"><span class="pg-dos-tag t-${it.truth}">${truthTag(it.truth)}</span><span class="pg-dos-state">${got ? "✓ 已收录" : "未收录"}</span></div>
         <div class="pg-dos-art" aria-hidden="true">${art}</div>
-        <h3>${got ? esc(it.name) : "？？？ 待解锁"}</h3>
-        <p>${got ? `元凶：${esc(it.agent || "—")}` : "在经营中送检一次，即可收录此页"}</p>
+        <h3>${got ? esc(it.agent || it.name) : "？？？ 待解锁"}</h3>
+        <p>${got ? `常见来源：${esc(it.name)}` : "在经营中送检一次，即可收录此页"}</p>
         <div class="pg-dos-bottom">${got ? esc(firstLine(it.source || it.agent || "")) : "未收录"}</div>
       </button>`;
     }).join("") : `<p class="pg-muted pg-empty">没有找到匹配的病原，换个关键词或分类试试。</p>`;
@@ -1080,26 +1096,34 @@ function openDecisionLogPage(){
   while(lessons.length < 3 && log.length){
     lessons.push({ tone:"ok", title:"继续稳住", text:["先选能验证的依据，再拍板处置。", "高风险货先送检，别只凭外观。", "好货别误扔，坏货别手软。"][lessons.length] });
   }
-  const rows = log.map((x, i) => {
-    const cls = (x.waste || !x.correct) ? "bad" : ((x.action === "ret" || x.action === "keep" || x.truth === "borderline") ? "warn" : "ok");
-    const loss = logLoss(x);
-    return `<div class="pg-log-row ${cls}" data-idx="${i}">
-      <div class="pg-log-time">第 ${x.day || "?"} 天<br>#${String(i + 1).padStart(2, "0")}</div>
-      <div class="pg-log-main">
-        <div class="pg-log-top">
-          <i class="pg-log-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id || "" })}</i>
-          <b>${esc(x.id || "—")}</b>
-          <span class="pg-log-tag">${esc(TRUTH_LABEL[x.truth] || x.truth || "—")}</span>
-          ${x.basisLabel ? `<span class="pg-log-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</span>` : ""}
-          ${x.guessedRight ? `<span class="pg-log-tag">蒙对</span>` : ""}
-          ${x.waste ? `<span class="pg-log-tag bad">误扔</span>` : ""}
+  const dayKeys = [...new Set(log.map(x => x.day || 0))].sort((a, b) => b - a);
+  const focusDay = dayKeys.length ? dayKeys[0] : (meta.day || 0);
+  const dayLogs = log.map((x, i) => ({ x, i })).filter(({ x }) => (x.day || 0) === focusDay);
+  let expanded = false;
+  const renderRows = () => {
+    const show = expanded ? dayLogs : dayLogs.slice(0, 8);
+    return show.map(({ x, i }) => {
+      const cls = (x.waste || !x.correct) ? "bad" : ((x.action === "ret" || x.action === "keep" || x.truth === "borderline") ? "warn" : "ok");
+      const loss = logLoss(x);
+      return `<div class="pg-log-row ${cls}" data-idx="${i}">
+        <div class="pg-log-time">第 ${x.day || "?"} 天<br>#${String(i + 1).padStart(2, "0")}</div>
+        <div class="pg-log-main">
+          <div class="pg-log-top">
+            <i class="pg-log-art" aria-hidden="true">${itemSVG(itemIdByName(x.id), { label:x.id || "" })}</i>
+            <b>${esc(x.id || "—")}</b>
+            <span class="pg-log-tag">${esc(TRUTH_LABEL[x.truth] || x.truth || "—")}</span>
+            ${x.basisLabel ? `<span class="pg-log-tag">依据：${esc(x.basisLabel)}${x.basisCorrect === true ? " ✓" : x.basisCorrect === false ? " ✗" : ""}</span>` : ""}
+            ${x.guessedRight ? `<span class="pg-log-tag">蒙对</span>` : ""}
+            ${x.waste ? `<span class="pg-log-tag bad">误扔</span>` : ""}
+          </div>
+          <p>${esc(x.note || "—")}${loss !== "无直接数值损失" ? " · " + esc(loss) : ""}</p>
+          <small>知识点：${esc(x.agent || "—")}${(x.intel || []).length ? " · 情报：" + esc(x.intel.join(" / ")) : ""}</small>
         </div>
-        <p>${esc(x.note || "—")}${loss !== "无直接数值损失" ? " · " + esc(loss) : ""}</p>
-        <small>知识点：${esc(x.agent || "—")}${(x.intel || []).length ? " · 情报：" + esc(x.intel.join(" / ")) : ""}</small>
-      </div>
-      <span class="pg-log-stamp ${cls}">${esc(logActionText(x.action))}</span>
-    </div>`;
-  }).join("");
+        <span class="pg-log-stamp ${cls}">${esc(logActionText(x.action))}</span>
+      </div>`;
+    }).join("");
+  };
+  const logHeadText = () => `第 ${focusDay || "?"} 天流水（${dayLogs.length > 8 && !expanded ? `节选 ${Math.min(8, dayLogs.length)} 单 / 共 ${dayLogs.length} 单` : `共 ${dayLogs.length} 单`}）`;
   const wrap = openPage({
     id:"pageLog",
     page:"log",
@@ -1111,8 +1135,8 @@ function openDecisionLogPage(){
     body:`
       <div class="pg-log-grid">
         <section class="pg-paper-card">
-          <div class="pg-card-head"><b>第 ${esc(String(meta.day || "?"))} 天流水（共 ${log.length} 单）</b><span>可导出为 txt 文本</span></div>
-          ${log.length ? `<div class="pg-log-list">${rows}</div>` : `<div class="pg-empty pg-log-empty">
+          <div class="pg-card-head"><b id="logHeadTitle">${esc(log.length ? logHeadText() : `第 ${esc(String(meta.day || "?"))} 天流水（共 0 单）`)}</b><span>按天过滤 · 可导出为 txt 文本</span></div>
+          ${log.length ? `<div class="pg-log-list" id="logList">${renderRows()}</div><div class="pg-log-more" id="logMore">${dayLogs.length > 8 ? `<button class="pg-btn ghost" id="logToggle" type="button">展开全部 ${dayLogs.length} 条 ↓</button>` : ""}</div>` : `<div class="pg-empty pg-log-empty">
             <b>还没有判断记录</b>
             <p>开一局后，每一次卖 / 加工 / 扔 / 退 / 留都会记在这里；旧存档从本局开始记录。</p>
             <div class="pg-actions"><button class="pg-btn" id="logGoHome" type="button">回首页开一局</button></div>
@@ -1132,6 +1156,14 @@ function openDecisionLogPage(){
   });
   const gh = wrap.querySelector("#logGoHome");
   if(gh) gh.onclick = () => { sfxTap(); closeAllDrawers(); };
+  const logToggle = wrap.querySelector("#logToggle");
+  if(logToggle) logToggle.onclick = () => {
+    sfxTap();
+    expanded = !expanded;
+    wrap.querySelector("#logList").innerHTML = renderRows();
+    wrap.querySelector("#logHeadTitle").textContent = logHeadText();
+    logToggle.textContent = expanded ? "收起，只看节选 ↑" : `展开全部 ${dayLogs.length} 条 ↓`;
+  };
   if(log.length){
     wrap.querySelector("#logExportTxt").onclick = () => {
       sfxTap();
@@ -1160,7 +1192,7 @@ function openMarketPage(){
   const chg = series.length ? todayChange(active) : null;
   const upcoming = SEASON_EVENTS.filter(e => e.season === seasonKey && e.minDay > day);
   const seasonEvents = SEASON_EVENTS.filter(e => e.season === seasonKey).sort((a, b) => a.minDay - b.minDay);
-  const events = upcoming.concat(seasonEvents.filter(e => !upcoming.includes(e))).slice(0, 3);
+  const events = upcoming.concat(seasonEvents.filter(e => !upcoming.includes(e)));
   const W = 720, H = 286, L = 46, R = 18, T = 18, B = 44;
   const x = i => L + i * (W - L - R) / 6;
   const y = v => T + (10 - v) / 8 * (H - T - B);
@@ -1202,7 +1234,7 @@ function openMarketPage(){
     title:"菜价会骗人，规律不会",
     sub:"便宜可能是捡漏，也可能是来路有问题。结合 7 日菜价走势与季节事件预告，决定今天囤不囤、退不退。",
     stamp:`第 ${day} 天 · ${esc(season.name)}<br><b>${esc(season.tag)}</b>`,
-    stampCls:"green",
+    stampCls:"plain",
     body:`
       <div class="pg-mkt-grid">
         <section class="pg-paper-card pg-mkt-main">

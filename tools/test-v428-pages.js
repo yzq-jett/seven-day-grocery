@@ -144,13 +144,26 @@ async function main(){
     await reloadWithSeed();
 
     /* 0) 纸底令牌 */
+    const home = await page.evaluate(`(() => ({
+      scenes:document.querySelectorAll(".rescue-scene").length,
+      feats:document.querySelectorAll(".main-feat").length,
+      steps:document.querySelectorAll(".class-step").length,
+      topics:document.querySelectorAll(".class-topics span").length,
+      rail:document.querySelectorAll(".home-rail .rail-item").length,
+      all:!!document.getElementById("railAll"),
+      foldOpen:document.getElementById("homeMoreFold")?.classList.contains("open"),
+      railH:document.querySelector(".home-rail-wrap")?.getBoundingClientRect().height || 0,
+      hScroll:document.documentElement.scrollWidth > innerWidth + 1
+    }))()`);
+    check("首页新版：3 场景 + 3 卖点 + 3 课堂步骤 + 4 主题 + 6 玩法常驻",
+      home.scenes === 3 && home.feats === 3 && home.steps === 3 && home.topics === 4 && home.rail === 6 && home.all && home.foldOpen && home.railH > 30 && !home.hScroll, JSON.stringify(home));
     await openMenu();
     const tokens = await page.evaluate(`(() => {
       const el = document.querySelector(".ov-page");
       const cs = getComputedStyle(el);
       return { paper:cs.getPropertyValue("--p-paper").trim(), card:cs.getPropertyValue("--p-card").trim(), card2:cs.getPropertyValue("--p-card-2").trim() };
     })()`);
-    check("纸底令牌已落到 #FFF6E3 / #FBF7EE / #FFFDF8", tokens.paper.toUpperCase() === "#FFF6E3" && tokens.card.toUpperCase() === "#FBF7EE" && tokens.card2.toUpperCase() === "#FFFDF8", JSON.stringify(tokens));
+    check("纸底令牌已落到 #EFE9DA / #FBF5E6 / #FCF8EE", tokens.paper.toUpperCase() === "#EFE9DA" && tokens.card.toUpperCase() === "#FBF5E6" && tokens.card2.toUpperCase() === "#FCF8EE", JSON.stringify(tokens));
 
     /* 1) 总览：9 个施工中入口全部转正 */
     const ov = await page.evaluate(`(() => {
@@ -173,14 +186,21 @@ async function main(){
       tabs:[...document.querySelectorAll("#pageAchievements .pg-tab")].map(x => x.textContent.trim()),
       lit:document.querySelectorAll("#achGrid .pg-ach-card.lit").length,
       stamp:document.querySelector("#pageAchievements .p-stamp")?.innerText || "",
-      banner:document.getElementById("achBanner")?.innerText || ""
+      banner:document.getElementById("achBanner")?.innerText || "",
+      hasLethalCard:!!document.querySelector('#achGrid .pg-ach-card[data-ach="lethal_warned"]'),
+      hasBars:!!document.querySelector("#achGrid .pg-ach-prog")
     }))()`);
-    check("成就墙 13 张卡与 4 个分类", ach.cards === 13 && ach.tabs.length === 4, JSON.stringify(ach.tabs));
+    check("成就墙全部视图 12 张卡 + 4 个分类（lethal_warned 收进横条）", ach.cards === 12 && ach.tabs.length === 4 && !ach.hasLethalCard && !ach.hasBars, JSON.stringify(ach.tabs));
     check("成就墙按存档显示已点亮 4/13", ach.lit === 4 && /4 \/ 13/.test(ach.stamp), ach.stamp.replace(/\n/g, " "));
+    check("成就墙隐藏成就横条提示规则手册", /规则手册/.test(ach.banner), ach.banner);
     await page.evaluate(`document.querySelector('#pageAchievements .pg-tab[data-tier="隐藏"]').click(); true`);
     await sleep(120);
-    const hiddenN = await page.evaluate(`document.querySelectorAll("#achGrid .pg-ach-card").length`);
-    check("成就墙分类筛选：隐藏 5 枚", hiddenN === 5, String(hiddenN));
+    const hiddenInfo = await page.evaluate(`(() => {
+      const cards = [...document.querySelectorAll("#achGrid .pg-ach-card")];
+      const lethal = cards.find(c => c.dataset.ach === "lethal_warned");
+      return { n:cards.length, lethalTitle:lethal ? lethal.querySelector("h3").textContent : "" };
+    })()`);
+    check("成就墙分类筛选：隐藏 5 枚，lethal_warned 标题仍遮为 ？？？", hiddenInfo.n === 5 && hiddenInfo.lethalTitle === "？？？", JSON.stringify(hiddenInfo));
     await backHome();
 
     /* 3) 结局图鉴 + 结局详情 + 致命结局特页 */
@@ -222,9 +242,7 @@ async function main(){
       stamp:document.querySelector("#pageRulebook .p-stamp")?.innerText || ""
     }))()`);
     check("规则手册五状态 + 7 条规则（未开局 4 解锁 / 3 锁定）", rule.states === 5 && rule.rows === 7 && rule.locked === 3 && /4 \/ 7/.test(rule.stamp), JSON.stringify(rule));
-    await page.evaluate(`document.getElementById("ruleToSources").click(); true`);
-    await waitFor(`!!document.getElementById("pageSources")`);
-    check("规则手册 → 科普依据跳转", true);
+    check("规则手册不再放科普依据跳转按钮", await page.evaluate(`!document.getElementById("ruleToSources")`));
     await backHome();
 
     /* 5) 科普依据 */
@@ -291,10 +309,11 @@ async function main(){
     const dos = await page.evaluate(`({
       cards:document.querySelectorAll("#dosGrid .pg-dos-card").length,
       lit:document.querySelectorAll("#dosGrid .pg-dos-card.lit").length,
+      locked:document.querySelectorAll("#dosGrid .pg-dos-card.lock").length,
       stamp:document.querySelector("#pageDossier .p-stamp")?.innerText || "",
       tabs:document.querySelectorAll("#dosTabs .pg-tab").length
     })`);
-    check("病害档案 57 种分页（首页 12 张）+ 已收录 4/57", dos.cards === 12 && /4 \/ 57/.test(dos.stamp) && dos.tabs === 5, JSON.stringify(dos));
+    check("病害档案 57 种分页（首页 18 张）+ 已收录 4/57", dos.cards === 18 && dos.lit === 4 && dos.locked === 14 && /4 \/ 57/.test(dos.stamp) && dos.tabs === 5, JSON.stringify(dos));
     await page.evaluate(`(() => { const i = document.getElementById("dosSearch"); i.value = "甘蔗"; i.dispatchEvent(new Event("input", {bubbles:true})); return true; })()`);
     await sleep(180);
     await page.evaluate(`document.querySelector('#dosGrid .pg-dos-card[data-item="sugarcane"]').click(); true`);
@@ -315,7 +334,7 @@ async function main(){
     await page.evaluate(`document.getElementById("dosNext").click(); true`);
     await sleep(150);
     const page2 = await page.evaluate(`document.querySelector(".pg-dos-pageinfo")?.textContent || ""`);
-    check("病害档案翻页到 13–24", /13–24/.test(page2), page2);
+    check("病害档案翻页到 19–36", /19–36/.test(page2), page2);
     await backHome();
 
     /* 9) 决策日志 */
@@ -323,13 +342,32 @@ async function main(){
     await waitFor(`!!document.getElementById("pageLog")`);
     const log = await page.evaluate(`({
       rows:document.querySelectorAll(".pg-log-row").length,
+      head:document.getElementById("logHeadTitle")?.textContent || "",
+      days:[...new Set([...document.querySelectorAll(".pg-log-time")].map(x => x.textContent.trim().split("\\n")[0]))],
       lessons:document.querySelectorAll(".pg-lesson").length,
       stamp:document.querySelector("#pageLog .p-stamp")?.innerText || "",
       txt:!document.getElementById("logExportTxt")?.disabled,
       json:!document.getElementById("logExportJson")?.disabled
     })`);
-    check("决策日志流水 12 条 + 3 个教训 + 可导出", log.rows === 12 && log.lessons === 3 && log.txt && log.json, JSON.stringify(log));
+    check("决策日志按天过滤（第 4 天 3 单）+ 3 个教训 + 可导出", log.rows === 3 && log.lessons === 3 && log.txt && log.json && /第 4 天流水/.test(log.head) && log.days.every(d => /第 4 天/.test(d)), JSON.stringify(log));
     await backHome();
+    /* 决策日志节选：同一天 10 单时只先给 8 条，再展开全部 */
+    await page.evaluate(`(() => {
+      const h = JSON.parse(localStorage.getItem("qcr_history"));
+      const base = h[0].log[0];
+      h[0].log = Array.from({ length: 10 }, (_, i) => Object.assign({}, base, { day:4, id:"货品#" + (i + 1) }));
+      localStorage.setItem("qcr_history", JSON.stringify(h));
+      return true;
+    })()`);
+    await page.send("Page.navigate", { url:base }); await sleep(700);
+    await openFromMenu("ovLog");
+    await waitFor(`!!document.getElementById("pageLog")`);
+    const ex1 = await page.evaluate(`({ rows:document.querySelectorAll(".pg-log-row").length, head:document.getElementById("logHeadTitle").textContent, toggle:!!document.getElementById("logToggle") })`);
+    await page.evaluate(`document.getElementById("logToggle").click(); true`);
+    await sleep(120);
+    const ex2 = await page.evaluate(`({ rows:document.querySelectorAll(".pg-log-row").length, head:document.getElementById("logHeadTitle").textContent })`);
+    check("决策日志节选 8 条 + 展开全部 10 条", ex1.rows === 8 && ex1.toggle && /节选 8 单 \/ 共 10 单/.test(ex1.head) && ex2.rows === 10 && /共 10 单/.test(ex2.head), JSON.stringify({ ex1, ex2 }));
+    await reloadWithSeed();
 
     /* 10) 市场行情 */
     await openFromMenu("ovMarket");
@@ -387,6 +425,15 @@ async function main(){
       await backHome();
     }
     check("移动端 390px 九个页面无横向溢出", over.length === 0, JSON.stringify(over));
+    /* 手机宽度补测：首页 + 致命结局特页（其余改版页由 smoke/test-art 390 覆盖） */
+    const home390 = await page.evaluate(`({ hScroll:document.documentElement.scrollWidth > innerWidth + 1, hero:!!document.querySelector(".hero-sign") })`);
+    if(!await page.evaluate(`!!document.querySelector(".ov-page")`)) await openMenu();
+    await page.evaluate(`document.getElementById("ovGal").click(); true`);
+    await waitFor(`!!document.getElementById("pageEndings")`);
+    await page.evaluate(`document.querySelector('#endGrid .pg-end-card[data-ending-id="lethal"]').click(); true`);
+    await waitFor(`!!document.querySelector(".p-lethal")`);
+    const lethal390 = await page.evaluate(`(() => { const p = document.querySelector(".p-lethal"); return { hScroll:document.documentElement.scrollWidth > innerWidth + 1, sw:p.scrollWidth, cw:p.clientWidth }; })()`);
+    check("移动端 390px 首页 / 致命结局特页无横向溢出", !home390.hScroll && home390.hero && !lethal390.hScroll && lethal390.sw <= lethal390.cw + 2, JSON.stringify({ home390, lethal390 }));
     await page.send("Emulation.clearDeviceMetricsOverride");
 
     /* 13) 致命结局「重新开一局」回到经营页 */
