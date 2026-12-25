@@ -43,6 +43,7 @@ jobs:
 
       - name: Module tests (v4.10 / v4.11 / v4.14–v4.24.0)
         run: |
+          npm run test:data
           npm run test:v410
           npm run test:v411
           npm run test:foodclass

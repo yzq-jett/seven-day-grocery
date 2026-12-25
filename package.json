@@ -1,7 +1,7 @@
 {
   "name": "seven-day-grocery",
   "private": true,
-  "version": "4.30.1",
+  "version": "4.30.2",
   "type": "module",
   "description": "看着坏了，其实能吃 · 七日菜店 —— 植物病理与食品安全科普经营游戏",
   "scripts": {
@@ -16,6 +16,7 @@
     "validate": "node tools/validate.js",
     "check:content": "node tools/check-content.js",
     "simulate": "node tools/simulate.js",
+    "test:data": "node tools/test-data-consistency.js",
     "test:smoke": "node tools/smoke.js",
     "test:api": "node tools/test-api.js",
     "test:degrade": "node tools/test-degrade.js",

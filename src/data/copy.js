@@ -40,20 +40,27 @@ const SEASON_ORDER = ["spring","summer","autumn","winter"];
 /* ================================================================
    季节专属事件（数据驱动）
    每个事件：season 匹配季节 / prob 每天触发概率 / minDay-maxDay 时间窗口
-            / effect(S, today) 对当天队列或状态的修改 / text 叙事文案
+            / effect(S, today, rng) 对当天队列或状态的修改 / text 叙事文案
    同一事件一局内只触发一次（S.seasonEvents 数组去重）
 ================================================================ */
+/* v4.30.2：季节事件只做「加重」，不改名换姓。
+   - 目标货品池按事件叙事限定（如秋收「新粮」只影响粮食类），不能把苹果/打蜡水果改成毒素型；
+   - 绝不让已经变质的货变回临界/微生物型（避免微生物型/致命档被降级）；
+   - 没有合适目标时返回 false，由 triggerSeasonEvent 跳过并留待次日；
+   - 随机源由外部注入 rnd，保证每日一局/课堂同种子可复现。 */
+const AUTUMN_GRAIN_IDS = ["flour1", "rice1", "rice2", "corn1", "peanut1", "peanut2"];
 const SEASON_EVENTS = [
   // ---- 春：梅雨 ----
   { id:"spring_rain", season:"spring", prob:0.18, minDay:2, maxDay:5, label:"连阴雨 · 临界货变多",
     text:"连下三天雨。纸箱底都软了，今天送来的货里，临界档翻了一倍。",
-    effect:(S, today) => {
-      // 把 today 里随机 1 份非 critical 货改成 borderline
-      const safeList = today.filter(x => x.truth === "safe" || x.truth === "microbe");
-      if(safeList.length >= 1){
-        const t = safeList[Math.floor(Math.random()*safeList.length)];
-        t.truth = "borderline";
-      }
+    effect:(S, today, rng) => {
+      // 只把本来安全的货推到临界，不能把已经变质的货往回改
+      const r = typeof rng === "function" ? rng : Math.random;
+      const safeList = today.filter(x => x.truth === "safe");
+      if(!safeList.length) return false;
+      const t = safeList[Math.floor(r() * safeList.length)];
+      t.truth = "borderline";
+      return true;
     } },
   { id:"spring_mold", season:"spring", prob:0.12, minDay:3, maxDay:6, label:"返潮 · 街坊投诉",
     text:"货架上长了一层白毛——你赶紧擦了。但街坊说昨天买的草莓回家就发霉了。信任 -5。",
@@ -61,10 +68,15 @@ const SEASON_EVENTS = [
 
   // ---- 夏：盛夏 ----
   { id:"summer_wrong", season:"summer", prob:0.15, minDay:2, maxDay:5, label:"送错货 · 混进隔夜菜",
-    text:"供货商送错货了——本来应该是新鲜蔬菜，结果送来的是他上周剩的。随机 1 份变成微生物型。",
-    effect:(S, today) => {
-      const t = today[Math.floor(Math.random()*today.length)];
+    text:"供货商送错货了——本来应该是新鲜蔬菜，结果送来的是他上周剩的。随机 1 份本来新鲜的货，变成了微生物型。",
+    effect:(S, today, rng) => {
+      const r = typeof rng === "function" ? rng : Math.random;
+      // 只把本来安全的货变成隔夜菜，避免把毒素型/致命货降级成微生物型
+      const fresh = today.filter(x => x.truth === "safe");
+      if(!fresh.length) return false;
+      const t = fresh[Math.floor(r() * fresh.length)];
       t.truth = "microbe";
+      return true;
     } },
   { id:"summer_switch", season:"summer", prob:0.10, minDay:4, maxDay:6, label:"跳电 · 冰柜失守",
     text:"你摸了摸冰柜——刚才跳电 40 分钟。已经进冰柜的货变软了，街坊开始抱怨。利润 -5，信任 -4。",
@@ -75,31 +87,34 @@ const SEASON_EVENTS = [
     text:"今天刮了一场干风，门口晒的一袋面粉蒙了灰。有人说那是发霉的征兆（其实不是）。信任 -3。",
     effect:(S, today) => { S.T = Math.max(0, S.T - 3); } },
   { id:"autumn_rush", season:"autumn", prob:0.12, minDay:2, maxDay:5, label:"新粮 · 烘干不足",
-    text:"新粮刚收上来，烘干不够就送来了。随机 1 份本来安全的货，悄悄变成了毒素型。",
-    effect:(S, today) => {
-      const safeList = today.filter(x => x.truth === "safe");
-      if(safeList.length >= 1){
-        const t = safeList[Math.floor(Math.random()*safeList.length)];
-        t.truth = "toxin";
-      }
+    text:"新粮刚收上来，烘干不够就送来了。随机 1 份本来还好的粮食，悄悄变成了毒素型。",
+    effect:(S, today, rng) => {
+      const r = typeof rng === "function" ? rng : Math.random;
+      // 只影响粮食类货品（面粉/大米/玉米/花生），不能把苹果、打蜡水果等改成毒素型
+      const grain = today.filter(x => AUTUMN_GRAIN_IDS.includes(x.id) && (x.truth === "safe" || x.truth === "borderline"));
+      if(!grain.length) return false;
+      const t = grain[Math.floor(r() * grain.length)];
+      t.truth = "toxin";
+      return true;
     } },
 
   // ---- 冬：寒冬 ----
   { id:"winter_freeze", season:"winter", prob:0.15, minDay:2, maxDay:5, label:"寒潮 · 冻伤",
     text:"昨夜零下 8 度，窗户结了厚冰。你忘了换电池的冰柜跳了两小时。随机 1 份货冻伤（安全变临界）。",
-    effect:(S, today) => {
+    effect:(S, today, rng) => {
+      const r = typeof rng === "function" ? rng : Math.random;
       const safeList = today.filter(x => x.truth === "safe");
-      if(safeList.length >= 1){
-        const t = safeList[Math.floor(Math.random()*safeList.length)];
-        t.truth = "borderline";
-      }
+      if(!safeList.length) return false;
+      const t = safeList[Math.floor(r() * safeList.length)];
+      t.truth = "borderline";
+      return true;
     } },
   { id:"winter_cold", season:"winter", prob:0.08, minDay:3, maxDay:6, label:"流感 · 客流下降",
     text:"流感在小区蔓延。今天街坊本来应该来买菜的，结果没几个人来。利润 -5。",
     effect:(S, today) => { S.P = Math.max(0, S.P - 5); } },
 ];
 
-// 触发季节事件：在 startDay 里调用，返回当天实际发生的事件数组
+// 触发季节事件：在 season.js 的 triggerSeasonEvent 里调用；随机源由外部注入
 const SUPPLIERS = [
   { id:"zhang", name:"老张", trust:8, desc:"开了十几年菜铺，话不多，基本实诚",
     since:"在城西菜市开了十七年", bio:"天不亮就去地里收，叶菜根茎都自己过一遍手。问他话，他答得慢，但很少说假话。",

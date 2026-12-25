@@ -10,7 +10,7 @@ import { buildDayReview } from "../game/manager.js";
 import { buildDayImpact } from "../game/impact.js";
 import { gallery } from "../game/progress.js";
 import { pick } from "../game/random.js";
-import { testMethod, actionLabel } from "../game/rules.js";
+import { testMethod, testReceiptText, actionLabel } from "../game/rules.js";
 import { curSeason } from "../game/season.js";
 import { V410 } from "../game/v410.js";
 import { BASES } from "../game/v411.js";
@@ -98,13 +98,14 @@ function intelForIdx(i){
 function inspectResultHTML(i, it, opts){
   const st = intelForIdx(i);
   const dispose = !!(opts && opts.dispose);
+  const baseIt = ITEMS[(S.queue[i] || {}).id] || it;
   const rows = [`<div class="ir-row seen"><b>看到</b><span>${(it.info || []).map(esc).join("；") || "未见明显异常"}</span></div>`];
   const noticeHit = S.notice && S.notice.name && S.notice.name === it.name ? S.notice : null;
   if(noticeHit) rows.push(`<div class="ir-row notice"><b>便条</b><span>${esc(noticeHit.text)}</span></div>`);
   if(st.testing) rows.push(`<div class="ir-row"><b>送检</b><span>试纸浸入样品，显色中…约 1 秒出结果</span></div>`);
   if(st.ask) rows.push(`<div class="ir-row"><b>供货商</b><span>“${esc(st.ask.text)}”</span></div>`);
   if(st.manual) rows.push(`<div class="ir-row"><b>手册</b><span>排除到两种：${st.manual.opts.map(esc).join(" / ")}</span></div>`);
-  if(st.test) rows.push(`<div class="ir-row"><b>送检</b><span><em class="truth ${st.test.truth}">${TRUTH_LABEL[st.test.truth]}</em> ${esc(st.test.text)}</span></div>`);
+  if(st.test) rows.push(`<div class="ir-row"><b>送检</b><span><em class="truth ${st.test.truth}">${TRUTH_LABEL[st.test.truth]}</em> ${esc(testReceiptText(baseIt, st.test))}</span></div>`);
   if(st.ai) rows.push(`<div class="ir-row"><b>AI 情报</b><span>可信度 ${esc(st.ai.confidence)} · 区间 ${esc(st.ai.range)} · ${esc(st.ai.hint)}</span></div>`);
   if(rows.length === 1) rows.push(`<div class="ir-empty">未买额外情报；按题面与线索判断。</div>`);
   return `<div class="inspect-result${dispose ? " in-dispose" : ""}" aria-label="已查：查货结果">
@@ -718,14 +719,16 @@ function intelListHTML(st){  const rows = [];
   </div>`);
   if(st.test){
     const itd = curItem(), dep = DEPTH[cur().id] || {};
+    /* 状态被季节事件/过夜改变后，不再展示该货平日状态的「为什么 / 怎么变成这样」，避免与真实状态矛盾 */
+    const changed = !!(itd && st.test.truth !== itd.truth);
     rows.push(`<div class="intel-item ${st.last === "test" ? "flash" : ""}">
     <div class="ih">${icon("flask")} 送检回执 <span class="truth ${st.test.truth}" style="margin:0">${TRUTH_LABEL[st.test.truth]}</span></div>
-    <div style="color:var(--c-ink-muted-paper);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>
-    ${esc(st.test.text)}
-    <div class="dep"><b>检测方法</b>${esc(testMethod(itd))}</div>
-    ${dep.mech ? `<div class="dep"><b>为什么</b>${esc(dep.mech)}</div>` : ``}
+    ${changed ? `` : `<div style="color:var(--c-ink-muted-paper);font-size:12px;margin-bottom:4px">${TRUTH_DESC[st.test.truth]}</div>`}
+    ${esc(testReceiptText(itd, st.test))}
+    <div class="dep"><b>检测方法</b>${esc(testMethod(itd, st.test.truth))}</div>
+    ${!changed && dep.mech ? `<div class="dep"><b>为什么</b>${esc(dep.mech)}</div>` : ``}
     ${sourceStrip(itd)}
-    ${dep.trace ? `<details class="trace"><summary>它怎么变成这样的</summary><div>${esc(dep.trace)}</div></details>` : ``}
+    ${!changed && dep.trace ? `<details class="trace"><summary>它怎么变成这样的</summary><div>${esc(dep.trace)}</div></details>` : ``}
   </div>`);
   }
   if(st.ask) rows.push(`<div class="intel-item ${st.last === "ask" ? "flash" : ""}">

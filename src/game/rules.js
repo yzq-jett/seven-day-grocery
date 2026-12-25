@@ -1,12 +1,25 @@
 import { S } from "./state.js";
+import { TRUTH_DESC } from "../data/items.js";
 import { V410 } from "./v410.js";
 
-function testMethod(it){
+function testMethod(it, truth){
   const a = it.agent || "";
-  if(/毒素|DON|黄曲霉|展青|赤霉|米酵菌酸|龙葵素|烯酮/.test(a)) return "胶体金免疫层析试纸条，约 10 分钟出结果；阳性需 LC-MS/MS 复核";
-  if(/菌|杆菌|假单胞|青霉|灰霉|炭疽/.test(a)) return "菌落培养计数 + 增菌；产毒株需 PCR 或质谱确认";
+  const t = truth || it.truth || "";
+  if(/毒素|DON|黄曲霉|展青|赤霉|米酵菌酸|龙葵素|烯酮/.test(a) || t === "toxin" || t === "lethal") return "胶体金免疫层析试纸条，约 10 分钟出结果；阳性需 LC-MS/MS 复核";
+  if(/菌|杆菌|假单胞|青霉|灰霉|炭疽/.test(a) || t === "microbe") return "菌落培养计数 + 增菌；产毒株需 PCR 或质谱确认";
   if(/酶|褐变|冷害|失水|后熟|生理/.test(a)) return "非污染物，检测的是品质指标：色泽、硬度、可溶性固形物";
   return "感官检验 + 常规理化指标";
+}
+
+/* v4.30.2：送检文案按货品静态定义与真实状态对齐。
+   货品被季节事件/过夜改变真实状态后，不再把「平日本状」的 reason 直接贴在另一个状态旁，
+   避免「变质 · 毒素型 + 水果打蜡是允许的保鲜手段」这类自相矛盾的查货结果。 */
+function testReceiptText(staticIt, test){
+  if(!test) return "";
+  const truth = test.truth;
+  if(staticIt && truth === staticIt.truth) return test.text || "";
+  const desc = TRUTH_DESC[truth] || "";
+  return `${desc}${test.text ? `（它平时的说明：${test.text}）` : ""}`;
 }
 
 function degrade(t){
@@ -30,4 +43,4 @@ function actionLabel(a){
 
 /* ===== v2.4 决策日志 / 结局复盘 ===== */
 
-export { testMethod, degrade, overnightDirection, isOvernightDirection, clampStats, actionLabel };
+export { testMethod, testReceiptText, degrade, overnightDirection, isOvernightDirection, clampStats, actionLabel };

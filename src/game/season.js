@@ -14,9 +14,14 @@ function triggerSeasonEvent(S, today){
   // 每天最多 1 个季节事件，避免接二连三
   if(available.length){
     const e = available[Math.floor(rnd()*available.length)];
-    try{ e.effect(S, today); fired.push(e); }catch(err){ console.warn("season event error:", e.id, err); }
-    S.seasonEvents = S.seasonEvents || [];
-    S.seasonEvents.push(e.id);
+    /* v4.30.2：把当天随机源传进事件；没有合适目标时 effect 返回 false，不记入已触发、也不播报 */
+    try{
+      if(e.effect(S, today, rnd) !== false){
+        fired.push(e);
+        S.seasonEvents = S.seasonEvents || [];
+        S.seasonEvents.push(e.id);
+      }
+    }catch(err){ console.warn("season event error:", e.id, err); }
   }
   return fired;
 }

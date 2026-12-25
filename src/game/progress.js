@@ -26,9 +26,10 @@ function dossier(){
   try{
     const raw = getJSON(DOS_KEY, {});
     const out = {};
+    const threatNames = new Set(Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").map(i => i.name));
     Object.keys(raw).forEach(k => {
       const nk = LEGACY_NAMES[k] || k;
-      if(!out[nk]) out[nk] = raw[k];
+      if(threatNames.has(nk) && !out[nk]) out[nk] = raw[k];
     });
     return out;
   }catch(e){ return {}; }
@@ -37,6 +38,7 @@ function dossierCount(){ return Object.keys(dossier()).length; }
 function threatTotal(){ return Object.values(ITEMS).filter(i => i.agent && i.agent !== "—").length; }
 function unlockDossier(it){
   try{
+    if(!it || !it.agent || it.agent === "—") return;
     const d = dossier();
     if(d[it.name]) return;
     d[it.name] = { agent:it.agent, source:it.source, ts:Date.now() };
